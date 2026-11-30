@@ -21,7 +21,7 @@ from ..paths import AppPaths
 from ..version import format_version
 from .agents import agents_command
 from .brief import brief_command
-from .commands import core_commands, render_rpc_reply, rpc_exit_code, wizard_command
+from .commands import core_commands, wizard_command
 from .container_doctor import container_command
 from .conventions import conventions_command
 from .db import db_command
@@ -33,6 +33,7 @@ from .proposal import proposal_command
 from .remote import remote_commands
 from .render import set_translator, tr, translated_help, write_line
 from .reset import reset_command
+from .rpc_exit import render_remote_reply
 from .service import service_command
 from .surface import HANDLER_ATTR, ArgparseSurface
 from .tls import tls_command
@@ -586,8 +587,7 @@ def _delegate_remote(pre_args: argparse.Namespace, tokens: Sequence[str]) -> int
         print(f"{TAG_ERROR} no control plane answering at {discovery.base_url()}", file=sys.stderr)
         print(f"{TAG_NOTE} {exc}", file=sys.stderr)
         return int(ExitCode.ERROR)
-    render_rpc_reply(payload, command, as_json=False)
-    return rpc_exit_code(code, payload)
+    return render_remote_reply(code, payload, command, argv_rest)
 
 
 def _ensure_streams() -> None:

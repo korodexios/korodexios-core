@@ -35,6 +35,7 @@ from .render import (
     write_status,
 )
 from .rpc_exit import json_no_daemon
+from .rpc_exit import render_rpc_reply as render_rpc_reply
 from .rpc_exit import rpc_exit_code as rpc_exit_code
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -1641,37 +1642,6 @@ def _rpc_as_job(
     return follow_job(discovery, job_id)
 
 
-def render_rpc_reply(payload: Mapping[str, Any], command: str, *, as_json: bool) -> None:
-    """Print a daemon RPC reply the same way whether 'kdx rpc' or '--remote' sent it."""
-    if as_json:
-        dump_json(payload)
-        return
-    ok = bool(payload.get("ok"))
-    result = payload.get("result")
-    if ok and isinstance(result, dict):
-        output = str(result.get("output") or "")
-        if output:
-            write_line(output.rstrip("\n"), raw=True)
-        print_key_values(
-            [
-                ("command", str(result.get("path") or command)),
-                ("exit code", str(result.get("exit_code", 0))),
-                ("module", str(result.get("module", "-"))),
-            ]
-        )
-        health = result.get("health")
-        if isinstance(health, dict):
-            print_key_values(
-                [
-                    ("state", str(health.get("state", "-"))),
-                    ("version", str(health.get("version", "-"))),
-                    ("error", str(health.get("error") or "(none)")),
-                ]
-            )
-    elif not ok:
-        write_status(str(payload.get("error") or "the daemon rejected the call"), tag=TAG_ERROR)
-    else:
-        write_status(f"{command}: {result}", tag=TAG_OK)
 def _advice_for(hint: str) -> str:
     """Return the parenthetical hint for an unknown configuration key."""
     if not hint:

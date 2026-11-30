@@ -2258,7 +2258,7 @@ msgstr "spustitelný soubor"
 msgid "exit"
 msgstr "konec"
 
-#: cli/commands.py
+#: cli/rpc_exit.py
 msgid "exit code"
 msgstr "kód ukončení"
 
@@ -2562,7 +2562,7 @@ msgstr "metrika"
 msgid "missing"
 msgstr "chybí"
 
-#: cli/commands.py
+#: cli/remote.py
 msgid "module"
 msgstr "modul"
 

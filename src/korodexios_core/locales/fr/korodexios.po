@@ -2258,7 +2258,7 @@ msgstr "exécutable"
 msgid "exit"
 msgstr "sortie"
 
-#: cli/commands.py
+#: cli/rpc_exit.py
 msgid "exit code"
 msgstr "code de sortie"
 
@@ -2562,7 +2562,7 @@ msgstr "métrique"
 msgid "missing"
 msgstr "manquant"
 
-#: cli/commands.py
+#: cli/remote.py
 msgid "module"
 msgstr "module"
 
