@@ -9,7 +9,7 @@ adds what AGENTS.md does not say: project state and working preferences.
 
 Headless microkernel chassis that seeds every Korodexios project. Python >= 3.11,
 runtime deps only PyYAML + rich. Console entry points: `kdx` (primary) and `korodexios`.
-Version lives in `src/korodexios_core/version.py` (single source of truth); current: 0.8.1.
+Version lives in `src/korodexios_core/version.py` (single source of truth); current: 0.8.2.
 
 ## Working preferences
 
@@ -53,7 +53,18 @@ Version lives in `src/korodexios_core/version.py` (single source of truth); curr
 - Never commit control-plane users or the audit log (see commit f78f747); keep
   `var/` and runtime state out of git.
 
-## Current state (2026-11-22)
+## Current state (2026-11-30)
+
+- v0.8.2 (owner asked for version and branch push; branch `feature/vram-broker-proposals`, not merged
+  or tagged): downstream proposals 001-005 from kdx-vram-broker. `config/mapping.py` (`get_mapping`,
+  `ConfigKind.MAPPING`; `PathKey` keeps dots inside one entry name), `cli/rpc_exit.py`
+  (`render_remote_reply`), `kernel/process_options.py` (`log_level`; options are a `TypedDict` with
+  `Unpack`), `kernel/module_names.py` (a module under `<root>/src/<package>` is imported by its real
+  name; a later boot in one process gets a fresh instance but shares module-level state), seeds check
+  `ruff format`. `make check` and a real daemon in a seeded project passed on Linux; not run on
+  Windows, in a browser, or in kdx-vram-broker itself. The core itself is not `ruff format` clean.
+
+## State on 2026-11-22
 
 - v0.8.1 (owner asked for version, commit and push; branch `feature/mcp-command-roles`): downstream
   proposal 17 from assay-wiki. MCP tools need the same role as the command on rpc

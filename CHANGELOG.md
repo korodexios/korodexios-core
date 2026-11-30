@@ -5,6 +5,8 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-11-30
+
 Downstream proposals 001-005 of kdx-vram-broker.
 
 ### Added
