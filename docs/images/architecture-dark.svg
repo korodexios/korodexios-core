@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 464" width="860" height="464" role="img" aria-label="Thin clients (kdx CLI, web console, MCP, HTTP and WebSocket) talk to one headless chassis, which loads built-in modules and your modules" font-family="-apple-system,'Segoe UI',Helvetica,Arial,'Liberation Sans',sans-serif">
+<text x="20" y="30" font-size="15" fill="#a9a5b8" text-anchor="start" font-weight="700">Thin clients</text>
+<text x="840" y="30" font-size="13" fill="#a9a5b8" text-anchor="end">ask the core, never reimplement it</text>
+<rect x="20.0" y="44" width="194.5" height="62" rx="9" fill="#2a2440" stroke="#a78bfa" stroke-width="2"/>
+<text x="117.0" y="71" font-size="16" fill="#eceaf4" text-anchor="middle" font-weight="700">kdx CLI</text>
+<text x="117.0" y="92" font-size="13" fill="#a9a5b8" text-anchor="middle">terminal first, --json</text>
+<path d="M117.0 110V134M112.0 116L117.0 109L122.0 116M112.0 128L117.0 135L122.0 128" fill="none" stroke="#a78bfa" stroke-width="2"/>
+<rect x="228.5" y="44" width="194.5" height="62" rx="9" fill="#211f29" stroke="#4d4a5c" stroke-width="1.5"/>
+<text x="325.5" y="71" font-size="16" fill="#eceaf4" text-anchor="middle" font-weight="700">Web console</text>
+<text x="325.5" y="92" font-size="13" fill="#a9a5b8" text-anchor="middle">kdx ui, in the browser</text>
+<path d="M325.5 110V134M320.5 116L325.5 109L330.5 116M320.5 128L325.5 135L330.5 128" fill="none" stroke="#a78bfa" stroke-width="2"/>
+<rect x="437.0" y="44" width="194.5" height="62" rx="9" fill="#211f29" stroke="#4d4a5c" stroke-width="1.5"/>
+<text x="534.0" y="71" font-size="16" fill="#eceaf4" text-anchor="middle" font-weight="700">MCP</text>
+<text x="534.0" y="92" font-size="13" fill="#a9a5b8" text-anchor="middle">tools for AI agents</text>
+<path d="M534.0 110V134M529.0 116L534.0 109L539.0 116M529.0 128L534.0 135L539.0 128" fill="none" stroke="#a78bfa" stroke-width="2"/>
+<rect x="645.5" y="44" width="194.5" height="62" rx="9" fill="#211f29" stroke="#4d4a5c" stroke-width="1.5"/>
+<text x="742.5" y="71" font-size="16" fill="#eceaf4" text-anchor="middle" font-weight="700">HTTP and WebSocket</text>
+<text x="742.5" y="92" font-size="13" fill="#a9a5b8" text-anchor="middle">your scripts and apps</text>
+<path d="M742.5 110V134M737.5 116L742.5 109L747.5 116M737.5 128L742.5 135L747.5 128" fill="none" stroke="#a78bfa" stroke-width="2"/>
+<rect x="20" y="138" width="820" height="34" rx="9" fill="#a78bfa" stroke="#a78bfa" stroke-width="1.5"/>
+<text x="430" y="160" font-size="14" fill="#17151f" text-anchor="middle" font-weight="700">one command surface: module commands, reachable from any client</text>
+<rect x="20" y="186" width="820" height="130" rx="9" fill="#2a2440" stroke="#a78bfa" stroke-width="2"/>
+<text x="40" y="212" font-size="16" fill="#eceaf4" text-anchor="start" font-weight="700">Chassis (the microkernel)</text>
+<text x="820" y="212" font-size="13" fill="#a9a5b8" text-anchor="end">headless daemon: kdx run</text>
+<rect x="40" y="226" width="187" height="34" rx="9" fill="#211f29" stroke="#4d4a5c" stroke-width="1.5"/>
+<text x="133.5" y="248" font-size="14" fill="#eceaf4" text-anchor="middle">lifecycle</text>
+<rect x="237" y="226" width="187" height="34" rx="9" fill="#211f29" stroke="#4d4a5c" stroke-width="1.5"/>
+<text x="330.5" y="248" font-size="14" fill="#eceaf4" text-anchor="middle">configuration</text>
+<rect x="434" y="226" width="187" height="34" rx="9" fill="#211f29" stroke="#4d4a5c" stroke-width="1.5"/>
+<text x="527.5" y="248" font-size="14" fill="#eceaf4" text-anchor="middle">logging</text>
+<rect x="631" y="226" width="187" height="34" rx="9" fill="#211f29" stroke="#4d4a5c" stroke-width="1.5"/>
+<text x="724.5" y="248" font-size="14" fill="#eceaf4" text-anchor="middle">event bus</text>
+<rect x="40" y="268" width="187" height="34" rx="9" fill="#211f29" stroke="#4d4a5c" stroke-width="1.5"/>
+<text x="133.5" y="290" font-size="14" fill="#eceaf4" text-anchor="middle">module discovery</text>
+<rect x="237" y="268" width="187" height="34" rx="9" fill="#211f29" stroke="#4d4a5c" stroke-width="1.5"/>
+<text x="330.5" y="290" font-size="14" fill="#eceaf4" text-anchor="middle">scheduler</text>
+<rect x="434" y="268" width="187" height="34" rx="9" fill="#211f29" stroke="#4d4a5c" stroke-width="1.5"/>
+<text x="527.5" y="290" font-size="14" fill="#eceaf4" text-anchor="middle">durable queue</text>
+<rect x="631" y="268" width="187" height="34" rx="9" fill="#211f29" stroke="#4d4a5c" stroke-width="1.5"/>
+<text x="724.5" y="290" font-size="14" fill="#eceaf4" text-anchor="middle">clean shutdown</text>
+<path d="M225 320V348M220 326L225 319L230 326M220 342L225 349L230 342" fill="none" stroke="#a78bfa" stroke-width="2"/>
+<path d="M635 320V348M630 326L635 319L640 326M630 342L635 349L640 342" fill="none" stroke="#a78bfa" stroke-width="2"/>
+<rect x="20" y="352" width="405" height="96" rx="9" fill="#211f29" stroke="#4d4a5c" stroke-width="1.5"/>
+<text x="222" y="378" font-size="16" fill="#eceaf4" text-anchor="middle" font-weight="700">Built-in modules</text>
+<text x="222" y="403" font-size="13" fill="#a9a5b8" text-anchor="middle">heartbeat, system_info, backup_engine, job_queue,</text>
+<text x="222" y="425" font-size="13" fill="#a9a5b8" text-anchor="middle">web_console, metrics, mcp, realtime, webhooks, wiki ...</text>
+<rect x="435" y="352" width="405" height="96" rx="9" fill="#17301f" stroke="#5fcf92" stroke-width="2"/>
+<text x="637" y="378" font-size="16" fill="#eceaf4" text-anchor="middle" font-weight="700">Your modules</text>
+<text x="637" y="403" font-size="13" fill="#a9a5b8" text-anchor="middle">drop a folder in: commands, routes, tasks, a UI panel</text>
+<text x="637" y="425" font-size="13" fill="#a9a5b8" text-anchor="middle">kdx init seeds the project, kdx module new adds one</text>
+</svg>

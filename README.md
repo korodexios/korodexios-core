@@ -5,6 +5,11 @@ The core is a daemon-style engine that owns lifecycle, configuration, structured
 module discovery, and signal-safe shutdown. User interfaces (CLI, web console, REST) are thin
 clients that talk to the same core and never reimplement it.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/korodexios/korodexios-core/main/docs/images/architecture-dark.svg">
+  <img src="https://raw.githubusercontent.com/korodexios/korodexios-core/main/docs/images/architecture-light.svg" alt="Diagram: thin clients (kdx CLI, web console, MCP, HTTP and WebSocket) on top, one headless chassis in the middle, built-in modules and your own modules below" width="860">
+</picture>
+
 - **Package:** `korodexios-core` (import name `korodexios_core`)
 - **Names:** the project, package, and repository are all `korodexios-core`; `kdx` is only the
   short command - everything you type starts with `kdx` (`korodexios` works the same)
@@ -16,6 +21,26 @@ clients that talk to the same core and never reimplement it.
 
 **Install in one go:** `./install.sh` (Linux, macOS) or `.\install.ps1` (Windows) - a guided,
 coloured installer in English or Slovak (`--dry-run` shows the steps without running them).
+
+---
+
+## What it looks like
+
+Start in the terminal: `kdx init` writes a complete project (log lines on stderr are hidden here).
+
+<img src="https://raw.githubusercontent.com/korodexios/korodexios-core/main/docs/images/terminal-init.svg" alt="Terminal: kdx init my_service writes 35 files, then kdx hello answers from the new project" width="860">
+
+Ask the running daemon with `kdx status`, run a command inside it with `kdx rpc`:
+
+<img src="https://raw.githubusercontent.com/korodexios/korodexios-core/main/docs/images/terminal-status.svg" alt="Terminal: kdx status lists 13 running modules, then kdx rpc runs a command of the demo inventory module" width="560">
+
+The web console (`kdx ui`) is an optional layer. This page comes from a demo module's `[ui]` table,
+with no HTML or JavaScript; it follows the system's light or dark theme.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/korodexios/korodexios-core/main/docs/images/console-dark.png">
+  <img src="https://raw.githubusercontent.com/korodexios/korodexios-core/main/docs/images/console-light.png" alt="Web console: the stock table of a demo inventory module, with a side list, a docked summary and an inspector" width="860">
+</picture>
 
 ---
 
