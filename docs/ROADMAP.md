@@ -180,6 +180,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 43 | `v0.8.0`: module scopes (`context.scope()`, registrations end with the module) and `kdx module-reload` (reload one module of a running daemon: prepare first, swap second, roll back on failure) | **delivered** |
 | 44 | `v0.8.1`: MCP tools need the same role as the command on rpc (`CliCommand.role` can lower a tool below operator, a group sets a floor); downstream proposal 17 | **delivered** |
 | 45 | `v0.8.2`: `get_mapping` and `ConfigKind.MAPPING`, clean `--remote --json`, format-clean seeds, `log_level` for child processes, project modules imported by their real name; downstream proposals 001-005 of kdx-vram-broker | **delivered** |
+| 46 | `v0.8.3`: README pictures; a release waits for Linux and the package audit only, macOS and Windows report in their own job | **delivered** |
 
 ## Next
 

@@ -9,7 +9,7 @@ adds what AGENTS.md does not say: project state and working preferences.
 
 Headless microkernel chassis that seeds every Korodexios project. Python >= 3.11,
 runtime deps only PyYAML + rich. Console entry points: `kdx` (primary) and `korodexios`.
-Version lives in `src/korodexios_core/version.py` (single source of truth); current: 0.8.2.
+Version lives in `src/korodexios_core/version.py` (single source of truth); current: 0.8.3.
 
 ## Working preferences
 
@@ -72,6 +72,7 @@ Version lives in `src/korodexios_core/version.py` (single source of truth); curr
   for Linux and the package audit only (job `portability` runs macOS and Windows); see
   `docs/ROADMAP.md`, "Open: macOS as a release bar". Local CI in Proxmox is only an idea
   (`docs-dev/IDEA-local-ci.md`).
+- v0.8.3 (owner asked for it): README pictures and the release rule above; no change in the code.
 - v0.8.2 was merged, tagged and released with packages on 2026-11-30.
 
 ## State on 2026-11-22

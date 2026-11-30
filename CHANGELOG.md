@@ -5,6 +5,8 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-11-30
+
 ### Changed
 
 - CI: a release waits for Linux and the package audit only. macOS and Windows still run, in a job of
