@@ -61,11 +61,11 @@ def test_concurrency_cancels_stale_runs() -> None:
 
 def test_matrix_is_planned_by_the_prepare_job() -> None:
     data = parsed()
-    check = jobs(data)['check']
-    assert check['needs'] == ['prepare']
-    matrix = check['strategy']['matrix']
+    portability = jobs(data)['portability']
+    assert portability['needs'] == ['prepare']
+    matrix = portability['strategy']['matrix']
     assert isinstance(matrix, str) and 'fromJson(needs.prepare.outputs.matrix)' in matrix
-    assert check['strategy']['fail-fast'] is False
+    assert portability['strategy']['fail-fast'] is False
     prepare = jobs(data)['prepare']
     assert 'matrix' in prepare['outputs']
     body = str(prepare)
@@ -76,13 +76,19 @@ def test_matrix_is_planned_by_the_prepare_job() -> None:
 def test_portability_legs_report_without_blocking_the_release() -> None:
     """Linux is the release bar; a macOS or Windows leg is a warning, not a hold.
 
-    A tag used to publish nothing at all the moment one portability host went red,
-    so the workflow must say which failures an operator may ship under - and which
-    never may.
+    `continue-on-error` does not cover a leg that never gets a machine (it counts as
+    cancelled), so those legs live in a job the release does not need, directly or not.
     """
-    check = jobs(parsed())["check"]
-    policy = str(check.get("continue-on-error"))
-    assert "matrix.os != 'ubuntu-latest'" in policy, "only Linux failures block a release"
+    data = jobs(parsed())
+    check, portability = data["check"], data["portability"]
+    assert check["runs-on"] == "ubuntu-latest" and "continue-on-error" not in check
+    assert check["strategy"]["matrix"]["python"] == ["3.11", "3.12", "3.13"]
+    assert "needs" not in check and "needs" not in data["package"]
+    assert "portability" not in data["release"]["needs"]
+    assert portability["continue-on-error"] is True
+    assert portability["steps"] == check["steps"], "every platform runs the same checks"
+    plan = str(data["prepare"])
+    assert "macos-latest" in plan and "windows-latest" in plan and "ubuntu-latest\"," not in plan
 
 
 def test_no_job_condition_reads_the_matrix() -> None:

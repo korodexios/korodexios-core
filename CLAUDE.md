@@ -60,14 +60,19 @@ Version lives in `src/korodexios_core/version.py` (single source of truth); curr
 
 ## Current state (2026-11-30)
 
-- v0.8.2 (owner asked for version and branch push; branch `feature/vram-broker-proposals`, not merged
-  or tagged): downstream proposals 001-005 from kdx-vram-broker. `config/mapping.py` (`get_mapping`,
+- v0.8.2 (owner asked for version and push; branch `feature/vram-broker-proposals`): downstream proposals 001-005 from kdx-vram-broker. `config/mapping.py` (`get_mapping`,
   `ConfigKind.MAPPING`; `PathKey` keeps dots inside one entry name), `cli/rpc_exit.py`
   (`render_remote_reply`), `kernel/process_options.py` (`log_level`; options are a `TypedDict` with
   `Unpack`), `kernel/module_names.py` (a module under `<root>/src/<package>` is imported by its real
   name; a later boot in one process gets a fresh instance but shares module-level state), seeds check
   `ruff format`. `make check` and a real daemon in a seeded project passed on Linux; not run on
   Windows, in a browser, or in kdx-vram-broker itself. The core itself is not `ruff format` clean.
+
+- **To do later (owner):** macOS must come back as a release bar. Since 2026-11-30 a release waits
+  for Linux and the package audit only (job `portability` runs macOS and Windows); see
+  `docs/ROADMAP.md`, "Open: macOS as a release bar". Local CI in Proxmox is only an idea
+  (`docs-dev/IDEA-local-ci.md`).
+- v0.8.2 was merged, tagged and released with packages on 2026-11-30.
 
 ## State on 2026-11-22
 

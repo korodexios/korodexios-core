@@ -5,6 +5,11 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+### Changed
+
+- CI: a release waits for Linux and the package audit only. macOS and Windows still run, in a job of
+  their own (`portability`), so a macOS leg without a machine no longer holds the packages back.
+
 ### Documentation
 
 - README pictures (`docs/images/`): an architecture diagram, two terminal captures and the web console.

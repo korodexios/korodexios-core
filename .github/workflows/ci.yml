@@ -30,8 +30,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          full_matrix='{"include":[{"os":"ubuntu-latest","python":"3.11"},{"os":"ubuntu-latest","python":"3.12"},{"os":"ubuntu-latest","python":"3.13"},{"os":"macos-latest","python":"3.11"},{"os":"macos-latest","python":"3.12"},{"os":"macos-latest","python":"3.13"},{"os":"windows-latest","python":"3.11"},{"os":"windows-latest","python":"3.12"},{"os":"windows-latest","python":"3.13"}]}'
-          trimmed_matrix='{"include":[{"os":"ubuntu-latest","python":"3.11"},{"os":"ubuntu-latest","python":"3.12"},{"os":"ubuntu-latest","python":"3.13"},{"os":"macos-latest","python":"3.13"},{"os":"windows-latest","python":"3.13"}]}'
+          full_matrix='{"include":[{"os":"macos-latest","python":"3.11"},{"os":"macos-latest","python":"3.12"},{"os":"macos-latest","python":"3.13"},{"os":"windows-latest","python":"3.11"},{"os":"windows-latest","python":"3.12"},{"os":"windows-latest","python":"3.13"}]}'
+          trimmed_matrix='{"include":[{"os":"macos-latest","python":"3.13"},{"os":"windows-latest","python":"3.13"}]}'
           case "${GITHUB_REF}" in
             refs/tags/v*) matrix="${full_matrix}" ;;
             *)
@@ -43,29 +43,18 @@ jobs:
               ;;
           esac
           echo "matrix=${matrix}" >> "${GITHUB_OUTPUT}"
-          echo "planned $(printf '%s' "${matrix}" | grep -o '"os"' | wc -l) combinations"
+          echo "planned 3 Linux and $(printf '%s' "${matrix}" | grep -o '"os"' | wc -l) portability combinations"
 
-  # A branch push runs a trimmed matrix for fast feedback; pull requests and
-  # release tags run the full 3-OS x 3-Python matrix, so a release is never cut
-  # on one platform alone. The matrix is planned by the prepare job because a
-  # job-level if cannot see the matrix context.
+  # Linux is the release bar: only this job and the package audit hold a release.
   check:
-    name: check (${{ matrix.os }} / Python ${{ matrix.python }})
-    needs: [prepare]
-    # Linux is the release bar. A macOS or Windows leg carries a warning mark and
-    # keeps a tag's release artifacts moving: a portability mark missing on one
-    # host is information, not a reason to publish nothing at all.
-    continue-on-error: ${{ matrix.os != 'ubuntu-latest' }}
-    # A failing Windows check publishes its first diagnostics line as a git note,
-    # which is readable over SSH without a signed-in browser.
-    permissions:
-      contents: write
-    runs-on: ${{ matrix.os }}
+    name: check (ubuntu-latest / Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
-      matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
-    steps:
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps: &chassis_steps
       - name: Check out the chassis
         uses: actions/checkout@v4
         with:
@@ -158,6 +147,28 @@ jobs:
           uv run --project ../.. ruff check src tests
           uv run --project ../.. mypy
           uv run --project ../.. pytest -q
+
+  # To be restored later (owner, 2026-11-30): macOS is to hold a release again once a machine is
+  # reliably available; see docs/ROADMAP.md, "Open".
+  # macOS and Windows run the same steps in a job of their own, and the release does not
+  # wait for it. `continue-on-error` alone was not enough: a macOS leg that GitHub never
+  # gave a machine counted as cancelled and the release was skipped. A branch push runs a
+  # trimmed matrix; pull requests and release tags run every combination. The matrix is
+  # planned by the prepare job because a job-level if cannot see the matrix context.
+  portability:
+    name: portability (${{ matrix.os }} / Python ${{ matrix.python }})
+    needs: [prepare]
+    continue-on-error: true
+    # A failing Windows check publishes its first diagnostics line as a git note,
+    # which is readable over SSH without a signed-in browser.
+    permissions:
+      contents: write
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
+    steps: *chassis_steps
 
   # The most widespread Linux distributions with their own Python (apt, dnf, apk, pacman) and the
   # oldest and newest python images, each in a clean container. The same script runs locally:
