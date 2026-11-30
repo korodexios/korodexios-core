@@ -172,7 +172,7 @@ def _parse(field: ConfigField, text: str) -> Any:
                 raise ConfigEditError(f"{field.key} must be a list")
             return loaded
         return [item.strip() for item in raw.split(",") if item.strip()]
-    if field.kind is ConfigKind.ANY:
+    if field.kind in (ConfigKind.ANY, ConfigKind.MAPPING):
         try:
             return yaml.safe_load(raw)
         except yaml.YAMLError as exc:

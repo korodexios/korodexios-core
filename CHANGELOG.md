@@ -5,6 +5,38 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-11-30
+
+Downstream proposals 001-005 of kdx-vram-broker.
+
+### Added
+
+- `get_mapping(key, default)` on `LayeredConfig` and `ScopedConfig`, and `ConfigKind.MAPPING`: a
+  block such as `modules.leases.clients` is read back as a nested mapping. Leaves merge with the
+  usual precedence; a whole mapping given by a higher layer (a CLI override, a JSON object in an
+  environment variable) replaces what the layers below said. Entry names may contain dots
+  (`0000:04:00.0`). The settings editor shows a mapping but does not edit it in the browser (005).
+- `log_level=` on `context.run_process` and `context.run_json` (001).
+- A seeded project checks `ruff format --check` in `make lint`, CI and pre-commit (002).
+
+### Changed
+
+- A project module under `<root>/src/<package>` is imported by its real dotted name, so the live
+  module is the `MODULE` its package exports and `isinstance` holds. A later boot in the same
+  process gets a fresh instance of the same class when the class takes no arguments; module-level
+  state is shared between boots. Loose plugin directories, and a second project whose package has
+  the same name, keep the synthetic `korodexios_ext_*` name (003).
+- A leaf shadowed by a whole mapping from a higher layer is no longer listed or returned (005).
+- `kdx --remote ... --json` prints only the command's own output; an error goes to stderr and the
+  exit code is as before (004).
+
+### Fixed
+
+- The seeded `tests/test_smoke.py` is `ruff format` clean, and the test `kdx modules create` writes
+  passes `ruff check` (002).
+- A mapping passed as one configuration value has its secrets masked in reports, and everything
+  below a key declared `secret=True` is masked too.
+
 ## [0.8.1] - 2026-11-22
 
 ### Changed

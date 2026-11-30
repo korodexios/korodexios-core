@@ -19,6 +19,9 @@ RESERVED_VERBS = frozenset({
 })
 """Top-level commands the chassis owns: a module of that name would shadow or be shadowed."""
 
+LINE_LENGTH = 100
+"""The line length of a seeded project's ruff configuration."""
+
 
 def builtin_module_names() -> frozenset[str]:
     """Return the names of the modules that ship with the core."""
@@ -278,13 +281,17 @@ def _write_test(
     if not tests_dir.is_dir():
         tests_dir.mkdir(parents=True, exist_ok=True)
     target = tests_dir / f"test_{name}.py"
+    imported = f"from {dotted}.{name}.module import MODULE\n"
+    if len(imported) > LINE_LENGTH + 1:  # what 'ruff format' makes of a long import
+        imported = imported.replace("import MODULE", "import (\n    MODULE,\n)")
+    gap = "" if dotted.startswith("korodexios_core.") else "\n"
     content = (
         f'"""Smoke tests for the {name} module."""\n\n'
         "from __future__ import annotations\n\n"
         "from korodexios_core.kernel.contract import check_contract\n"
-        f"from {dotted}.{name}.module import MODULE\n\n\n"
+        f"{gap}{imported}\n\n"
         "def test_module_satisfies_the_contract() -> None:\n"
-        f'    assert "{name}" == MODULE.name\n'
+        f'    assert MODULE.name == "{name}"\n'
         "    assert check_contract(MODULE) == []\n\n\n"
         "def test_module_starts_clean() -> None:\n"
         '    assert MODULE.health()["reports"] == 0\n'

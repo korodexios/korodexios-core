@@ -13,7 +13,7 @@ section is a contract, not a suggestion. Human-oriented narrative lives in
 | Distribution | `korodexios-core` |
 | Import root | `korodexios_core` |
 | Console scripts | `kdx` (primary short alias), `korodexios` (canonical) |
-| Version | `0.8.1` (production), core API frozen at `v2` (additive changes only inside v2) |
+| Version | `0.8.2` (production), core API frozen at `v2` (additive changes only inside v2) |
 | Runtime | CPython 3.11+, stdlib first (PyYAML for config, rich for the CLI surface) |
 | Config file | `kdx.yml` / `kdx.yaml` / `kdx.json` (then `korodexios.*`) |
 | Env prefix | `KDX_` primary; `KORODEXIOS_` is the canonical long prefix |
@@ -368,6 +368,7 @@ What the blueprint proves:
 | `get_int_opt` / `get_float_opt` / `get_str_opt` | same tri-state for the other scalars | `T \| None` |
 | `get_path(key, default)` | string | resolved `Path` |
 | `get_list(key, default)` | list, or comma/newline separated string | `list[str]` |
+| `get_mapping(key, default)` | nested block, or a JSON object in one value | `dict[str, Any]` |
 
 - `has(key)`, `keys()`, `child("prefix")`, `source_of(key)`, `origin_of(key)`, and
   `as_dict(redact=True)` are available on the layered view.
@@ -915,6 +916,7 @@ dependency order -> lifecycle loop -> `stop()` in reverse -> close logging.
   command, `400` for arguments that do not parse, `501` when the daemon takes no rpc.
 - `kdx rpc COMMAND` and `kdx --remote COMMAND` are thin clients of that route: they read
   the discovery file, post once, and print the daemon's answer - no second chassis loop.
+  With `--json` on the delegated command, `--remote` prints that command's JSON and nothing else.
 - `IpcRoute(path, handler, methods, auth, module)` is how a module joins the control
   plane, declared from `ipc_routes()` or registered live with
   `chassis.register_ipc_route(route)`. Core paths are reserved: a module that asks for
@@ -1227,7 +1229,9 @@ task = queue.submit("render", {"id": 7}, max_attempts=3)
 - **Processes.** `run_process` takes an argument list (never a shell string), runs the child in
   its own process group, sends every output line to the logger (`process=` and `stream=`
   fields, never stdout), kills the whole group on timeout or at chassis stop, and publishes
-  `core.process.finished`. `check=True` raises `ProcessError` carrying the result.
+  `core.process.finished`. `log_level="debug"` moves the start, output and finish lines to that
+  level, for a command polled every few seconds; a failure is still logged as a warning (both
+  `run_process` and `run_json` take it). `check=True` raises `ProcessError` carrying the result.
 - **JSON from a child.** `context.run_json(argv, timeout=60)` runs the child like `run_process`
   (output is not cut at the 200-line tail) and returns its stdout parsed as one JSON object.
   A non-zero exit, a timeout, output that is not JSON, or JSON that is not an object raises

@@ -26,7 +26,8 @@ from typing import TYPE_CHECKING, Any
 from ..constants import MANIFEST_NAME, MODULE_PACKAGE
 from .chassis import ChassisState
 from .contract import ModuleState
-from .discovery import DiscoveryCandidate, DiscoveryReport, ModuleDiscovery, _slug
+from .discovery import DiscoveryCandidate, DiscoveryReport, ModuleDiscovery
+from .module_names import import_name
 from .registry import RegisteredModule, _call_init, collect_workers
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -150,15 +151,14 @@ def _refusal(
     return None
 
 
-def _module_base(record: RegisteredModule) -> tuple[str, str, Path | None]:
+def _module_base(chassis: Chassis, record: RegisteredModule) -> tuple[str, str, Path | None]:
     """Return (sys.modules prefix, import name, package directory) of a module's code."""
     source = Path(str(record.spec.source))
     package = source.parent if source.name == "__init__.py" else None
     name = package.name if package else source.stem
     if record.spec.origin == "builtin":
         return f"{MODULE_PACKAGE}.{name}", name, package
-    holder = (package.parent if package else source.parent).name
-    return f"korodexios_ext_{_slug(holder)}_{_slug(name)}", name, package
+    return import_name(source, package, chassis.paths.root / "src"), name, package
 
 
 def _purge(base: str) -> dict[str, Any]:
@@ -189,11 +189,14 @@ def _restore_code(base: str, saved: dict[str, Any]) -> None:
     for key in [item for item in sys.modules if _under(item, base)]:
         sys.modules.pop(key, None)
     sys.modules.update(saved)
+    parent, _, leaf = base.rpartition(".")
+    if parent in sys.modules and base in saved:
+        setattr(sys.modules[parent], leaf, saved[base])  # 'import a.b' reads the attribute
 
 
 def _prepare(chassis: Chassis, record: RegisteredModule) -> tuple[_Prepared | None, str]:
     """Import and validate the new code; on any problem put the old code back."""
-    base, name, package = _module_base(record)
+    base, name, package = _module_base(chassis, record)
     config = chassis.config
     scanner = ModuleDiscovery(
         chassis.paths,

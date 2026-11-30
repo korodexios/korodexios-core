@@ -18,15 +18,17 @@ import os
 import subprocess
 import threading
 import time
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from functools import partial
 from pathlib import Path
-from typing import Any, Final
+from typing import Any, Final, Unpack
 
 from ..config.layered import mask_url_credentials
 from ..exceptions import KorodexiosError
 from .audit import redact_detail
 from .process_group import end_group, group_flags, reap
+from .process_options import JsonOptions, RunOptions, RunPlan
 
 __all__ = [
     "PROCESS_FINISHED_EVENT",
@@ -36,8 +38,6 @@ __all__ = [
 ]
 
 PROCESS_FINISHED_EVENT: Final[str] = "core.process.finished"
-TAIL_LINES: Final[int] = 200
-"""How many trailing output lines of each stream a ProcessResult keeps."""
 POLL: Final[float] = 0.05
 
 
@@ -92,6 +92,42 @@ class _Running:
     cancel: threading.Event = field(default_factory=threading.Event)
 
 
+class _Streams:
+    """The trailing output lines a result keeps."""
+
+    def __init__(self, limit: int | None) -> None:
+        self.stdout: collections.deque[str] = collections.deque(maxlen=limit)
+        self.stderr: collections.deque[str] = collections.deque(maxlen=limit)
+
+    def texts(self) -> dict[str, Any]:
+        """Return both tails as the result's fields."""
+        return {"stdout": "\n".join(self.stdout), "stderr": "\n".join(self.stderr)}
+
+
+def _wait(running: _Running, timeout: float | None) -> bool:
+    """Wait for the child, its cancel flag or the time limit; True when it timed out."""
+    deadline = None if timeout is None else running.started + float(timeout)
+    while running.process.poll() is None:
+        if running.cancel.is_set():
+            return False
+        if deadline is not None and time.monotonic() >= deadline:
+            return True
+        time.sleep(POLL)
+    return False
+
+
+def _failure(result: ProcessResult) -> ProcessError:
+    """Return the error ``check=True`` raises for *result*."""
+    if result.timed_out:
+        reason = "timed out"
+    elif result.cancelled:
+        reason = "was cancelled"
+    else:
+        reason = f"exited {result.returncode}"
+    last_line = result.stderr.splitlines()[-1] if result.stderr else None
+    return ProcessError(f"process {result.name!r} {reason}", result=result, hint=last_line)
+
+
 class ProcessSupervisor:
     """Runs child processes for modules and ends all of them when the chassis stops."""
 
@@ -101,42 +137,62 @@ class ProcessSupervisor:
         self._running: dict[int, _Running] = {}
         self._guard = threading.Lock()
         self._closed = threading.Event()
-        self._counter = 0
 
     def run(
-        self,
-        command: Sequence[str | os.PathLike[str]],
-        *,
-        timeout: float | None = None,
-        cwd: str | os.PathLike[str] | None = None,
-        env: Mapping[str, str] | None = None,
-        name: str = "",
-        check: bool = False,
-        stdin: str | None = None,
-        tail_lines: int | None = TAIL_LINES,
+        self, command: Sequence[str | os.PathLike[str]], **options: Unpack[RunOptions]
     ) -> ProcessResult:
         """Run *command* (an argument list, never a shell string) and wait for it.
 
-        *tail_lines* is how many trailing lines of each stream the result keeps
-        (``None`` keeps everything, for output that must be parsed whole).
-
-        *env* adds to the inherited environment. A *timeout* (seconds) or a chassis stop
-        kills the child's whole process group. With ``check=True`` anything but a clean
-        exit raises ProcessError carrying the result.
+        The options are those of ``ProcessOptions`` plus *tail_lines*: how many trailing
+        lines of each stream the result keeps (``None`` keeps everything, for output that
+        must be parsed whole).
         """
         if isinstance(command, str | bytes) or not command:
             raise TypeError("run_process needs a non-empty argument list, not a shell string")
+        plan = RunPlan(**options)
         argv = tuple(os.fspath(part) for part in command)
-        label = name or Path(argv[0]).stem or "process"
+        running = self._launch(argv, plan)
+        streams = _Streams(plan.tail_lines)
+        about = {"pid": running.process.pid, "command": safe_argv(argv)}
+        self._log(plan.level, f"process {running.name!r} started", **about)
+        threads = self._attach(running, plan, streams)
+        timed_out = _wait(running, plan.timeout)
+        alive = running.process.poll() is None
+        cancelled = running.cancel.is_set() and alive
+        if alive:
+            end_group(running.process)
+        returncode = reap(running.process)
+        for thread in threads:
+            thread.join(timeout=2.0)
+        with self._guard:
+            self._running.pop(id(running), None)
+        result = ProcessResult(
+            name=running.name,
+            command=argv,
+            returncode=returncode,
+            seconds=time.monotonic() - running.started,
+            timed_out=timed_out,
+            cancelled=cancelled,
+            **streams.texts(),
+        )
+        self._finish(result, plan.level)
+        if plan.check and not result.ok:
+            raise _failure(result)
+        return result
+
+    def _launch(self, argv: tuple[str, ...], plan: RunPlan) -> _Running:
+        """Start the child in its own process group and remember it."""
+        label = plan.name or Path(argv[0]).stem or "process"
         if self._closed.is_set():
             raise ProcessError(f"cannot start {label!r}: the chassis is stopping")
-        merged = None if env is None else {**os.environ, **{k: str(v) for k, v in env.items()}}
+        extra = plan.env
+        env = None if extra is None else {**os.environ, **{k: str(v) for k, v in extra.items()}}
         try:
             process = subprocess.Popen(
                 argv,
-                cwd=None if cwd is None else os.fspath(cwd),
-                env=merged,
-                stdin=subprocess.PIPE if stdin is not None else subprocess.DEVNULL,
+                cwd=None if plan.cwd is None else os.fspath(plan.cwd),
+                env=env,
+                stdin=subprocess.PIPE if plan.stdin is not None else subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
@@ -149,91 +205,43 @@ class ProcessSupervisor:
                 f"cannot start {label!r}: {exc}",
                 hint=f"check that {argv[0]!r} is installed and on PATH, and that cwd exists",
             ) from exc
+        running = _Running(label, argv, process)
         with self._guard:
-            self._counter += 1
-            key = self._counter
-            running = _Running(label, argv, process)
-            self._running[key] = running
-        if self._logger is not None:
-            self._logger.info(
-                f"process {label!r} started", pid=process.pid, command=safe_argv(argv)
-            )
-        tails: dict[str, collections.deque[str]] = {
-            "stdout": collections.deque(maxlen=tail_lines),
-            "stderr": collections.deque(maxlen=tail_lines),
-        }
-        readers = [
-            threading.Thread(
-                target=self._pump,
-                args=(label, stream, process.stdout if stream == "stdout" else process.stderr),
-                kwargs={"tail": tails[stream]},
-                name=f"kdx-proc-{label}-{stream}",
-                daemon=True,
-            )
-            for stream in ("stdout", "stderr")
+            self._running[id(running)] = running
+        return running
+
+    def _attach(
+        self, running: _Running, plan: RunPlan, streams: _Streams
+    ) -> list[threading.Thread]:
+        """Start the threads that read the child's output and feed its input.
+
+        A child that never reads its input fills the pipe and blocks the writer. On the
+        calling thread that would hold the timeout, the cancel flag and the chassis stop
+        hostage, so the input is fed from a thread of its own.
+        """
+        process = running.process
+        jobs: list[tuple[str, Callable[[], None]]] = [
+            ("stdout", partial(self._pump, running.name, "stdout", process.stdout,
+                               tail=streams.stdout, level=plan.level)),
+            ("stderr", partial(self._pump, running.name, "stderr", process.stderr,
+                               tail=streams.stderr, level=plan.level)),
         ]
-        for reader in readers:
-            reader.start()
-        if stdin is not None and process.stdin is not None:
-            # A child that never reads its input fills the pipe and blocks the writer. On
-            # this thread that would hold the timeout, the cancel flag and the chassis stop
-            # hostage, so the input is fed from a thread of its own.
-            feeder = threading.Thread(
-                target=_feed_stdin,
-                args=(process.stdin, stdin),
-                name=f"kdx-proc-{label}-stdin",
-                daemon=True,
-            )
-            feeder.start()
-            readers.append(feeder)
-        timed_out = False
-        deadline = None if timeout is None else running.started + float(timeout)
-        while process.poll() is None:
-            if running.cancel.is_set():
-                break
-            if deadline is not None and time.monotonic() >= deadline:
-                timed_out = True
-                break
-            time.sleep(POLL)
-        cancelled = running.cancel.is_set() and process.poll() is None
-        if process.poll() is None:
-            end_group(process)
-        returncode = reap(process)
-        for reader in readers:
-            reader.join(timeout=2.0)
-        with self._guard:
-            self._running.pop(key, None)
-        result = ProcessResult(
-            name=label,
-            command=argv,
-            returncode=returncode,
-            seconds=time.monotonic() - running.started,
-            timed_out=timed_out,
-            cancelled=cancelled,
-            stdout="\n".join(tails["stdout"]),
-            stderr="\n".join(tails["stderr"]),
-        )
-        self._finish(result)
-        if check and not result.ok:
-            if timed_out:
-                reason = "timed out"
-            elif cancelled:
-                reason = "was cancelled"
-            else:
-                reason = f"exited {returncode}"
-            last_line = result.stderr.splitlines()[-1] if result.stderr else None
-            raise ProcessError(f"process {label!r} {reason}", result=result, hint=last_line)
-        return result
+        if plan.stdin is not None and process.stdin is not None:
+            jobs.append(("stdin", partial(_feed_stdin, process.stdin, plan.stdin)))
+        threads = [
+            threading.Thread(target=job, name=f"kdx-proc-{running.name}-{stream}", daemon=True)
+            for stream, job in jobs
+        ]
+        for thread in threads:
+            thread.start()
+        return threads
+
+    def _log(self, level: str, message: str, **fields: Any) -> None:
+        if self._logger is not None:
+            getattr(self._logger, level)(message, **fields)
 
     def run_json(
-        self,
-        command: Sequence[str | os.PathLike[str]],
-        *,
-        timeout: float | None = 60.0,
-        cwd: str | os.PathLike[str] | None = None,
-        env: Mapping[str, str] | None = None,
-        name: str = "",
-        stdin: str | None = None,
+        self, command: Sequence[str | os.PathLike[str]], **options: Unpack[JsonOptions]
     ) -> dict[str, Any]:
         """Run *command*, parse its standard output as one JSON object, and return it.
 
@@ -241,8 +249,8 @@ class ProcessSupervisor:
         timeout), and the last stderr line in the message, and the full result attached
         as ``error.result`` - so a project never invents its own timeout and error text.
         """
-        result = self.run(command, timeout=timeout, cwd=cwd, env=env, name=name,
-                          stdin=stdin, tail_lines=None)
+        timeout = options.setdefault("timeout", 60.0)
+        result = self.run(command, **options, tail_lines=None)
         argv = " ".join(result.command)
         last = result.stderr.strip().splitlines()[-1] if result.stderr.strip() else None
         if not result.ok:
@@ -307,7 +315,9 @@ class ProcessSupervisor:
         """Accept new processes again (a chassis that restarts in the same process)."""
         self._closed.clear()
 
-    def _pump(self, label: str, stream: str, pipe: Any, *, tail: collections.deque[str]) -> None:
+    def _pump(
+        self, label: str, stream: str, pipe: Any, *, tail: collections.deque[str], level: str
+    ) -> None:
         """Forward one output stream to the log, line by line, keeping the tail."""
         if pipe is None:
             return
@@ -315,21 +325,20 @@ class ProcessSupervisor:
             for raw in pipe:
                 line = raw.rstrip("\r\n")
                 tail.append(line)
-                if self._logger is not None and line.strip():
-                    self._logger.info(line, process=label, stream=stream)
+                if line.strip():
+                    self._log(level, line, process=label, stream=stream)
         except (OSError, ValueError):
             return
 
-    def _finish(self, result: ProcessResult) -> None:
-        if self._logger is not None:
-            log = self._logger.info if result.ok else self._logger.warning
-            log(
-                f"process {result.name!r} finished",
-                returncode=result.returncode,
-                seconds=round(result.seconds, 3),
-                timed_out=result.timed_out,
-                cancelled=result.cancelled,
-            )
+    def _finish(self, result: ProcessResult, level: str) -> None:
+        self._log(
+            level if result.ok else "warning",
+            f"process {result.name!r} finished",
+            returncode=result.returncode,
+            seconds=round(result.seconds, 3),
+            timed_out=result.timed_out,
+            cancelled=result.cancelled,
+        )
         if self._bus is not None:
             self._bus.publish(PROCESS_FINISHED_EVENT, result.as_dict(), source="process")
 

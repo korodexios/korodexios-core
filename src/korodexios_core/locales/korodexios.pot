@@ -2256,7 +2256,7 @@ msgstr ""
 msgid "exit"
 msgstr ""
 
-#: cli/commands.py
+#: cli/rpc_exit.py
 msgid "exit code"
 msgstr ""
 
@@ -2560,7 +2560,7 @@ msgstr ""
 msgid "missing"
 msgstr ""
 
-#: cli/commands.py
+#: cli/remote.py
 msgid "module"
 msgstr ""
 

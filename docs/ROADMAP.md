@@ -179,6 +179,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 42 | `v0.7.4`: the rest of the review of 2026-11-08 (typed `config show --json`, Windows console close/logoff/shutdown, bounded process end, atomic queue `fail()`, no double task run, Windows blocking lock, dynamic imports in the rules test, coverage floor 90) and `kdx ui guide`/`kdx doctor` translated | **delivered** |
 | 43 | `v0.8.0`: module scopes (`context.scope()`, registrations end with the module) and `kdx module-reload` (reload one module of a running daemon: prepare first, swap second, roll back on failure) | **delivered** |
 | 44 | `v0.8.1`: MCP tools need the same role as the command on rpc (`CliCommand.role` can lower a tool below operator, a group sets a floor); downstream proposal 17 | **delivered** |
+| 45 | `v0.8.2`: `get_mapping` and `ConfigKind.MAPPING`, clean `--remote --json`, format-clean seeds, `log_level` for child processes, project modules imported by their real name; downstream proposals 001-005 of kdx-vram-broker | **delivered** |
 
 ## Next
 

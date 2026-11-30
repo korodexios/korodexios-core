@@ -7,9 +7,8 @@ import importlib
 import importlib.util
 import inspect
 import re
-import sys
 import tomllib
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -19,33 +18,10 @@ from ..exceptions import ModuleContractError, ModuleDiscoveryError
 from ..paths import AppPaths
 from ..version import __version__, parse_version
 from .contract import ModuleSpec, check_contract
+from .module_names import import_name, live_instance, load_module, temporary_sys_path
 
 _REQUIREMENT_PATTERN = re.compile(r"^\s*(==|>=|<=|!=|>|<)?\s*([0-9][A-Za-z0-9._+-]*)\s*$")
 _SKIP_PREFIXES = ("_", ".")
-
-
-@contextlib.contextmanager
-def _temporary_sys_path(directory: Path) -> Iterator[str]:
-    """Expose *directory* on sys.path so a plugin can import sibling helpers.
-
-    A missing directory is skipped, so a project without a ``src`` layout simply
-    adds nothing to the import path.
-    """
-    entry = str(directory)
-    added = entry not in sys.path and directory.is_dir()
-    if added:
-        sys.path.insert(0, entry)
-    try:
-        yield entry
-    finally:
-        if added:
-            with contextlib.suppress(ValueError):
-                sys.path.remove(entry)
-
-
-def _slug(text: str) -> str:
-    cleaned = re.sub(r"[^a-z0-9_]+", "_", str(text).lower()).strip("_")
-    return cleaned or "ext"
 
 
 def _docstring_line(obj: Any) -> str:
@@ -413,7 +389,7 @@ class ModuleDiscovery:
 
         try:
             resolved = self._resolve_entrypoint(module_obj, entrypoint, name)
-            instance = self._instantiate(resolved, name)
+            instance = live_instance(module_obj, resolved, self._instantiate(resolved, name))
             spec = self._build_spec(name, manifest, module_obj, instance, origin, entry_file)
             spec.validate()
         except ModuleDiscoveryError as exc:
@@ -477,40 +453,23 @@ class ModuleDiscovery:
                     hint="Check the module package for syntax errors and missing dependencies.",
                 ) from exc
 
-        holder = package_dir.parent.name if package_dir else entry_file.parent.name
-        module_name = f"korodexios_ext_{_slug(holder)}_{_slug(name)}"
-        if package_dir is not None:
-            spec = importlib.util.spec_from_file_location(
-                module_name,
-                package_dir / "__init__.py",
-                submodule_search_locations=[str(package_dir)],
-            )
-        else:
-            spec = importlib.util.spec_from_file_location(module_name, entry_file)
-        if spec is None or spec.loader is None:
-            raise ModuleDiscoveryError(
-                f"cannot build an import spec for {entry_file}",
-                module_name=name,
-                stage="import",
-            )
-        module_obj = importlib.util.module_from_spec(spec)
-        sys.modules[module_name] = module_obj
+        project_src = self._paths.root / "src"
+        module_name = import_name(entry_file, package_dir, project_src)
         sibling_dir = package_dir if package_dir is not None else entry_file.parent
         # A module may import its own project package: expose <root>/src while
         # the module is executed, then take it away again.
-        project_src = self._paths.root / "src"
-        with _temporary_sys_path(sibling_dir), _temporary_sys_path(project_src):
+        with temporary_sys_path(sibling_dir), temporary_sys_path(project_src):
             try:
-                spec.loader.exec_module(module_obj)
+                return load_module(module_name, entry_file, package_dir)
+            except ModuleDiscoveryError:
+                raise
             except Exception as exc:
-                sys.modules.pop(module_name, None)
                 raise ModuleDiscoveryError(
                     f"import of {module_name} failed: {type(exc).__name__}: {exc}",
                     module_name=name,
                     stage="import",
                     hint="Check the plugin for syntax errors and missing dependencies.",
                 ) from exc
-        return module_obj
 
     def _resolve_entrypoint(self, module_obj: Any, entrypoint: str, name: str) -> Any:
         parts = [part for part in str(entrypoint).split(".") if part]

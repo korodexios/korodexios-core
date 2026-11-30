@@ -9,7 +9,7 @@ import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, Unpack, cast
 
 from ..config.layered import LayeredConfig, ScopedConfig
 from ..events.bus import EventBus
@@ -23,6 +23,7 @@ from .i18n import CORE_DOMAIN, I18n
 from .limiter import UNSET, LimiterRegistry, RateLimiter, _Unset
 from .metrics import MetricsRegistry
 from .process import ProcessResult, ProcessSupervisor
+from .process_options import JsonOptions, ProcessOptions
 from .queue import JobQueue
 from .scheduler import TaskScheduler
 from .scope import ModuleScope, close_scopes_when_modules_end
@@ -202,54 +203,33 @@ class CoreContext:
         )
 
     def run_process(
-        self,
-        command: Sequence[str | os.PathLike[str]],
-        *,
-        timeout: float | None = None,
-        cwd: str | os.PathLike[str] | None = None,
-        env: Mapping[str, str] | None = None,
-        name: str = "",
-        check: bool = False,
-        stdin: str | None = None,
+        self, command: Sequence[str | os.PathLike[str]], **options: Unpack[ProcessOptions]
     ) -> ProcessResult:
         """Run a child process under the chassis: time limit, logged output, clean stop.
 
         The command is an argument list (never a shell string). Output goes to the log,
         a timeout or a chassis stop kills the whole process group, and the outcome is
-        published as ``core.process.finished``.
+        published as ``core.process.finished``. Options: ``timeout``, ``cwd``, ``env``,
+        ``name``, ``check``, ``stdin`` and ``log_level`` (a command polled every few seconds
+        logs at ``"debug"``; a failure is still a warning).
         """
-        supervisor = self.processes
-        if supervisor is None:
-            supervisor = self.processes = ProcessSupervisor(
-                logger=self.logger_for("process"), bus=self.bus
-            )
-        return supervisor.run(
-            command, timeout=timeout, cwd=cwd, env=env, name=name, check=check, stdin=stdin
-        )
+        return self._process_supervisor().run(command, **options)
 
     def run_json(
-        self,
-        command: Sequence[str | os.PathLike[str]],
-        *,
-        timeout: float | None = 60.0,
-        cwd: str | os.PathLike[str] | None = None,
-        env: Mapping[str, str] | None = None,
-        name: str = "",
-        stdin: str | None = None,
+        self, command: Sequence[str | os.PathLike[str]], **options: Unpack[JsonOptions]
     ) -> dict[str, Any]:
         """Run a child process and return its stdout parsed as one JSON object.
 
-        Supervised like ``run_process``; a failure, a timeout, or output that is not a
-        JSON object raises ProcessError naming the argument list, exit code, and stderr.
+        Supervised like ``run_process`` (no ``check``; ``timeout`` is 60 s unless given); a
+        failure, a timeout, or output that is not a JSON object raises ProcessError naming
+        the argument list, exit code, and stderr.
         """
-        supervisor = self.processes
-        if supervisor is None:
-            supervisor = self.processes = ProcessSupervisor(
-                logger=self.logger_for("process"), bus=self.bus
-            )
-        return supervisor.run_json(
-            command, timeout=timeout, cwd=cwd, env=env, name=name, stdin=stdin
-        )
+        return self._process_supervisor().run_json(command, **options)
+
+    def _process_supervisor(self) -> ProcessSupervisor:
+        if self.processes is None:
+            self.processes = ProcessSupervisor(logger=self.logger_for("process"), bus=self.bus)
+        return self.processes
 
     def acquire_lock(
         self,

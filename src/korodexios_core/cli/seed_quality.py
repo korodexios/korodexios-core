@@ -237,6 +237,11 @@ repos:
         entry: uv run ruff check src tests
         language: system
         pass_filenames: false
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format --check src tests
+        language: system
+        pass_filenames: false
       - id: kdx-docs
         name: seeded documents and agent rule files are current
         entry: uv run kdx docs check

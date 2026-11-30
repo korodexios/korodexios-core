@@ -21,6 +21,7 @@ from ..config.editor import (
     write_local,
 )
 from ..config.layered import ConfigSource, redact_for_display
+from ..config.schema import ConfigKind
 from ..constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ..exceptions import KorodexiosError
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
@@ -124,10 +125,15 @@ def schema_view(chassis: Chassis, *, module: str = "", group: str = "") -> list[
         row = item.as_dict()
         source = config.source_of(key)
         have = source is not None and source != ConfigSource.DEFAULT
-        row["value"] = _plain(redact_for_display(key, config.get(key, item.field.default)))
+        current = (
+            config.get_mapping(key, item.field.default)
+            if item.field.kind is ConfigKind.MAPPING
+            else config.get(key, item.field.default)
+        )
+        row["value"] = _plain(redact_for_display(key, current))
         row["layer"] = source.label() if have and source is not None else "built-in default"
         row["overridden"] = bool(source is not None and source > ConfigSource.LOCAL)
-        row["editable"] = not item.secret
+        row["editable"] = not item.secret and item.field.kind is not ConfigKind.MAPPING
         row["default"] = _plain(row["default"])
         rows.append(row)
     return rows
