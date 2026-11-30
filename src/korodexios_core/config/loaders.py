@@ -17,6 +17,7 @@ from ..constants import (
     KEY_SEPARATOR,
 )
 from ..exceptions import ConfigFileError
+from .mapping import join_key
 
 _ENV_KEY_PATTERN = re.compile(r"^[A-Za-z_][A-Za-z0-9_.\-]*$")
 _COMMENT_MARKERS = (" #", "\t#")
@@ -42,7 +43,7 @@ def flatten_mapping(mapping: Mapping[str, Any], prefix: str | None = None) -> di
     flat: dict[str, Any] = {}
     for raw_key, value in mapping.items():
         key = str(raw_key)
-        dotted = f"{prefix}{KEY_SEPARATOR}{key}" if prefix else key
+        dotted = join_key(prefix, key)
         if isinstance(value, Mapping):
             flat.update(flatten_mapping({str(k): v for k, v in value.items()}, dotted))
         elif isinstance(value, (list, tuple)):

@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
 
+from ..exceptions import ConfigValueError
 from .layered import (
     LayeredConfig,
     ScopedConfig,
@@ -22,6 +23,7 @@ from .layered import (
     coerce_path,
     coerce_str,
 )
+from .mapping import coerce_mapping
 
 __all__ = [
     "SEVERITY_ERROR",
@@ -49,6 +51,7 @@ class ConfigKind(StrEnum):
     BOOL = "bool"
     PATH = "path"
     LIST = "list"
+    MAPPING = "mapping"
     ANY = "any"
 
 
@@ -59,6 +62,7 @@ _COERCERS: dict[str, Any] = {
     ConfigKind.BOOL: coerce_bool,
     ConfigKind.PATH: coerce_path,
     ConfigKind.LIST: coerce_list,
+    ConfigKind.MAPPING: coerce_mapping,
 }
 
 
@@ -229,7 +233,9 @@ class ConfigSchema:
                 else config.as_dict()
             )
             for field in self.fields:
-                if field.key in subtree:
+                if field.kind is ConfigKind.MAPPING:
+                    values.update(_mapping_value(config, root, field.key))
+                elif field.key in subtree:
                     values[field.key] = subtree[field.key]
                 elif isinstance(config, LayeredConfig) and field.key in config:
                     values[field.key] = config.get(field.key)
@@ -288,6 +294,16 @@ class ConfigSchema:
     def as_dict(self) -> dict[str, Any]:
         """Return a JSON-friendly view of the schema."""
         return {"module": self.module, "fields": [field.as_dict() for field in self.fields]}
+
+
+def _mapping_value(config: LayeredConfig | ScopedConfig, root: str, key: str) -> dict[str, Any]:
+    """Return {key: subtree} when any layer carries it; a value of a wrong type stays as it is."""
+    scope = config.child(root) if root and isinstance(config, LayeredConfig) else config
+    try:
+        found = scope.get_mapping(key)
+    except ConfigValueError as exc:
+        return {key: exc.value}
+    return {key: found} if found or key in scope else {}
 
 
 def _field_from_table(key: str, table: Mapping[str, Any]) -> ConfigField:

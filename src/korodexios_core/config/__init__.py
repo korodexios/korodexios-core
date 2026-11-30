@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from .aliases import alias_entries
 from .defaults import CORE_DEFAULTS, default_for, with_runtime_defaults
 from .keys import (
     MODULE_SCOPE,
@@ -22,7 +23,6 @@ from .layered import (
     ConfigSource,
     LayeredConfig,
     ScopedConfig,
-    alias_entries,
     coerce_bool,
     coerce_float,
     coerce_int,
@@ -49,6 +49,7 @@ from .loaders import (
     parse_env_alias,
     unflatten_mapping,
 )
+from .mapping import coerce_mapping
 from .schema import (
     SEVERITY_ERROR,
     SEVERITY_INFO,
@@ -83,6 +84,7 @@ __all__ = [
     "coerce_float",
     "coerce_int",
     "coerce_list",
+    "coerce_mapping",
     "coerce_path",
     "coerce_str",
     "core_keys",

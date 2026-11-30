@@ -1230,7 +1230,7 @@
       if (item.type === "bool") { input = el("input", { id, type: "checkbox" }); input.checked = item.value === true; }
       else if (item.choices && item.choices.length) { input = el("select", { id }, item.choices.map((c) => el("option", { value: c, plain: c }))); input.value = item.value == null ? "" : String(item.value); }
       else if (item.type === "int" || item.type === "float") { input = el("input", { id, type: "number", step: item.type === "float" ? "any" : "1", min: item.minimum != null ? String(item.minimum) : null, max: item.maximum != null ? String(item.maximum) : null }); input.value = item.value == null ? "" : String(item.value); }
-      else { input = el("input", { id, type: "text" }); input.value = Array.isArray(item.value) ? item.value.join(", ") : (item.value == null ? "" : String(item.value)); }
+      else { input = el("input", { id, type: "text" }); input.value = Array.isArray(item.value) ? item.value.join(", ") : (item.value == null ? "" : typeof item.value === "object" ? JSON.stringify(item.value) : String(item.value)); }
       input.disabled = !mayEdit || !item.editable;
       inputs.set(item.key, { input, item });
       const badges = el("span", { class: "row" }, [

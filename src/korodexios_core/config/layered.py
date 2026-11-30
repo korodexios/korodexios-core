@@ -12,7 +12,6 @@ from typing import Any, cast
 
 from ..constants import (
     ENV_PREFIX,
-    ENV_PREFIX_ALIASES,
     KEY_SEPARATOR,
     REDACTION,
     SECRET_KEY_COMPOUNDS,
@@ -21,19 +20,17 @@ from ..constants import (
 )
 from ..exceptions import ConfigurationError, ConfigValueError
 from . import keys as key_rules
+from .aliases import alias_entries, aliases_from
 from .defaults import CORE_DEFAULTS, with_runtime_defaults
 from .loaders import (
     load_config_file,
     load_dotenv_layer,
     load_environment_layer,
-    normalize_alias_mapping,
     split_list_value,
     unflatten_mapping,
 )
+from .mapping import coerce_mapping, prune_shadowed, read_mapping
 from .unloaded import is_unloaded_module_key
-
-ALIAS_KEY: str = "core.env.aliases"
-"""The chassis key that maps a legacy environment name to a canonical dotted key."""
 
 _TRUE_TOKENS = frozenset({"1", "true", "yes", "y", "on", "enabled"})
 _FALSE_TOKENS = frozenset({"0", "false", "no", "n", "off", "disabled", ""})
@@ -130,7 +127,8 @@ def is_secret_key(key: str) -> bool:
     declared ``secret=True`` is sensitive too (see :func:`declare_secret_keys`).
     """
     lowered = str(key).strip().lower()
-    if lowered in declared_secret_keys():
+    declared = declared_secret_keys()
+    if lowered in declared or any(lowered.startswith(f"{name}.") for name in declared):
         return True
     segments = [part.strip() for part in lowered.split(KEY_SEPARATOR) if part.strip()]
     for segment in segments:
@@ -174,6 +172,8 @@ def mask_url_credentials(value: Any, *, marker: str = REDACTION) -> Any:
 
 def redact_for_display(key: str, value: Any) -> Any:
     """Return *value* the way a report may show it: secret keys masked, URL passwords hidden."""
+    if isinstance(value, Mapping):
+        return {name: redact_for_display(f"{key}.{name}", item) for name, item in value.items()}
     if is_secret_key(key) or is_unloaded_module_key(key):
         return redact_value(value)
     return mask_url_credentials(value)
@@ -313,7 +313,7 @@ class LayeredConfig:
         base = dict(CORE_DEFAULTS)
         if defaults:
             base.update({str(key): value for key, value in defaults.items()})
-        self._layers: list[_Layer] = [
+        layers = [
             _Layer(values=base, source=ConfigSource.DEFAULT, origin="defaults.py"),
             _Layer(
                 values=dict(file_values or {}),
@@ -336,14 +336,13 @@ class LayeredConfig:
                 origin="command line",
             ),
         ]
-        self._index = {layer.source: position for position, layer in enumerate(self._layers)}
+        self._layers: list[_Layer] = prune_shadowed(layers)
+        self._index = {layer.source: at for at, layer in enumerate(layers)}
         self._prefix = prefix
         self._config_file = config_file
         self._local_config_file = local_config_file
         self._env_file = env_file
-        self._env_origins = {
-            str(key): str(value) for key, value in (env_origins or {}).items()
-        }
+        self._env_origins = {str(k): str(v) for k, v in (env_origins or {}).items()}
         self._key_sentinels: dict[str, Any] = {}
         self._sentinel_cache: tuple[str, ...] | None = None
 
@@ -371,7 +370,7 @@ class LayeredConfig:
             or _prefix_from(file_values)
             or str(CORE_DEFAULTS["core.env.prefix"])
         )
-        aliases = _aliases_from(
+        aliases = aliases_from(
             cli_overrides, local_values, file_values, env, prefix=resolved_prefix
         )
         dotenv_values, dotenv_origins = (
@@ -639,6 +638,11 @@ class LayeredConfig:
         """Return *key* coerced to a list."""
         return cast(list[Any], self._typed(key, default, coerce_list, "a list"))
 
+    def get_mapping(self, key: str, default: Mapping[str, Any] | None = None) -> dict[str, Any]:
+        """Return the subtree under *key* as a nested mapping, merged leaf by leaf."""
+        found = read_mapping(self._layers, key, self._sentinel_match)
+        return coerce_mapping(default, key=key, source="default") if found is None else found
+
     def _typed(
         self,
         key: str,
@@ -747,66 +751,6 @@ def _prefix_from(file_values: Mapping[str, Any]) -> str | None:
     return None
 
 
-def alias_entries(layer: Mapping[str, Any] | None) -> dict[str, str]:
-    """Return the aliases one configuration layer declares, in either shape.
-
-    A layer carries the mapping under the exact key `core.env.aliases` or under
-    the flattened leaves `core.env.aliases.NAME` that a YAML mapping becomes on
-    its way through `load_config_file`. Leaves win inside one layer, because an
-    empty mapping default flattens away to nothing at all.
-    """
-    if not isinstance(layer, Mapping):
-        return {}
-    declared = layer.get(ALIAS_KEY)
-    merged = normalize_alias_mapping(declared) if declared is not None else {}
-    head = f"{ALIAS_KEY}."
-    for key, value in layer.items():
-        name = str(key)
-        if not name.startswith(head):
-            continue
-        name = name[len(head) :]
-        if not name or "." in name:
-            continue
-        merged.update(normalize_alias_mapping({name: value}))
-    return merged
-
-
-def _alias_variables(prefix: str | None = None) -> tuple[str, ...]:
-    """Return the environment variables that may declare aliases, lowest first."""
-    tokens = list(ENV_PREFIX_ALIASES)
-    resolved = str(prefix or ENV_PREFIX).strip().upper()
-    if resolved and resolved not in tokens:
-        tokens.append(resolved)
-    return tuple(f"{token}_CORE__ENV__ALIASES" for token in tokens)
-
-
-def _aliases_from(
-    cli_values: Mapping[str, Any] | None,
-    local_values: Mapping[str, Any],
-    file_values: Mapping[str, Any],
-    environ: Mapping[str, str] | None = None,
-    prefix: str | None = None,
-) -> dict[str, str]:
-    """Merge declared environment aliases, highest precedence last.
-
-    `core.env.aliases` maps a legacy variable name to the canonical chassis key it
-    feeds, so a project migrating to the chassis keeps exporting `LEGACY_TOKEN`
-    while the chassis reads `core.ipc.token`, with provenance naming the variable
-    that actually carried the value. Both shapes are read here: the mapping a
-    project writes in `kdx.yml` (which the loader flattens to leaves) and the
-    `NAME=key` list an operator exports as `<PREFIX>_CORE__ENV__ALIASES`.
-    """
-    merged: dict[str, str] = {}
-    if environ is not None:
-        for variable in _alias_variables(prefix):
-            raw = str(environ.get(variable, "")).strip()
-            if raw:
-                merged.update(normalize_alias_mapping(raw))
-    for layer in (file_values, local_values, cli_values):
-        merged.update(alias_entries(layer))
-    return merged
-
-
 def _fallback_for(coercer: Callable[..., Any]) -> Any:
     if coercer is coerce_bool:
         return False
@@ -899,6 +843,15 @@ class ScopedConfig:
     def get_list(self, key: str, default: Any = None) -> list[Any]:
         """Return *key* coerced to a list."""
         return cast(list[Any], self._typed(key, default, coerce_list))
+
+    def get_mapping(self, key: str, default: Mapping[str, Any] | None = None) -> dict[str, Any]:
+        """Return the subtree under *key*, preferring the prefixed form."""
+        scoped, bare = self._candidates(key)
+        for candidate in (scoped, bare):
+            found = read_mapping(self._parent._layers, candidate, self._parent._sentinel_match)
+            if found is not None:
+                return found
+        return coerce_mapping(default, key=scoped, source="default")
 
     def get_bool_opt(self, key: str) -> bool | None:
         """Return *key* as bool, or None when no layer sets it."""

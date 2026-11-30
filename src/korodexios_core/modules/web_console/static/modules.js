@@ -496,7 +496,7 @@
             input.value = item.value == null ? "" : String(item.value);
           } else {
             input = el("input", { type: "text" });
-            input.value = Array.isArray(item.value) ? item.value.join(", ") : (item.value == null ? "" : String(item.value));
+            input.value = Array.isArray(item.value) ? item.value.join(", ") : (item.value == null ? "" : typeof item.value === "object" ? JSON.stringify(item.value) : String(item.value));
           }
           input.disabled = !mayEdit || !item.editable;
           inputs.set(item.key, { input, item });
