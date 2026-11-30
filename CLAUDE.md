@@ -47,7 +47,12 @@ Version lives in `src/korodexios_core/version.py` (single source of truth); curr
 
 ## Ask first (outward-facing / hard to reverse)
 
-- No `git push`, no tag (e.g. `v0.5.3`), no merge to `main`: the owner decides.
+- **Release without asking (owner's decision, 2026-11-30).** When work the owner asked for is done
+  and `make check` passes, commit it, merge it into `main`, bump the version and tag it when the
+  package changed, and push, in one go; then report in a few plain sentences. A macOS CI job that
+  got no runner is GitHub's capacity, not a fault.
+- Still ask: force push, deleting or moving a published tag or branch, changing CI or release rules,
+  `kdx proposal send`, and releasing anything the owner did not ask for or only called an idea.
 - Never run `kdx service install` (registers a logon task on the owner's machine);
   offer it, do not do it unasked.
 - Never commit control-plane users or the audit log (see commit f78f747); keep
