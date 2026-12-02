@@ -5,6 +5,17 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.9.12] - 2026-12-02
+
+### Security
+
+- The audit log masks the command string itself, not only `args`: a command sent with its
+  arguments inline (`"deploy push --token VALUE"`, `--api-key=VALUE`, `https://user:pass@host`)
+  was recorded in clear for every admin reading `kdx audit` or the console. `AuditLog.record`
+  now masks it word by word like an argv list (`kernel.audit.mask_command`), and the outcome too (an error may quote the arguments back), so every call site
+  (rpc and its refusals, jobs, WebSocket, MCP, settings) is covered. Records written before the
+  upgrade are not rewritten.
+
 ## [0.9.11] - 2026-12-02
 
 ### Security

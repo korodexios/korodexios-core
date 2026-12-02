@@ -193,6 +193,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 56 | `v0.9.9`: hardening phase 5 - `backup plan|run --source/--dest` over the control plane stay inside the project unless admin (S6) | **delivered** |
 | 57 | `v0.9.10`: hardening phase 6 - a command run inside an anonymous control-plane request (an `auth=False` module route) is refused | **delivered** |
 | 58 | `v0.9.11`: hardening phase 7 - an open WebSocket re-reads its caller for every message and event; a removed user or rotated token closes it | **delivered** |
+| 59 | `v0.9.12`: hardening phase 8 - the audit log masks secrets typed inline into the command string | **delivered** |
 
 ## Next
 
