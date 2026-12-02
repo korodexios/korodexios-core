@@ -198,6 +198,10 @@ msgstr "Bajty"
 msgid "CPU"
 msgstr "CPU"
 
+#: modules/job_queue/kdx_module.toml
+msgid "Cancel"
+msgstr "Anuluj"
+
 #: modules/job_queue/module.py
 msgid "Cancel a queued task (a running one cannot be recalled)."
 msgstr "Anuluje zadanie w kolejce (uruchomionego nie można cofnąć)."
@@ -442,6 +446,10 @@ msgstr "Próba (żaden plik nie zostanie zapisany)"
 msgid "Durable work queue: list, submit, cancel, retry."
 msgstr "Trwała kolejka zadań: lista, dodawanie, anulowanie, ponawianie."
 
+#: modules/job_queue/kdx_module.toml
+msgid "Durable work: what waits, runs, failed or finished, and the tools to retry or purge it."
+msgstr "Trwała praca: co czeka, działa, zawiodło lub się skończyło, oraz narzędzia do ponowienia lub wyczyszczenia."
+
 #: cli/entry.py
 msgid "Emit JSON log lines."
 msgstr "Wiersze logu jako JSON."
@@ -558,6 +566,10 @@ msgstr "Dodatkowy katalog wtyczek (można powtarzać)."
 msgid "Fail if the copy exceeds SIZE, e.g. 500MB."
 msgstr "Zakończ błędem, jeśli kopia przekracza SIZE, np. 500MB."
 
+#: modules/job_queue/kdx_module.toml
+msgid "Failed queue tasks"
+msgstr "Nieudane zadania kolejki"
+
 #: modules/system_info/module.py
 msgid "Filesystem path to inspect."
 msgstr "Ścieżka systemu plików do sprawdzenia."
@@ -649,6 +661,10 @@ msgstr "Diagnostyka hosta (system, CPU, pamięć, dysk)."
 #: cli/limiter.py
 msgid "Hours to cool down."
 msgstr "Godziny schładzania."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Housekeeping"
+msgstr "Porządki"
 
 #: cli/remote.py
 msgid "How many [50]."
@@ -753,6 +769,10 @@ msgstr "Język komunikatów, na przykład sk lub sk_SK, albo auto [en]."
 #: modules/wiki/module.py
 msgid "Language suffix, e.g. en, sk, de [modules.wiki.default_language]."
 msgstr "Przyrostek języka, np. en, sk, de [modules.wiki.default_language]."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Latest tasks"
+msgstr "Ostatnie zadania"
 
 #: cli/entry.py
 msgid "Let a second daemon share this chassis root."
@@ -1190,6 +1210,10 @@ msgstr "Publikuje zdarzenie 'inbound.NAME' na szynie demona."
 msgid "Publish one tick and stop (CI and smoke tests)."
 msgstr "Opublikuj jedno tyknięcie i zakończ (CI i testy dymne)."
 
+#: modules/job_queue/kdx_module.toml
+msgid "Purge finished tasks"
+msgstr "Wyczyść zakończone zadania"
+
 #: cli/language.py
 msgid "Python source to scan [the chassis package]."
 msgstr "Źródło Pythona do przeskanowania [pakiet szkieletu]."
@@ -1198,13 +1222,25 @@ msgstr "Źródło Pythona do przeskanowania [pakiet szkieletu]."
 msgid "Query a running chassis over its control plane (local or remote)."
 msgstr "Odpytaj działający szkielet przez płaszczyznę sterowania (lokalnie lub zdalnie)."
 
+#: modules/job_queue/kdx_module.toml
+msgid "Queue"
+msgstr "Kolejka"
+
 #: modules/job_queue/module.py
 msgid "Queue a failed or cancelled task again."
 msgstr "Ponownie dodaje do kolejki nieudane lub anulowane zadanie."
 
+#: modules/job_queue/kdx_module.toml
+msgid "Queue a task"
+msgstr "Dodaj zadanie"
+
 #: modules/job_queue/module.py
 msgid "Queue a task for the running daemon's handler of that kind."
 msgstr "Dodaje zadanie dla handlera tego rodzaju w działającym demonie."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Queued tasks"
+msgstr "Zadania w kolejce"
 
 #: modules/web_console/module.py
 msgid "Ratio"
@@ -1301,6 +1337,10 @@ msgstr "Wymagać blokady instancji szkieletu (domyślnie)."
 #: cli/entry.py
 msgid "Require the shared token on control-plane reads."
 msgstr "Wymagać wspólnego tokenu przy odczycie płaszczyzny sterowania."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Retry"
+msgstr "Ponów"
 
 #: cli/docs_sync.py
 msgid "Rewrite the conventions, the playbook and the spec template from the core."
@@ -1433,6 +1473,10 @@ msgstr "Ustawia klucz w warstwie lokalnej (kdx.local.yml) po sprawdzeniu względ
 #: cli/container_doctor.py
 msgid "Set up rootless-engine ids: explains why sudo is needed, shows the commands, asks, then lets sudo ask for the password."
 msgstr "Skonfiguruj identyfikatory silnika rootless: wyjaśnia, po co sudo, pokazuje polecenia, pyta, a hasło pobiera sam sudo."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Settings"
+msgstr "Ustawienia"
 
 #: cli/proposal.py
 msgid "Short title of the proposal."
@@ -1629,6 +1673,10 @@ msgstr "Plik docelowy (domyślnie: data/db/backups/NAME-<czas>.sqlite3)."
 #: modules/job_queue/module.py
 msgid "Task id (see 'kdx queue list')."
 msgstr "ID zadania (zob. 'kdx queue list')."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Tasks by state"
+msgstr "Zadania według stanu"
 
 #: cli/entry.py
 msgid "Terminal table width for the CLI [100]."

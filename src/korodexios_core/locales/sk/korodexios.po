@@ -198,6 +198,10 @@ msgstr "Bajty"
 msgid "CPU"
 msgstr "CPU"
 
+#: modules/job_queue/kdx_module.toml
+msgid "Cancel"
+msgstr "Zrušiť"
+
 #: modules/job_queue/module.py
 msgid "Cancel a queued task (a running one cannot be recalled)."
 msgstr "Zruší úlohu vo fronte (bežiacu nemožno odvolať)."
@@ -442,6 +446,10 @@ msgstr "Skúšobný beh (nezapíše sa žiadny súbor)"
 msgid "Durable work queue: list, submit, cancel, retry."
 msgstr "Trvalá fronta úloh: zoznam, zadanie, zrušenie, opakovanie."
 
+#: modules/job_queue/kdx_module.toml
+msgid "Durable work: what waits, runs, failed or finished, and the tools to retry or purge it."
+msgstr "Trvalá práca: čo čaká, beží, zlyhalo alebo skončilo, a nástroje na opakovanie či vyčistenie."
+
 #: cli/entry.py
 msgid "Emit JSON log lines."
 msgstr "Riadky logu ako JSON."
@@ -558,6 +566,10 @@ msgstr "Ďalší adresár s pluginmi (opakovateľné)."
 msgid "Fail if the copy exceeds SIZE, e.g. 500MB."
 msgstr "Zlyhá, ak kópia presiahne VEĽKOSŤ, napr. 500MB."
 
+#: modules/job_queue/kdx_module.toml
+msgid "Failed queue tasks"
+msgstr "Zlyhané úlohy vo fronte"
+
 #: modules/system_info/module.py
 msgid "Filesystem path to inspect."
 msgstr "Cesta v súborovom systéme na kontrolu."
@@ -649,6 +661,10 @@ msgstr "Diagnostika hostiteľa (OS, CPU, pamäť, disk)."
 #: cli/limiter.py
 msgid "Hours to cool down."
 msgstr "Hodiny cooldownu."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Housekeeping"
+msgstr "Údržba"
 
 #: cli/remote.py
 msgid "How many [50]."
@@ -753,6 +769,10 @@ msgstr "Jazyk správ, napríklad sk alebo sk_SK, alebo auto [en]."
 #: modules/wiki/module.py
 msgid "Language suffix, e.g. en, sk, de [modules.wiki.default_language]."
 msgstr "Jazyková prípona, napr. en, sk, de [modules.wiki.default_language]."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Latest tasks"
+msgstr "Posledné úlohy"
 
 #: cli/entry.py
 msgid "Let a second daemon share this chassis root."
@@ -1190,6 +1210,10 @@ msgstr "Publikuje udalosť 'inbound.NAME' na zbernici démona."
 msgid "Publish one tick and stop (CI and smoke tests)."
 msgstr "Publikuje jeden tik a skončí (CI a rýchle testy)."
 
+#: modules/job_queue/kdx_module.toml
+msgid "Purge finished tasks"
+msgstr "Vyčistiť dokončené úlohy"
+
 #: cli/language.py
 msgid "Python source to scan [the chassis package]."
 msgstr "Zdrojový kód v Pythone na prehľadanie [balík šasi]."
@@ -1198,13 +1222,25 @@ msgstr "Zdrojový kód v Pythone na prehľadanie [balík šasi]."
 msgid "Query a running chassis over its control plane (local or remote)."
 msgstr "Opýta sa bežiaceho šasi cez riadiacu rovinu (lokálne alebo vzdialene)."
 
+#: modules/job_queue/kdx_module.toml
+msgid "Queue"
+msgstr "Front"
+
 #: modules/job_queue/module.py
 msgid "Queue a failed or cancelled task again."
 msgstr "Znova zaradí zlyhanú alebo zrušenú úlohu do frontu."
 
+#: modules/job_queue/kdx_module.toml
+msgid "Queue a task"
+msgstr "Zaradiť úlohu"
+
 #: modules/job_queue/module.py
 msgid "Queue a task for the running daemon's handler of that kind."
 msgstr "Zaradí úlohu pre handler daemona tohto druhu."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Queued tasks"
+msgstr "Úlohy vo fronte"
 
 #: modules/web_console/module.py
 msgid "Ratio"
@@ -1301,6 +1337,10 @@ msgstr "Vyžadovať zámok inštancie na úrovni jadra (predvolené)."
 #: cli/entry.py
 msgid "Require the shared token on control-plane reads."
 msgstr "Vyžadovať zdieľaný token pri čítaní riadiacej roviny."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Retry"
+msgstr "Skúsiť znova"
 
 #: cli/docs_sync.py
 msgid "Rewrite the conventions, the playbook and the spec template from the core."
@@ -1433,6 +1473,10 @@ msgstr "Nastaví kľúč v lokálnej vrstve (kdx.local.yml) po kontrole voči je
 #: cli/container_doctor.py
 msgid "Set up rootless-engine ids: explains why sudo is needed, shows the commands, asks, then lets sudo ask for the password."
 msgstr "Nastaviť id pre rootless nástroj: vysvetlí, prečo treba sudo, ukáže príkazy, opýta sa a heslo si vypýta sudo samo."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Settings"
+msgstr "Nastavenia"
 
 #: cli/proposal.py
 msgid "Short title of the proposal."
@@ -1629,6 +1673,10 @@ msgstr "Cieľový súbor (predvolene: data/db/backups/NAME-<čas>.sqlite3)."
 #: modules/job_queue/module.py
 msgid "Task id (see 'kdx queue list')."
 msgstr "ID úlohy (pozri 'kdx queue list')."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Tasks by state"
+msgstr "Úlohy podľa stavu"
 
 #: cli/entry.py
 msgid "Terminal table width for the CLI [100]."

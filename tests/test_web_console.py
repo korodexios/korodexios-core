@@ -305,6 +305,34 @@ def test_every_static_text_of_the_page_has_a_message() -> None:
         assert known <= done, (locale, sorted(known - done))
 
 
+def test_every_text_the_shell_and_the_app_tiers_draw_has_a_message() -> None:
+    """t("...") in the shell parts and the app tiers, and el() text/title/placeholder literals."""
+    import re
+
+    from korodexios_core.kernel.i18n import parse_po
+    from korodexios_core.modules.web_console.module import WEB_LOCALES_DIR
+
+    known = {e.msgid for e in parse_po((WEB_LOCALES_DIR / "korodexios-web.pot").read_text("utf-8"))}
+    quoted = r'"((?:[^"\\]|\\.)+)"'
+    shell = [re.compile(r"\b(?:K\.)?tf?\(\s*" + quoted),
+             re.compile(r'\b(?:text|title|label|placeholder|"aria-label")\s*:\s*' + quoted),
+             re.compile(r"\btile\(\s*" + quoted)]
+    app = [re.compile(r"\bt\(\s*" + quoted), re.compile(r"\bt\(\s*'([^']+)'")]
+    sources = [(path, shell) for path in STATIC_DIR.glob("shell*.js")]
+    app_root = STATIC_DIR.parents[2] / "resources" / "app"
+    sources += [(path, app) for path in app_root.rglob("*")
+                if path.suffix in (".ts", ".tsx", ".vue") and "test" not in path.name]
+    missing = set()
+    for path, patterns in sources:
+        text = path.read_text(encoding="utf-8")
+        for pattern in patterns:
+            for match in pattern.finditer(text):
+                message = match.group(1).replace('\\"', '"')
+                if re.search(r"[A-Za-z]{2}", message) and message not in known:
+                    missing.add((path.name, message))
+    assert not missing, sorted(missing)
+
+
 def test_the_frontend_key_picks_the_page_served_at_ui(project_root) -> None:
     from korodexios_core.kernel.chassis import ChassisOptions
     from korodexios_core.paths import AppPaths

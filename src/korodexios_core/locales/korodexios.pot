@@ -196,6 +196,10 @@ msgstr ""
 msgid "CPU"
 msgstr ""
 
+#: modules/job_queue/kdx_module.toml
+msgid "Cancel"
+msgstr ""
+
 #: modules/job_queue/module.py
 msgid "Cancel a queued task (a running one cannot be recalled)."
 msgstr ""
@@ -440,6 +444,10 @@ msgstr ""
 msgid "Durable work queue: list, submit, cancel, retry."
 msgstr ""
 
+#: modules/job_queue/kdx_module.toml
+msgid "Durable work: what waits, runs, failed or finished, and the tools to retry or purge it."
+msgstr ""
+
 #: cli/entry.py
 msgid "Emit JSON log lines."
 msgstr ""
@@ -556,6 +564,10 @@ msgstr ""
 msgid "Fail if the copy exceeds SIZE, e.g. 500MB."
 msgstr ""
 
+#: modules/job_queue/kdx_module.toml
+msgid "Failed queue tasks"
+msgstr ""
+
 #: modules/system_info/module.py
 msgid "Filesystem path to inspect."
 msgstr ""
@@ -646,6 +658,10 @@ msgstr ""
 
 #: cli/limiter.py
 msgid "Hours to cool down."
+msgstr ""
+
+#: modules/job_queue/kdx_module.toml
+msgid "Housekeeping"
 msgstr ""
 
 #: cli/remote.py
@@ -750,6 +766,10 @@ msgstr ""
 
 #: modules/wiki/module.py
 msgid "Language suffix, e.g. en, sk, de [modules.wiki.default_language]."
+msgstr ""
+
+#: modules/job_queue/kdx_module.toml
+msgid "Latest tasks"
 msgstr ""
 
 #: cli/entry.py
@@ -1188,6 +1208,10 @@ msgstr ""
 msgid "Publish one tick and stop (CI and smoke tests)."
 msgstr ""
 
+#: modules/job_queue/kdx_module.toml
+msgid "Purge finished tasks"
+msgstr ""
+
 #: cli/language.py
 msgid "Python source to scan [the chassis package]."
 msgstr ""
@@ -1196,12 +1220,24 @@ msgstr ""
 msgid "Query a running chassis over its control plane (local or remote)."
 msgstr ""
 
+#: modules/job_queue/kdx_module.toml
+msgid "Queue"
+msgstr ""
+
 #: modules/job_queue/module.py
 msgid "Queue a failed or cancelled task again."
 msgstr ""
 
+#: modules/job_queue/kdx_module.toml
+msgid "Queue a task"
+msgstr ""
+
 #: modules/job_queue/module.py
 msgid "Queue a task for the running daemon's handler of that kind."
+msgstr ""
+
+#: modules/job_queue/kdx_module.toml
+msgid "Queued tasks"
 msgstr ""
 
 #: modules/web_console/module.py
@@ -1298,6 +1334,10 @@ msgstr ""
 
 #: cli/entry.py
 msgid "Require the shared token on control-plane reads."
+msgstr ""
+
+#: modules/job_queue/kdx_module.toml
+msgid "Retry"
 msgstr ""
 
 #: cli/docs_sync.py
@@ -1430,6 +1470,10 @@ msgstr ""
 
 #: cli/container_doctor.py
 msgid "Set up rootless-engine ids: explains why sudo is needed, shows the commands, asks, then lets sudo ask for the password."
+msgstr ""
+
+#: modules/job_queue/kdx_module.toml
+msgid "Settings"
 msgstr ""
 
 #: cli/proposal.py
@@ -1626,6 +1670,10 @@ msgstr ""
 
 #: modules/job_queue/module.py
 msgid "Task id (see 'kdx queue list')."
+msgstr ""
+
+#: modules/job_queue/kdx_module.toml
+msgid "Tasks by state"
 msgstr ""
 
 #: cli/entry.py

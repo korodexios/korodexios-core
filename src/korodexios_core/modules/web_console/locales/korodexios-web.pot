@@ -821,3 +821,711 @@ msgstr ""
 
 msgid "Open screens"
 msgstr ""
+
+#: static/shell-builtin.js
+msgid "Home"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Activity"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Jobs"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Daemon"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "{errors} errors · {warnings} warnings"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "{count} tasks · {failures} failures"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "{served} served · {errors} errors"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Name"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Version"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "State"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Up for"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Control plane"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Memory"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Requests"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Reloaded: {keys}"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Reloaded: nothing changed"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Click again to stop the daemon"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "The daemon is stopping"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Filter keys"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "(empty)"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Filter lines"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "{count} received"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "{count} routine hidden"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Filter events"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Filter records"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Your modules"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Favourites"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Your buttons"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Tip: the star beside a screen's title pins it here, and a command form can add itself here as a button."
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Same in a terminal: kdx status, kdx reload, kdx stop."
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Reload"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "No errors and no warnings."
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Show notes too"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Same in a terminal: kdx doctor."
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Secrets are never shown. Change a value in a module's Settings panel, or in a terminal: kdx config set KEY VALUE."
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Lines"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Follow"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Same in a terminal: kdx logs -n 200 (add -f to follow)."
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Show routine"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Pause"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Clear"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Same in a terminal: kdx events."
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Output"
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Same in a terminal: kdx jobs."
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "The audit log needs the admin role."
+msgstr ""
+
+#: static/shell-builtin.js
+msgid "Same in a terminal: kdx audit."
+msgstr ""
+
+#: static/shell-frame.js
+msgid "Split view"
+msgstr ""
+
+#: static/shell-frame.js
+msgid "Off"
+msgstr ""
+
+#: static/shell-frame.js
+msgid "Side by side"
+msgstr ""
+
+#: static/shell-frame.js
+msgid "Stacked"
+msgstr ""
+
+#: static/shell-frame.js
+msgid "Density"
+msgstr ""
+
+#: static/shell-frame.js
+msgid "Comfortable"
+msgstr ""
+
+#: static/shell-frame.js
+msgid "Compact"
+msgstr ""
+
+#: static/shell-frame.js
+msgid "{m} min"
+msgstr ""
+
+#: static/shell-frame.js
+msgid "{h} h {m} min"
+msgstr ""
+
+#: static/shell-frame.js
+msgid "Address"
+msgstr ""
+
+#: static/shell-frame.js
+msgid "Signed in as"
+msgstr ""
+
+#: static/shell-frame.js
+msgid "Same in a terminal:"
+msgstr ""
+
+#: static/shell-frame.js
+msgid "Signed out."
+msgstr ""
+
+#: static/shell-frame.js
+msgid "Daemon {state}"
+msgstr ""
+
+#: static/shell-frame.js
+msgid "Daemon offline"
+msgstr ""
+
+#: static/shell-frame.js
+msgid "up {time}"
+msgstr ""
+
+#: static/shell-frame.js
+msgid "All settings"
+msgstr ""
+
+#: static/shell-frame.js
+msgid "Check now"
+msgstr ""
+
+#: static/shell-frame.js
+msgid "Sign out"
+msgstr ""
+
+#: static/shell-help.js
+msgid "Getting started"
+msgstr ""
+
+#: static/shell-help.js
+msgid "Same in a terminal"
+msgstr ""
+
+#: static/shell-help.js
+msgid "Panels of the {name} module."
+msgstr ""
+
+#: static/shell-help.js
+msgid "The strip on the left lists the areas. Pick one, then pick a screen in the list next to it. Every screen also works from a terminal."
+msgstr ""
+
+#: static/shell-help.js
+msgid "Show the tour again"
+msgstr ""
+
+#: static/shell-help.js
+msgid "Nothing here needs the browser. The same things from a terminal:"
+msgstr ""
+
+#: static/shell-help.js
+msgid "These are the areas. Home first, then your modules, then the tools: Commands, Activity, System, Settings and Help."
+msgstr ""
+
+#: static/shell-help.js
+msgid "This list shows what is inside the chosen area. Pick a line to open it in the middle."
+msgstr ""
+
+#: static/shell-help.js
+msgid "Search finds any screen or action. Press Ctrl+K anywhere."
+msgstr ""
+
+#: static/shell-help.js
+msgid "Settings change the look, the language and the layout. Everything is remembered on the daemon."
+msgstr ""
+
+#: static/shell-help.js
+msgid "Help explains each area and shows the same commands for a terminal. That is all; enjoy."
+msgstr ""
+
+#: static/shell-help.js
+msgid "Skip"
+msgstr ""
+
+#: static/shell-settings.js
+msgid "This colour is hard to see on this theme: contrast {ratio}:1, at least 3:1 is needed."
+msgstr ""
+
+#: static/shell-settings.js
+msgid "Small"
+msgstr ""
+
+#: static/shell-settings.js
+msgid "Normal"
+msgstr ""
+
+#: static/shell-settings.js
+msgid "Large"
+msgstr ""
+
+#: static/shell-settings.js
+msgid "Name for {name}"
+msgstr ""
+
+#: static/shell-settings.js
+msgid "Move {name} up"
+msgstr ""
+
+#: static/shell-settings.js
+msgid "Move {name} down"
+msgstr ""
+
+#: static/shell-settings.js
+msgid "Screens ({count})"
+msgstr ""
+
+#: static/shell-settings.js
+msgid "Where I left off"
+msgstr ""
+
+#: static/shell-settings.js
+msgid "Use the theme's colour"
+msgstr ""
+
+#: static/shell-settings.js
+msgid "Themes are CSS token files: built in, <project>/themes/ and data/ui/themes/."
+msgstr ""
+
+#: static/shell-settings.js
+msgid "Shown"
+msgstr ""
+
+#: static/shell-settings.js
+msgid "Reset the menu"
+msgstr ""
+
+#: static/shell-settings.js
+msgid "Names beside the icons"
+msgstr ""
+
+#: static/shell-settings.js
+msgid "Rename, hide or move an area; open it to rename or hide its screens. An empty name brings back the original."
+msgstr ""
+
+#: static/shell-settings.js
+msgid "Drag a splitter, or focus it and use the arrow keys."
+msgstr ""
+
+#: static/shell.js
+msgid "Menu"
+msgstr ""
+
+#: static/shell.js
+msgid "Home: favourites and buttons"
+msgstr ""
+
+#: static/shell.js
+msgid "The daemon does not answer. Check that it runs (kdx status in a terminal), then try again."
+msgstr ""
+
+#: static/shell.js
+msgid "This command runs only in a terminal on the daemon's machine. Copy the line below into a terminal there."
+msgstr ""
+
+#: static/shell.js
+msgid "This command needs the {role} role; you are {mine}. An admin can change that: kdx users role NAME {role}"
+msgstr ""
+
+#: static/shell.js
+msgid "This command changes files or state, so Run asks for a second click."
+msgstr ""
+
+#: static/shell.js
+msgid "The button is on Home"
+msgstr ""
+
+#: static/shell.js
+msgid "locked"
+msgstr ""
+
+#: static/shell.js
+msgid "The daemon does not answer. The page tries again every {seconds} seconds; in a terminal, kdx status tells whether it runs."
+msgstr ""
+
+#: static/shell.js
+msgid "Filter"
+msgstr ""
+
+#: static/shell.js
+msgid "Try again"
+msgstr ""
+
+#: static/shell.js
+msgid "Add to Home as a button"
+msgstr ""
+
+#: static/shell.js
+msgid "Label:"
+msgstr ""
+
+#: static/shell.js
+msgid "Save"
+msgstr ""
+
+#: static/shell.html
+msgid "The easy way: in a terminal on the daemon's machine, run kdx ui. It opens this page already signed in."
+msgstr ""
+
+#: static/shell.html
+msgid "Korodexios Shell"
+msgstr ""
+
+#: static/shell.html
+msgid "Skip to the content"
+msgstr ""
+
+#: static/shell.html
+msgid "Sign in to this daemon"
+msgstr ""
+
+#: static/shell.html
+msgid "Or paste a session token below (kdx users add NAME prints one for a new user)."
+msgstr ""
+
+#: app/react/src/App.tsx
+msgid "The daemon does not answer. The page tries again every 15 seconds; in a terminal, kdx status tells whether it runs."
+msgstr ""
+
+#: app/react/src/App.tsx
+msgid "No module declares a [ui] table yet. Add one to a kdx_module.toml."
+msgstr ""
+
+#: app/react/src/App.tsx
+msgid "up"
+msgstr ""
+
+#: app/react/src/builtin.tsx
+msgid "Modules running"
+msgstr ""
+
+#: app/react/src/builtin.tsx
+msgid "Accent colour"
+msgstr ""
+
+#: app/react/src/builtin.tsx
+msgid "This colour is hard to see on this theme: at least 3:1 is needed."
+msgstr ""
+
+#: app/react/src/builtin.tsx
+msgid "Text size"
+msgstr ""
+
+#: app/react/src/builtin.tsx
+msgid "auto"
+msgstr ""
+
+#: app/react/src/builtin.tsx
+msgid "Open on"
+msgstr ""
+
+#: app/react/src/builtin.tsx
+msgid "Name for"
+msgstr ""
+
+#: app/react/src/builtin.tsx
+msgid "Show again"
+msgstr ""
+
+#: static/shell.js
+msgid "Problems"
+msgstr ""
+
+#: static/shell.js
+msgid "Module"
+msgstr ""
+
+#: static/shell.js
+msgid "What it does"
+msgstr ""
+
+#: static/shell.js
+msgid "No modules are loaded."
+msgstr ""
+
+#: static/shell.js
+msgid "Origin"
+msgstr ""
+
+#: static/shell.js
+msgid "Errors"
+msgstr ""
+
+#: static/shell.js
+msgid "Warnings"
+msgstr ""
+
+#: static/shell.js
+msgid "Notes"
+msgstr ""
+
+#: static/shell.js
+msgid "Task"
+msgstr ""
+
+#: static/shell.js
+msgid "Every"
+msgstr ""
+
+#: static/shell.js
+msgid "Runs"
+msgstr ""
+
+#: static/shell.js
+msgid "Failures"
+msgstr ""
+
+#: static/shell.js
+msgid "Last error"
+msgstr ""
+
+#: static/shell.js
+msgid "Nothing is scheduled."
+msgstr ""
+
+#: static/shell.js
+msgid "Key"
+msgstr ""
+
+#: static/shell.js
+msgid "Value"
+msgstr ""
+
+#: static/shell.js
+msgid "From"
+msgstr ""
+
+#: static/shell.js
+msgid "No key matches."
+msgstr ""
+
+#: static/shell.js
+msgid "Time"
+msgstr ""
+
+#: static/shell.js
+msgid "Event"
+msgstr ""
+
+#: static/shell.js
+msgid "Payload"
+msgstr ""
+
+#: static/shell.js
+msgid "Only routine ticks so far. Run a command, or tick 'Show routine'."
+msgstr ""
+
+#: static/shell.js
+msgid "Waiting for the first event…"
+msgstr ""
+
+#: static/shell.js
+msgid "Job"
+msgstr ""
+
+#: static/shell.js
+msgid "Command"
+msgstr ""
+
+#: static/shell.js
+msgid "By"
+msgstr ""
+
+#: static/shell.js
+msgid "Took"
+msgstr ""
+
+#: static/shell.js
+msgid "No commands ran lately. Start one in Commands; it shows up here."
+msgstr ""
+
+#: static/shell.js
+msgid "Who"
+msgstr ""
+
+#: static/shell.js
+msgid "Action"
+msgstr ""
+
+#: static/shell.js
+msgid "Outcome"
+msgstr ""
+
+#: static/shell.js
+msgid "Areas strip"
+msgstr ""
+
+#: static/shell.js
+msgid "Show all panes"
+msgstr ""
+
+#: static/shell.js
+msgid "Focus: hide all panes"
+msgstr ""
+
+#: static/shell.js
+msgid "A summary of the daemon: what runs, what needs attention. Start here."
+msgstr ""
+
+#: static/shell.js
+msgid "Every command the modules offer, as a form. Each form shows the same line for a terminal."
+msgstr ""
+
+#: static/shell.js
+msgid "What happens right now and lately: the log, live events, commands that ran, and who did what."
+msgstr ""
+
+#: static/shell.js
+msgid "The daemon itself: reload or stop it, its modules, health checks, scheduled tasks and configuration."
+msgstr ""
+
+#: static/shell.js
+msgid "Make the window yours: theme, language, layout."
+msgstr ""
+
+#: static/shell.js
+msgid "This page: what each area is for, the terminal commands, keyboard shortcuts and the tour."
+msgstr ""
+
+#: static/shell.js
+msgid "Theme and layout"
+msgstr ""
+
+#: static/shell.js
+msgid "Everything you changed here"
+msgstr ""
+
+#: static/shell.js
+msgid "Done"
+msgstr ""
+
+#: static/shell.js
+msgid "Next"
+msgstr ""
+
+#: static/shell.js
+msgid "Tour"
+msgstr ""
+
+#: static/shell.js
+msgid "Nothing pinned yet. The star beside a screen's title pins it to Home."
+msgstr ""
+
+#: static/shell.js
+msgid "No buttons yet. A command form can add itself to Home as a button, with the values you typed."
+msgstr ""
+
+#: static/shell.js
+msgid "Saving..."
+msgstr ""
+
+#: static/shell.js
+msgid "Saved"
+msgstr ""
+
+#: static/shell.js
+msgid "Not saved"
+msgstr ""
+
+#: static/shell.js
+msgid "Filter the list"
+msgstr ""
+
+#: static/shell.js
+msgid "Pinned to Home"
+msgstr ""
+
+#: static/shell.js
+msgid "Pin to Home"
+msgstr ""
+
+#: static/shell.js
+msgid "Button label"
+msgstr ""

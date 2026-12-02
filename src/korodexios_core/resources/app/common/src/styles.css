@@ -59,11 +59,11 @@ main h1 { margin: 0 0 12px; font-size: 20px; font-weight: 600; }
 
 .card { border: 1px solid var(--kdx-line); border-radius: 8px; background: var(--kdx-panel); padding: 10px 14px; margin: 0 0 16px; max-width: 980px; overflow-x: auto; }
 .card h2 { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--kdx-muted); margin: 0 0 8px; }
-.card.solo > h2 { display: none; }
+.card.solo > h2:first-child { display: none; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin: 0 0 16px; max-width: 980px; }
 .tile { border: 1px solid var(--kdx-line); border-left: 4px solid var(--kdx-line); border-radius: 8px; padding: 8px 12px; background: var(--kdx-panel); }
 .tile strong { display: block; font-size: 17px; }
-button.tile { text-align: left; font: inherit; cursor: pointer; }
+button.tile { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; text-align: left; font: inherit; cursor: pointer; }
 .tile.tone-ok { border-left-color: var(--kdx-ok); }
 .tile.tone-warn { border-left-color: var(--kdx-warn); }
 .tile.tone-bad { border-left-color: var(--kdx-bad); }

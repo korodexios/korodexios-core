@@ -15,6 +15,7 @@ owner = "korodexios"
 # The GUI this module contributes: a generic renderer draws it from /api/v1/ui/manifest.
 [ui]
 title = "Queue"
+i18n = "korodexios"         # its texts are in the core catalogues (kdx locale extract finds them)
 icon = "task"
 help = "Durable work: what waits, runs, failed or finished, and the tools to retry or purge it."
 order = 40

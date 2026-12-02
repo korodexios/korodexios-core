@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
+from korodexios_core.kernel.i18n_extract import scan_tree
 from korodexios_core.kernel.ui_manifest import build_manifest
 
 PANELS = [{"id": "loans", "type": "table", "source": "/api/v1/library/loans", "path": "rows",
@@ -71,3 +73,19 @@ def test_too_many_cards_and_long_lines_are_named() -> None:
     found = " | ".join(messages(manifest))
     assert "more than 8 cards" in found and "one line" in found and "'middle'" in found
     assert one(cards="nope")["issues"][0]["message"] == "ui.cards must be an array of tables"
+
+
+def test_extract_finds_the_texts_of_a_ui_table_that_names_the_domain(tmp_path: Path) -> None:
+    module = tmp_path / "library"
+    module.mkdir()
+    (module / "kdx_module.toml").write_text(
+        '[ui]\ntitle = "Library"\ni18n = "shelf"\n'
+        '[[ui.cards]]\nid = "c"\nlabel = "Books overdue"\nsource = "/api/v1/x"\npath = "a"\n'
+        '[[ui.panels]]\nid = "p"\ntype = "table"\nsource = "/api/v1/x"\nheading = "Reports"\n'
+        'columns = ["id", { key = "who", label = "Borrower" }]\n',
+        encoding="utf-8",
+    )
+    found = scan_tree(tmp_path, (), domain="shelf")
+    assert {"Library", "Books overdue", "Reports", "id", "Borrower"} <= set(found)
+    assert found["Library"] == "library/kdx_module.toml"
+    assert "Library" not in scan_tree(tmp_path, (), domain="other")
