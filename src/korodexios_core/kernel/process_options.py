@@ -7,6 +7,9 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Final, TypedDict
 
+from ..config.layered import is_secret_key
+from ..config.loaders import normalize_env_key
+
 LOG_LEVELS: Final = ("debug", "info", "warning", "error", "critical")
 TAIL_LINES: Final[int] = 200
 """How many trailing output lines of each stream a ProcessResult keeps."""
@@ -20,6 +23,8 @@ class JsonOptions(TypedDict, total=False):
     cwd: str | os.PathLike[str] | None
     env: Mapping[str, str] | None
     """Variables added to the inherited environment."""
+    env_inherit_secrets: bool
+    """Pass the daemon's secret KDX_/KORODEXIOS_ variables on too (default: they are dropped)."""
     name: str
     stdin: str | None
     log_level: str | None
@@ -46,6 +51,7 @@ class RunPlan:
     timeout: float | None = None
     cwd: str | os.PathLike[str] | None = None
     env: Mapping[str, str] | None = None
+    env_inherit_secrets: bool = False
     name: str = ""
     check: bool = False
     stdin: str | None = None
@@ -60,3 +66,28 @@ class RunPlan:
         if self.level not in LOG_LEVELS:
             allowed = ", ".join(LOG_LEVELS)
             raise ValueError(f"log_level {self.log_level!r} must be one of: {allowed}")
+
+
+def child_environment(
+    extra: Mapping[str, str] | None, *, inherit_secrets: bool = False,
+    environ: Mapping[str, str] | None = None,
+) -> dict[str, str]:
+    """Return the environment a child starts with: the daemon's, minus its secrets, plus *extra*.
+
+    A variable that maps to a secret config key (``KDX_CORE__IPC__TOKEN``,
+    ``KDX_MODULES__WEBHOOKS__SECRET``, any key named like a token, password or API key) is the
+    daemon's own credential, not the tool's: a third-party program a module runs never sees it
+    unless *inherit_secrets* is set or the caller names it in *extra*.
+    """
+    source = os.environ if environ is None else environ
+    kept = {
+        name: value for name, value in source.items()
+        if inherit_secrets or not _is_secret_variable(name)
+    }
+    kept.update({name: str(value) for name, value in (extra or {}).items()})
+    return kept
+
+
+def _is_secret_variable(name: str) -> bool:
+    key = normalize_env_key(name, ())
+    return key is not None and is_secret_key(key)
