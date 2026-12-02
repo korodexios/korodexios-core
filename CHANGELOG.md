@@ -5,6 +5,11 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+### Documentation
+
+- `docs/CLI_REFERENCE.md` says when to leave the console's token memory at `always` (the
+  default, kept by the owner's decision) and when to pick `ttl`, `tab` or the cookie mode.
+
 ## [0.9.18] - 2026-12-02
 
 ### Security
