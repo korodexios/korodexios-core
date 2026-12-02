@@ -812,3 +812,12 @@ msgstr ""
 
 msgid "Connection details"
 msgstr ""
+
+msgid "Content"
+msgstr ""
+
+msgid "Second pane"
+msgstr ""
+
+msgid "Open screens"
+msgstr ""

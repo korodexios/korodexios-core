@@ -35,13 +35,19 @@
     colour.addEventListener("change", () => saveLook({ accent: colour.value }, content));
     const accent = el("span", { class: "row" }, [colour,
       el("button", { type: "button", class: "plain", text: "Use the theme's colour", disabled: !look.accent, onclick: () => saveLook({ accent: null }, content) })]);
+    // the accent marks the current area and links: it must stand out from the page (3:1 at least)
+    const background = getComputedStyle(document.documentElement).getPropertyValue("--kdx-bg").trim();
+    const ratio = look.accent && /^#[0-9a-f]{6}$/i.test(background) ? K.contrast(look.accent, background) : 0;
+    const contrastNote = ratio && ratio < 3
+      ? el("p", { class: "contrast-note error", role: "status", plain: tf("This colour is hard to see on this theme: contrast {ratio}:1, at least 3:1 is needed.", { ratio: ratio.toFixed(1) }) })
+      : null;
     const density = select("look-density", [["comfortable", t("Comfortable")], ["compact", t("Compact")]], look.density || "comfortable",
       (value) => saveLook({ density: value === "comfortable" ? null : value }, content));
     const size = select("look-size", [["small", t("Small")], ["normal", t("Normal")], ["large", t("Large")]], look.font_size || "normal",
       (value) => saveLook({ font_size: value === "normal" ? null : value }, content));
     const language = select("look-language", K.languages(), document.documentElement.lang || "en", K.setLocale);
     content.replaceChildren(
-      row("Theme", "look-theme", theme), row("Accent colour", "look-accent", accent), row("Density", "look-density", density),
+      row("Theme", "look-theme", theme), row("Accent colour", "look-accent", accent), ...(contrastNote ? [contrastNote] : []), row("Density", "look-density", density),
       row("Text size", "look-size", size), row("Language", "look-language", language),
       el("p", { class: "muted", text: "Themes are CSS token files: built in, <project>/themes/ and data/ui/themes/." }),
       terminal("kdx ui theme set NAME · kdx ui look --accent #5b3fd1 --density compact --font-size large · kdx locale set sk"));

@@ -813,3 +813,12 @@ msgstr "Zobrazenie: panely, téma, jazyk"
 
 msgid "Connection details"
 msgstr "Podrobnosti pripojenia"
+
+msgid "Content"
+msgstr "Obsah"
+
+msgid "Second pane"
+msgstr "Druhý panel"
+
+msgid "Open screens"
+msgstr "Otvorené obrazovky"

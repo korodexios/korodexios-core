@@ -672,3 +672,32 @@ def test_the_frame_has_a_view_menu_connection_details_and_a_useful_status_bar() 
     for needle in ("state.lastTab[tab.area] = key", 'card.classList.add("solo")', '"no-dock"',
                    '"no-inspect"', 'saved("saving")', "buildToggles"):
         assert (needle in shell) is (needle != "buildToggles"), needle
+
+
+def test_a_weak_accent_is_named_with_its_contrast(project_root, capsys) -> None:
+    from korodexios_core.modules.web_console.personal_commands import accent_contrast
+
+    ratios = accent_contrast("#ffff00")
+    assert ratios["light"] < 3 < ratios["graphite"]
+    assert main([*base_args(project_root), "ui", "look", "--accent", "#ffff00"]) == 0
+    assert "light" in capsys.readouterr().out
+    assert main([*base_args(project_root), "ui", "look", "--accent", "#5b3fd1", "--json"]) == 0
+    shown = json.loads(capsys.readouterr().out)
+    assert shown["accent"] == "#5b3fd1" and shown["accent_contrast"]["light"] > 3
+
+
+def test_the_shell_can_be_used_with_a_keyboard_and_a_screen_reader() -> None:
+    from korodexios_core.modules.web_console.module import STATIC_DIR
+
+    page = (STATIC_DIR / "shell.html").read_text(encoding="utf-8")
+    for needle in ('id="skip"', 'role="tabpanel"', 'aria-label="Open screens"'):
+        assert needle in page, needle
+    shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
+    # tabs and the areas strip move with arrow keys; a tab closes with its own button
+    for needle in ("function tabKeys(", "function ribbonKeys(", '"tab-close"', "ArrowRight",
+                   '"aria-current": state.active === key ? "page" : null'):
+        assert needle in shell, needle
+    # buttons in the side list are not listbox options
+    assert "tree-node\", \"aria-selected\"" not in shell
+    settings = (STATIC_DIR / "shell-settings.js").read_text(encoding="utf-8")
+    assert "K.contrast(" in settings and "3:1" in settings

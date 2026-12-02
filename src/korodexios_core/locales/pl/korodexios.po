@@ -3842,6 +3842,10 @@ msgstr "{name}: {count} kluczy, wymagane={required} poufne={secrets}"
 msgid "{note} no layout stored; the shell uses its defaults."
 msgstr "{note} brak zapisanego układu; powłoka używa domyślnego."
 
+#: modules/web_console/personal_commands.py
+msgid "{note} the accent is hard to see on: {themes} (3:1 is needed)."
+msgstr "{note} kolor akcentu jest słabo widoczny na: {themes} (potrzeba 3:1)."
+
 #: modules/web_console/module.py
 msgid "{n} pair(s) below {level}"
 msgstr "{n} par(y) poniżej {level}"

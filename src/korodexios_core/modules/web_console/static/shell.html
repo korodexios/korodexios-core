@@ -11,6 +11,7 @@
 </head>
 <body>
   <div id="app" class="app">
+    <button id="skip" type="button" class="skip">Skip to the content</button>
     <header class="topbar">
       <button id="btn-list" type="button" class="icon-button narrow-only" title="Show the side list" aria-label="Show the side list"></button>
       <button id="brand" type="button" class="brand" title="Go to Home"><span id="brand-logo" aria-hidden="true"></span><span id="app-name">korodexios</span></button>
@@ -37,10 +38,10 @@
 
       <div class="center">
         <main class="main" aria-label="Main surface">
-          <div id="tabs" class="tabs" role="tablist"></div>
+          <div id="tabs" class="tabs" role="tablist" aria-label="Open screens"></div>
           <div id="surfaces" class="surfaces">
-            <div id="surface" class="surface" data-surface="a"></div>
-            <div id="surface-b" class="surface" data-surface="b" hidden></div>
+            <div id="surface" class="surface" data-surface="a" role="tabpanel" tabindex="-1" aria-label="Content"></div>
+            <div id="surface-b" class="surface" data-surface="b" role="tabpanel" tabindex="-1" aria-label="Second pane" hidden></div>
           </div>
         </main>
         <button id="split-bottom" type="button" class="splitter horizontal" aria-label="Resize bottom panel. Arrow keys change the height, double click resets"></button>

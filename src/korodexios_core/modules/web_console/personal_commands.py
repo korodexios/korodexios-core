@@ -26,6 +26,7 @@ from ...kernel.ui_personal import (
     PrefsError,
 )
 from ...kernel.ui_prefs import PrefsStore
+from ...kernel.ui_theme import BUILTIN, contrast_ratio
 
 StoreFn = Callable[[], PrefsStore]
 UserFn = Callable[[CliRequest], "str | None"]
@@ -35,6 +36,13 @@ PREFS_ARGS = (
                 help="Whose preferences (default: the signed-in user, else 'default')."),
 )
 LOOK_KEYS = ("accent", "density", "font_size", "start_area")
+ACCENT_CONTRAST = 3.0  # WCAG 2 for UI parts and large text; the accent marks, it is not body text
+
+
+def accent_contrast(accent: str) -> dict[str, float]:
+    """Return the accent's contrast ratio on the background of each built-in theme."""
+    return {name: round(contrast_ratio(accent, tokens["bg"]), 2)
+            for name, tokens in BUILTIN.items()}
 
 
 def pane_list(value: Any) -> list[str]:
@@ -154,7 +162,15 @@ class Personal:
         prefs = self._patch(request, {"settings": change})
         if prefs is None:
             return int(ExitCode.USAGE_ERROR)
-        return self._done(request, {name: prefs["settings"].get(name, "") for name in LOOK_KEYS})
+        look: dict[str, Any] = {name: prefs["settings"].get(name, "") for name in LOOK_KEYS}
+        if change.get("accent"):
+            look["accent_contrast"] = ratios = accent_contrast(look["accent"])
+            weak = [f"{name} {ratio}:1" for name, ratio in ratios.items()
+                    if ratio < ACCENT_CONTRAST]
+            if weak and not request.flag("as_json"):
+                write_line(tr("{note} the accent is hard to see on: {themes} (3:1 is needed).",
+                              note=TAG_NOTE, themes=", ".join(weak)))
+        return self._done(request, look)
 
     # -- menu ------------------------------------------------------------------------
 

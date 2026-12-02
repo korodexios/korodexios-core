@@ -393,6 +393,14 @@
     return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18 ? "#17161c" : "#ffffff";
   }
 
+  // WCAG contrast ratio of two #rrggbb colours (1 to 21), the same sum as kdx ui theme check
+  function contrast(first, second) {
+    const lum = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255)
+      .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((sum, c, i) => sum + [0.2126, 0.7152, 0.0722][i] * c, 0);
+    const [high, low] = [lum(first), lum(second)].sort((a, b) => b - a);
+    return (high + 0.05) / (low + 0.05);
+  }
+
   function applyLook() {
     const look = (state.prefs && state.prefs.settings) || {};
     const root = document.documentElement;
@@ -459,8 +467,19 @@
       onclick: () => { saveLayout({ ribbon: layout().ribbon === "icons" ? "labels" : "icons" }); applyLayout(); },
     });
     expand.append(icon("ribbon"));
+    nav.onkeydown = ribbonKeys;
     nav.replaceChildren(...all.filter((a) => a.position === "top").map(make), el("span", { class: "spacer" }),
       ...all.filter((a) => a.position === "bottom").map(make), expand);
+  }
+
+  // up and down (left and right too) walk the areas strip; Enter or Space opens the area
+  function ribbonKeys(event) {
+    const items = [...$("ribbon").querySelectorAll(".ribbon-item")];
+    const index = items.indexOf(document.activeElement);
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+    if (index < 0 || !step) return;
+    event.preventDefault();
+    items[(index + step + items.length) % items.length].focus();
   }
 
   async function refreshBadges() {
@@ -490,7 +509,9 @@
     const last = state.tabs.find((tab) => tab.key === state.lastTab[area.id]);
     const first = panelsOf(area)[0];
     if (last) activate(last.key); else if (first) openPanel(area, first); else renderEmpty();
-    if (narrow()) $("app").classList.remove("hide-side");
+    // on a phone the list opens only when there is something to choose; one screen just shows
+    const choices = panelsOf(area).length + ((area.entry && area.entry.sections) || []).length;
+    if (narrow()) $("app").classList.toggle("hide-side", choices < 2);
   }
 
   // ---- panels of an area (module panels, System, Settings) ----------------------------
@@ -529,7 +550,7 @@
       panels.filter((panel) => !needle || `${panel.title || panel.id} ${panel.help || ""}`.toLowerCase().includes(needle)).forEach((panel) => {
         if ((panel.group || null) !== group) { group = panel.group || null; if (group) parts.push(el("div", { class: "tree-group", plain: group })); }
         const key = `${area.id}:${panel.id}`;
-        const row = el("button", { type: "button", class: "tree-node", "data-panel": panel.id, "aria-selected": String(state.active === key), title: panel.help || null, onclick: () => openPanel(area, panel) });
+        const row = el("button", { type: "button", class: "tree-node", "data-panel": panel.id, "aria-current": state.active === key ? "page" : null, title: panel.help || null, onclick: () => openPanel(area, panel) });
         row.append(chevron(false, true), el("span", { class: "name", [panel.plainTitle ? "plain" : "text"]: panel.title || panel.id }));
         row.style.paddingLeft = "8px";
         parts.push(row);
@@ -615,7 +636,7 @@
       const isOpen = node.has_children && state.open.has(openKey);
       const chosen = state.selected && state.selected.key === openKey;
       const row = el("button", {
-        type: "button", class: "tree-node", "aria-selected": String(Boolean(chosen)),
+        type: "button", class: "tree-node", "aria-current": chosen ? "true" : null,
         "aria-expanded": node.has_children ? String(Boolean(isOpen)) : null,
         onclick: () => {
           state.selected = { key: openKey, node, area: area.id, section: section.id };
@@ -704,12 +725,31 @@
   // the tab strip shows the screens opened in this area; another area keeps its own
   function renderTabs() {
     const shown = state.tabs.filter((tab) => tab.area === state.area || tab.key === state.active || tab.key === state.activeB);
+    const current = state.focus === "b" && splitMode() !== "off" ? state.activeB : state.active;
     $("tabs").replaceChildren(...shown.map((tab) => {
-      const button = el("button", { type: "button", role: "tab", class: "tab", "aria-selected": String(tab.key === (state.focus === "b" && splitMode() !== "off" ? state.activeB : state.active)), onclick: () => activate(tab.key) });
-      button.append(el("span", { text: tab.title }),
-        el("span", { class: "muted", title: "Close", "aria-label": tf("Close {title}", { title: tab.title }), text: "×", onclick: (event) => { event.stopPropagation(); closeTab(tab.key); } }));
-      return button;
+      const selected = tab.key === current;
+      const button = el("button", { type: "button", role: "tab", class: "tab", id: `tab-${tab.key}`, "aria-selected": String(selected),
+        "aria-controls": state.focus === "b" && splitMode() !== "off" ? "surface-b" : "surface", tabindex: selected ? "0" : "-1",
+        onclick: () => activate(tab.key) });
+      button.append(el("span", { text: tab.title }));
+      button.addEventListener("keydown", (event) => tabKeys(event, tab.key, shown));
+      const close = el("button", { type: "button", class: "tab-close", title: "Close", "aria-label": tf("Close {title}", { title: tab.title }), text: "×",
+        onclick: () => closeTab(tab.key) });
+      return el("span", { class: `tab-item${selected ? " current" : ""}`, role: "presentation" }, [button, close]);
     }));
+  }
+
+  // left and right walk the tabs, Home and End jump, Delete closes the focused one
+  function tabKeys(event, key, shown) {
+    const index = shown.findIndex((tab) => tab.key === key);
+    const moves = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: shown.length - 1 };
+    if (event.key === "Delete") { event.preventDefault(); closeTab(key); }
+    if (!(event.key in moves) || !shown.length) return;
+    event.preventDefault();
+    const next = shown[(moves[event.key] + shown.length) % shown.length];
+    activate(next.key);
+    const node = document.getElementById(`tab-${next.key}`);
+    if (node) node.focus();
   }
 
   function renderEmpty() { renderPanes(); }
@@ -1459,7 +1499,7 @@
     renderForm, runCommand, runCard, followJob, commandEntry, watchEvents, fmtDuration, fmtBytes, fmtTime, AuthError,
     areas, panelsOf, savePrefs, problem, narrow, openShortcuts, shortcuts: () => SHORTCUTS, afterBoot: [],
     declaredAreas, declaredPanels, layout, saveLayout, applyLayout, setSize, sizeOf, LIMITS, loadTheme, chooseTheme,
-    applyLook, renderRibbon, renderSide, $, togglePane, setSplit, setHidden, hidden, splitMode, PANES, languages,
+    applyLook, contrast, renderRibbon, renderSide, $, togglePane, setSplit, setHidden, hidden, splitMode, PANES, languages,
     setLocale, showGate, refreshStatus, saved, selectArea, onLayout: [], onStatus: [],
   });
   (window.kdxShellParts || []).forEach((part) => part(K));
@@ -1672,6 +1712,10 @@
   $("side-back").addEventListener("click", () => $("app").classList.add("hide-side"));
   $("banner-retry").addEventListener("click", () => refreshStatus().catch((error) => { if (error instanceof AuthError) showGate(error.message); }));
   $("brand-logo").append(icon("logo", 20));
+  $("skip").addEventListener("click", () => surfaceOf(state.focus).focus());
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && narrow() && !$("app").classList.contains("hide-side") && $("palette").hidden) $("app").classList.add("hide-side");
+  });
   $("brand").addEventListener("click", () => { if (state.manifest) selectArea(areas()[0].id); }); // the first area, Home unless moved
   markStatic();
   splitter($("split-side"), "side", "x", 1);

@@ -813,3 +813,12 @@ msgstr "Affichage : panneaux, thème, langue"
 
 msgid "Connection details"
 msgstr "Détails de la connexion"
+
+msgid "Content"
+msgstr "Contenu"
+
+msgid "Second pane"
+msgstr "Second panneau"
+
+msgid "Open screens"
+msgstr "Écrans ouverts"

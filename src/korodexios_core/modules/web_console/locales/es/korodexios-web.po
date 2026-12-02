@@ -813,3 +813,12 @@ msgstr "Vista: paneles, tema, idioma"
 
 msgid "Connection details"
 msgstr "Detalles de la conexión"
+
+msgid "Content"
+msgstr "Contenido"
+
+msgid "Second pane"
+msgstr "Segundo panel"
+
+msgid "Open screens"
+msgstr "Pantallas abiertas"

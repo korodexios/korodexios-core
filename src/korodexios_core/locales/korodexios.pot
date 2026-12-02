@@ -3840,6 +3840,10 @@ msgstr ""
 msgid "{note} no layout stored; the shell uses its defaults."
 msgstr ""
 
+#: modules/web_console/personal_commands.py
+msgid "{note} the accent is hard to see on: {themes} (3:1 is needed)."
+msgstr ""
+
 #: modules/web_console/module.py
 msgid "{n} pair(s) below {level}"
 msgstr ""

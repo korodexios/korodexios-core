@@ -813,3 +813,12 @@ msgstr "Ansicht: Bereiche, Design, Sprache"
 
 msgid "Connection details"
 msgstr "Verbindungsdetails"
+
+msgid "Content"
+msgstr "Inhalt"
+
+msgid "Second pane"
+msgstr "Zweiter Bereich"
+
+msgid "Open screens"
+msgstr "Geöffnete Ansichten"

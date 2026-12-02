@@ -3842,6 +3842,10 @@ msgstr "{name}: {count} klíčů, povinné={required} tajné={secrets}"
 msgid "{note} no layout stored; the shell uses its defaults."
 msgstr "{note} není uloženo žádné rozvržení; shell použije výchozí."
 
+#: modules/web_console/personal_commands.py
+msgid "{note} the accent is hard to see on: {themes} (3:1 is needed)."
+msgstr "{note} barva zvýraznění je špatně vidět na: {themes} (je potřeba 3:1)."
+
 #: modules/web_console/module.py
 msgid "{n} pair(s) below {level}"
 msgstr "{n} dvojic pod {level}"

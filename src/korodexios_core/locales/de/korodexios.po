@@ -3842,6 +3842,10 @@ msgstr "{name}: {count} Schlüssel, erforderlich={required} geheim={secrets}"
 msgid "{note} no layout stored; the shell uses its defaults."
 msgstr "{note} kein Layout gespeichert; die Shell verwendet ihre Standardwerte."
 
+#: modules/web_console/personal_commands.py
+msgid "{note} the accent is hard to see on: {themes} (3:1 is needed)."
+msgstr "{note} die Akzentfarbe ist schwer zu sehen auf: {themes} (3:1 nötig)."
+
 #: modules/web_console/module.py
 msgid "{n} pair(s) below {level}"
 msgstr "{n} Paar(e) unter {level}"
