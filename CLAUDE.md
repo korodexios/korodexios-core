@@ -9,7 +9,7 @@ adds what AGENTS.md does not say: project state and working preferences.
 
 Headless microkernel chassis that seeds every Korodexios project. Python >= 3.11,
 runtime deps only PyYAML + rich. Console entry points: `kdx` (primary) and `korodexios`.
-Version lives in `src/korodexios_core/version.py` (single source of truth); current: 0.9.5.
+Version lives in `src/korodexios_core/version.py` (single source of truth); current: 0.9.6.
 
 ## Working preferences
 
@@ -60,6 +60,7 @@ Version lives in `src/korodexios_core/version.py` (single source of truth); curr
 
 ## Current state (2026-12-02)
 
+- v0.9.6 (hardening loop, phase 2): static mounts stream files in 256 KiB chunks (`kernel/http_files.py` `plan_file`/`copy_file`), new public `IpcFile(path)` for large route answers; `IpcResponse.file` unchanged (reads into memory). Verified: tests that refuse a whole-file read, `make check`, a real daemon serving a 300 MB file.
 - v0.9.5 (hardening loop, phase 1 of `docs-dev/HARDENING.md`): `kdx ui` refuses rpc (it printed the shared admin token to any operator), `ui prefs|layout|look|menu --user` names only the caller unless admin. Verified: regression tests failing before the fix, `make check`, a real daemon with an operator token.
 - v0.9.4 (owner found the bottom panel and inspector empty): `layout.shown` keeps them on screen while empty, with a hint; `layout.docked` pins any screen to the bottom panel (button beside the title, `kdx ui layout set --dock|--undock`). Verified: `make check`, ui-check, a scripted walk.
 - v0.9.3 (owner said yes to the idea "AI agents screen"): module `mcp` declares a `[ui]` area AI agents over `GET /api/v1/mcp/agents` (`modules/mcp_server/agents_view.py`: connect summary with role `ceiling()`, tools by that role, client configs); multi-line `code` cells render as `pre.block` (shell, vue, react). Verified: `make check`, ui-check, screenshots in Slovak.

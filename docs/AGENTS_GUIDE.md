@@ -13,7 +13,7 @@ section is a contract, not a suggestion. Human-oriented narrative lives in
 | Distribution | `korodexios-core` |
 | Import root | `korodexios_core` |
 | Console scripts | `kdx` (primary short alias), `korodexios` (canonical) |
-| Version | `0.9.5` (production), core API frozen at `v2` (additive changes only inside v2) |
+| Version | `0.9.6` (production), core API frozen at `v2` (additive changes only inside v2) |
 | Runtime | CPython 3.11+, stdlib first (PyYAML for config, rich for the CLI surface) |
 | Config file | `kdx.yml` / `kdx.yaml` / `kdx.json` (then `korodexios.*`) |
 | Env prefix | `KDX_` primary; `KORODEXIOS_` is the canonical long prefix |
@@ -964,7 +964,9 @@ dependency order -> lifecycle loop -> `stop()` in reverse -> close logging.
   from the route's `content_type`, else guessed from the route path's extension), a `str`
   with a declared non-JSON type, or an `IpcResponse` that owns its body, media type, status,
   and headers. `IpcResponse.text()`, `.html()`, and `.file()` cover the common shapes, and
-  `guess_content_type(name)` is the same labelling function the chassis uses.
+  `guess_content_type(name)` is the same labelling function the chassis uses. `.file()` reads
+  the file into memory: for media, exports or anything large return `IpcFile(path)` instead,
+  which is sent in chunks with `Range` (206/416) and `304` handled by the chassis.
 - `chassis.register_static_dir(route_prefix, directory_path)` - or a `static_dirs()` hook -
   serves a directory on the control plane's port: index names, `Cache-Control`, weak `ETag`
   with `304`, `HEAD` without a body, `405` for a write, `401` for an `auth=True` mount, and a

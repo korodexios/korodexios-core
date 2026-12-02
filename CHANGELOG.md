@@ -5,6 +5,21 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.9.6] - 2026-12-02
+
+### Added
+
+- `IpcFile(path)` (exported from `korodexios_core` and `korodexios_core.kernel`): a route answer
+  that is a file on disk, sent in 256 KiB chunks with the request's `Range` (206/416) and
+  `If-None-Match` (304) handled by the chassis. Use it for media, exports and anything large;
+  `IpcResponse.file()` still reads the file into memory and stays for small files.
+
+### Security
+
+- Static mounts no longer read a whole file into memory for a GET (or a `HEAD`, or
+  `Range: bytes=0-`). A few parallel requests for a multi-GB file could exhaust the daemon's
+  memory; the file is now copied in 256 KiB chunks straight to the socket.
+
 ## [0.9.5] - 2026-12-02
 
 ### Security
