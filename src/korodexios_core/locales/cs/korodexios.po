@@ -118,6 +118,10 @@ msgstr "Název motivu nebo soubor .css/.json."
 msgid "AA is 4.5:1 [default], AAA is 7:1."
 msgstr "AA je 4,5:1 [výchozí], AAA je 7:1."
 
+#: modules/mcp_server/kdx_module.toml
+msgid "AI agents"
+msgstr "AI agenti"
+
 #: modules/web_console/personal_commands.py
 msgid "Accent colour like #5b3fd1 ('none': the theme's own)."
 msgstr "Barva zvýraznění, například #5b3fd1 ('none': barva motivu)."
@@ -278,6 +282,10 @@ msgstr "Vybere aktivní motiv ('system' sleduje operační systém)."
 msgid "Choose the language for this machine (writes kdx.local.yml)."
 msgstr "Zvolí jazyk pro tento počítač (zapíše kdx.local.yml)."
 
+#: modules/mcp_server/kdx_module.toml
+msgid "Client"
+msgstr "Klient"
+
 #: cli/entry.py
 msgid "Client timeout for control-plane reads [2.0]."
 msgstr "Časový limit klienta pro čtení řídicí roviny [2.0]."
@@ -321,6 +329,14 @@ msgstr "Konfigurace"
 #: cli/remote.py
 msgid "Configuration key, for example core.locale."
 msgstr "Konfigurační klíč, například core.locale."
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Configuration to paste"
+msgstr "Konfigurace k vložení"
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Connect an AI agent (Claude Code, Cursor, VS Code, n8n) over MCP: what it may do and what to paste."
+msgstr "Připojte AI agenta (Claude Code, Cursor, VS Code, n8n) přes MCP: co smí dělat a co vložit."
 
 #: cli/entry.py
 msgid "Console log level (diagnostics go to stderr)."
@@ -682,6 +698,10 @@ msgstr "Kolik záznamů zobrazit [50]."
 msgid "How many to show."
 msgstr "Kolik zobrazit."
 
+#: modules/mcp_server/kdx_module.toml
+msgid "How to connect"
+msgstr "Jak připojit"
+
 #: cli/brief.py
 msgid "How will you know it works? Observable results, separated by ';'"
 msgstr "Jak poznáte, že to funguje? Pozorovatelné výsledky, oddělené „;“"
@@ -966,6 +986,10 @@ msgstr "Žádné soubory GUI v projektu; vestavěná konzole zobrazí každý mo
 msgid "One JSON object per line."
 msgstr "Jeden objekt JSON na řádek."
 
+#: modules/mcp_server/kdx_module.toml
+msgid "One block per client. In a terminal, kdx mcp config --write writes .mcp.json, .cursor/mcp.json and .vscode/mcp.json for you."
+msgstr "Jeden blok pro každého klienta. V terminálu kdx mcp config --write zapíše .mcp.json, .cursor/mcp.json a .vscode/mcp.json za vás."
+
 #: cli/db.py
 msgid "One statement, e.g. 'SELECT 1'."
 msgstr "Jeden příkaz, např. 'SELECT 1'."
@@ -1077,6 +1101,10 @@ msgstr "Typ stránky: page, source, entity, concept, synthesis, decision, guide 
 #: modules/web_console/module.py
 msgid "Pair"
 msgstr "Dvojice"
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Paste this"
+msgstr "Vložte toto"
 
 #: cli/reset.py
 msgid "Path"
@@ -1746,6 +1774,18 @@ msgstr "Název motivu [aktivní motiv]."
 msgid "Theme name, see 'kdx ui theme list'."
 msgstr "Název motivu, viz 'kdx ui theme list'."
 
+#: modules/mcp_server/kdx_module.toml
+msgid "Tool"
+msgstr "Nástroj"
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Tools"
+msgstr "Nástroje"
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Tools an AI agent sees"
+msgstr "Nástroje, které AI agent vidí"
+
 #: cli/txn.py
 msgid "Transaction id (see 'kdx txn list')."
 msgstr "ID transakce (viz 'kdx txn list')."
@@ -1786,6 +1826,10 @@ msgstr "Aplikace Vite + React + TypeScript ve web/, která kreslí manifest modu
 msgid "Vite + Vue 3 + TypeScript app in web/ that draws the module manifest."
 msgstr "Aplikace Vite + Vue 3 + TypeScript ve web/, která kreslí manifest modulů."
 
+#: modules/mcp_server/kdx_module.toml
+msgid "What an agent with this role can call. Every call is checked against the agent's own token and written to the audit log."
+msgstr "Co může agent s touto rolí volat. Každé volání se ověří vůči vlastnímu tokenu agenta a zapíše do auditního záznamu."
+
 #: cli/brief.py
 msgid "What could go wrong, or who could abuse it? (optional)"
 msgstr "Co se může pokazit nebo kdo to může zneužít? (volitelné)"
@@ -1793,6 +1837,10 @@ msgstr "Co se může pokazit nebo kdo to může zneužít? (volitelné)"
 #: modules/wiki/module.py
 msgid "What happened, in one line."
 msgstr "Co se stalo, jedním řádkem."
+
+#: modules/mcp_server/kdx_module.toml
+msgid "What it does"
+msgstr "Co dělá"
 
 #: cli/brief.py
 msgid "What it will NOT do, separated by ';'"
@@ -3341,6 +3389,10 @@ msgstr "kódování stderr"
 #: cli/commands.py
 msgid "stdin tty"
 msgstr "stdin je terminál"
+
+#: modules/mcp_server/kdx_module.toml
+msgid "stdio: the command a local agent starts. http: the address a remote agent or n8n posts to, with a token. role: the most an agent may do; its tools follow it (modules.mcp.role)."
+msgstr "stdio: příkaz, který spustí lokální agent. http: adresa, na kterou posílá vzdálený agent nebo n8n, s tokenem. role: nejvíc, co agent smí; jeho nástroje se podle ní řídí (modules.mcp.role)."
 
 #: cli/commands.py
 msgid "stdout encoding"

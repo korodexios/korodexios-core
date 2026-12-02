@@ -85,6 +85,7 @@ function Media({ value }: { value: unknown }) {
 function Cell({ column, value }: { column: ColumnSpec; value: unknown }) {
   const t = useT();
   if (column.kind === "media") return <Media value={value} />;
+  if (column.kind === "code") return <pre className="block">{show(value)}</pre>;
   // a chip is a state word: shown in the page's language, the data stays English
   return <>{column.kind === "chip" ? t(show(value)) : show(value)}</>;
 }

@@ -9,7 +9,7 @@ adds what AGENTS.md does not say: project state and working preferences.
 
 Headless microkernel chassis that seeds every Korodexios project. Python >= 3.11,
 runtime deps only PyYAML + rich. Console entry points: `kdx` (primary) and `korodexios`.
-Version lives in `src/korodexios_core/version.py` (single source of truth); current: 0.9.2.
+Version lives in `src/korodexios_core/version.py` (single source of truth); current: 0.9.3.
 
 ## Working preferences
 
@@ -60,6 +60,7 @@ Version lives in `src/korodexios_core/version.py` (single source of truth); curr
 
 ## Current state (2026-12-02)
 
+- v0.9.3 (owner said yes to the idea "AI agents screen"): module `mcp` declares a `[ui]` area AI agents over `GET /api/v1/mcp/agents` (`modules/mcp_server/agents_view.py`: connect summary with role `ceiling()`, tools by that role, client configs); multi-line `code` cells render as `pre.block` (shell, vue, react). Verified: `make check`, ui-check, screenshots in Slovak.
 - v0.9.2 (owner reported the tab row): tabs off by default (`layout.tabs`, View > Tabs, `kdx ui layout set --tabs on|off`), tab menu (close this, others, to the right, all; right click on a tab), tab row scrolls only sideways with no scrollbar. Verified: `make check`, ui-check 54 x 3, a scripted tab walk.
 - v0.9.1 (owner asked for improvements 1-3 after 0.9.0): browser language when nobody chose one (personal choice > `core.locale` set by any layer > `Accept-Language` > chassis language; `modules/web_console/page_i18n.py`), `/api/v1/ui/i18n` without a token (sign-in page translated), state words in chips translated. Verified on Linux: `make check`, both tiers' e2e, screenshots with a German and a Slovak browser.
 - v0.9.0 (owner asked for the GUI overhaul and a release when phase 9 is done; branch

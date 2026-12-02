@@ -5,6 +5,21 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.9.3] - 2026-12-02
+
+### Added
+
+- An **AI agents** area in the web console (module `mcp`, `GET /api/v1/mcp/agents`): how an
+  agent connects over MCP (stdio and HTTP), the most it may do, the tools it sees with that role,
+  and the configuration to paste for Claude Code, Cursor, VS Code, Windsurf and n8n. A Home card
+  counts the tools. Terminal twins: `kdx mcp config`, `kdx mcp tools`.
+
+### Fixed
+
+- A `code` table cell with several lines (a configuration to paste) kept them in one line; the
+  shell and both app tiers now show it as a block.
+- Turning tabs off right before closing the browser could leave them on (the save is debounced).
+
 ## [0.9.2] - 2026-12-02
 
 ### Changed

@@ -467,3 +467,24 @@ def test_client_configs_and_merge(tmp_path: Path) -> None:
     merge_server_entry(target, "mcpServers", "kdx", {"command": "b"})
     written = json.loads(target.read_text(encoding="utf-8"))
     assert written == {"mcpServers": {"kdx": {"command": "b"}}}
+
+
+def test_agents_view_shows_how_to_connect_the_tools_and_the_configs(live: Chassis) -> None:
+    from korodexios_core.modules.mcp_server.agents_view import AGENTS_PATH
+
+    base = live.ipc.discovery.base_url()  # type: ignore[union-attr]
+    viewer = live.users.add("watcher", "viewer")  # type: ignore[union-attr]
+    request = urllib.request.Request(base + AGENTS_PATH, headers={"X-Kdx-Token": viewer})
+    with urllib.request.urlopen(request, timeout=10) as response:
+        answer = json.loads(response.read())
+    port = base.rsplit(":", 1)[1].rstrip("/")
+    summary = answer["summary"]
+    assert summary["stdio"] == "kdx mcp serve" and summary["role"] == "operator"
+    assert summary["http"] == f"http://127.0.0.1:{port}{MCP_PATH}"
+    names = {tool["name"] for tool in answer["tools"]}
+    assert summary["tools"] == len(answer["tools"]) and "kdx_health" in names
+    assert all("\n" not in tool["description"] for tool in answer["tools"])
+    clients = {row["client"]: row["config"] for row in answer["clients"]}
+    assert {"claude", "cursor", "vscode"} <= set(clients) and "mcpServers" in clients["cursor"]
+    module = live.registry.get("mcp")  # type: ignore[attr-defined]
+    assert module.module.ceiling() == "operator"

@@ -67,6 +67,11 @@ claude mcp add kdx -- kdx --home /path/to/project mcp serve
 `kdx mcp serve` delegates each call to the running daemon when there is one, so work is
 done by one process; without a daemon (or with `--in-process`) it runs the call itself.
 
+The web console shows the same in the **AI agents** area (`GET /api/v1/mcp/agents`, any
+signed-in role): how an agent connects (stdio and HTTP), the most it may do (`modules.mcp.role`),
+the tools it sees with that role, and the configuration to paste for each client. Nothing
+there runs a tool; `kdx mcp config` and `kdx mcp tools` print the same in a terminal.
+
 **n8n:** add an *MCP Client Tool* node to an AI Agent, endpoint
 `http://HOST:18123/api/v1/mcp`, transport *HTTP Streamable*, authentication *Bearer* with a
 `kdx users add` token. The agent then sees exactly the tools that token's role allows.

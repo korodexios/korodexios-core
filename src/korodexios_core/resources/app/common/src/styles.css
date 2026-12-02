@@ -85,6 +85,7 @@ th { color: var(--kdx-muted); font-weight: 600; }
 button { padding: 0.3rem 0.7rem; border-radius: 6px; border: 1px solid var(--kdx-line); background: transparent; }
 button.primary { background: var(--kdx-accent); color: var(--kdx-on-accent); border-color: var(--kdx-accent); font-weight: 600; }
 button.danger { color: var(--kdx-bad); }
+pre.block { margin: 0; padding: 6px 8px; max-height: 280px; overflow: auto; border: 1px solid var(--kdx-line); border-radius: 6px; background: var(--kdx-bg); font: 12.5px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 .terminal { background: #10141b; color: #d6dde8; padding: 0.5rem; overflow: auto; border-radius: 0.3rem; }
 .embed { width: 100%; border: 1px solid var(--kdx-line); border-radius: 0.3rem; }
 .media { max-width: 16rem; max-height: 10rem; border-radius: 0.3rem; }
