@@ -288,6 +288,46 @@ def test_i18n_route_translates_the_page(project_root) -> None:
         chassis.shutdown()
 
 
+def test_the_browser_language_is_used_only_when_nobody_chose_one(project_root) -> None:
+    from korodexios_core.kernel.chassis import ChassisOptions
+    from korodexios_core.kernel.i18n import accepted_locale
+    from korodexios_core.paths import AppPaths
+
+    assert accepted_locale("de-AT,de;q=0.9,en;q=0.5", ["sk", "de"]) == "de"
+    assert accepted_locale("fi, sk-SK;q=0.8", ["sk"]) == "sk"
+    assert accepted_locale("en-GB,sk;q=0.4", ["sk"]) == "en"
+    assert accepted_locale("fi;q=1, sk;q=0", ["sk"]) == ""
+    assert accepted_locale("", ["sk"]) == accepted_locale("x;q=oops", ["sk"]) == ""
+
+    def accepted(chassis: Chassis, **query: str) -> str:
+        request = request_for(I18N_PATH, **query)
+        request = IpcRequest(method="GET", path=I18N_PATH, query=request.query,
+                             headers={"accept-language": "de-DE,de;q=0.9"})
+        route = next(r for r in console_of(chassis).ipc_routes() if r.path == I18N_PATH)
+        assert route.auth is False  # the sign-in page needs its words before a token
+        return str(console_of(chassis)._i18n_route(request)["locale"])
+
+    chassis = ipc_chassis(project_root)
+    chassis.initialize()
+    try:
+        assert accepted(chassis) == "de"  # core.locale is only the default
+        assert accepted(chassis, locale="sk") == "sk"  # the person's choice wins
+        manifest = console_of(chassis).manifest(None, "fr")
+        assert isinstance(manifest["modules"], list)
+    finally:
+        chassis.shutdown()
+    paths = AppPaths.discover(root=str(project_root), environ={})
+    chassis = Chassis.create(ChassisOptions(
+        home=paths.root, environ={}, install_signals=False,
+        cli_overrides={"core.log.file_enabled": False, "core.ipc.enabled": True,
+                       "core.ipc.port": 0, "core.locale": "cs"}))
+    chassis.initialize()
+    try:
+        assert accepted(chassis) == "cs"  # someone set core.locale: the browser does not win
+    finally:
+        chassis.shutdown()
+
+
 def test_every_static_text_of_the_page_has_a_message() -> None:
     """A text added to index.html without a catalogue entry would stay English."""
     import re

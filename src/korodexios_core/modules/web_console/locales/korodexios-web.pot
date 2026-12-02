@@ -1529,3 +1529,55 @@ msgstr ""
 #: static/shell.js
 msgid "Button label"
 msgstr ""
+
+#: static/shell.js (state words)
+msgid "new"
+msgstr ""
+
+#: static/shell.js (state words)
+msgid "initialized"
+msgstr ""
+
+#: static/shell.js (state words)
+msgid "prepared"
+msgstr ""
+
+#: static/shell.js (state words)
+msgid "stopped"
+msgstr ""
+
+#: static/shell.js (state words)
+msgid "failed"
+msgstr ""
+
+#: static/shell.js (state words)
+msgid "disabled"
+msgstr ""
+
+#: static/shell.js (state words)
+msgid "queued"
+msgstr ""
+
+#: static/shell.js (state words)
+msgid "done"
+msgstr ""
+
+#: static/shell.js (state words)
+msgid "cancelled"
+msgstr ""
+
+#: static/shell.js (state words)
+msgid "error"
+msgstr ""
+
+#: static/shell.js (state words)
+msgid "warning"
+msgstr ""
+
+#: static/shell.js (state words)
+msgid "info"
+msgstr ""
+
+#: static/shell.js (state words)
+msgid "online"
+msgstr ""

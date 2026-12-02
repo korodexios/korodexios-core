@@ -1530,3 +1530,55 @@ msgstr "An Start anheften"
 #: static/shell.js
 msgid "Button label"
 msgstr "Beschriftung der Schaltfläche"
+
+#: static/shell.js (state words)
+msgid "new"
+msgstr "neu"
+
+#: static/shell.js (state words)
+msgid "initialized"
+msgstr "initialisiert"
+
+#: static/shell.js (state words)
+msgid "prepared"
+msgstr "vorbereitet"
+
+#: static/shell.js (state words)
+msgid "stopped"
+msgstr "gestoppt"
+
+#: static/shell.js (state words)
+msgid "failed"
+msgstr "fehlgeschlagen"
+
+#: static/shell.js (state words)
+msgid "disabled"
+msgstr "deaktiviert"
+
+#: static/shell.js (state words)
+msgid "queued"
+msgstr "eingereiht"
+
+#: static/shell.js (state words)
+msgid "done"
+msgstr "erledigt"
+
+#: static/shell.js (state words)
+msgid "cancelled"
+msgstr "abgebrochen"
+
+#: static/shell.js (state words)
+msgid "error"
+msgstr "Fehler"
+
+#: static/shell.js (state words)
+msgid "warning"
+msgstr "Warnung"
+
+#: static/shell.js (state words)
+msgid "info"
+msgstr "Info"
+
+#: static/shell.js (state words)
+msgid "online"
+msgstr "erreichbar"

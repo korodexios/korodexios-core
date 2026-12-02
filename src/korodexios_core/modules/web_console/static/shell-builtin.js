@@ -236,7 +236,7 @@
     const draw = () => {
       const shown = checks.filter((c) => showInfo.checked || c.severity !== "info");
       list.replaceChildren(...(shown.length ? shown.map((c) => el("li", { class: `check ${c.severity}` }, [
-        el("span", { class: `chip tone-${c.severity === "error" ? "bad" : c.severity === "warning" ? "warn" : "muted"}`, plain: c.severity }),
+        el("span", { class: `chip tone-${c.severity === "error" ? "bad" : c.severity === "warning" ? "warn" : "muted"}`, plain: t(c.severity) }),
         el("strong", { plain: `${c.module} · ${c.name}` }),
         el("div", { plain: c.message }),
         ...(c.hint ? [el("div", { class: "muted", plain: c.hint })] : []),

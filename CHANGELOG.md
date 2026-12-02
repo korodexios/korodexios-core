@@ -5,6 +5,22 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-02
+
+### Added
+
+- The page speaks the browser's language: without a personal choice and with `core.locale` only
+  the default or `auto`, `/api/v1/ui/i18n` and `/api/v1/ui/manifest` pick from the browser's
+  `Accept-Language` (`kernel.i18n.accepted_locale`, `modules/web_console/page_i18n.py`). A
+  `core.locale` that someone set still wins, and the person's own choice wins over both.
+- State words in tables (`running`, `failed`, `queued` ...) are shown translated in the shell and
+  both app tiers; the data and `--json` keep the English word.
+
+### Changed
+
+- `/api/v1/ui/i18n` needs no token, so the sign-in page is translated too (its "Remember"
+  label and durations included).
+
 ## [0.9.0] - 2026-12-02
 
 The GUI overhaul: one shell that anyone can use, the same frame in the vue and react app tiers,
