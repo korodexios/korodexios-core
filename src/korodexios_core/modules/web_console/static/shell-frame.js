@@ -11,7 +11,7 @@
 
   // ---- popovers: one open at a time, Esc or a click elsewhere closes it -----------------------
 
-  const popovers = { "view-menu": "btn-view", conn: "state-pill" };
+  const popovers = { "view-menu": "btn-view", conn: "state-pill", "tab-menu": "tab-more" };
   let openId = "";
 
   function closePopover(returnFocus) {
@@ -70,8 +70,12 @@
       text: all ? "Show all panes" : "Focus: hide all panes", onclick: () => K.togglePane("focus") });
     const look = (state.prefs && state.prefs.settings) || {};
     const themes = ((state.themes && state.themes.themes) || []).map((theme) => [theme.name, theme.name]);
+    const tabs = el("input", { type: "checkbox", id: "view-tabs" });
+    tabs.checked = K.tabsOn();
+    tabs.addEventListener("change", () => K.setTabs(tabs.checked ? "on" : "off"));
     box.replaceChildren(
-      el("fieldset", { class: "menu-group" }, [el("legend", { text: "Show" }), ...panes, focus]),
+      el("fieldset", { class: "menu-group" }, [el("legend", { text: "Show" }), ...panes,
+        el("label", { class: "inline", title: "Keep each opened screen as a tab; off: one screen at a time" }, [tabs, el("span", { text: "Tabs" })]), focus]),
       ...(K.narrow() ? [] : [select("view-split", t("Split view"), [["off", t("Off")], ["vertical", t("Side by side")], ["horizontal", t("Stacked")]],
         K.layout().split || "off", (mode) => K.setSplit(mode))]), // a phone has room for one pane
       select("theme-select", t("Theme"), themes, state.themes ? state.themes.active : "",
@@ -81,6 +85,29 @@
         (value) => K.savePrefs({ settings: { density: value === "comfortable" ? null : value } }).then(K.applyLook).catch(fail)),
       el("button", { type: "button", class: "plain", text: "All settings", onclick: () => { closePopover(false); K.go("settings", "appearance"); } }));
   }
+
+  // ---- the tab menu: close several tabs at once (the ⋯ button, or a right click on a tab) -----
+
+  function drawTabMenu(box, key) {
+    const shown = K.shownTabs();
+    const current = key || state.active;
+    const index = shown.findIndex((tab) => tab.key === current);
+    const item = (text, which, disabled) => el("button", { type: "button", class: "plain", text, disabled: disabled || null,
+      onclick: () => { closePopover(true); K.closeGroup(which, current); } });
+    const title = index >= 0 ? shown[index].title : "";
+    box.replaceChildren(
+      ...(title ? [el("p", { class: "muted", plain: title })] : []),
+      item("Close this tab", "one", index < 0),
+      item("Close the other tabs", "others", shown.length < 2 || index < 0),
+      item("Close the tabs to the right", "right", index < 0 || index === shown.length - 1),
+      item("Close all tabs", "all", !shown.length),
+      el("button", { type: "button", class: "plain", text: "Turn tabs off", onclick: () => { closePopover(false); K.setTabs("off"); } }),
+      el("p", { class: "muted", plain: `${t("Same in a terminal:")} kdx ui layout set --tabs off` }));
+  }
+
+  K.tabMenu = (key) => openPopover("tab-menu", (box) => drawTabMenu(box, key));
+  $("tab-more").append(K.icon("more", 18));
+  $("tab-more").addEventListener("click", () => K.tabMenu(""));
 
   $("view-icon").append(K.icon("pane-split", 16));
   $("btn-view").addEventListener("click", () => openPopover("view-menu", drawView));

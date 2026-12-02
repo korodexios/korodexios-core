@@ -742,6 +742,10 @@ msgstr "Identifiant de tâche, par exemple job-3."
 msgid "Keep every AI agent's rule file in step with AGENTS.md."
 msgstr "Garde les fichiers de règles de chaque agent IA alignés sur AGENTS.md."
 
+#: modules/web_console/personal_commands.py
+msgid "Keep opened screens as tabs (on) or show one screen at a time (off)."
+msgstr "Garder les écrans ouverts en onglets (on) ou afficher un écran à la fois (off)."
+
 #: kernel/ui_tiers.py
 msgid "Keep the choice in docs/BRIEF.md so the next agent does not have to guess."
 msgstr "Notez le choix dans docs/BRIEF.md pour que l'agent suivant n'ait pas à deviner."
@@ -2903,8 +2907,8 @@ msgid "nothing found for {query}"
 msgstr "rien trouvé pour {query}"
 
 #: modules/web_console/personal_commands.py
-msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon or --split"
-msgstr "rien à changer : donne --side, --bottom, --inspector, --hide, --show, --ribbon ou --split"
+msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split or --tabs"
+msgstr "rien à changer : indiquez --side, --bottom, --inspector, --hide, --show, --ribbon, --split ou --tabs"
 
 #: cli/container_doctor.py
 msgid "nothing to fix: a rootless engine has the ids it needs"
@@ -4009,6 +4013,9 @@ msgstr "{verb} ; ce jeton n'est affiché qu'une fois - transmettez-le en privé"
 
 #~ msgid "Open the one-window shell (ribbon, side list, panels) instead of the classic console."
 #~ msgstr "Ouvre le shell à fenêtre unique (barre d'icônes, liste latérale, panneaux) au lieu de la console classique."
+
+#~ msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon or --split"
+#~ msgstr "rien à changer : donne --side, --bottom, --inspector, --hide, --show, --ribbon ou --split"
 
 #~ msgid "package manager of the react tier: npm | bun | pnpm [npm]"
 #~ msgstr "gestionnaire de paquets du niveau react : npm | bun | pnpm [npm]"

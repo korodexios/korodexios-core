@@ -183,6 +183,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 46 | `v0.8.3`: README pictures; a release waits for Linux and the package audit only, macOS and Windows report in their own job | **delivered** |
 | 47 | `v0.9.0`: the GUI overhaul - one shell for everyone (Home first, help, tour, personal look and menu with `kdx ui look|menu`, View menu, phone and keyboard use), the same frame in the vue and react app tiers, module Home cards, icons, help, headings and terminal lines in `[ui]`, every GUI text translated | **delivered** |
 | 48 | `v0.9.1`: the page speaks the browser's language when nobody chose one, a translated sign-in page, translated state words | **delivered** |
+| 49 | `v0.9.2`: tabs off by default (`layout.tabs`, `kdx ui layout set --tabs`), a tab menu to close several at once, a tab row without arrows or scrollbar | **delivered** |
 
 ## Next
 

@@ -740,6 +740,10 @@ msgstr ""
 msgid "Keep every AI agent's rule file in step with AGENTS.md."
 msgstr ""
 
+#: modules/web_console/personal_commands.py
+msgid "Keep opened screens as tabs (on) or show one screen at a time (off)."
+msgstr ""
+
 #: kernel/ui_tiers.py
 msgid "Keep the choice in docs/BRIEF.md so the next agent does not have to guess."
 msgstr ""
@@ -2901,7 +2905,7 @@ msgid "nothing found for {query}"
 msgstr ""
 
 #: modules/web_console/personal_commands.py
-msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon or --split"
+msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split or --tabs"
 msgstr ""
 
 #: cli/container_doctor.py

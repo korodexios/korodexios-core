@@ -417,6 +417,26 @@ def test_split_layout_is_validated_and_set_from_the_terminal(project_root, capsy
     assert main([*base, "reset", "--user", "t"]) == 0
 
 
+def test_tabs_are_off_unless_chosen_and_can_be_closed_in_groups(project_root, capsys) -> None:
+    assert validate_prefs({"layout": {"tabs": "on"}})["layout"] == {"tabs": "on"}
+    with pytest.raises(PrefsError):
+        validate_prefs({"layout": {"tabs": "maybe"}})
+    base = [*base_args(project_root), "ui", "layout"]
+    assert main([*base, "set", "--tabs", "on", "--user", "t"]) == 0
+    capsys.readouterr()
+    assert main([*base, "show", "--user", "t", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {"tabs": "on"}
+    assert main([*base, "reset", "--user", "t"]) == 0
+    static = Path(__file__).resolve().parents[1] / "src/korodexios_core/modules/web_console/static"
+    shell = (static / "shell.js").read_text(encoding="utf-8")
+    assert 'const tabsOn = () => layout().tabs === "on";' in shell  # off unless chosen
+    assert "overflow-y: hidden" in (static / "shell.css").read_text(encoding="utf-8")
+    frame = (static / "shell-frame.js").read_text(encoding="utf-8")
+    for which in ('"one"', '"others"', '"right"', '"all"'):
+        assert which in frame
+    assert 'id="tabbar" class="tabbar" hidden' in (static / "shell.html").read_text("utf-8")
+
+
 def test_shell_files_stay_project_neutral_and_have_palette_split_and_language() -> None:
     from korodexios_core.modules.web_console.module import STATIC_DIR
 

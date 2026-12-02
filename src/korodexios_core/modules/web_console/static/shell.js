@@ -17,6 +17,7 @@
     // A general vocabulary a module names in its [ui] `icon`; an unknown name draws `module`.
     home: "M4 11l8-7 8 7|M6 10v10h12V10",
     list: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01",
+    more: "M5 12h.01M12 12h.01M19 12h.01",
     document: "M6 3h9l4 4v14H6z|M14 3v5h5M9 13h7M9 17h5",
     folder: "M3 6h6l2 2h10v11H3z",
     search: "M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0z|M20 20l-4-4",
@@ -680,21 +681,54 @@
 
   // ---- tabs and the main surface ---------------------------------------------------
 
+  // tabs are a choice (layout.tabs = on); by default a picked screen replaces the one shown
+  const tabsOn = () => layout().tabs === "on";
+
   function openPanel(area, panel) {
     const key = `${area.id}:${panel.id}`;
+    if (!tabsOn()) {
+      // one screen per area (two in a split view): the one in the other pane stays
+      const other = splitMode() === "off" ? "" : state.focus === "b" ? state.active : state.activeB;
+      state.tabs = state.tabs.filter((tab) => tab.area !== area.id || tab.key === key || tab.key === other);
+    }
     if (!state.tabs.some((tab) => tab.key === key)) state.tabs.push({ key, area: area.id, panel, title: panel.title || panel.id });
     activate(key);
     if (narrow()) $("app").classList.add("hide-side"); // a panel picked from the list takes the page
   }
 
-  function closeTab(key) {
-    state.tabs = state.tabs.filter((tab) => tab.key !== key);
+  const shownTabs = () => state.tabs.filter((tab) => tab.area === state.area || tab.key === state.active || tab.key === state.activeB);
+
+  function closeTabs(keys) {
+    const gone = new Set(keys);
+    state.tabs = state.tabs.filter((tab) => !gone.has(tab.key));
     const same = state.tabs.filter((tab) => tab.area === state.area);
     const last = same[same.length - 1];
-    if (state.activeB === key) state.activeB = last ? last.key : "";
-    if (state.active === key) {
+    if (gone.has(state.activeB)) state.activeB = last ? last.key : "";
+    if (gone.has(state.active)) {
       if (last) { state.focus = "a"; activate(last.key); } else { state.active = ""; renderTabs(); renderPanes(); }
     } else { renderTabs(); renderPanes(); }
+  }
+
+  const closeTab = (key) => closeTabs([key]);
+
+  // the tab menu (shell-frame.js): close this one, the others, the ones to its right, or all
+  function closeGroup(which, key) {
+    const shown = shownTabs();
+    const index = shown.findIndex((tab) => tab.key === key);
+    const pick = { one: (tab) => tab.key === key, others: (tab) => tab.key !== key,
+      right: (_tab, i) => index >= 0 && i > index, all: () => true }[which];
+    closeTabs(shown.filter(pick).map((tab) => tab.key));
+  }
+
+  function setTabs(mode) {
+    saveLayout({ tabs: mode === "on" ? "on" : null });
+    if (mode !== "on") {
+      // keep the screen each area shows now (two in a split view); the rest close
+      const keep = new Set([state.active, state.activeB, ...Object.values(state.lastTab)]);
+      state.tabs = state.tabs.filter((tab) => keep.has(tab.key));
+    }
+    renderTabs();
+    K.onLayout.forEach((hook) => hook());
   }
 
   // ---- deep links: #/<area>/<panel> names the screen, so it can be bookmarked or shared ----
@@ -724,8 +758,9 @@
 
   // the tab strip shows the screens opened in this area; another area keeps its own
   function renderTabs() {
-    const shown = state.tabs.filter((tab) => tab.area === state.area || tab.key === state.active || tab.key === state.activeB);
+    const shown = shownTabs();
     const current = state.focus === "b" && splitMode() !== "off" ? state.activeB : state.active;
+    $("tabbar").hidden = !tabsOn();
     $("tabs").replaceChildren(...shown.map((tab) => {
       const selected = tab.key === current;
       const button = el("button", { type: "button", role: "tab", class: "tab", id: `tab-${tab.key}`, "aria-selected": String(selected),
@@ -733,10 +768,15 @@
         onclick: () => activate(tab.key) });
       button.append(el("span", { text: tab.title }));
       button.addEventListener("keydown", (event) => tabKeys(event, tab.key, shown));
+      // a right click (or the context-menu key) opens the tab menu for this tab
+      button.addEventListener("contextmenu", (event) => { event.preventDefault(); K.tabMenu(tab.key); });
       const close = el("button", { type: "button", class: "tab-close", title: "Close", "aria-label": tf("Close {title}", { title: tab.title }), text: "×",
         onclick: () => closeTab(tab.key) });
       return el("span", { class: `tab-item${selected ? " current" : ""}`, role: "presentation" }, [button, close]);
     }));
+    const node = document.getElementById(`tab-${current}`);
+    if (node && tabsOn()) node.parentElement.scrollIntoView({ block: "nearest", inline: "nearest" });
+    $("tabbar").classList.toggle("overflow", $("tabs").scrollWidth > $("tabs").clientWidth + 1);
   }
 
   // left and right walk the tabs, Home and End jump, Delete closes the focused one
@@ -1502,7 +1542,7 @@
     areas, panelsOf, savePrefs, problem, narrow, openShortcuts, shortcuts: () => SHORTCUTS, afterBoot: [],
     declaredAreas, declaredPanels, layout, saveLayout, applyLayout, setSize, sizeOf, LIMITS, loadTheme, chooseTheme,
     applyLook, contrast, renderRibbon, renderSide, $, togglePane, setSplit, setHidden, hidden, splitMode, PANES, languages,
-    setLocale, showGate, refreshStatus, saved, selectArea, onLayout: [], onStatus: [],
+    setLocale, showGate, refreshStatus, saved, selectArea, tabsOn, setTabs, closeGroup, shownTabs, onLayout: [], onStatus: [],
   });
   (window.kdxShellParts || []).forEach((part) => part(K));
 
@@ -1714,6 +1754,18 @@
   document.querySelector(".center").addEventListener("click", () => { if (narrow()) $("app").classList.add("hide-side"); });
   document.querySelector(".crumbs").addEventListener("click", () => { if (narrow()) $("app").classList.remove("hide-side"); });
   $("side-back").addEventListener("click", () => $("app").classList.add("hide-side"));
+  // a narrower window keeps the current tab in view and says when the row runs on
+  window.addEventListener("resize", () => {
+    const node = document.querySelector('#tabs .tab[aria-selected="true"]');
+    if (node) node.parentElement.scrollIntoView({ block: "nearest", inline: "nearest" });
+    $("tabbar").classList.toggle("overflow", $("tabs").scrollWidth > $("tabs").clientWidth + 1);
+  });
+  // a mouse wheel scrolls the tab row sideways: it never scrolls up and down
+  $("tabs").addEventListener("wheel", (event) => {
+    if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+    $("tabs").scrollLeft += event.deltaY;
+    event.preventDefault();
+  }, { passive: false });
   $("banner-retry").addEventListener("click", () => refreshStatus().catch((error) => { if (error instanceof AuthError) showGate(error.message); }));
   $("brand-logo").append(icon("logo", 20));
   $("skip").addEventListener("click", () => surfaceOf(state.focus).focus());

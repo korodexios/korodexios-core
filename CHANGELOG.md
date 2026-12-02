@@ -5,6 +5,26 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-02
+
+### Changed
+
+- Tabs are off by default: a screen picked in the side list replaces the one shown, and each area
+  still reopens its last screen. Turn them on in View (Tabs) or with
+  `kdx ui layout set --tabs on` (prefs `layout.tabs`).
+
+### Added
+
+- A tab menu (the button at the end of the tab row, or a right click on a tab): close this tab,
+  the other tabs, the tabs to the right, all tabs, or turn tabs off.
+
+### Fixed
+
+- The tab row showed up and down arrows from its first tab and a scrollbar that took its height
+  once it filled up; it now scrolls only sideways (wheel and keys), with no scrollbar, a fade at
+  the cut edge, and the current tab kept in view.
+- In a narrower window the Ctrl+K hint of the search button overlapped the View button.
+
 ## [0.9.1] - 2026-12-02
 
 ### Added

@@ -1582,3 +1582,39 @@ msgstr "info"
 #: static/shell.js (state words)
 msgid "online"
 msgstr "dostępny"
+
+#: static/shell-frame.js
+msgid "Close several tabs"
+msgstr "Zamknij kilka kart"
+
+#: static/shell-frame.js
+msgid "Tab menu"
+msgstr "Menu kart"
+
+#: static/shell-frame.js
+msgid "Tabs"
+msgstr "Karty"
+
+#: static/shell-frame.js
+msgid "Keep each opened screen as a tab; off: one screen at a time"
+msgstr "Zachowaj każdy otwarty ekran jako kartę; wyłączone: jeden ekran naraz"
+
+#: static/shell-frame.js
+msgid "Close this tab"
+msgstr "Zamknij tę kartę"
+
+#: static/shell-frame.js
+msgid "Close the other tabs"
+msgstr "Zamknij pozostałe karty"
+
+#: static/shell-frame.js
+msgid "Close the tabs to the right"
+msgstr "Zamknij karty po prawej"
+
+#: static/shell-frame.js
+msgid "Close all tabs"
+msgstr "Zamknij wszystkie karty"
+
+#: static/shell-frame.js
+msgid "Turn tabs off"
+msgstr "Wyłącz karty"

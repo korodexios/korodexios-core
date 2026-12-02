@@ -23,6 +23,7 @@ from ...kernel.ui_personal import (
     PANES,
     RIBBON_MODES,
     SPLIT_MODES,
+    TAB_MODES,
     PrefsError,
 )
 from ...kernel.ui_prefs import PrefsStore
@@ -119,12 +120,12 @@ class Personal:
         except ValueError as exc:
             write_line(f"{TAG_ERROR} {exc}")
             return int(ExitCode.USAGE_ERROR)
-        for name in ("ribbon", "split"):
+        for name in ("ribbon", "split", "tabs"):
             if request.option(name):
                 change[name] = str(request.option(name))
         if not change:
             write_line(f"{TAG_ERROR} nothing to change: give --side, --bottom, --inspector, "
-                       "--hide, --show, --ribbon or --split")
+                       "--hide, --show, --ribbon, --split or --tabs")
             return int(ExitCode.USAGE_ERROR)
         prefs = self._patch(request, {"layout": change})
         return int(ExitCode.USAGE_ERROR) if prefs is None else self._done(request, prefs["layout"])
@@ -229,6 +230,8 @@ LAYOUT_ARGS = (
                 help="Ribbon with icons only or with labels."),
     CliArgument(("--split",), dest="split", choices=SPLIT_MODES,
                 help="Main surface in one pane (off) or two panes side by side or stacked."),
+    CliArgument(("--tabs",), dest="tabs", choices=TAB_MODES,
+                help="Keep opened screens as tabs (on) or show one screen at a time (off)."),
 )
 LOOK_ARGS = (
     CliArgument(("--accent",), dest="accent", metavar="COLOUR",

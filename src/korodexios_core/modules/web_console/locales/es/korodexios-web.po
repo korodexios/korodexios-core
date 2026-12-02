@@ -1582,3 +1582,39 @@ msgstr "info"
 #: static/shell.js (state words)
 msgid "online"
 msgstr "en línea"
+
+#: static/shell-frame.js
+msgid "Close several tabs"
+msgstr "Cerrar varias pestañas"
+
+#: static/shell-frame.js
+msgid "Tab menu"
+msgstr "Menú de pestañas"
+
+#: static/shell-frame.js
+msgid "Tabs"
+msgstr "Pestañas"
+
+#: static/shell-frame.js
+msgid "Keep each opened screen as a tab; off: one screen at a time"
+msgstr "Mantener cada pantalla abierta como pestaña; desactivado: una pantalla a la vez"
+
+#: static/shell-frame.js
+msgid "Close this tab"
+msgstr "Cerrar esta pestaña"
+
+#: static/shell-frame.js
+msgid "Close the other tabs"
+msgstr "Cerrar las otras pestañas"
+
+#: static/shell-frame.js
+msgid "Close the tabs to the right"
+msgstr "Cerrar las pestañas de la derecha"
+
+#: static/shell-frame.js
+msgid "Close all tabs"
+msgstr "Cerrar todas las pestañas"
+
+#: static/shell-frame.js
+msgid "Turn tabs off"
+msgstr "Desactivar pestañas"
