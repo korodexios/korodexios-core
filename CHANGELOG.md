@@ -5,6 +5,18 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.9.18] - 2026-12-02
+
+### Security
+
+- `run_process` / `run_json` no longer hand the daemon's secrets to the child. Every
+  `KDX_`/`KORODEXIOS_` variable that maps to a secret config key (`KDX_CORE__IPC__TOKEN`,
+  `KDX_MODULES__WEBHOOKS__SECRET`, anything named like a token, password or API key) is dropped
+  from the inherited environment; the rest passes as before. A variable named in `env={...}`
+  still reaches the child.
+  **Upgrade note:** a project whose child tool reads such a variable passes it in `env=` or sets
+  `env_inherit_secrets=True`. Variables under a private `core.env.prefix` are not recognised.
+
 ## [0.9.17] - 2026-12-02
 
 ### Security

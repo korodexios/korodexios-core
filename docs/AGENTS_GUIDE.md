@@ -13,7 +13,7 @@ section is a contract, not a suggestion. Human-oriented narrative lives in
 | Distribution | `korodexios-core` |
 | Import root | `korodexios_core` |
 | Console scripts | `kdx` (primary short alias), `korodexios` (canonical) |
-| Version | `0.9.17` (production), core API frozen at `v2` (additive changes only inside v2) |
+| Version | `0.9.18` (production), core API frozen at `v2` (additive changes only inside v2) |
 | Runtime | CPython 3.11+, stdlib first (PyYAML for config, rich for the CLI surface) |
 | Config file | `kdx.yml` / `kdx.yaml` / `kdx.json` (then `korodexios.*`) |
 | Env prefix | `KDX_` primary; `KORODEXIOS_` is the canonical long prefix |
@@ -1272,6 +1272,9 @@ task = queue.submit("render", {"id": 7}, max_attempts=3)
   A line longer than 64 KiB (`MAX_LINE_CHARS`; a child that never prints a newline) is cut in
   the log and in the result's tail, with the number of characters left out; `tail_lines=None`
   keeps whole lines for output that is parsed, and only its log line is cut.
+  The child gets the daemon's environment **without its secrets**: a `KDX_`/`KORODEXIOS_`
+  variable that maps to a secret config key (`KDX_CORE__IPC__TOKEN`, `..._SECRET`, `..._API_KEY`)
+  is dropped. Hand a tool what it needs in `env={...}`, or pass `env_inherit_secrets=True`.
 - **JSON from a child.** `context.run_json(argv, timeout=60)` runs the child like `run_process`
   (output is not cut at the 200-line tail) and returns its stdout parsed as one JSON object.
   A non-zero exit, a timeout, output that is not JSON, or JSON that is not an object raises

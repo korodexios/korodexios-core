@@ -28,7 +28,7 @@ from ..config.layered import mask_url_credentials
 from ..exceptions import KorodexiosError
 from .audit import redact_detail
 from .process_group import end_group, group_flags, reap
-from .process_options import JsonOptions, RunOptions, RunPlan
+from .process_options import JsonOptions, RunOptions, RunPlan, child_environment
 
 __all__ = [
     "PROCESS_FINISHED_EVENT",
@@ -187,8 +187,7 @@ class ProcessSupervisor:
         label = plan.name or Path(argv[0]).stem or "process"
         if self._closed.is_set():
             raise ProcessError(f"cannot start {label!r}: the chassis is stopping")
-        extra = plan.env
-        env = None if extra is None else {**os.environ, **{k: str(v) for k, v in extra.items()}}
+        env = child_environment(plan.env, inherit_secrets=plan.env_inherit_secrets)
         try:
             process = subprocess.Popen(
                 argv,
