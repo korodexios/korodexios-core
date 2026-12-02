@@ -494,6 +494,12 @@ inside it on the token gate (`GET /api/v1/ui/token-policy` tells the page what i
 | `tab` | in `sessionStorage`: gone when the tab closes |
 | `none` | nowhere: the gate asks at every load |
 
+`always` is the default because a personal machine should not ask for the token every day. The
+trade-off: anything that runs script on the daemon's origin can read `localStorage`, and the
+token stays in a browser profile that other people may use. On a shared machine pick `ttl` or
+`tab`; for a console reachable beyond a trusted network add `ui_token_cookie: true`; serve user
+content only from mounts marked `untrusted=True`.
+
 `ui_token_cookie: true` is the mode for a console reachable beyond a trusted network: after the
 first sign-in the daemon sets an `HttpOnly; SameSite=Lax` cookie (`kdx_session_<port>`, plus
 `Secure` with `core.ipc.tls`), no script can read the token, and the browser does the remembering

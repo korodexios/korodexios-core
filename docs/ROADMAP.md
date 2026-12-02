@@ -200,6 +200,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 63 | `v0.9.16`: hardening phase 15 - `ReplayGuard` for webhook receivers | **delivered** |
 | 64 | `v0.9.17`: hardening phase 10 (owner said yes) - MCP over HTTP capped at `modules.mcp.role` | **delivered** |
 | 65 | `v0.9.18`: hardening phase 11 (owner said yes) - children do not inherit the daemon's secret variables | **delivered** |
+| 66 | hardening phase 12 (owner: keep `always`) - the token memory trade-off documented, no code change | **delivered** |
 
 ## Next
 
