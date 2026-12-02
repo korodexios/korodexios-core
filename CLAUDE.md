@@ -9,7 +9,7 @@ adds what AGENTS.md does not say: project state and working preferences.
 
 Headless microkernel chassis that seeds every Korodexios project. Python >= 3.11,
 runtime deps only PyYAML + rich. Console entry points: `kdx` (primary) and `korodexios`.
-Version lives in `src/korodexios_core/version.py` (single source of truth); current: 0.9.15.
+Version lives in `src/korodexios_core/version.py` (single source of truth); current: 0.9.16.
 
 ## Working preferences
 
@@ -60,6 +60,7 @@ Version lives in `src/korodexios_core/version.py` (single source of truth); curr
 
 ## Current state (2026-12-02)
 
+- v0.9.16 (hardening loop, phase 15): `modules/webhooks/replay.py` `ReplayGuard` - a receiver accepts a delivery id once per window; INTEGRATIONS.md shows Python and n8n. Verified: tests, `make check`, a real daemon's `kdx webhooks test` to a local receiver, replays answered 409.
 - v0.9.15 (hardening loop, phase 14): `kernel/process.py` `bounded_lines`/`cut_line`, `MAX_LINE_CHARS` 64 KiB - a child's endless line is cut in the tail and the log (`tail_lines=None` keeps whole lines, log still cut). Verified: tests failing before, `make check`, a real daemon running a 200 MB no-newline child.
 - v0.9.14 (hardening loop, phase 13): `IpcStaticMount(untrusted=True)` - `http_files.mount_headers` sends `Content-Security-Policy: sandbox` and downloads html/svg/xml; opt-in, existing mounts unchanged. Verified: tests failing before, `make check`, a real daemon and headless Chromium.
 - v0.9.13 (hardening loop, phase 9): `cli/seed_web.py` - `kdx ui test --install` installs frozen to an existing lockfile (`npm ci`, `--frozen-lockfile`) and asks to commit a new one; the seeded CI of an app tier gets a `web` job (lockfile install + audit at `high`). Verified: tests failing before, `make check`, a seeded react project with real npm, pnpm and bun.

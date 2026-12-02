@@ -102,8 +102,6 @@ Headers: `X-Kdx-Event`, `X-Kdx-Delivery`, `X-Kdx-Timestamp`, and with a secret
 `X-Kdx-Signature: sha256=<hex>` = HMAC-SHA256 of `<timestamp>.<raw body>`. Verify it in an
 n8n *Code* node (set the Webhook node to keep the raw body):
 
-The signature and the five-minute timestamp window stop forgery and stale deliveries, not a replay inside the window: keep the `X-Kdx-Delivery` ids you have seen and drop a repeat.
-
 ```javascript
 const crypto = require('crypto');
 const stamp = $json.headers['x-kdx-timestamp'];
@@ -118,6 +116,31 @@ return $input.all();
 
 In Python the same check is `korodexios_core.modules.webhooks.module.verify(secret,
 timestamp, body, signature)`.
+
+The signature and the five-minute window stop forgery and stale deliveries, not the same
+genuine request sent twice inside the window. Remember the ids you accepted and refuse a
+repeat; use the `delivery` field of the signed body (the `X-Kdx-Delivery` header carries the
+same id but is not signed). In Python, `ReplayGuard` does it (bounded, thread-safe):
+
+```python
+from korodexios_core.modules.webhooks.module import verify
+from korodexios_core.modules.webhooks.replay import ReplayGuard
+
+guard = ReplayGuard(window=300)  # one per receiver, kept for its lifetime
+if verify(secret, stamp, body, signature) and guard.check(json.loads(body)["delivery"], stamp):
+    handle(body)  # else answer 409: forged, stale or a replay
+```
+
+In the n8n *Code* node above, before `return`:
+
+```javascript
+const seen = $getWorkflowStaticData('global');
+const id = JSON.parse(body).delivery;
+const now = Date.now() / 1000;
+for (const key of Object.keys(seen)) if (seen[key] < now) delete seen[key];
+if (!id || seen[id]) throw new Error('replayed delivery');
+seen[id] = now + 300;
+```
 
 ```bash
 kdx webhooks list         # targets with their URL masked
