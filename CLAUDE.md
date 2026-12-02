@@ -9,7 +9,7 @@ adds what AGENTS.md does not say: project state and working preferences.
 
 Headless microkernel chassis that seeds every Korodexios project. Python >= 3.11,
 runtime deps only PyYAML + rich. Console entry points: `kdx` (primary) and `korodexios`.
-Version lives in `src/korodexios_core/version.py` (single source of truth); current: 0.9.16.
+Version lives in `src/korodexios_core/version.py` (single source of truth); current: 0.9.17.
 
 ## Working preferences
 
@@ -60,6 +60,7 @@ Version lives in `src/korodexios_core/version.py` (single source of truth); curr
 
 ## Current state (2026-12-02)
 
+- v0.9.17 (owner said yes to Q1, hardening phase 10): MCP over HTTP is capped at `modules.mcp.role` (`Caller.capped`); the shared admin token gets no `danger` tools unless the role is admin. Verified: tests failing before, `make check`, a real daemon with curl.
 - v0.9.16 (hardening loop, phase 15): `modules/webhooks/replay.py` `ReplayGuard` - a receiver accepts a delivery id once per window; INTEGRATIONS.md shows Python and n8n. Verified: tests, `make check`, a real daemon's `kdx webhooks test` to a local receiver, replays answered 409.
 - v0.9.15 (hardening loop, phase 14): `kernel/process.py` `bounded_lines`/`cut_line`, `MAX_LINE_CHARS` 64 KiB - a child's endless line is cut in the tail and the log (`tail_lines=None` keeps whole lines, log still cut). Verified: tests failing before, `make check`, a real daemon running a 200 MB no-newline child.
 - v0.9.14 (hardening loop, phase 13): `IpcStaticMount(untrusted=True)` - `http_files.mount_headers` sends `Content-Security-Policy: sandbox` and downloads html/svg/xml; opt-in, existing mounts unchanged. Verified: tests failing before, `make check`, a real daemon and headless Chromium.

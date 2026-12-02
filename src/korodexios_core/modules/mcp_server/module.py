@@ -379,7 +379,7 @@ class McpServerModule(Module):
             return (400, {"jsonrpc": "2.0", "id": None,
                           "error": {"code": -32700, "message": "expected a JSON-RPC body"}})
         chassis = self.require_context().chassis
-        caller = request.caller
+        caller = request.caller.capped(self.ceiling()) if request.caller else None  # Q1: as stdio
 
         def role() -> str:
             return caller.role if caller is not None else "viewer"

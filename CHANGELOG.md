@@ -5,6 +5,16 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.9.17] - 2026-12-02
+
+### Security
+
+- MCP over HTTP (`POST /api/v1/mcp`) is capped at `modules.mcp.role` (default `operator`),
+  like `kdx mcp serve` already was and as the AI agents screen says. An agent connected with
+  the shared (admin) token saw and could run `danger` tools.
+  **Upgrade note:** an agent that needs `danger` tools over HTTP now needs
+  `modules.mcp.role: admin`. New `Caller.capped(role)`.
+
 ## [0.9.16] - 2026-12-02
 
 ### Added
