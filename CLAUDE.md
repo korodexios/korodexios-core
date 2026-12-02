@@ -9,7 +9,7 @@ adds what AGENTS.md does not say: project state and working preferences.
 
 Headless microkernel chassis that seeds every Korodexios project. Python >= 3.11,
 runtime deps only PyYAML + rich. Console entry points: `kdx` (primary) and `korodexios`.
-Version lives in `src/korodexios_core/version.py` (single source of truth); current: 0.9.12.
+Version lives in `src/korodexios_core/version.py` (single source of truth); current: 0.9.13.
 
 ## Working preferences
 
@@ -60,6 +60,7 @@ Version lives in `src/korodexios_core/version.py` (single source of truth); curr
 
 ## Current state (2026-12-02)
 
+- v0.9.13 (hardening loop, phase 9): `cli/seed_web.py` - `kdx ui test --install` installs frozen to an existing lockfile (`npm ci`, `--frozen-lockfile`) and asks to commit a new one; the seeded CI of an app tier gets a `web` job (lockfile install + audit at `high`). Verified: tests failing before, `make check`, a seeded react project with real npm, pnpm and bun.
 - v0.9.12 (hardening loop, phase 8): `kernel/audit.py` `mask_command` - `AuditLog.record` masks the command string word by word (secret flags, URL passwords), so every audit call site is covered. Verified: tests failing before, `make check`, a real daemon (rpc and WebSocket with an inline `--token`).
 - v0.9.11 (hardening loop, phase 7): `modules/realtime/live_caller.py` - every WebSocket message and event re-reads the caller from the user store; removed user or rotated token closes with 1008, a new role applies at once; `receive_json` via `jsonio.loads`. Verified: tests failing before, `make check`, a real daemon with a scripted client.
 - v0.9.10 (hardening loop, phase 6): `kernel/users.py` `from_control_plane()` marks a control-plane request and `rpc_refusal()` refuses a command with no caller inside one (an `auth=False` module route calling `dispatch_rpc`). Verified: tests failing before, `make check`, a real daemon with an anonymous route.

@@ -9,7 +9,7 @@ the area's screens beside it, the chosen screen in the middle and a status bar b
 ## Commands (package manager: @PM@)
 
 ```bash
-@INSTALL@          # once
+@INSTALL@          # once; commit the lockfile it writes (CI installs exactly that)
 @RUN@ dev          # http://127.0.0.1:5173, proxies /api to the daemon (KDX_DAEMON overrides)
 @RUN@ typecheck
 @RUN@ test         # Vitest, jsdom: no browser, no daemon

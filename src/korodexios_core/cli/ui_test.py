@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from ..kernel.ui_tiers import PACKAGE_MANAGERS
+from .seed_web import commit_hint, install_args, lockfile
 
 STEP_TIMEOUT = 600.0
 TAIL_LINES = 40
@@ -125,7 +126,7 @@ def run_gui_tests(
     env = dict(os.environ if environ is None else environ)
     if not (web / "node_modules").is_dir():
         if install:
-            _run(report, "install", [executable, "install"], web, env, runner)
+            _install(report, executable, web, env, runner)
         else:
             report.steps.append(
                 Step("install", "skipped", f"node_modules is missing: run '{manager} install' "
@@ -177,6 +178,17 @@ def _manifest_step(manifest: Mapping[str, Any]) -> Step:
         )
         return Step("manifest", "failed", text)
     return Step("manifest", "passed", f"{count} module(s) declare a GUI, no issues")
+
+
+def _install(
+    report: GuiTestReport, executable: str, web: Path, env: Mapping[str, str], runner: Runner
+) -> None:
+    """Install frozen to the lockfile if there is one; a first install asks to commit it."""
+    manager = Path(executable).stem.lower()  # 'npm.cmd' on Windows is npm too
+    first = lockfile(web, manager) is None
+    _run(report, "install", [executable, *install_args(manager, web)], web, env, runner)
+    if first and report.steps[-1].status == "passed":
+        report.steps[-1].detail += commit_hint(manager, web)
 
 
 def _run(
