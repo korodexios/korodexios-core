@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any, Final
 
 from .. import jsonio
-from ..config.layered import is_secret_key, redact_value
+from ..config.layered import is_secret_key, mask_url_credentials, redact_value
 from ..paths import restrict_to_owner
 from .users import Caller
 
@@ -56,12 +56,12 @@ class AuditLog:
         entry: dict[str, Any] = {
             "at": round(time.time(), 3),
             "action": action,
-            "outcome": outcome,
+            "outcome": mask_command(outcome),  # an error may quote the arguments back
             "user": caller.name if caller is not None else None,
             "role": caller.role if caller is not None else None,
         }
         if command:
-            entry["command"] = command
+            entry["command"] = mask_command(command)
         if detail is not None:
             entry["detail"] = redact_detail(detail)
         if address:
@@ -92,6 +92,16 @@ class AuditLog:
 
     def as_dict(self) -> dict[str, Any]:
         return {"path": str(self.path), "records": self.records, "failures": self.failures}
+
+
+def mask_command(command: str) -> str:
+    """Return a command string with secret flags and URL passwords masked, word by word.
+
+    A command may carry its arguments inline ('deploy push --token VALUE'), not only in
+    'args', so the recorded string gets the same masking as an argv list.
+    """
+    words = redact_detail(str(command).split())
+    return " ".join(str(mask_url_credentials(word)) for word in words)
 
 
 def redact_detail(detail: Any) -> Any:
