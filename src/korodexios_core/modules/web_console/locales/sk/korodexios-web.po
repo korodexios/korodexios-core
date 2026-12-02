@@ -1582,3 +1582,39 @@ msgstr "info"
 #: static/shell.js (state words)
 msgid "online"
 msgstr "dostupný"
+
+#: static/shell-frame.js
+msgid "Close several tabs"
+msgstr "Zavrieť viac tabov"
+
+#: static/shell-frame.js
+msgid "Tab menu"
+msgstr "Menu tabov"
+
+#: static/shell-frame.js
+msgid "Tabs"
+msgstr "Taby"
+
+#: static/shell-frame.js
+msgid "Keep each opened screen as a tab; off: one screen at a time"
+msgstr "Každú otvorenú obrazovku nechať ako tab; vypnuté: jedna obrazovka naraz"
+
+#: static/shell-frame.js
+msgid "Close this tab"
+msgstr "Zavrieť tento tab"
+
+#: static/shell-frame.js
+msgid "Close the other tabs"
+msgstr "Zavrieť ostatné taby"
+
+#: static/shell-frame.js
+msgid "Close the tabs to the right"
+msgstr "Zavrieť taby vpravo"
+
+#: static/shell-frame.js
+msgid "Close all tabs"
+msgstr "Zavrieť všetky taby"
+
+#: static/shell-frame.js
+msgid "Turn tabs off"
+msgstr "Vypnúť taby"

@@ -20,7 +20,9 @@ PANES = ("ribbon", "side", "bottom", "inspector")
 PANE_LIMITS = {"side": (120, 600), "bottom": (60, 800), "inspector": (160, 700)}
 RIBBON_MODES = ("icons", "labels")
 SPLIT_MODES = ("off", "vertical", "horizontal")
-LAYOUT_KEYS = ("sizes", "hidden", "ribbon", "split", "open", "area", "favorites")
+TAB_MODES = ("off", "on")
+"""Open screens as tabs: off (the default) shows one screen per area, picked in the side list."""
+LAYOUT_KEYS = ("sizes", "hidden", "ribbon", "split", "tabs", "open", "area", "favorites")
 MAX_OPEN_NODES = 200
 MAX_FAVORITES = 50
 MAX_TEXT = 200
@@ -143,7 +145,7 @@ def validate_layout(value: Any) -> dict[str, Any]:
         if not isinstance(hidden, list | tuple) or any(item not in PANES for item in hidden):
             raise PrefsError(f"layout.hidden must be a list of: {', '.join(PANES)}")
         result["hidden"] = [pane for pane in PANES if pane in hidden]
-    for name, modes in (("ribbon", RIBBON_MODES), ("split", SPLIT_MODES)):
+    for name, modes in (("ribbon", RIBBON_MODES), ("split", SPLIT_MODES), ("tabs", TAB_MODES)):
         if value.get(name) not in (None, ""):
             result[name] = _mode(value[name], f"layout.{name}", modes)
     if value.get("open") not in (None, []):

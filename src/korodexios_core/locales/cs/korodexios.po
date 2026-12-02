@@ -742,6 +742,10 @@ msgstr "Id úlohy, například job-3."
 msgid "Keep every AI agent's rule file in step with AGENTS.md."
 msgstr "Udržuje soubory s pravidly všech AI agentů v souladu s AGENTS.md."
 
+#: modules/web_console/personal_commands.py
+msgid "Keep opened screens as tabs (on) or show one screen at a time (off)."
+msgstr "Ponechat otevřené obrazovky jako taby (on), nebo ukazovat jednu obrazovku najednou (off)."
+
 #: kernel/ui_tiers.py
 msgid "Keep the choice in docs/BRIEF.md so the next agent does not have to guess."
 msgstr "Volbu zapište do docs/BRIEF.md, aby další agent nemusel hádat."
@@ -2903,8 +2907,8 @@ msgid "nothing found for {query}"
 msgstr "pro {query} nic nenalezeno"
 
 #: modules/web_console/personal_commands.py
-msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon or --split"
-msgstr "není co měnit: zadej --side, --bottom, --inspector, --hide, --show, --ribbon nebo --split"
+msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split or --tabs"
+msgstr "není co měnit: zadejte --side, --bottom, --inspector, --hide, --show, --ribbon, --split nebo --tabs"
 
 #: cli/container_doctor.py
 msgid "nothing to fix: a rootless engine has the ids it needs"
@@ -4009,6 +4013,9 @@ msgstr "{verb}; tento token se zobrazí pouze teď - předej ho soukromě"
 
 #~ msgid "Open the one-window shell (ribbon, side list, panels) instead of the classic console."
 #~ msgstr "Otevře jednookenní shell (ikonový pruh, boční seznam, panely) místo klasické konzole."
+
+#~ msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon or --split"
+#~ msgstr "není co měnit: zadej --side, --bottom, --inspector, --hide, --show, --ribbon nebo --split"
 
 #~ msgid "package manager of the react tier: npm | bun | pnpm [npm]"
 #~ msgstr "správce balíčků úrovně react: npm | bun | pnpm [npm]"

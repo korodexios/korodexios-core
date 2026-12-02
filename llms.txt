@@ -13,7 +13,7 @@ section is a contract, not a suggestion. Human-oriented narrative lives in
 | Distribution | `korodexios-core` |
 | Import root | `korodexios_core` |
 | Console scripts | `kdx` (primary short alias), `korodexios` (canonical) |
-| Version | `0.9.1` (production), core API frozen at `v2` (additive changes only inside v2) |
+| Version | `0.9.2` (production), core API frozen at `v2` (additive changes only inside v2) |
 | Runtime | CPython 3.11+, stdlib first (PyYAML for config, rich for the CLI surface) |
 | Config file | `kdx.yml` / `kdx.yaml` / `kdx.json` (then `korodexios.*`) |
 | Env prefix | `KDX_` primary; `KORODEXIOS_` is the canonical long prefix |
@@ -747,7 +747,7 @@ declare `[[ui.sections]]` (`id`, `title`, `tree` route, `empty` text: one collap
 in the side list), and mark a panel `dock = "bottom"` or `locked = true`. A tree route answers
 `{"nodes": [...]}` built with `kernel/ui_tree.py` (`id`, `label`, `meta`, `tone`,
 `has_children`, `opens`); a node with `has_children` is asked again with `?parent=<id>`. A long list ends with a marker node `{"id": "more.100", "label": "Load more (40)", "more": true, "next": "100"}`; the shell shows it as a button and asks the same route again with `?after=<next>`, appending the answer (`page_nodes(items, after=..., size=...)` builds a page and its marker; a page still holds at most 500 nodes). Below 700 px the shell is a phone layout: a bottom bar of areas (System and Settings included), the side list as a page of its own with a back button, theme and language under Settings, targets of at least 40 px. The
-person's window shape lives in prefs `layout` (`sizes`, `hidden`, `ribbon`, `split`, `open`, `area`;
+person's window shape lives in prefs `layout` (`sizes`, `hidden`, `ribbon`, `split`, `tabs` - off unless set to `on`, `open`, `area`;
 `kdx ui layout show|set|reset`). Colours are one token set: `GET /api/v1/ui/theme` returns the
 active theme's tokens and a `:root` rule with `--kdx-*` variables plus the older aliases
 (`--fg`, `--muted`, `--acc` ...); a theme is a `.css` or `.json` file in `<root>/themes/` or

@@ -1581,3 +1581,39 @@ msgstr ""
 #: static/shell.js (state words)
 msgid "online"
 msgstr ""
+
+#: static/shell-frame.js
+msgid "Close several tabs"
+msgstr ""
+
+#: static/shell-frame.js
+msgid "Tab menu"
+msgstr ""
+
+#: static/shell-frame.js
+msgid "Tabs"
+msgstr ""
+
+#: static/shell-frame.js
+msgid "Keep each opened screen as a tab; off: one screen at a time"
+msgstr ""
+
+#: static/shell-frame.js
+msgid "Close this tab"
+msgstr ""
+
+#: static/shell-frame.js
+msgid "Close the other tabs"
+msgstr ""
+
+#: static/shell-frame.js
+msgid "Close the tabs to the right"
+msgstr ""
+
+#: static/shell-frame.js
+msgid "Close all tabs"
+msgstr ""
+
+#: static/shell-frame.js
+msgid "Turn tabs off"
+msgstr ""
