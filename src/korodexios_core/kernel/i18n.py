@@ -277,6 +277,32 @@ def environment_locale(environ: Mapping[str, str] | None = None) -> str:
     return DEFAULT_LOCALE
 
 
+def accepted_locale(header: str | None, available: Iterable[str]) -> str:
+    """Return the browser's most wanted language that *available* (or English) answers.
+
+    *header* is an HTTP ``Accept-Language`` value such as ``sk-SK,sk;q=0.9,en;q=0.8``;
+    ``sk_SK`` falls back to ``sk``. Returns '' when no language matches.
+    """
+    have = {normalize_locale(code) for code in available} | {DEFAULT_LOCALE}
+    ranked: list[tuple[float, int, str]] = []
+    for index, part in enumerate(str(header or "").split(",")):
+        name, _, params = part.strip().partition(";")
+        weight = 1.0
+        key, _, value = params.strip().partition("=")
+        if key.strip() == "q":
+            try:
+                weight = float(value)
+            except ValueError:
+                weight = 0.0
+        if weight > 0 and name.strip() not in ("", "*"):
+            ranked.append((-weight, index, name.strip()))
+    for _weight, _index, name in sorted(ranked):
+        for code in locale_chain(name):
+            if code in have:
+                return code
+    return ""
+
+
 def resolve_locale(configured: str | None, environ: Mapping[str, str] | None = None) -> str:
     """Return the locale for a configured value: ``auto`` reads the environment."""
     text = str(configured or "").strip()

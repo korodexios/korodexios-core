@@ -1530,3 +1530,55 @@ msgstr "Pripnúť na Domov"
 #: static/shell.js
 msgid "Button label"
 msgstr "Popis tlačidla"
+
+#: static/shell.js (state words)
+msgid "new"
+msgstr "nový"
+
+#: static/shell.js (state words)
+msgid "initialized"
+msgstr "pripravený"
+
+#: static/shell.js (state words)
+msgid "prepared"
+msgstr "nachystaný"
+
+#: static/shell.js (state words)
+msgid "stopped"
+msgstr "zastavený"
+
+#: static/shell.js (state words)
+msgid "failed"
+msgstr "zlyhal"
+
+#: static/shell.js (state words)
+msgid "disabled"
+msgstr "vypnutý"
+
+#: static/shell.js (state words)
+msgid "queued"
+msgstr "vo fronte"
+
+#: static/shell.js (state words)
+msgid "done"
+msgstr "hotovo"
+
+#: static/shell.js (state words)
+msgid "cancelled"
+msgstr "zrušené"
+
+#: static/shell.js (state words)
+msgid "error"
+msgstr "chyba"
+
+#: static/shell.js (state words)
+msgid "warning"
+msgstr "varovanie"
+
+#: static/shell.js (state words)
+msgid "info"
+msgstr "info"
+
+#: static/shell.js (state words)
+msgid "online"
+msgstr "dostupný"

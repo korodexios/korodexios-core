@@ -78,9 +78,23 @@ Fixed labels given to `print_section`, `print_key_values`, `print_table(headers=
 and static `write_line("...")` messages are found by `kdx locale extract` without any
 wrapper. Never put values, JSON, or stderr text through `tr()`.
 
+A module's GUI texts in `kdx_module.toml` (title, help, headings, labels, empty texts, card
+labels, string columns) are found too when its `[ui]` table names the domain:
+`i18n = "my-project"`.
+
 ## Choosing the language
 
 `core.locale` follows the usual precedence: `--locale sk`, then `KDX_CORE__LOCALE`, then
 `kdx.local.yml` (`kdx locale set sk` writes it), then `kdx.yml`, then the default `en`.
 `auto` reads `LC_ALL`, `LC_MESSAGES`, `LANG`. A regional code falls back to its language
 (`sk_SK` uses `sk` when there is no `sk_SK` catalogue), then to English.
+
+**In the browser** (the shell and the app tiers) each person's own choice wins (Settings, or
+`kdx ui look`, stored in their prefs as `settings.locale`). Without one, a `core.locale` that
+someone set (file, local file, environment, command line) is used. When `core.locale` is only
+the default or `auto`, the browser's `Accept-Language` picks among the catalogues, so a person
+whose browser speaks German sees German. The sign-in page follows the same order, since
+`/api/v1/ui/i18n` needs no token. A text with no translation is shown in English.
+
+State words in tables (`running`, `failed`, `queued` ...) are shown translated; the data and
+`--json` keep the English word.

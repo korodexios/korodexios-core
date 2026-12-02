@@ -1530,3 +1530,55 @@ msgstr "Przypnij do Strony głównej"
 #: static/shell.js
 msgid "Button label"
 msgstr "Etykieta przycisku"
+
+#: static/shell.js (state words)
+msgid "new"
+msgstr "nowy"
+
+#: static/shell.js (state words)
+msgid "initialized"
+msgstr "zainicjowany"
+
+#: static/shell.js (state words)
+msgid "prepared"
+msgstr "przygotowany"
+
+#: static/shell.js (state words)
+msgid "stopped"
+msgstr "zatrzymany"
+
+#: static/shell.js (state words)
+msgid "failed"
+msgstr "błąd"
+
+#: static/shell.js (state words)
+msgid "disabled"
+msgstr "wyłączony"
+
+#: static/shell.js (state words)
+msgid "queued"
+msgstr "w kolejce"
+
+#: static/shell.js (state words)
+msgid "done"
+msgstr "gotowe"
+
+#: static/shell.js (state words)
+msgid "cancelled"
+msgstr "anulowane"
+
+#: static/shell.js (state words)
+msgid "error"
+msgstr "błąd"
+
+#: static/shell.js (state words)
+msgid "warning"
+msgstr "ostrzeżenie"
+
+#: static/shell.js (state words)
+msgid "info"
+msgstr "info"
+
+#: static/shell.js (state words)
+msgid "online"
+msgstr "dostępny"

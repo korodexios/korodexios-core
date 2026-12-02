@@ -83,7 +83,10 @@ function Media({ value }: { value: unknown }) {
 }
 
 function Cell({ column, value }: { column: ColumnSpec; value: unknown }) {
-  return column.kind === "media" ? <Media value={value} /> : <>{show(value)}</>;
+  const t = useT();
+  if (column.kind === "media") return <Media value={value} />;
+  // a chip is a state word: shown in the page's language, the data stays English
+  return <>{column.kind === "chip" ? t(show(value)) : show(value)}</>;
 }
 
 function TablePanel({ panel }: PanelProps) {

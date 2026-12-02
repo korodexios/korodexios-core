@@ -32,6 +32,8 @@ const cell = (row: unknown, column: ColumnSpec) => (column.key ? dig(row, column
       <tr v-for="(row, index) in rows" :key="index">
         <td v-for="column in columns" :key="column.key">
           <MediaCell v-if="column.kind === 'media'" :value="cell(row, column)" />
+          <!-- a chip is a state word: shown in the page's language, the data stays English -->
+          <template v-else-if="column.kind === 'chip'">{{ t(show(cell(row, column))) }}</template>
           <template v-else>{{ show(cell(row, column)) }}</template>
         </td>
       </tr>

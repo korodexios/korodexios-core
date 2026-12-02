@@ -996,7 +996,7 @@
 
   function chip(text, tones) {
     const tone = (tones && tones[String(text).toLowerCase()]) || "";
-    return el("span", { class: `chip${tone ? ` tone-${tone}` : ""}`, plain: fmt(text) });
+    return el("span", { class: `chip${tone ? ` tone-${tone}` : ""}`, plain: t(fmt(text)) }); // a state word: translated when known
   }
 
   const TONE_WORDS = {
@@ -1044,7 +1044,7 @@
     if (value === null || value === undefined) return el("td", { plain: "-" });
     const text = fmt(value);
     switch (column.kind) {
-      case "chip": return el("td", {}, [el("span", { class: `chip tone-${toneOf(column, text)}`, plain: text })]);
+      case "chip": return el("td", {}, [el("span", { class: `chip tone-${toneOf(column, text)}`, plain: t(text) })]);
       case "bytes": return el("td", { plain: fmtBytes(value) });
       case "duration": return el("td", { plain: fmtDuration(value) });
       case "time": return el("td", { plain: fmtTime(value) });
@@ -1511,6 +1511,8 @@
   function showGate(message) {
     forgetMedia();
     $("token-gate").hidden = false;
+    // the words need no token: the browser's language (or core.locale) even before sign-in
+    if (!Object.keys(i18n.messages).length) loadI18n().then(fillKeep).catch(() => undefined);
     const error = $("token-error");
     error.hidden = !message;
     error.textContent = message || "";

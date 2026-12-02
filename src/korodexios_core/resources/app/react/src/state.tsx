@@ -41,7 +41,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     void Promise.all([prefsLoaded, catalogLoaded]).then(() => setReady(true));
   }, []);
 
-  // the language is the person's saved choice (settings.locale; empty: the daemon's default)
+  // the language is the person's saved choice (settings.locale); empty: core.locale when someone
+  // set it, else the browser's language - the daemon decides, even before sign-in
   const locale = prefs.settings.locale ?? "";
   useEffect(() => {
     loadMessages(locale).then(setMessages).catch(() => undefined);

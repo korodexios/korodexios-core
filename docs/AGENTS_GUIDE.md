@@ -13,7 +13,7 @@ section is a contract, not a suggestion. Human-oriented narrative lives in
 | Distribution | `korodexios-core` |
 | Import root | `korodexios_core` |
 | Console scripts | `kdx` (primary short alias), `korodexios` (canonical) |
-| Version | `0.9.0` (production), core API frozen at `v2` (additive changes only inside v2) |
+| Version | `0.9.1` (production), core API frozen at `v2` (additive changes only inside v2) |
 | Runtime | CPython 3.11+, stdlib first (PyYAML for config, rich for the CLI surface) |
 | Config file | `kdx.yml` / `kdx.yaml` / `kdx.json` (then `korodexios.*`) |
 | Env prefix | `KDX_` primary; `KORODEXIOS_` is the canonical long prefix |
@@ -756,7 +756,8 @@ icon is a name from a general set a module puts in `[ui] icon` (`home`, `list`, 
 `folder`, `search`, `task`, `shield`, `chip`, `pulse`, `chart`, `database`, `bell`, `user`,
 `play`; an unknown name draws a neutral one). The shell has a command palette (`Ctrl+K`), a
 shortcut sheet (`?`), a split main surface (the backslash key with `Ctrl`) and a language selector; its texts come
-from the `korodexios-web` catalogue. The core names no project: a project adapts the shell
+from the `korodexios-web` catalogue, in the person's chosen language, else a `core.locale`
+someone set, else the browser's language (`docs/TRANSLATING.md`). The core names no project: a project adapts the shell
 through its own `[ui]`, themes and layout.
 
 ## 9. Configuration Precedence and Discovery

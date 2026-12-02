@@ -1530,3 +1530,55 @@ msgstr "Épingler à l'Accueil"
 #: static/shell.js
 msgid "Button label"
 msgstr "Libellé du bouton"
+
+#: static/shell.js (state words)
+msgid "new"
+msgstr "nouveau"
+
+#: static/shell.js (state words)
+msgid "initialized"
+msgstr "initialisé"
+
+#: static/shell.js (state words)
+msgid "prepared"
+msgstr "préparé"
+
+#: static/shell.js (state words)
+msgid "stopped"
+msgstr "arrêté"
+
+#: static/shell.js (state words)
+msgid "failed"
+msgstr "en échec"
+
+#: static/shell.js (state words)
+msgid "disabled"
+msgstr "désactivé"
+
+#: static/shell.js (state words)
+msgid "queued"
+msgstr "en file"
+
+#: static/shell.js (state words)
+msgid "done"
+msgstr "terminé"
+
+#: static/shell.js (state words)
+msgid "cancelled"
+msgstr "annulé"
+
+#: static/shell.js (state words)
+msgid "error"
+msgstr "erreur"
+
+#: static/shell.js (state words)
+msgid "warning"
+msgstr "avertissement"
+
+#: static/shell.js (state words)
+msgid "info"
+msgstr "info"
+
+#: static/shell.js (state words)
+msgid "online"
+msgstr "en ligne"

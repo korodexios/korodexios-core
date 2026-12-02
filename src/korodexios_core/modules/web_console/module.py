@@ -44,7 +44,7 @@ from ...kernel.audit import read_audit
 from ...kernel.cli_contract import CliArgument, CliCommand, CliRequest, CliSurface
 from ...kernel.context import CoreContext
 from ...kernel.contract import Module
-from ...kernel.i18n import I18n, normalize_locale, parse_po
+from ...kernel.i18n import I18n
 from ...kernel.ipc import (
     DISCOVERY_NAME,
     IpcDiscovery,
@@ -69,6 +69,7 @@ from ...kernel.ui_tiers import probe_environment
 from ...kernel.users import OWNER_NAME, current_caller, role_rank
 from ...logging.engine import tail_lines
 from .describe import describe_argument
+from .page_i18n import WEB_DOMAIN, WEB_LOCALES_DIR, accept_language, page_locale, page_messages
 from .personal_commands import personal_commands
 from .tier_commands import tier_commands
 from .token_session import token_routes
@@ -89,8 +90,6 @@ SYSTEM_THEME = "system"
 SHELL_PAGE = "shell.html"
 # 0.9.0: the classic console is part of the shell; 'console' is kept for older configs
 FRONTENDS = {"shell": SHELL_PAGE, "console": SHELL_PAGE}
-WEB_DOMAIN = "korodexios-web"
-WEB_LOCALES_DIR = Path(__file__).resolve().parent / "locales"
 EVENT_QUEUE_SIZE = 500
 KEEPALIVE_SECONDS = 15.0
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -216,8 +215,8 @@ class WebConsoleModule(Module):
             IpcRoute(
                 path=I18N_PATH,
                 handler=self._i18n_route,
-                module=self.name,
-                summary="the page's messages in a language ('?locale=de'; default core.locale)",
+                module=self.name, auth=False,  # the sign-in page needs its words too
+                summary="the page's messages ('?locale=de'; else core.locale or the browser's)",
             ),
             IpcRoute(
                 path=MANIFEST_PATH,
@@ -630,12 +629,11 @@ class WebConsoleModule(Module):
 
     # -- manifest and preferences ----------------------------------------------------
 
-    def manifest(self, locale: str | None = None) -> dict[str, Any]:
-        """Return the GUI every active module declares, validated and translated."""
+    def manifest(self, locale: str | None = None, accept: str = "") -> dict[str, Any]:
+        """Return the GUI every active module declares, in the page's language."""
         context = self.require_context()
         service = context.i18n
-        chosen = normalize_locale(locale) if locale else service.locale
-        view = I18n(chosen or service.locale)
+        view = I18n(page_locale(context, locale, accept))
         for domain, directory in service.domains().items():
             view.register(domain, directory)
         declarations: list[tuple[str, Any]] = []
@@ -668,7 +666,7 @@ class WebConsoleModule(Module):
 
     def _manifest_route(self, request: IpcRequest) -> dict[str, Any]:
         requested = request.query.get("locale", [""])[0]
-        return self.manifest(requested or None)
+        return self.manifest(requested or None, accept_language(request))
 
     @property
     def prefs(self) -> PrefsStore:
@@ -696,23 +694,13 @@ class WebConsoleModule(Module):
         except PrefsError as exc:
             return 400, {"error": str(exc)}
 
-    def i18n_payload(self, locale: str | None = None) -> dict[str, Any]:
-        """Return the page's messages for *locale* (default: the chassis language)."""
-        service = self.require_context().i18n
-        chosen = normalize_locale(locale) if locale else service.locale
-        view = I18n(chosen or service.locale)
-        view.register(WEB_DOMAIN, WEB_LOCALES_DIR)
-        template = WEB_LOCALES_DIR / f"{WEB_DOMAIN}.pot"
-        sources = [e.msgid for e in parse_po(template.read_text(encoding="utf-8")) if e.msgid]
-        return {
-            "locale": view.locale,
-            "locales": list(view.locales(WEB_DOMAIN)),
-            "messages": {m: view.translate(m, domain=WEB_DOMAIN) for m in sources},
-        }
+    def i18n_payload(self, locale: str | None = None, accept: str = "") -> dict[str, Any]:
+        """Return the page's messages; see :func:`.page_i18n.page_messages`."""
+        return page_messages(self.require_context(), locale, accept)
 
     def _i18n_route(self, request: IpcRequest) -> dict[str, Any]:
         requested = request.query.get("locale", [""])[0]
-        return self.i18n_payload(requested or None)
+        return self.i18n_payload(requested or None, accept_language(request))
 
     def _logs_route(self, request: IpcRequest) -> dict[str, Any]:
         """Return the newest log lines; '?lines=N' picks how many."""
