@@ -1,0 +1,200 @@
+// The Settings area: make the shell your own. Appearance (theme, accent colour, density, text
+// size, language), Menu (order, names and visibility of areas and their screens, start area,
+// ribbon labels), Home (favourites and your own buttons) and Layout (panes). Each change is saved
+// on the daemon at once, and each has a terminal twin: kdx ui look | menu | layout | theme.
+"use strict";
+
+(window.kdxShellParts = window.kdxShellParts || []).push((K) => {
+  const { el, t, tf, toast, state } = K;
+
+  const settingsOf = () => state.prefs.settings || {};
+  const fail = (error) => toast(error.message, true);
+  const row = (label, id, control) => el("div", { class: "setting" }, [el("label", { for: id, text: label }), control]);
+  const terminal = (text) => el("p", { class: "muted", plain: `${t("Same in a terminal:")} ${text}` });
+
+  function select(id, options, value, onChange) {
+    const node = el("select", { id }, options.map(([key, label]) => el("option", { value: key, plain: label })));
+    node.value = value;
+    node.addEventListener("change", () => onChange(node.value));
+    return node;
+  }
+
+  async function saveLook(change, content) {
+    try { await K.savePrefs({ settings: change }); } catch (error) { fail(error); return; }
+    if ("accent" in change && !change.accent) await K.loadTheme(); else K.applyLook();
+    renderAppearance(content);
+  }
+
+  // ---- Appearance ---------------------------------------------------------------------------
+
+  function renderAppearance(content) {
+    const look = settingsOf();
+    const themes = state.themes.themes.map((theme) => [theme.name, `${theme.name} (${theme.source})`]);
+    const theme = select("look-theme", themes, state.themes.active, (name) => K.chooseTheme(name).then(() => renderAppearance(content)).catch(fail));
+    const colour = el("input", { id: "look-accent", type: "color", value: look.accent || "#5b3fd1" });
+    colour.addEventListener("change", () => saveLook({ accent: colour.value }, content));
+    const accent = el("span", { class: "row" }, [colour,
+      el("button", { type: "button", class: "plain", text: "Use the theme's colour", disabled: !look.accent, onclick: () => saveLook({ accent: null }, content) })]);
+    // the accent marks the current area and links: it must stand out from the page (3:1 at least)
+    const background = getComputedStyle(document.documentElement).getPropertyValue("--kdx-bg").trim();
+    const ratio = look.accent && /^#[0-9a-f]{6}$/i.test(background) ? K.contrast(look.accent, background) : 0;
+    const contrastNote = ratio && ratio < 3
+      ? el("p", { class: "contrast-note error", role: "status", plain: tf("This colour is hard to see on this theme: contrast {ratio}:1, at least 3:1 is needed.", { ratio: ratio.toFixed(1) }) })
+      : null;
+    const density = select("look-density", [["comfortable", t("Comfortable")], ["compact", t("Compact")]], look.density || "comfortable",
+      (value) => saveLook({ density: value === "comfortable" ? null : value }, content));
+    const size = select("look-size", [["small", t("Small")], ["normal", t("Normal")], ["large", t("Large")]], look.font_size || "normal",
+      (value) => saveLook({ font_size: value === "normal" ? null : value }, content));
+    const language = select("look-language", K.languages(), document.documentElement.lang || "en", K.setLocale);
+    content.replaceChildren(
+      row("Theme", "look-theme", theme), row("Accent colour", "look-accent", accent), ...(contrastNote ? [contrastNote] : []), row("Density", "look-density", density),
+      row("Text size", "look-size", size), row("Language", "look-language", language),
+      el("p", { class: "muted", text: "Themes are CSS token files: built in, <project>/themes/ and data/ui/themes/." }),
+      terminal("kdx ui theme set NAME · kdx ui look --accent #5b3fd1 --density compact --font-size large · kdx locale set sk"));
+  }
+
+  // ---- Menu ---------------------------------------------------------------------------------
+
+  async function saveMenu(change, content) {
+    try { await K.savePrefs(change); } catch (error) { fail(error); return; }
+    K.renderRibbon();
+    K.renderSide();
+    renderMenu(content);
+  }
+
+  // up and down swap neighbours in the visible order and write the whole order once
+  function move(list, index, step, content) {
+    const order = list.map((area) => area.id);
+    const target = index + step;
+    if (target < 0 || target >= order.length) return;
+    [order[index], order[target]] = [order[target], order[index]];
+    const nav = {};
+    order.forEach((id, at) => { nav[id] = { order: at }; });
+    saveMenu({ nav }, content);
+  }
+
+  function nameInput(id, original, current, save) {
+    const input = el("input", { id, type: "text", placeholder: original, "aria-label": tf("Name for {name}", { name: original }) });
+    input.value = current || "";
+    input.addEventListener("change", () => save(input.value.trim() || null));
+    return input;
+  }
+
+  function visibleBox(id, shown, locked, save) {
+    const box = el("input", { id, type: "checkbox", disabled: locked, "aria-label": "Shown" });
+    box.checked = shown;
+    box.addEventListener("change", () => save(box.checked ? null : true));
+    return box;
+  }
+
+  function areaRows(content) {
+    const nav = state.prefs.nav || {};
+    const shown = K.areas();
+    const declared = K.declaredAreas();
+    // the visible areas in their order, then the hidden ones, so a hidden area can come back
+    const list = [...shown.map((area) => declared.find((item) => item.id === area.id)), ...declared.filter((area) => !shown.some((item) => item.id === area.id))];
+    return list.map((area, index) => {
+      const own = nav[area.id] || {};
+      const locked = area.id === "settings" || area.id === "help";
+      const panels = K.declaredPanels(area).map((panel) => {
+        const key = `${area.id}.${panel.id}`;
+        const mine = (state.prefs.panels || {})[key] || {};
+        const save = (field) => (value) => saveMenu({ panels: { [key]: { [field]: value } } }, content);
+        return el("div", { class: "menu-panel" }, [
+          visibleBox(`menu-p-${key}`, !mine.hidden, false, save("hidden")),
+          nameInput(`menu-pn-${key}`, panel.title || panel.id, mine.label, save("label"))]);
+      });
+      const save = (field) => (value) => saveMenu({ nav: { [area.id]: { [field]: value } } }, content);
+      const visibleIndex = shown.findIndex((item) => item.id === area.id);
+      // the controls sit outside <summary>: a space typed in a name must not fold the row
+      return el("div", { class: "menu-area" }, [
+        el("div", { class: "row" }, [
+          K.icon(area.icon, 18),
+          nameInput(`menu-n-${area.id}`, area.title, own.label, save("label")),
+          el("label", { class: "inline" }, [visibleBox(`menu-v-${area.id}`, !own.hidden, locked, save("hidden")), el("span", { text: "Shown" })]),
+          el("button", { type: "button", class: "plain", text: "Up", "aria-label": tf("Move {name} up", { name: area.title }), disabled: visibleIndex <= 0, onclick: () => move(shown, visibleIndex, -1, content) }),
+          el("button", { type: "button", class: "plain", text: "Down", "aria-label": tf("Move {name} down", { name: area.title }), disabled: visibleIndex < 0 || visibleIndex >= shown.length - 1, onclick: () => move(shown, visibleIndex, 1, content) }),
+        ]),
+        ...(panels.length ? [el("details", {}, [el("summary", { plain: tf("Screens ({count})", { count: panels.length }) }), el("div", { class: "menu-panels" }, panels)])] : []),
+      ]);
+    });
+  }
+
+  function renderMenu(content) {
+    const look = settingsOf();
+    const start = select("menu-start", [["home", t("Home")], ["last", t("Where I left off")], ...K.declaredAreas().filter((a) => a.id !== "home").map((a) => [a.id, a.title])],
+      look.start_area || "home", (value) => saveMenu({ settings: { start_area: value === "home" ? null : value } }, content));
+    const labels = el("input", { id: "menu-labels", type: "checkbox" });
+    labels.checked = K.layout().ribbon !== "icons";
+    labels.addEventListener("change", () => { K.saveLayout({ ribbon: labels.checked ? "labels" : "icons" }); K.applyLayout(); });
+    const reset = el("button", { type: "button", class: "plain", text: "Reset the menu", onclick: async () => {
+      try { await K.savePrefs({ nav: Object.fromEntries(Object.keys(state.prefs.nav || {}).map((k) => [k, null])), panels: Object.fromEntries(Object.keys(state.prefs.panels || {}).map((k) => [k, null])) }); }
+      catch (error) { fail(error); return; }
+      saveMenu({}, content);
+    } });
+    content.replaceChildren(
+      row("Open on", "menu-start", start),
+      el("div", { class: "setting" }, [el("label", { for: "menu-labels", text: "Names beside the icons" }), labels]),
+      el("p", { class: "muted", text: "Rename, hide or move an area; open it to rename or hide its screens. An empty name brings back the original." }),
+      el("div", { class: "menu-areas" }, areaRows(content)), reset,
+      terminal("kdx ui menu --order home,commands --rename commands=Run --hide activity/audit · kdx ui look --start last"));
+  }
+
+  // ---- Home: favourites and own buttons -----------------------------------------------------
+
+  function renderHomeItems(content) {
+    const favourites = K.layout().favorites || [];
+    const buttons = state.prefs.buttons || [];
+    const listOf = (items, describe, remove, emptyText) => (items.length
+      ? el("ul", { class: "plain-list" }, items.map((item, index) => el("li", { class: "row" }, [
+        el("span", { class: "grow", plain: describe(item) }),
+        el("button", { type: "button", class: "plain", text: "Remove", onclick: () => remove(index) })])))
+      : el("p", { class: "muted", text: emptyText }));
+    content.replaceChildren(
+      el("h2", { text: "Favourites" }),
+      listOf(favourites, (id) => id, (index) => { K.saveLayout({ favorites: favourites.filter((_, at) => at !== index) }); setTimeout(() => renderHomeItems(content), 0); },
+        "Nothing pinned yet. The star beside a screen's title pins it to Home."),
+      el("h2", { text: "Your buttons" }),
+      listOf(buttons, (own) => `${own.label} - kdx ${own.command}`, (index) => K.savePrefs({ buttons: buttons.filter((_, at) => at !== index) }).then(() => renderHomeItems(content)).catch(fail),
+        "No buttons yet. A command form can add itself to Home as a button, with the values you typed."),
+      terminal("kdx ui menu --favorite system/daemon --unfavorite system/daemon · kdx ui prefs show"));
+  }
+
+  // ---- Layout -------------------------------------------------------------------------------
+
+  const PANE_NAMES = { ribbon: "Areas strip", side: "Side list", bottom: "Bottom panel", inspector: "Inspector" };
+
+  function renderLayout(content) {
+    const hidden = K.layout().hidden || [];
+    const panes = Object.entries(PANE_NAMES).map(([pane, label]) => {
+      const box = el("input", { id: `pane-${pane}`, type: "checkbox" });
+      box.checked = !hidden.includes(pane);
+      box.addEventListener("change", () => {
+        const now = (K.layout().hidden || []).filter((item) => item !== pane);
+        K.saveLayout({ hidden: box.checked ? now : [...now, pane] });
+        K.applyLayout();
+      });
+      return el("label", { class: "inline" }, [box, el("span", { text: label })]);
+    });
+    const sizes = Object.keys(K.LIMITS).map((key) => {
+      const input = el("input", { id: `size-${key}`, type: "number", min: K.LIMITS[key][0], max: K.LIMITS[key][1], value: String(K.sizeOf(key)) });
+      input.addEventListener("change", () => { input.value = String(K.setSize(key, Number(input.value) || K.LIMITS[key][2], true)); });
+      return row(tf("{pane} (px)", { pane: t(PANE_NAMES[key]) }), `size-${key}`, input);
+    });
+    const reset = el("button", { type: "button", class: "plain", text: "Reset layout", onclick: async () => {
+      const favourites = K.layout().favorites || [];
+      try { await K.api("/api/v1/ui/prefs?section=layout", { method: "DELETE" }); } catch (error) { fail(error); return; }
+      state.prefs.layout = {};
+      if (favourites.length) K.saveLayout({ favorites: favourites }); // favourites belong to the menu
+      K.applyLayout();
+      renderLayout(content);
+    } });
+    content.replaceChildren(el("div", { class: "row" }, panes), ...sizes, reset,
+      el("p", { class: "muted", text: "Drag a splitter, or focus it and use the arrow keys." }),
+      terminal("kdx ui layout show | set --hide inspector --side 300 | reset"));
+  }
+
+  K.renderers = Object.assign(K.renderers || {}, {
+    appearance: renderAppearance, menu: renderMenu, "home-items": renderHomeItems, layout: renderLayout,
+  });
+});

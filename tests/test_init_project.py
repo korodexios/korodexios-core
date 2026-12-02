@@ -26,6 +26,7 @@ from korodexios_core.cli.init_project import (
 )
 from korodexios_core.constants import ExitCode
 from korodexios_core.kernel.chassis import Chassis, ChassisOptions
+from korodexios_core.kernel.ui_manifest import build_manifest
 from korodexios_core.paths import AppPaths
 from korodexios_core.version import __version__
 
@@ -89,6 +90,17 @@ def test_generated_configuration_files_parse(tmp_path: Path) -> None:
     assert config["core"]["ipc"]["port"] == 0
     assert "\t" in files["Makefile"]
     assert files[".env.example"].startswith("# Env layer")
+
+
+def test_the_seeded_module_shows_itself_on_home_with_no_extra_work() -> None:
+    files = build_files(project_from_inputs("parse_check"))  # type: ignore[arg-type]
+    declaration = tomllib.loads(files["src/parse_check/modules/app/kdx_module.toml"])["ui"]
+    manifest = build_manifest([("app", declaration)], known_commands={"hello"})
+    assert manifest["issues"] == []
+    (entry,) = manifest["modules"]
+    assert entry["icon"] == "play" and entry["help"]
+    assert [card["opens"] for card in entry["cards"]] == ["status"]
+    assert entry["panels"][0]["terminal"].endswith("hello --json")
 
 
 def test_seed_ships_the_translation_convention() -> None:

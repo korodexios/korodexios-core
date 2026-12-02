@@ -3,6 +3,8 @@ import type { ComponentType, FormEvent } from "react";
 
 import { api, argvFrom, dig, mediaKind, mediaPath, mediaSource, onTopics, runCommand, serveEmbed } from "./kdx";
 import type { ButtonSpec, ColumnSpec, PanelType, Scalar } from "./kdx";
+import { BUILTIN } from "./builtin";
+import type { FrameProps } from "./builtin";
 import { overrideFor } from "./overrides";
 import type { PanelProps } from "./overrides";
 import { useApp, useT } from "./state";
@@ -313,14 +315,20 @@ const GENERIC: Record<PanelType, ComponentType<PanelProps>> = {
   settings: SettingsPanel,
 };
 
-export function Panel({ module, panel }: PanelProps) {
+// The app's own screens (Home, Settings) beside the generic drawing of every panel type.
+export function Panel({ module, panel, solo, frame }: PanelProps & { solo?: boolean; frame?: FrameProps }) {
+  const t = useT();
   const Custom = overrideFor(module, panel.id);
+  const Builtin = BUILTIN[panel.type as string];
   const Component = Custom ?? GENERIC[panel.type];
   return (
-    <section className="card panel" data-panel={`${module}.${panel.id}`}>
+    <section className={`card panel${solo ? " solo" : ""}`} data-panel-card={`${module}.${panel.id}`}>
       <h2>{panel.title}</h2>
       {panel.help ? <p className="muted">{panel.help}</p> : null}
-      <Component module={module} panel={panel} />
+      {!Custom && Builtin && frame ? <Builtin {...frame} /> : <Component module={module} panel={panel} />}
+      {panel.terminal ? (
+        <p className="muted terminal-line">{t("Same in a terminal:")} <code>{panel.terminal}</code></p>
+      ) : null}
     </section>
   );
 }

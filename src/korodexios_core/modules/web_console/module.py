@@ -54,14 +54,7 @@ from ...kernel.ipc import (
     IpcStream,
 )
 from ...kernel.ui_manifest import build_manifest
-from ...kernel.ui_prefs import (
-    PANE_LIMITS,
-    PANES,
-    RIBBON_MODES,
-    SPLIT_MODES,
-    PrefsError,
-    PrefsStore,
-)
+from ...kernel.ui_prefs import PrefsError, PrefsStore
 from ...kernel.ui_theme import (
     DEFAULT_THEME,
     HIGH_CONTRAST,
@@ -73,9 +66,10 @@ from ...kernel.ui_theme import (
     parse_theme,
 )
 from ...kernel.ui_tiers import probe_environment
-from ...kernel.users import current_caller, role_rank
+from ...kernel.users import OWNER_NAME, current_caller, role_rank
 from ...logging.engine import tail_lines
 from .describe import describe_argument
+from .personal_commands import personal_commands
 from .tier_commands import tier_commands
 from .token_session import token_routes
 
@@ -93,8 +87,8 @@ PREFS_PATH = "/api/v1/ui/prefs"
 THEME_PATH = "/api/v1/ui/theme"
 SYSTEM_THEME = "system"
 SHELL_PAGE = "shell.html"
-CONSOLE_PAGE = "console.html"
-FRONTENDS = {"shell": SHELL_PAGE, "console": CONSOLE_PAGE}
+# 0.9.0: the classic console is part of the shell; 'console' is kept for older configs
+FRONTENDS = {"shell": SHELL_PAGE, "console": SHELL_PAGE}
 WEB_DOMAIN = "korodexios-web"
 WEB_LOCALES_DIR = Path(__file__).resolve().parent / "locales"
 EVENT_QUEUE_SIZE = 500
@@ -169,8 +163,8 @@ class WebConsoleModule(Module):
                     kind=ConfigKind.STR,
                     default="shell",
                     choices=tuple(FRONTENDS),
-                    description="Which page /ui/ serves: the one-window shell or the classic "
-                    "console (both stay reachable by name).",
+                    description="Kept for older configs: since 0.9.0 both values serve the "
+                    "one shell, which holds everything the classic console did.",
                 ),
             ),
         )
@@ -283,7 +277,7 @@ class WebConsoleModule(Module):
                     CliArgument(("--shell",), dest="shell", action="store_true",
                                 help="Open the one-window shell, whatever frontend is set."),
                     CliArgument(("--console",), dest="console", action="store_true",
-                                help="Open the classic console (commands, logs, config)."),
+                                help="Same as --shell (one shell since 0.9.0)."),
                 ),
                 subcommands=(
                     CliCommand(
@@ -343,66 +337,7 @@ class WebConsoleModule(Module):
                             ),
                         ),
                     ),
-                    CliCommand(
-                        name="layout",
-                        help="Show or change the shape of the window: pane sizes, hidden "
-                        "panes, ribbon mode.",
-                        module_name=self.name,
-                        show_in_wizard=False,
-                        subcommands=(
-                            CliCommand(
-                                name="show",
-                                help="Show the stored window layout.",
-                                module_name=self.name,
-                                handler=self._layout_show,
-                                show_in_wizard=False,
-                                args=_PREFS_ARGS,
-                            ),
-                            CliCommand(
-                                name="set",
-                                help="Change pane sizes, hide or show panes, pick the ribbon "
-                                "mode.",
-                                module_name=self.name,
-                                handler=self._layout_set,
-                                show_in_wizard=False,
-                                args=(
-                                    CliArgument(("--side",), dest="side", type="int",
-                                                minimum=PANE_LIMITS["side"][0],
-                                                maximum=PANE_LIMITS["side"][1],
-                                                help="Width of the side list in pixels."),
-                                    CliArgument(("--bottom",), dest="bottom", type="int",
-                                                minimum=PANE_LIMITS["bottom"][0],
-                                                maximum=PANE_LIMITS["bottom"][1],
-                                                help="Height of the bottom panel in pixels."),
-                                    CliArgument(("--inspector",), dest="inspector", type="int",
-                                                minimum=PANE_LIMITS["inspector"][0],
-                                                maximum=PANE_LIMITS["inspector"][1],
-                                                help="Width of the inspector in pixels."),
-                                    CliArgument(("--hide",), dest="hide", metavar="PANES",
-                                                help="Comma list to hide: " + ", ".join(PANES)
-                                                + " (or 'all')."),
-                                    CliArgument(("--show",), dest="show", metavar="PANES",
-                                                help="Comma list to show again (or 'all')."),
-                                    CliArgument(("--ribbon",), dest="ribbon",
-                                                choices=RIBBON_MODES,
-                                                help="Ribbon with icons only or with labels."),
-                                    CliArgument(("--split",), dest="split",
-                                                choices=SPLIT_MODES,
-                                                help="Main surface in one pane (off) or two "
-                                                "panes side by side or stacked."),
-                                    *_PREFS_ARGS,
-                                ),
-                            ),
-                            CliCommand(
-                                name="reset",
-                                help="Forget the stored window layout.",
-                                module_name=self.name,
-                                handler=self._layout_reset,
-                                show_in_wizard=False,
-                                args=_PREFS_ARGS,
-                            ),
-                        ),
-                    ),
+                    *personal_commands(self.name, lambda: self.prefs, self._prefs_user),
                     CliCommand(
                         name="theme",
                         help="List, show, choose or check themes (CSS tokens every console "
@@ -515,7 +450,8 @@ class WebConsoleModule(Module):
         named = request.option("user")
         if named:
             return str(named)
-        return request.caller.name if request.caller is not None else None
+        # a terminal on the daemon's machine holds the shared token: the owner, as in the browser
+        return request.caller.name if request.caller is not None else OWNER_NAME
 
     def _prefs_emit(self, request: CliRequest, prefs: dict[str, Any]) -> int:
         if request.flag("as_json"):
@@ -546,66 +482,6 @@ class WebConsoleModule(Module):
             write_line(f"{TAG_ERROR} {exc}")
             return int(ExitCode.USAGE_ERROR)
         return self._prefs_emit(request, prefs)
-
-    # -- window layout ---------------------------------------------------------------
-
-    def _layout_show(self, request: CliRequest) -> int:
-        layout = self.prefs.load(self._prefs_user(request))["layout"]
-        if request.flag("as_json"):
-            dump_json(layout)
-            return int(ExitCode.SUCCESS)
-        if not layout:
-            write_line(tr("{note} no layout stored; the shell uses its defaults.",
-                          note=TAG_NOTE))
-            return int(ExitCode.SUCCESS)
-        print_key_values([(k, json.dumps(v, ensure_ascii=False)) for k, v in layout.items()])
-        return int(ExitCode.SUCCESS)
-
-    def _layout_set(self, request: CliRequest) -> int:
-        user = self._prefs_user(request)
-        try:
-            current = self.prefs.load(user)["layout"]
-            change: dict[str, Any] = {}
-            sizes = {
-                pane: int(request.option(pane))
-                for pane in PANE_LIMITS
-                if request.option(pane) is not None
-            }
-            if sizes:
-                change["sizes"] = sizes
-            hidden = _pane_list(request.option("hide"))
-            shown = _pane_list(request.option("show"))
-            if hidden or shown:
-                # hide first, then show: "--hide all --show side" leaves only the side list
-                change["hidden"] = [
-                    pane for pane in PANES
-                    if (pane in current.get("hidden", []) or pane in hidden) and pane not in shown
-                ]
-            if request.option("ribbon"):
-                change["ribbon"] = str(request.option("ribbon"))
-            if request.option("split"):
-                change["split"] = str(request.option("split"))
-            if not change:
-                write_line(f"{TAG_ERROR} nothing to change: give --side, --bottom, --inspector, "
-                           "--hide, --show, --ribbon or --split")
-                return int(ExitCode.USAGE_ERROR)
-            prefs = self.prefs.patch(user, {"layout": change})
-        except (ValueError, PrefsError) as exc:
-            write_line(f"{TAG_ERROR} {exc}")
-            return int(ExitCode.USAGE_ERROR)
-        if request.flag("as_json"):
-            dump_json(prefs["layout"])
-        else:
-            write_line(f"{TAG_OK} " + json.dumps(prefs["layout"], ensure_ascii=False))
-        return int(ExitCode.SUCCESS)
-
-    def _layout_reset(self, request: CliRequest) -> int:
-        prefs = self.prefs.reset(self._prefs_user(request), ("layout",))
-        if request.flag("as_json"):
-            dump_json(prefs["layout"])
-        else:
-            write_line(f"{TAG_OK} layout forgotten")
-        return int(ExitCode.SUCCESS)
 
     # -- themes ----------------------------------------------------------------------
 
@@ -965,7 +841,7 @@ class WebConsoleModule(Module):
         if request.flag("shell"):
             page = SHELL_PAGE
         elif request.flag("console"):
-            page = CONSOLE_PAGE
+            page = SHELL_PAGE  # the classic console is part of the shell since 0.9.0
         discovery = IpcDiscovery.load(context.paths.state_dir / DISCOVERY_NAME)
         if discovery is not None and discovery.is_process_alive():
             self._announce(console_url(discovery, page), open_browser)
@@ -1024,17 +900,6 @@ def console_url(discovery: IpcDiscovery, page: str = "") -> str:
     """Return the console URL with the token in its fragment, never in its query."""
     base = f"{discovery.base_url()}{UI_PREFIX}/{page}"
     return f"{base}#token={discovery.token}" if discovery.token else base
-
-
-def _pane_list(value: Any) -> list[str]:
-    """Return the panes named in a comma list ('all' means every pane)."""
-    words = [word.strip() for word in str(value or "").split(",") if word.strip()]
-    if "all" in words:
-        return list(PANES)
-    unknown = [word for word in words if word not in PANES]
-    if unknown:
-        raise ValueError(f"unknown pane(s): {', '.join(unknown)}; use {', '.join(PANES)} or all")
-    return words
 
 
 MODULE = WebConsoleModule()

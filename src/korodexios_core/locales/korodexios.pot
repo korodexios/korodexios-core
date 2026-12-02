@@ -116,6 +116,10 @@ msgstr ""
 msgid "AA is 4.5:1 [default], AAA is 7:1."
 msgstr ""
 
+#: modules/web_console/personal_commands.py
+msgid "Accent colour like #5b3fd1 ('none': the theme's own)."
+msgstr ""
+
 #: cli/entry.py
 msgid "Accept defaults; never prompt (also auto-detected for non-TTY runs)."
 msgstr ""
@@ -141,7 +145,11 @@ msgid "Also run the e2e tests with a visible browser window (needs a display)."
 msgstr ""
 
 #: kernel/ui_tier_data.py
-msgid "An app tier (react, vue) reads the saved GUI choices (labels, hidden panels, order, last tab) and writes remembered form values and pinned defaults. Renaming, hiding, reordering and own shortcut buttons are edited in the built-in console ('kdx ui', Customize) or with 'kdx ui prefs patch'; the app then shows them."
+msgid "An app tier (react, vue) draws the same frame as the built-in shell (areas, side list, Home, Settings, status bar) and shares its saved GUI choices: its Settings change theme, accent, density, text size, language and the areas' names, order and visibility. Hiding single panels, favourites and own buttons are edited in 'kdx ui' or with 'kdx ui menu'; the app shows them."
+msgstr ""
+
+#: modules/web_console/personal_commands.py
+msgid "Area the shell opens on: home, an area id, or last."
 msgstr ""
 
 #: cli/jobs.py
@@ -188,6 +196,10 @@ msgstr ""
 msgid "CPU"
 msgstr ""
 
+#: modules/job_queue/kdx_module.toml
+msgid "Cancel"
+msgstr ""
+
 #: modules/job_queue/module.py
 msgid "Cancel a queued task (a running one cannot be recalled)."
 msgstr ""
@@ -224,7 +236,7 @@ msgstr ""
 msgid "Change one setting on the daemon (admin)."
 msgstr ""
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Change pane sizes, hide or show panes, pick the ribbon mode."
 msgstr ""
 
@@ -272,7 +284,19 @@ msgstr ""
 msgid "Collect translatable strings into the template and update translations."
 msgstr ""
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
+msgid "Comma list of area ids in the order the ribbon shows them."
+msgstr ""
+
+#: modules/web_console/personal_commands.py
+msgid "Comma list of areas (or AREA/PANEL) to hide."
+msgstr ""
+
+#: modules/web_console/personal_commands.py
+msgid "Comma list of areas (or AREA/PANEL) to show again."
+msgstr ""
+
+#: modules/web_console/personal_commands.py
 msgid "Comma list to show again (or 'all')."
 msgstr ""
 
@@ -420,6 +444,10 @@ msgstr ""
 msgid "Durable work queue: list, submit, cancel, retry."
 msgstr ""
 
+#: modules/job_queue/kdx_module.toml
+msgid "Durable work: what waits, runs, failed or finished, and the tools to retry or purge it."
+msgstr ""
+
 #: cli/entry.py
 msgid "Emit JSON log lines."
 msgstr ""
@@ -536,6 +564,10 @@ msgstr ""
 msgid "Fail if the copy exceeds SIZE, e.g. 500MB."
 msgstr ""
 
+#: modules/job_queue/kdx_module.toml
+msgid "Failed queue tasks"
+msgstr ""
+
 #: modules/system_info/module.py
 msgid "Filesystem path to inspect."
 msgstr ""
@@ -572,7 +604,7 @@ msgstr ""
 msgid "Forget the remembered choices (defaults stay unless named)."
 msgstr ""
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Forget the stored window layout."
 msgstr ""
 
@@ -588,8 +620,16 @@ msgstr ""
 msgid "Generate TypeScript route types from a daemon's /api/v1/schema."
 msgstr ""
 
+#: modules/web_console/personal_commands.py
+msgid "Give an area or AREA/PANEL your own name (empty label: the original)."
+msgstr ""
+
 #: modules/web_console/tier_commands.py
 msgid "Give an existing project a GUI tier (the files 'kdx init --ui' writes); never overwrites a file."
+msgstr ""
+
+#: kernel/ui_tiers.py
+msgid "Give each module an icon, a one-line help, Home cards ([[ui.cards]]) and a 'terminal' line per panel; 'kdx ui manifest' names every mistake with its fix."
 msgstr ""
 
 #: modules/job_queue/module.py
@@ -604,7 +644,7 @@ msgstr ""
 msgid "Heartbeat module utilities."
 msgstr ""
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Height of the bottom panel in pixels."
 msgstr ""
 
@@ -618,6 +658,10 @@ msgstr ""
 
 #: cli/limiter.py
 msgid "Hours to cool down."
+msgstr ""
+
+#: modules/job_queue/kdx_module.toml
+msgid "Housekeeping"
 msgstr ""
 
 #: cli/remote.py
@@ -722,6 +766,10 @@ msgstr ""
 
 #: modules/wiki/module.py
 msgid "Language suffix, e.g. en, sk, de [modules.wiki.default_language]."
+msgstr ""
+
+#: modules/job_queue/kdx_module.toml
+msgid "Latest tasks"
 msgstr ""
 
 #: cli/entry.py
@@ -840,7 +888,7 @@ msgstr ""
 msgid "Logging"
 msgstr ""
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Main surface in one pane (off) or two panes side by side or stacked."
 msgstr ""
 
@@ -976,10 +1024,6 @@ msgstr ""
 msgid "Open the browser console (starts the daemon when none is running)."
 msgstr ""
 
-#: modules/web_console/module.py
-msgid "Open the classic console (commands, logs, config)."
-msgstr ""
-
 #: cli/commands.py
 msgid "Open the interactive command wizard."
 msgstr ""
@@ -1042,6 +1086,10 @@ msgstr ""
 
 #: cli/commands.py
 msgid "Paths"
+msgstr ""
+
+#: modules/web_console/personal_commands.py
+msgid "Pin a panel to Home."
 msgstr ""
 
 #: kernel/ui_tier_data.py
@@ -1160,6 +1208,10 @@ msgstr ""
 msgid "Publish one tick and stop (CI and smoke tests)."
 msgstr ""
 
+#: modules/job_queue/kdx_module.toml
+msgid "Purge finished tasks"
+msgstr ""
+
 #: cli/language.py
 msgid "Python source to scan [the chassis package]."
 msgstr ""
@@ -1168,12 +1220,24 @@ msgstr ""
 msgid "Query a running chassis over its control plane (local or remote)."
 msgstr ""
 
+#: modules/job_queue/kdx_module.toml
+msgid "Queue"
+msgstr ""
+
 #: modules/job_queue/module.py
 msgid "Queue a failed or cancelled task again."
 msgstr ""
 
+#: modules/job_queue/kdx_module.toml
+msgid "Queue a task"
+msgstr ""
+
 #: modules/job_queue/module.py
 msgid "Queue a task for the running daemon's handler of that kind."
+msgstr ""
+
+#: modules/job_queue/kdx_module.toml
+msgid "Queued tasks"
 msgstr ""
 
 #: modules/web_console/module.py
@@ -1272,12 +1336,20 @@ msgstr ""
 msgid "Require the shared token on control-plane reads."
 msgstr ""
 
+#: modules/job_queue/kdx_module.toml
+msgid "Retry"
+msgstr ""
+
 #: cli/docs_sync.py
 msgid "Rewrite the conventions, the playbook and the spec template from the core."
 msgstr ""
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Ribbon with icons only or with labels."
+msgstr ""
+
+#: modules/web_console/personal_commands.py
+msgid "Room between lines."
 msgstr ""
 
 #: modules/wiki/module.py
@@ -1344,6 +1416,10 @@ msgstr ""
 msgid "Runtime"
 msgstr ""
 
+#: modules/web_console/module.py
+msgid "Same as --shell (one shell since 0.9.0)."
+msgstr ""
+
 #: cli/service.py
 msgid "Say whether the service is registered and the daemon answers."
 msgstr ""
@@ -1396,6 +1472,10 @@ msgstr ""
 msgid "Set up rootless-engine ids: explains why sudo is needed, shows the commands, asks, then lets sudo ask for the password."
 msgstr ""
 
+#: modules/job_queue/kdx_module.toml
+msgid "Settings"
+msgstr ""
+
 #: cli/proposal.py
 msgid "Short title of the proposal."
 msgstr ""
@@ -1424,7 +1504,15 @@ msgstr ""
 msgid "Show one transaction and what each file hashed to."
 msgstr ""
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
+msgid "Show or change the look: accent colour, density, font size, start area."
+msgstr ""
+
+#: modules/web_console/personal_commands.py
+msgid "Show or change the menu: order, hidden or renamed areas and panels, favourites on Home."
+msgstr ""
+
+#: modules/web_console/personal_commands.py
 msgid "Show or change the shape of the window: pane sizes, hidden panes, ribbon mode."
 msgstr ""
 
@@ -1448,7 +1536,7 @@ msgstr ""
 msgid "Show the stored GUI preferences."
 msgstr ""
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Show the stored window layout."
 msgstr ""
 
@@ -1482,6 +1570,10 @@ msgstr ""
 
 #: cli/commands.py
 msgid "Signals"
+msgstr ""
+
+#: modules/web_console/personal_commands.py
+msgid "Size of the text."
 msgstr ""
 
 #: cli/entry.py
@@ -1564,6 +1656,10 @@ msgstr ""
 msgid "Suggest a change to the core (projects never edit the core)."
 msgstr ""
 
+#: modules/web_console/personal_commands.py
+msgid "Take a panel off Home."
+msgstr ""
+
 #: cli/txn.py
 msgid "Take back a finished transaction (refused if its files changed since)."
 msgstr ""
@@ -1574,6 +1670,10 @@ msgstr ""
 
 #: modules/job_queue/module.py
 msgid "Task id (see 'kdx queue list')."
+msgstr ""
+
+#: modules/job_queue/kdx_module.toml
+msgid "Tasks by state"
 msgstr ""
 
 #: cli/entry.py
@@ -1716,11 +1816,11 @@ msgstr ""
 msgid "Why, shown in doctor."
 msgstr ""
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Width of the inspector in pixels."
 msgstr ""
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Width of the side list in pixels."
 msgstr ""
 
@@ -2464,7 +2564,7 @@ msgstr ""
 msgid "layer"
 msgstr ""
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "layout forgotten"
 msgstr ""
 
@@ -2800,7 +2900,7 @@ msgstr ""
 msgid "nothing found for {query}"
 msgstr ""
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon or --split"
 msgstr ""
 
@@ -3788,8 +3888,12 @@ msgstr ""
 msgid "{name}: {count} keys, required={required} secrets={secrets}"
 msgstr ""
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "{note} no layout stored; the shell uses its defaults."
+msgstr ""
+
+#: modules/web_console/personal_commands.py
+msgid "{note} the accent is hard to see on: {themes} (3:1 is needed)."
 msgstr ""
 
 #: modules/web_console/module.py

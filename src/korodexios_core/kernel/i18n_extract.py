@@ -7,7 +7,9 @@ A string is translatable when it is user-facing text the chassis writes itself:
 - section titles, key labels, and table headers handed to ``print_section``,
   ``print_key_values``, and ``print_table``;
 - whole static messages handed to ``write_line`` and ``write_status``, with or without a
-  leading status tag.
+  leading status tag;
+- the visible texts of a ``[ui]`` table in ``kdx_module.toml`` (titles, help, headings, labels,
+  empty texts, static text, string columns) when it says ``i18n = "<the domain>"``.
 
 Command and flag names, JSON, logs, and dynamic text are not found, by design: they are
 never translated.
@@ -16,6 +18,7 @@ never translated.
 from __future__ import annotations
 
 import ast
+import tomllib
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -157,9 +160,43 @@ def scan_tree(
             continue
         for item in found:
             messages.setdefault(item.message, label)  # file only: a moved line is no diff
+    for path in sorted(root.rglob("kdx_module.toml")):
+        label = path.relative_to(root).as_posix()
+        for message in scan_ui_table(path, domain or CORE_DOMAIN):
+            messages.setdefault(message, label)
     for word in extra:
         messages.setdefault(word, "renderer")
     return messages
+
+
+UI_TEXT_KEYS: Final[frozenset[str]] = frozenset(
+    {"title", "help", "heading", "label", "empty", "text"}
+)
+"""The keys of a ``[ui]`` table whose values the manifest translates."""
+
+
+def scan_ui_table(path: Path, domain: str) -> list[str]:
+    """Return the visible texts of *path*'s ``[ui]`` table when it names *domain*."""
+    try:
+        ui = tomllib.loads(path.read_text(encoding="utf-8")).get("ui")
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError):
+        return []
+    if not isinstance(ui, dict) or str(ui.get("i18n") or "") != domain:
+        return []
+    found: list[str] = []
+
+    def walk(node: object, key: str = "") -> None:
+        if isinstance(node, dict):
+            for name, value in node.items():
+                walk(value, str(name))
+        elif isinstance(node, list):
+            for item in node:
+                walk(item, "label" if key == "columns" else "")
+        elif isinstance(node, str) and key in UI_TEXT_KEYS and node.strip():
+            found.append(node.strip())
+
+    walk(ui)
+    return found
 
 
 def _quote(text: str) -> str:

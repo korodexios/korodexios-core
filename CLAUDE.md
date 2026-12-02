@@ -9,7 +9,7 @@ adds what AGENTS.md does not say: project state and working preferences.
 
 Headless microkernel chassis that seeds every Korodexios project. Python >= 3.11,
 runtime deps only PyYAML + rich. Console entry points: `kdx` (primary) and `korodexios`.
-Version lives in `src/korodexios_core/version.py` (single source of truth); current: 0.8.3.
+Version lives in `src/korodexios_core/version.py` (single source of truth); current: 0.9.0.
 
 ## Working preferences
 
@@ -58,7 +58,19 @@ Version lives in `src/korodexios_core/version.py` (single source of truth); curr
 - Never commit control-plane users or the audit log (see commit f78f747); keep
   `var/` and runtime state out of git.
 
-## Current state (2026-11-30)
+## Current state (2026-12-02)
+
+- v0.9.0 (owner asked for the GUI overhaul and a release when phase 9 is done; branch
+  `feature/gui-overhaul`, plan `docs-dev/GUI-OVERHAUL.md`): one shell for everyone (Home first,
+  Help area, tour, `kdx ui look|menu`, View menu, Connection popover, phone and keyboard use), the
+  vue/react app tiers draw the same frame (`web/src/kdx/frame.ts`, `vite.daemon.ts` fixes the proxy
+  Origin), `[ui]` icon/help/`[[ui.cards]]`/heading/terminal (`kernel/ui_extras.py`), the seeded app
+  module as files in `resources/seed/app`, every GUI text in `korodexios-web` (a test guards it) and
+  `kdx locale extract` reading `[ui]` tables that name their domain. Verified on Linux: `make check`,
+  `scripts/ui-check.mjs` light/dark/narrow on the shell and on built vue and react previews, both
+  tiers' Playwright smoke with npm. Not run: Windows, pnpm/bun after phase 6, a real downstream project.
+
+## State (2026-11-30)
 
 - v0.8.2 (owner asked for version and push; branch `feature/vram-broker-proposals`): downstream proposals 001-005 from kdx-vram-broker. `config/mapping.py` (`get_mapping`,
   `ConfigKind.MAPPING`; `PathKey` keeps dots inside one entry name), `cli/rpc_exit.py`

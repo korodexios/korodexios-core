@@ -42,6 +42,8 @@
     chevron: "M9 6l6 6-6 6",
     collapse: "M7 9l5-5 5 5M7 15l5 5 5-5",
     ribbon: "M9 6l6 6-6 6",
+    star: "M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z",
+    help: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z|M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14|M12 17h.01",
   };
 
   const state = {
@@ -49,8 +51,9 @@
     catalog: [], me: null,
     area: "", tabs: [], active: "", activeB: "", focus: "a", selected: null,
     trees: {}, open: new Set(), badges: {}, timers: [], timersB: [], dockTimers: [],
-    live: new Set(), streaming: false, media: new Map(),
+    live: new Set(), streaming: false, media: new Map(), sideFilter: {}, lastTab: {},
   };
+  const K = {}; // what the parts (shell-builtin.js) may use; filled in below
   const $ = (id) => document.getElementById(id);
 
   // ---- language ----------------------------------------------------------------
@@ -60,8 +63,8 @@
 
   const TRANSLATED_ATTRS = ["title", "aria-label", "placeholder"];
   const LANGUAGE_NAMES = { en: "English", sk: "Slovenčina", cs: "Čeština", de: "Deutsch", es: "Español", fr: "Français", pl: "Polski" };
-  const KEEP_AS_IS = new Set(["state-pill", "toast", "app-name", "crumb-area", "crumb-item", "status-theme", "status-layout", "status-user"]);
-  const i18n = { locale: "en", messages: {} };
+  const KEEP_AS_IS = new Set(["state-pill", "toast", "app-name", "crumb-area", "crumb-item", "status-state", "status-uptime", "status-version", "status-save", "status-user"]);
+  const i18n = { locale: "en", messages: {}, locales: ["en"] };
 
   function t(text) {
     const key = String(text);
@@ -99,10 +102,14 @@
     const payload = await api(`/api/v1/ui/i18n${query}`);
     i18n.locale = payload.locale || "en";
     i18n.messages = payload.messages || {};
-    const select = $("lang");
-    select.replaceChildren(...(payload.locales || ["en"]).map((code) => el("option", { value: code, plain: LANGUAGE_NAMES[code] || code })));
-    select.value = i18n.locale;
+    i18n.locales = payload.locales || ["en"];
     applyStatic();
+  }
+
+  // the languages the daemon has catalogues for, as [code, name]; a change reloads the page
+  const languages = () => i18n.locales.map((code) => [code, LANGUAGE_NAMES[code] || code]);
+  function setLocale(code) {
+    api("/api/v1/ui/prefs", { method: "PATCH", body: { settings: { locale: code } } }).then(() => location.reload()).catch((e) => toast(e.message, true));
   }
 
   // ---- helpers ---------------------------------------------------------------
@@ -270,11 +277,19 @@
       pending[key] = key === "sizes" ? Object.assign({}, pending.sizes || {}, value) : value;
     });
     clearTimeout(saveLayout.timer);
+    saved("saving");
     saveLayout.timer = setTimeout(async () => {
       const body = pending; pending = null;
-      try { await api("/api/v1/ui/prefs", { method: "PATCH", body: { layout: body } }); $("status-layout").textContent = t("layout saved"); }
-      catch (error) { toast(tf("layout not saved: {reason}", { reason: error.message }), true); }
+      try { await api("/api/v1/ui/prefs", { method: "PATCH", body: { layout: body } }); saved("saved"); }
+      catch (error) { saved("failed"); toast(tf("layout not saved: {reason}", { reason: error.message }), true); }
     }, SAVE_DELAY_MS);
+  }
+
+  // what the status bar says about the last change: Saving..., Saved, Not saved
+  function saved(phase) {
+    const words = { saving: "Saving...", saved: "Saved", failed: "Not saved" };
+    $("status-save").textContent = t(words[phase]);
+    $("status-save").className = phase === "failed" ? "save-failed" : "";
   }
 
   function applyLayout() {
@@ -285,18 +300,11 @@
     $("side").hidden = $("split-side").hidden = off.includes("side");
     $("bottom").hidden = $("split-bottom").hidden = off.includes("bottom");
     $("inspector").hidden = $("split-inspector").hidden = off.includes("inspector");
-    $("ribbon").classList.toggle("labels", layout().ribbon === "labels");
+    $("ribbon").classList.toggle("labels", layout().ribbon !== "icons"); // labels unless chosen off
     const mode = splitMode();
     $("surfaces").className = `surfaces ${mode === "off" ? "" : mode}`;
     $("surface-b").hidden = mode === "off";
-    const split = document.querySelector('[data-pane="split"]');
-    if (split) split.setAttribute("aria-pressed", String(mode !== "off"));
-    PANES.forEach((pane) => {
-      const button = document.querySelector(`[data-pane="${pane}"]`);
-      if (button) button.setAttribute("aria-pressed", String(!off.includes(pane)));
-    });
-    const focus = document.querySelector('[data-pane="focus"]');
-    if (focus) focus.setAttribute("aria-pressed", String(PANES.every((pane) => off.includes(pane))));
+    K.onLayout.forEach((hook) => hook());
   }
 
   function setHidden(list) {
@@ -315,17 +323,6 @@
     const off = new Set(hidden());
     if (pane === "focus") setHidden(PANES.every((p) => off.has(p)) ? [] : PANES);
     else { if (off.has(pane)) off.delete(pane); else off.add(pane); setHidden([...off]); }
-  }
-
-  function buildToggles() {
-    const box = $("pane-toggles");
-    box.replaceChildren();
-    [["ribbon", "Ribbon"], ["side", "Side list"], ["bottom", "Bottom panel"], ["inspector", "Inspector"], ["split", "Split view (Ctrl+\\)"], ["focus", "Focus: hide or show all panels"]]
-      .forEach(([pane, label]) => {
-        const button = el("button", { type: "button", class: "toggle", "data-pane": pane, title: label, "aria-label": label, "aria-pressed": "true", onclick: () => togglePane(pane) });
-        button.append(icon(pane === "focus" ? "focus" : `pane-${pane}`, 16));
-        box.append(button);
-      });
   }
 
   // ---- splitters: pointer, touch and arrow keys ---------------------------------
@@ -385,11 +382,34 @@
       payload = await api(`/api/v1/ui/theme?name=${encodeURIComponent(dark ? payload.system.dark : payload.system.light)}`);
     }
     applyTokens(payload.tokens);
-    $("status-theme").textContent = tf("theme: {name}", { name: state.themes.active });
-    const select = $("theme-select");
-    select.replaceChildren(...state.themes.themes.map((theme) => el("option", { value: theme.name, plain: theme.name })));
-    select.value = state.themes.active;
+    applyLook();
     (payload.problems || []).forEach((problem) => toast(problem, true));
+  }
+
+  // the person's look over the theme: accent colour, density and text size (kdx ui look)
+  function onColour(hex) {
+    const [r, g, b] = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255)
+      .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18 ? "#17161c" : "#ffffff";
+  }
+
+  // WCAG contrast ratio of two #rrggbb colours (1 to 21), the same sum as kdx ui theme check
+  function contrast(first, second) {
+    const lum = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255)
+      .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((sum, c, i) => sum + [0.2126, 0.7152, 0.0722][i] * c, 0);
+    const [high, low] = [lum(first), lum(second)].sort((a, b) => b - a);
+    return (high + 0.05) / (low + 0.05);
+  }
+
+  function applyLook() {
+    const look = (state.prefs && state.prefs.settings) || {};
+    const root = document.documentElement;
+    if (/^#[0-9a-f]{6}$/i.test(look.accent || "")) {
+      root.style.setProperty("--kdx-accent", look.accent);
+      root.style.setProperty("--kdx-on-accent", onColour(look.accent));
+    }
+    root.classList.toggle("density-compact", look.density === "compact");
+    ["small", "large"].forEach((size) => root.classList.toggle(`font-${size}`, look.font_size === size));
   }
 
   async function chooseTheme(name) {
@@ -400,13 +420,32 @@
 
   // ---- areas and the ribbon -------------------------------------------------------
 
+  // a person's own names, order and hidden entries (prefs nav / panels) over the declared list;
+  // Settings and Help never hide, so nobody can lock themself out of undoing it
+  function overlay(list, section, keyOf) {
+    const own = (state.prefs && state.prefs[section]) || {};
+    return list.map((item, index) => ({ item, index, own: own[keyOf(item)] || {} }))
+      .filter(({ item, own: mine }) => !mine.hidden || item.id === "settings" || item.id === "help")
+      .sort((a, b) => (a.own.order ?? 1000 + a.index) - (b.own.order ?? 1000 + b.index))
+      .map(({ item, own: mine }) => (mine.label ? Object.assign({}, item, { title: mine.label, plainTitle: true }) : item));
+  }
+
   function areas() {
-    const fromModules = (state.manifest.modules || []).map((entry) => ({
+    const all = declaredAreas();
+    return [...overlay(all.filter((area) => area.position === "top"), "nav", (area) => area.id),
+      ...overlay(all.filter((area) => area.position !== "top"), "nav", (area) => area.id)];
+  }
+
+  // Home first, then the modules' areas, then the built-in tools (shell-builtin.js) and Settings
+  function declaredAreas() {
+    const builtin = K.builtinAreas ? K.builtinAreas() : [];
+    const taken = new Set([...builtin.map((area) => area.id), "settings"]);
+    const fromModules = (state.manifest.modules || []).filter((entry) => !taken.has(entry.module)).map((entry) => ({
       id: entry.module, title: entry.title || entry.module, icon: entry.icon, position: entry.position || "top", entry,
     }));
-    return [...fromModules,
-      { id: "system", title: t("System"), icon: "system", position: "bottom", builtin: true },
-      { id: "settings", title: t("Settings"), icon: "settings", position: "bottom", builtin: true }];
+    return [...builtin.filter((area) => area.position === "top"), ...fromModules, ...builtin.filter((area) => area.position !== "top" && !area.last),
+      { id: "settings", title: t("Settings"), icon: "settings", position: "bottom", builtin: true, panels: settingsPanels },
+      ...builtin.filter((area) => area.last)];
   }
 
   function currentArea() { return areas().find((area) => area.id === state.area) || areas()[0]; }
@@ -415,7 +454,7 @@
     const nav = $("ribbon");
     const make = (area) => {
       const button = el("button", {
-        type: "button", class: "ribbon-item", title: area.title, "aria-label": area.title,
+        type: "button", class: "ribbon-item", title: area.title, "aria-label": area.title, "data-area": area.id,
         "aria-current": String(area.id === state.area), onclick: () => selectArea(area.id),
       });
       button.append(icon(area.icon), el("span", { class: "label", text: area.title }));
@@ -425,11 +464,22 @@
     const all = areas();
     const expand = el("button", {
       type: "button", class: "ribbon-item expand", title: "Expand or shrink the ribbon", "aria-label": "Expand or shrink the ribbon",
-      onclick: () => { saveLayout({ ribbon: layout().ribbon === "labels" ? "icons" : "labels" }); applyLayout(); },
+      onclick: () => { saveLayout({ ribbon: layout().ribbon === "icons" ? "labels" : "icons" }); applyLayout(); },
     });
     expand.append(icon("ribbon"));
+    nav.onkeydown = ribbonKeys;
     nav.replaceChildren(...all.filter((a) => a.position === "top").map(make), el("span", { class: "spacer" }),
       ...all.filter((a) => a.position === "bottom").map(make), expand);
+  }
+
+  // up and down (left and right too) walk the areas strip; Enter or Space opens the area
+  function ribbonKeys(event) {
+    const items = [...$("ribbon").querySelectorAll(".ribbon-item")];
+    const index = items.indexOf(document.activeElement);
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+    if (index < 0 || !step) return;
+    event.preventDefault();
+    items[(index + step + items.length) % items.length].focus();
   }
 
   async function refreshBadges() {
@@ -453,30 +503,30 @@
     renderRibbon();
     renderSide();
     renderDock();
+    renderInspector([]);
     const area = currentArea();
+    // back to the screen this area showed last; else its first screen
+    const last = state.tabs.find((tab) => tab.key === state.lastTab[area.id]);
     const first = panelsOf(area)[0];
-    if (first) openPanel(area, first); else if (!state.tabs.some((t) => t.area === area.id)) renderEmpty();
-    else activate(state.tabs.filter((t) => t.area === area.id)[0].key);
-    if (narrow()) $("app").classList.remove("hide-side");
+    if (last) activate(last.key); else if (first) openPanel(area, first); else renderEmpty();
+    // on a phone the list opens only when there is something to choose; one screen just shows
+    const choices = panelsOf(area).length + ((area.entry && area.entry.sections) || []).length;
+    if (narrow()) $("app").classList.toggle("hide-side", choices < 2);
   }
 
   // ---- panels of an area (module panels, System, Settings) ----------------------------
 
-  function systemPanels() {
-    return [
-      { id: "status", type: "data", title: t("Status"), source: "/api/v1/status", refresh: 5 },
-      { id: "config", type: "data", title: t("Config"), source: "/api/v1/ui/config", path: "entries" },
-      { id: "logs", type: "log", title: t("Logs"), source: "/api/v1/ui/logs?lines=200", path: "lines" },
-    ];
-  }
-
   function settingsPanels() {
-    return [{ id: "appearance", type: "appearance", title: t("Appearance") }, { id: "layout", type: "layout", title: t("Layout") }];
+    return [{ id: "appearance", type: "appearance", title: t("Appearance") }, { id: "menu", type: "menu", title: t("Menu") },
+      { id: "home", type: "home-items", title: t("Home: favourites and buttons") }, { id: "layout", type: "layout", title: t("Layout") }];
   }
 
   function panelsOf(area) {
-    if (area.id === "system") return systemPanels();
-    if (area.id === "settings") return settingsPanels();
+    return overlay(declaredPanels(area), "panels", (panel) => `${area.id}.${panel.id}`);
+  }
+
+  function declaredPanels(area) {
+    if (area.builtin) return typeof area.panels === "function" ? area.panels() : (area.panels || []);
     return ((area.entry && area.entry.panels) || []).filter((panel) => panel.dock !== "bottom");
   }
 
@@ -492,22 +542,32 @@
     const parts = [];
     if (sections.length) sections.forEach((section) => parts.push(...sectionRows(area, section)));
     const panels = panelsOf(area);
+    const needle = (state.sideFilter[area.id] || "").toLowerCase();
+    if (panels.length > SIDE_FILTER_AT) parts.push(sideFilter(area));
     if (panels.length) {
       if (sections.length) parts.push(el("div", { class: "tree-section-head", text: "Panels" }));
-      panels.forEach((panel) => {
+      let group = null;
+      panels.filter((panel) => !needle || `${panel.title || panel.id} ${panel.help || ""}`.toLowerCase().includes(needle)).forEach((panel) => {
+        if ((panel.heading || null) !== group) { group = panel.heading || null; if (group) parts.push(el("div", { class: "tree-group", plain: group })); }
         const key = `${area.id}:${panel.id}`;
-        const row = el("button", { type: "button", class: "tree-node", "aria-selected": String(state.active === key), onclick: () => openPanel(area, panel) });
-        row.append(chevron(false, true), el("span", { class: "name", text: panel.title || panel.id }));
+        const row = el("button", { type: "button", class: "tree-node", "data-panel": panel.id, "aria-current": state.active === key ? "page" : null, title: panel.help || null, onclick: () => openPanel(area, panel) });
+        row.append(chevron(false, true), el("span", { class: "name", [panel.plainTitle ? "plain" : "text"]: panel.title || panel.id }));
         row.style.paddingLeft = "8px";
         parts.push(row);
       });
     }
-    if (area.id === "system") {
-      const link = el("a", { class: "tree-node link-row", href: "console.html" });
-      link.append(chevron(false, true), el("span", { class: "name", text: "Classic console (commands, events, audit)" }));
-      parts.push(link);
-    }
+    const keep = document.activeElement && document.activeElement.classList.contains("side-filter");
     body.replaceChildren(...(parts.length ? parts : [el("div", { class: "side-note", text: "This area declares nothing to list." })]));
+    if (keep) { const box = body.querySelector(".side-filter"); if (box) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); } }
+  }
+
+  // a long list (every command, say) gets a filter box on top; what was typed is kept per area
+  const SIDE_FILTER_AT = 10;
+  function sideFilter(area) {
+    const box = el("input", { type: "search", class: "side-filter", placeholder: "Filter", "aria-label": "Filter the list" });
+    box.value = state.sideFilter[area.id] || "";
+    box.addEventListener("input", () => { state.sideFilter[area.id] = box.value; renderSide(); });
+    return box;
   }
 
   function sectionKey(area, section) { return `sec:${area.id}/${section.id}`; }
@@ -576,7 +636,7 @@
       const isOpen = node.has_children && state.open.has(openKey);
       const chosen = state.selected && state.selected.key === openKey;
       const row = el("button", {
-        type: "button", class: "tree-node", "aria-selected": String(Boolean(chosen)),
+        type: "button", class: "tree-node", "aria-current": chosen ? "true" : null,
         "aria-expanded": node.has_children ? String(Boolean(isOpen)) : null,
         onclick: () => {
           state.selected = { key: openKey, node, area: area.id, section: section.id };
@@ -613,6 +673,7 @@
 
   function renderInspector(pairs) {
     const body = $("inspector-body");
+    $("app").classList.toggle("no-inspect", !pairs.length); // the inspector opens when something is picked
     if (!pairs.length) { body.replaceChildren(el("div", { class: "side-note", text: "Select an item to see its properties." })); return; }
     body.replaceChildren(pairList(pairs));
   }
@@ -628,20 +689,67 @@
 
   function closeTab(key) {
     state.tabs = state.tabs.filter((tab) => tab.key !== key);
-    const last = state.tabs[state.tabs.length - 1];
+    const same = state.tabs.filter((tab) => tab.area === state.area);
+    const last = same[same.length - 1];
     if (state.activeB === key) state.activeB = last ? last.key : "";
     if (state.active === key) {
       if (last) { state.focus = "a"; activate(last.key); } else { state.active = ""; renderTabs(); renderPanes(); }
     } else { renderTabs(); renderPanes(); }
   }
 
+  // ---- deep links: #/<area>/<panel> names the screen, so it can be bookmarked or shared ----
+
+  function writeRoute(key) {
+    const tab = state.tabs.find((item) => item.key === key);
+    const route = tab ? `#/${encodeURIComponent(tab.area)}/${encodeURIComponent(tab.panel.id)}` : `#/${encodeURIComponent(state.area || "")}`;
+    if (location.hash !== route) history.replaceState(null, "", location.pathname + location.search + route);
+  }
+
+  function readRoute() {
+    if (!location.hash.startsWith("#/")) return null;
+    const [area, panel] = location.hash.slice(2).split("/").map((part) => decodeURIComponent(part || ""));
+    return { area, panel };
+  }
+
+  function followRoute() {
+    const route = readRoute();
+    if (!route || !state.manifest) return false;
+    const area = areas().find((item) => item.id === route.area);
+    if (!area) return false;
+    if (state.area !== area.id) selectArea(area.id);
+    const panel = route.panel && panelsOf(area).find((item) => item.id === route.panel);
+    if (panel) openPanel(area, panel);
+    return true;
+  }
+
+  // the tab strip shows the screens opened in this area; another area keeps its own
   function renderTabs() {
-    $("tabs").replaceChildren(...state.tabs.map((tab) => {
-      const button = el("button", { type: "button", role: "tab", class: "tab", "aria-selected": String(tab.key === (state.focus === "b" && splitMode() !== "off" ? state.activeB : state.active)), onclick: () => activate(tab.key) });
-      button.append(el("span", { text: tab.title }),
-        el("span", { class: "muted", title: "Close", "aria-label": tf("Close {title}", { title: tab.title }), text: "×", onclick: (event) => { event.stopPropagation(); closeTab(tab.key); } }));
-      return button;
+    const shown = state.tabs.filter((tab) => tab.area === state.area || tab.key === state.active || tab.key === state.activeB);
+    const current = state.focus === "b" && splitMode() !== "off" ? state.activeB : state.active;
+    $("tabs").replaceChildren(...shown.map((tab) => {
+      const selected = tab.key === current;
+      const button = el("button", { type: "button", role: "tab", class: "tab", id: `tab-${tab.key}`, "aria-selected": String(selected),
+        "aria-controls": state.focus === "b" && splitMode() !== "off" ? "surface-b" : "surface", tabindex: selected ? "0" : "-1",
+        onclick: () => activate(tab.key) });
+      button.append(el("span", { text: tab.title }));
+      button.addEventListener("keydown", (event) => tabKeys(event, tab.key, shown));
+      const close = el("button", { type: "button", class: "tab-close", title: "Close", "aria-label": tf("Close {title}", { title: tab.title }), text: "×",
+        onclick: () => closeTab(tab.key) });
+      return el("span", { class: `tab-item${selected ? " current" : ""}`, role: "presentation" }, [button, close]);
     }));
+  }
+
+  // left and right walk the tabs, Home and End jump, Delete closes the focused one
+  function tabKeys(event, key, shown) {
+    const index = shown.findIndex((tab) => tab.key === key);
+    const moves = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: shown.length - 1 };
+    if (event.key === "Delete") { event.preventDefault(); closeTab(key); }
+    if (!(event.key in moves) || !shown.length) return;
+    event.preventDefault();
+    const next = shown[(moves[event.key] + shown.length) % shown.length];
+    activate(next.key);
+    const node = document.getElementById(`tab-${next.key}`);
+    if (node) node.focus();
   }
 
   function renderEmpty() { renderPanes(); }
@@ -654,6 +762,9 @@
   // a tab opens in the pane that has the focus; with the split off that is always the first
   function activate(key) {
     if (state.focus === "b" && splitMode() !== "off") state.activeB = key; else state.active = key;
+    const tab = state.tabs.find((item) => item.key === key);
+    if (tab) state.lastTab[tab.area] = key;
+    writeRoute(key);
     renderTabs();
     renderSide();
     renderPanes();
@@ -674,9 +785,30 @@
     const tab = state.tabs.find((t) => t.key === key);
     if (!tab) { surface.append(el("p", { class: "empty", text: "Pick something in the side list. Every panel a module declares in its [ui] table appears here, with no GUI code." })); return; }
     const area = areas().find((a) => a.id === tab.area);
-    surface.append(el("h1", { text: tab.title }));
-    if (tab.panel.help) surface.append(el("p", { class: "muted", text: tab.panel.help }));
-    surface.append(panelCard(tab.panel, area, timers));
+    surface.append(el("div", { class: "title-row" }, [el("h1", { [tab.panel.plainTitle ? "plain" : "text"]: tab.title }), pinButton(tab)])); // the card carries the help
+    const card = panelCard(tab.panel, area, timers);
+    card.classList.add("solo"); // the title above names it; the card keeps only its help and body
+    surface.append(card);
+  }
+
+  // a star beside the title pins the panel to Home (layout.favorites, kdx ui menu --favorite)
+  function pinButton(tab) {
+    const id = `${tab.area}/${tab.panel.id}`;
+    const pinned = () => (layout().favorites || []).includes(id);
+    const button = el("button", { type: "button", class: "plain pin" });
+    const draw = () => {
+      const star = icon("star", 16);
+      if (pinned()) star.setAttribute("fill", "currentColor");
+      button.replaceChildren(star, el("span", { text: pinned() ? "Pinned to Home" : "Pin to Home" }));
+      button.setAttribute("aria-pressed", String(pinned()));
+    };
+    button.addEventListener("click", () => {
+      const list = (layout().favorites || []).filter((item) => item !== id);
+      saveLayout({ favorites: pinned() ? list : [...list, id] });
+      draw();
+    });
+    draw();
+    return button;
   }
 
   function setSplit(mode) {
@@ -694,6 +826,7 @@
     const docked = ((area.entry && area.entry.panels) || []).filter((panel) => panel.dock === "bottom");
     const body = $("bottom-body");
     $("bottom").classList.toggle("empty", !docked.length);
+    $("app").classList.toggle("no-dock", !docked.length); // the bottom panel shows only when something is docked
     if (!docked.length) {
       body.replaceChildren(el("div", { class: "side-note", text: "Nothing is docked in this area. A module can dock a panel here with dock = \"bottom\"." }));
       return;
@@ -718,15 +851,22 @@
     setTimeout(streamLive, 0);
   }
 
+  // every event, as it arrives, for as long as node is on the page (the Events panel)
+  function watchEvents(node, each, keep) {
+    state.live.add({ prefixes: ["*"], card: node, each, keep: Boolean(keep) });
+    setTimeout(streamLive, 0);
+  }
+
   function liveEntries() {
-    state.live.forEach((entry) => { if (!entry.card.isConnected) state.live.delete(entry); });
+    state.live.forEach((entry) => { if (!entry.card.isConnected && !entry.keep) state.live.delete(entry); });
     return state.live;
   }
 
   function onLiveEvent(event) {
     const name = String((event && event.name) || "");
     liveEntries().forEach((entry) => {
-      if (entry.prefixes.some((prefix) => prefix === "*" || name.startsWith(prefix))) entry.fire();
+      if (entry.each) entry.each(event);
+      else if (entry.prefixes.some((prefix) => prefix === "*" || name.startsWith(prefix))) entry.fire();
     });
   }
 
@@ -779,12 +919,14 @@
   function panelCard(panel, area, timers) {
     const content = el("div", { class: "content" });
     const card = el("section", { class: "card" }, [el("h3", { text: panel.title || panel.id })]);
-    if (panel.help && panel.type !== "text") card.append(el("div", { class: "help", text: panel.help }));
+    if (panel.help && panel.type !== "text") card.append(el("div", { class: "help", plain: panel.help }));
     card.append(content);
+    // the same screen from a terminal, when the module says which command it is
+    if (panel.terminal) card.append(el("p", { class: "muted terminal-line" }, [el("span", { text: "Same in a terminal:" }), el("code", { plain: panel.terminal })]));
     const draw = async () => {
       try { await fill(content, panel, area); } catch (error) {
         if (error instanceof AuthError) { showGate(error.message); return; }
-        content.replaceChildren(el("p", { class: "error", text: error.message }));
+        content.replaceChildren(problem(error, draw));
       }
     };
     draw();
@@ -793,11 +935,20 @@
     return card;
   }
 
+  // what went wrong in words a person can act on, and a button to try again
+  function explain(error) {
+    if (error instanceof TypeError) return t("The daemon does not answer. Check that it runs (kdx status in a terminal), then try again.");
+    return error.message;
+  }
+
+  function problem(error, retry) {
+    return el("div", { class: "problem", role: "alert" }, [el("p", { class: "error", plain: explain(error) }),
+      ...(retry ? [el("button", { type: "button", text: "Try again", onclick: retry })] : [])]);
+  }
+
   async function fill(content, panel, area) {
     switch (panel.type) {
       case "text": content.replaceChildren(el("p", { text: panel.text || "" })); return;
-      case "appearance": renderAppearance(content); return;
-      case "layout": renderLayoutSettings(content); return;
       case "keyvalue": {
         const data = dig(await api(withNode(panel.source)), panel.path) || {};
         content.replaceChildren(pairList(Object.entries(data)));
@@ -815,7 +966,9 @@
       case "actions": renderActions(content, panel); return;
       case "embed": renderEmbed(content, panel); return;
       case "settings": await renderSettings(content, panel, area); return;
-      default: content.replaceChildren(el("p", { class: "muted", text: tf("Unknown panel type {type}.", { type: panel.type }) }));
+      default:
+        if (K.renderers && K.renderers[panel.type]) { await K.renderers[panel.type](content, panel, area); return; }
+        content.replaceChildren(el("p", { class: "muted", text: tf("Unknown panel type {type}.", { type: panel.type }) }));
     }
   }
 
@@ -1121,8 +1274,10 @@
 
   async function savePrefs(changes) {
     const layoutKept = state.prefs.layout;
-    state.prefs = await api("/api/v1/ui/prefs", { method: "PATCH", body: changes });
-    state.prefs.layout = layoutKept;
+    saved("saving");
+    try { state.prefs = await api("/api/v1/ui/prefs", { method: "PATCH", body: changes }); } catch (error) { saved("failed"); throw error; }
+    saved("saved");
+    state.prefs.layout = Object.assign({}, layoutKept, changes.layout || {});
   }
 
   function renderActions(content, panel) {
@@ -1199,18 +1354,50 @@
     const forget = (stored, current) => { const wipe = {}; Object.keys(stored || {}).forEach((name) => { if (!(name in current)) wipe[name] = null; }); return Object.assign(wipe, current); };
     apply(remembered());
     const runs = el("div", { class: "runs" });
-    const form = el("form", {}, [...fields, el("div", { class: "row" }, [
-      el("button", { type: "submit", text: "Run" }),
+    const allowed = command.remote && can(command.role);
+    const notice = !command.remote ? t("This command runs only in a terminal on the daemon's machine. Copy the line below into a terminal there.")
+      : !can(command.role) ? tf("This command needs the {role} role; you are {mine}. An admin can change that: kdx users role NAME {role}", { role: command.role, mine: (state.me && state.me.role) || "-" })
+        : command.danger ? t("This command changes files or state, so Run asks for a second click.") : "";
+    const preview = el("code", { class: "preview" });
+    const showPreview = () => { preview.textContent = ["kdx", ...command.path.split(" "), ...argvFrom(command, collect())].map(shellQuote).join(" "); };
+    const run = el("button", { type: "submit", text: "Run", disabled: !allowed });
+    const form = el("form", {}, [...(notice ? [el("p", { class: `notice${allowed ? " warn" : ""}`, plain: notice })] : []), ...fields,
+      el("div", { class: "preview-row" }, [el("span", { class: "muted", text: "Same in a terminal:" }), preview]),
+      el("div", { class: "row" }, [
+      run,
       el("button", { type: "button", class: "plain", text: "Save as default", onclick: () => savePrefs({ defaults: { [formKey]: forget((prefs().defaults || {})[formKey], collect()) } }).then(() => toast("Default saved")).catch((e) => toast(e.message, true)) }),
       el("button", { type: "button", class: "plain", text: "Restore defaults", onclick: () => apply(fresh()) }),
+      el("button", { type: "button", class: "plain", text: "Add to Home as a button", disabled: !allowed, onclick: () => askButton(form, command, collect()) }),
     ])]);
+    form.addEventListener("input", showPreview);
+    form.addEventListener("change", showPreview);
+    showPreview();
     form.addEventListener("submit", (event) => {
       event.preventDefault();
+      if (!allowed) return;
+      if (command.danger && !armed(run, t("Click again to run"))) return;
       const values = collect();
       savePrefs({ values: { [formKey]: forget((prefs().values || {})[formKey], values) } }).catch(() => {});
       runCommand(runs, panel.command, values);
     });
     content.replaceChildren(form, runs);
+  }
+
+  // a person's own button: this command with these values, one click away on Home (prefs.buttons)
+  function askButton(form, command, values) {
+    const old = form.querySelector(".ask-button");
+    if (old) old.remove();
+    const label = el("input", { type: "text", "aria-label": "Button label", maxlength: "60" });
+    label.value = command.path;
+    const save = async () => {
+      const entry = { id: `b-${Date.now().toString(36)}`, label: label.value.trim() || command.path, command: command.path, args: values, danger: Boolean(command.danger) };
+      try { await savePrefs({ buttons: [...(state.prefs.buttons || []), entry] }); toast(t("The button is on Home")); box.remove(); } catch (error) { toast(error.message, true); }
+    };
+    const box = el("div", { class: "row ask-button" }, [el("span", { text: "Label:" }), label,
+      el("button", { type: "button", text: "Save", onclick: save }), el("button", { type: "button", class: "plain", text: "Cancel", onclick: () => box.remove() })]);
+    form.append(box);
+    label.focus();
+    label.select();
   }
 
   // typed form of the declared config keys; one admin-only POST saves them to the local layer
@@ -1299,37 +1486,25 @@
     content.replaceChildren(...parts);
   }
 
-  // ---- settings: appearance and layout -------------------------------------------------
+  // ---- parts: the built-in areas live in their own file and get these helpers ---------------
 
-  function renderAppearance(content) {
-    const select = el("select", { id: "appearance-theme", "aria-label": "Theme" }, state.themes.themes.map((theme) => el("option", { value: theme.name, text: `${theme.name} (${theme.source})` })));
-    select.value = state.themes.active;
-    select.addEventListener("change", () => chooseTheme(select.value).catch((e) => toast(e.message, true)));
-    // the language is also here, because the top bar of a phone has no room for it
-    const language = el("select", { id: "appearance-language", "aria-label": "Language" }, [...$("lang").options].map((o) => el("option", { value: o.value, plain: o.textContent })));
-    language.value = $("lang").value;
-    language.addEventListener("change", () => { $("lang").value = language.value; $("lang").dispatchEvent(new Event("change")); });
-    content.replaceChildren(
-      el("div", { class: "setting" }, [el("label", { for: "appearance-theme", text: "Theme" }), select]),
-      el("div", { class: "setting" }, [el("label", { for: "appearance-language", text: "Language" }), language]),
-      el("p", { class: "muted", text: "Themes are CSS token files: built in, <project>/themes/ and data/ui/themes/. In the terminal: kdx ui theme list | set | check." }));
+  function go(areaId, panelId) {
+    const area = areas().find((item) => item.id === areaId);
+    if (!area) return;
+    if (state.area !== area.id) selectArea(area.id);
+    const panel = panelsOf(area).find((item) => item.id === panelId);
+    if (panel) openPanel(area, panel);
   }
 
-  function renderLayoutSettings(content) {
-    const rows = Object.keys(LIMITS).map((key) => {
-      const input = el("input", { id: `size-${key}`, type: "number", min: LIMITS[key][0], max: LIMITS[key][1], value: String(sizeOf(key)), "aria-label": tf("{pane} size", { pane: t(key) }) });
-      input.addEventListener("change", () => { input.value = String(setSize(key, Number(input.value) || LIMITS[key][2], true)); });
-      return el("div", { class: "setting" }, [el("label", { for: `size-${key}`, text: tf("{pane} (px)", { pane: t(key) }) }), input]);
-    });
-    const reset = el("button", { type: "button", class: "plain", text: "Reset layout", onclick: async () => {
-      await api("/api/v1/ui/prefs?section=layout", { method: "DELETE" }).catch((e) => toast(e.message, true));
-      state.prefs.layout = {};
-      applyLayout();
-      renderLayoutSettings(content);
-    } });
-    content.replaceChildren(...rows, reset,
-      el("p", { class: "muted", text: "Drag a splitter, or focus it and use the arrow keys. In the terminal: kdx ui layout show | set | reset." }));
-  }
+  Object.assign(K, {
+    state, el, t, tf, api, call, toast, fmt, icon, can, armed, go, pairList, cellNode, renderTable, renderInspector,
+    renderForm, runCommand, runCard, followJob, commandEntry, watchEvents, fmtDuration, fmtBytes, fmtTime, AuthError,
+    areas, panelsOf, savePrefs, problem, narrow, openShortcuts, shortcuts: () => SHORTCUTS, afterBoot: [],
+    declaredAreas, declaredPanels, layout, saveLayout, applyLayout, setSize, sizeOf, LIMITS, loadTheme, chooseTheme,
+    applyLook, contrast, renderRibbon, renderSide, $, togglePane, setSplit, setHidden, hidden, splitMode, PANES, languages,
+    setLocale, showGate, refreshStatus, saved, selectArea, onLayout: [], onStatus: [],
+  });
+  (window.kdxShellParts || []).forEach((part) => part(K));
 
   // ---- boot --------------------------------------------------------------------------
 
@@ -1339,21 +1514,29 @@
     const error = $("token-error");
     error.hidden = !message;
     error.textContent = message || "";
-    $("state-pill").textContent = "locked";
+    $("state-pill").textContent = t("locked");
+    K.onStatus.forEach((hook) => hook());
   }
 
   async function refreshStatus() {
     try {
       state.status = await api("/api/v1/status");
-      const label = state.status.state || state.status.status || "online";
-      $("state-pill").textContent = String(label);
-      $("state-pill").className = "pill ok";
-      const name = [state.status.app, state.status.name].find((value) => typeof value === "string" && value);
-      if (name) $("app-name").textContent = name;
+      const app = state.status.app || {};
+      const label = app.state || "online";
+      $("state-pill").textContent = t(String(label));
+      $("state-pill").className = `pill ${label === "running" || label === "online" ? "ok" : "warn"}`;
+      const name = (state.status.project && state.status.project.name) || app.name;
+      if (name) { $("app-name").textContent = name; document.title = name; }
+      if (!$("banner").hidden) { $("banner").hidden = true; renderPanes(); renderDock(); }
+      K.onStatus.forEach((hook) => hook());
     } catch (error) {
       if (error instanceof AuthError) throw error;
-      $("state-pill").textContent = "offline";
+      $("state-pill").textContent = t("offline");
       $("state-pill").className = "pill bad";
+      $("banner-text").textContent = tf("The daemon does not answer. The page tries again every {seconds} seconds; in a terminal, kdx status tells whether it runs.", { seconds: BADGE_MS / 1000 });
+      $("banner").hidden = false;
+      state.status = null;
+      K.onStatus.forEach((hook) => hook());
     }
   }
 
@@ -1361,7 +1544,6 @@
     try {
       const prefs = await api("/api/v1/ui/prefs");
       await loadI18n((prefs.settings || {}).locale);
-      buildToggles(); // built again now that the texts are translated
       state.manifest = await api(`/api/v1/ui/manifest?locale=${encodeURIComponent(i18n.locale)}`);
       state.prefs = prefs;
       state.prefs.layout = prefs.layout || {};
@@ -1369,7 +1551,6 @@
       state.catalog = (await api("/api/v1/ui/catalog").catch(() => ({}))).commands || [];
       const me = await api("/api/v1/whoami").catch(() => ({}));
       state.me = me.name ? me : null;
-      $("status-user").textContent = state.me ? `${state.me.name} · ${state.me.role}` : t("anonymous");
       $("token-gate").hidden = true;
     } catch (error) {
       if (error instanceof AuthError) showGate(error.message); else toast(error.message, true);
@@ -1381,7 +1562,10 @@
     const all = areas();
     const wanted = layout().area;
     renderRibbon();
-    selectArea(all.some((a) => a.id === wanted) ? wanted : all[0].id);
+    const start = (state.prefs.settings || {}).start_area || "home";
+    const first = start === "last" ? wanted : start;
+    if (!followRoute()) selectArea(all.some((a) => a.id === first) ? first : all[0].id);
+    (K.afterBoot || []).forEach((hook) => { try { hook(); } catch (error) { toast(error.message, true); } });
     if (narrow()) $("app").classList.add("hide-side"); // start on the content, the list is a tap away
     await refreshStatus();
     try { await refreshBadges(); } catch (error) { /* a badge never blocks the shell */ }
@@ -1412,7 +1596,7 @@
     items.push({ kind: "View", translated: true, label: "Focus: hide or show all panels", run: () => togglePane("focus") },
       { kind: "View", translated: true, label: "Split view: off, side by side, stacked", run: () => togglePane("split") });
     ((state.themes && state.themes.themes) || []).forEach((theme) => items.push({ kind: "Theme", label: tf("Theme: {name}", { name: theme.name }), run: () => chooseTheme(theme.name).catch((e) => toast(e.message, true)) }));
-    items.push({ kind: "Help", translated: true, label: "Keyboard shortcuts", run: openShortcuts }, { kind: "Help", translated: true, label: "Classic console", run: () => { location.href = "console.html"; } });
+    items.push({ kind: "Help", translated: true, label: "Keyboard shortcuts", run: openShortcuts });
     return items;
   }
 
@@ -1517,7 +1701,6 @@
   $("token-forget").addEventListener("click", () => {
     KdxToken.forget().then(() => { state.token = ""; showGate(t("Token forgotten.")); });
   });
-  $("theme-select").addEventListener("change", (event) => chooseTheme(event.target.value).catch((e) => toast(e.message, true)));
   $("btn-collapse").append(icon("collapse", 16));
   $("btn-collapse").addEventListener("click", () => {
     [...state.open].filter((key) => !key.startsWith("closed:")).forEach((key) => state.open.delete(key));
@@ -1529,16 +1712,19 @@
   document.querySelector(".center").addEventListener("click", () => { if (narrow()) $("app").classList.add("hide-side"); });
   document.querySelector(".crumbs").addEventListener("click", () => { if (narrow()) $("app").classList.remove("hide-side"); });
   $("side-back").addEventListener("click", () => $("app").classList.add("hide-side"));
+  $("banner-retry").addEventListener("click", () => refreshStatus().catch((error) => { if (error instanceof AuthError) showGate(error.message); }));
   $("brand-logo").append(icon("logo", 20));
-  markStatic();
-  buildToggles();
-  $("lang").addEventListener("change", (event) => {
-    api("/api/v1/ui/prefs", { method: "PATCH", body: { settings: { locale: event.target.value } } }).then(() => location.reload()).catch((e) => toast(e.message, true));
+  $("skip").addEventListener("click", () => surfaceOf(state.focus).focus());
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && narrow() && !$("app").classList.contains("hide-side") && $("palette").hidden) $("app").classList.add("hide-side");
   });
+  $("brand").addEventListener("click", () => { if (state.manifest) selectArea(areas()[0].id); }); // the first area, Home unless moved
+  markStatic();
   splitter($("split-side"), "side", "x", 1);
   splitter($("split-bottom"), "bottom", "y", -1);
   splitter($("split-inspector"), "inspector", "x", -1);
   document.addEventListener("keydown", shortcuts);
+  window.addEventListener("hashchange", () => { followRoute(); });
   window.addEventListener("resize", () => { if (state.prefs) applyLayout(); });
   renderInspector([]);
   KdxToken.ready.then(async () => {

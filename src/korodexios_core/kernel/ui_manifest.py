@@ -23,9 +23,10 @@ opened from a row. A ``form`` may say, per argument, where its choices come from
 the command's own argument). Any panel may name ``refresh_on`` bus event prefixes that make it
 load again. Nothing here is code: the renderer decides colours and widgets.
 
-A shell (the window with a ribbon, side list, bottom panel and inspector) reads three more
-optional declarations: ``position = "bottom"`` and ``badge`` (a route returning a count) on
-the ``[ui]`` table place and decorate the module's ribbon entry; ``[[ui.sections]]`` give the
+A shell (the window with a ribbon, side list, bottom panel and inspector) reads more optional
+declarations: ``help``, ``position = "bottom"``, ``badge`` and Home ``[[ui.cards]]`` on the
+``[ui]`` table, ``terminal`` and ``heading`` on a panel (all in :mod:`.ui_extras`, which also
+reports keys nobody reads); ``[[ui.sections]]`` give the
 side list one collapsible tree each (``id``, ``title``, ``tree`` route, ``empty`` text; the
 route answers with the nodes of ``kernel/ui_tree.py``); and a panel may say ``dock = "bottom"``
 (shown in the bottom panel while the person navigates) or ``locked = true`` (never hidden).
@@ -42,7 +43,7 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-from . import ui_cells, ui_embed
+from . import ui_cells, ui_embed, ui_extras
 
 MANIFEST_VERSION = 1
 PANEL_TYPES = ("table", "keyvalue", "log", "text", "form", "actions", "settings", "embed")
@@ -54,7 +55,6 @@ DETAIL_KINDS = ("text", "line")
 SETTINGS_SOURCE = "/api/v1/ui/config/schema"
 MAX_PANELS = 64
 MAX_SECTIONS = 8
-AREA_POSITIONS = ("top", "bottom")
 DOCKS = ("main", "bottom")
 MAX_BUTTONS = 32
 MAX_ROW_ACTIONS = 8
@@ -169,16 +169,9 @@ def _module_entry(name: str, declaration: Any, build: _Build) -> dict[str, Any] 
         "order": _int(declaration.get("order"), 100),
         "panels": panels,
     }
-    # shell placement is optional and only present when declared, so older renderers see
-    # the same shape they always did
-    position = str(declaration.get("position") or "top")
-    if position == "bottom":
-        entry["position"] = position
-    elif position != "top":
-        build.issue(f"ui.position {position!r} is not one of {', '.join(AREA_POSITIONS)}")
-    badge = _route_or_issue(declaration.get("badge"), "ui.badge", build, "")
-    if badge:
-        entry["badge"] = badge
+    # help, placement, badge and Home cards are only present when declared, so older
+    # renderers see the same shape they always did
+    ui_extras.area(declaration, entry, build, _route_or_issue)
     if sections:
         entry["sections"] = sections
     return entry
@@ -263,6 +256,7 @@ def _panel(
         build.issue(f"dock {dock!r} is not one of {', '.join(DOCKS)}", ident)
     if raw.get("locked") is True:
         panel["locked"] = True  # the shell must not let a person hide this panel
+    ui_extras.panel_extras(raw, panel, build, ident)  # terminal line, heading, unread keys
     topics = ui_cells.refresh_on(raw.get("refresh_on"), build, ident)
     if topics:
         panel["refresh_on"] = topics  # bus event prefixes that make the panel load again

@@ -11,18 +11,18 @@
 </head>
 <body>
   <div id="app" class="app">
+    <button id="skip" type="button" class="skip">Skip to the content</button>
     <header class="topbar">
       <button id="btn-list" type="button" class="icon-button narrow-only" title="Show the side list" aria-label="Show the side list"></button>
-      <span class="brand"><span id="brand-logo" aria-hidden="true"></span><span id="app-name">korodexios</span></span>
+      <button id="brand" type="button" class="brand" title="Go to Home"><span id="brand-logo" aria-hidden="true"></span><span id="app-name">korodexios</span></button>
       <span class="crumbs"><span id="crumb-area"></span><span id="crumb-item" class="muted"></span></span>
       <span class="grow"></span>
       <button id="btn-palette" type="button" class="palette-button" title="Command palette (Ctrl+K)" aria-label="Command palette"><span id="palette-icon"></span><span>Search</span><kbd>Ctrl+K</kbd></button>
-      <div id="pane-toggles" class="toggles" role="group" aria-label="Show or hide panels"></div>
-      <select id="theme-select" aria-label="Theme" title="Theme"></select>
-      <select id="lang" aria-label="Language" title="Language"><option value="en">English</option></select>
-      <span id="state-pill" class="pill">offline</span>
-      <a class="link-button" href="console.html" title="The classic console: commands, logs, config, events">Classic console</a>
+      <button id="btn-view" type="button" class="view-button" aria-haspopup="true" aria-expanded="false" aria-controls="view-menu" title="View: panes, theme, language" aria-label="View"><span id="view-icon"></span><span>View</span></button>
+      <button id="state-pill" type="button" class="pill" aria-haspopup="dialog" aria-expanded="false" aria-controls="conn" title="Connection details">offline</button>
     </header>
+
+    <div id="banner" class="banner" role="alert" hidden><span id="banner-text"></span><button id="banner-retry" type="button">Try again</button></div>
 
     <div class="body">
       <nav id="ribbon" class="ribbon" aria-label="Areas"></nav>
@@ -38,10 +38,10 @@
 
       <div class="center">
         <main class="main" aria-label="Main surface">
-          <div id="tabs" class="tabs" role="tablist"></div>
+          <div id="tabs" class="tabs" role="tablist" aria-label="Open screens"></div>
           <div id="surfaces" class="surfaces">
-            <div id="surface" class="surface" data-surface="a"></div>
-            <div id="surface-b" class="surface" data-surface="b" hidden></div>
+            <div id="surface" class="surface" data-surface="a" role="tabpanel" tabindex="-1" aria-label="Content"></div>
+            <div id="surface-b" class="surface" data-surface="b" role="tabpanel" tabindex="-1" aria-label="Second pane" hidden></div>
           </div>
         </main>
         <button id="split-bottom" type="button" class="splitter horizontal" aria-label="Resize bottom panel. Arrow keys change the height, double click resets"></button>
@@ -58,12 +58,15 @@
       </aside>
     </div>
 
-    <footer class="statusbar"><span id="status-theme"></span><span id="status-layout"></span><span class="grow"></span><span id="status-user"></span></footer>
+    <footer class="statusbar" aria-label="Status"><span id="status-state"></span><span id="status-uptime"></span><span id="status-version"></span><span class="grow"></span><span id="status-save" aria-live="polite"></span><span id="status-user"></span></footer>
+    <div id="view-menu" class="popover" role="group" aria-label="View" hidden></div>
+    <div id="conn" class="popover" role="dialog" aria-label="Connection" hidden></div>
   </div>
 
   <section id="token-gate" class="gate" hidden>
-    <h2>Session token needed</h2>
-    <p>Open the shell with "kdx ui", or paste a token.</p>
+    <h2>Sign in to this daemon</h2>
+    <p>The easy way: in a terminal on the daemon's machine, run kdx ui. It opens this page already signed in.</p>
+    <p class="muted">Or paste a session token below (kdx users add NAME prints one for a new user).</p>
     <form id="token-form" class="row">
       <input id="token-input" type="password" autocomplete="off" placeholder="token" aria-label="token">
       <label class="keep">Remember <select id="token-keep"></select></label>
@@ -90,6 +93,10 @@
 
   <div id="toast" class="toast" role="status" hidden></div>
   <script src="token-store.js"></script>
+  <script src="shell-builtin.js"></script>
+  <script src="shell-help.js"></script>
+  <script src="shell-settings.js"></script>
+  <script src="shell-frame.js"></script>
   <script src="shell.js"></script>
 </body>
 </html>

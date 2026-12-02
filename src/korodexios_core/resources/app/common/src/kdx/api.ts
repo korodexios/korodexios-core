@@ -2,7 +2,7 @@
 // auth.ts hold for JSON calls, the event stream and media alike.
 import { authHeaders, hasToken, refuse } from "./auth";
 import { emptyPrefs } from "./types";
-import type { CommandSpec, Manifest, Prefs, Status } from "./types";
+import type { CommandSpec, Manifest, Me, Prefs, Status } from "./types";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -56,6 +56,8 @@ const withLocale = (path: string, locale: string) =>
 
 export const status = () => api<Status>("/api/v1/status");
 
+export const whoami = () => api<Me>("/api/v1/whoami");
+
 export const manifest = (locale = "") => api<Manifest>(withLocale("/api/v1/ui/manifest", locale));
 
 export const prefs = async (): Promise<Prefs> => ({ ...emptyPrefs(), ...(await api<Prefs>("/api/v1/ui/prefs")) });
@@ -70,6 +72,10 @@ export const catalog = async (): Promise<CommandSpec[]> =>
 
 export const messages = async (locale = ""): Promise<Record<string, string>> =>
   (await api<{ messages?: Record<string, string> }>(withLocale("/api/v1/ui/i18n", locale))).messages ?? {};
+
+/** The languages the daemon has catalogues for (codes like "en", "sk"). */
+export const locales = async (): Promise<string[]> =>
+  (await api<{ locales?: string[] }>("/api/v1/ui/i18n")).locales ?? ["en"];
 
 /** Read a dotted path ("tasks", "report.rows") out of a JSON answer. */
 export function dig(value: unknown, path: string): unknown {

@@ -228,3 +228,26 @@ def test_a_media_column_is_kept_and_the_shell_draws_it_safely() -> None:
     assert "function showGate(message) {\n    forgetMedia();" in shell
     assert "state.token ? { [TOKEN_HEADER]: state.token } : {}" in shell  # never an empty header
     assert "KdxToken.drop();" in shell
+
+
+@pytest.mark.parametrize("tier", list(APP_TIERS))
+def test_every_app_tier_draws_the_shell_frame_from_the_shared_prefs(tier: str) -> None:
+    files = app_files(project_from_inputs("demo_app", ui=tier))
+    frame = files["web/src/kdx/frame.ts"]
+    for needle in ("export function visibleAreas(", "export function startArea(",
+                   "export async function loadTheme(", "export function applyLook(",
+                   "--kdx-", "export const routeOf"):
+        assert needle in frame, needle
+    app = files["web/src/App.vue" if tier == "vue" else "web/src/App.tsx"]
+    for needle in ("data-area", "data-panel", "statusbar", "visibleAreas(declaredAreas(",
+                   "startArea(", "writeRoute(", 'data-testid="state"'):
+        assert needle in app, (tier, needle)
+    screens = "".join(text for path, text in files.items()
+                      if path.startswith("web/src/") and ("builtin" in path or "Panel.vue" in path))
+    for needle in ("start_area", "accent", "density", "font_size", "favorites", "moveArea("):
+        assert needle in screens, (tier, needle)
+    # the dev and preview proxy speaks for the app's own page only
+    proxy = files["web/vite.daemon.ts"]
+    assert "OWN.has(origin)" in proxy and "changeOrigin: true" in proxy
+    assert "daemonProxy()" in files["web/vite.config.ts"]
+    assert "Customize" not in files["web/README.md"]

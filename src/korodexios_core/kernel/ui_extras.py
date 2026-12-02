@@ -1,0 +1,160 @@
+"""What a module adds to the shell beyond its panels, and the checks that name a mistake's fix.
+
+These are optional parts of a ``[ui]`` table (see :mod:`.ui_manifest` for the panels)::
+
+    [ui]
+    title = "Library"
+    icon = "folder"                       # one of ICONS; an unknown name is reported
+    help = "Your books: search, borrow, return."   # the area's one-line purpose (Home, Help)
+    position = "bottom"                   # the area sits at the foot of the ribbon
+    badge = "/api/v1/library/overdue"     # a route returning a count, drawn on the icon
+
+    [[ui.cards]]                          # Home cards: one number each, a click opens a panel
+    id = "overdue"
+    label = "Books overdue"
+    source = "/api/v1/library/stats"
+    path = "overdue"
+    kind = "number"                       # text, number, bytes, duration, time
+    tones = { "0" = "ok" }                # value -> ok|warn|bad|busy|muted (else: none)
+    opens = "loans"                       # a panel id of this module
+
+and, per panel, ``terminal = "kdx library loans --json"`` (the same screen from a terminal,
+shown under the panel) and ``heading = "Reports"`` (panels with one heading are listed together
+in the side list).
+
+A key the core does not know is reported with the closest known one, so a typo such as
+``titel`` does not vanish silently.
+"""
+
+from __future__ import annotations
+
+import difflib
+import re
+from collections.abc import Iterable, Mapping
+from typing import Any
+
+from . import ui_cells
+
+ICONS = (
+    "home", "list", "document", "folder", "search", "task", "shield", "chip", "pulse", "chart",
+    "database", "bell", "user", "play", "system", "settings", "module", "star", "help",
+)
+"""The icon names every renderer draws; ``module`` is the fallback."""
+AREA_POSITIONS = ("top", "bottom")
+CARD_KINDS = ("text", "number", "bytes", "duration", "time")
+MAX_CARDS = 8
+MAX_LINE = 160
+AREA_KEYS = ("title", "icon", "order", "nav", "i18n", "panels", "sections", "position", "badge",
+             "help", "cards")
+PANEL_KEYS = ("id", "type", "title", "help", "refresh", "refresh_on", "dock", "locked",
+              "terminal", "heading", "source", "path", "columns", "actions", "detail", "text",
+              "command", "args", "fields", "buttons", "module", "group", "src", "height")
+_IDENT = re.compile(r"^[a-z][a-z0-9_-]{0,47}$")
+_PATH = re.compile(r"^[A-Za-z0-9_.\-]{0,128}$")
+
+
+def unknown_keys(raw: Mapping[str, Any], known: Iterable[str], what: str, build: Any,
+                 ident: str = "") -> None:
+    """Report each key the core does not read, with the nearest known one when there is one."""
+    names = tuple(known)
+    for name in sorted(str(key) for key in raw if str(key) not in names):
+        near = difflib.get_close_matches(name, names, n=1)
+        fix = f"; did you mean {near[0]!r}?" if near else f"; known keys: {', '.join(names)}"
+        build.issue(f"{what} key {name!r} is not read{fix}", ident)
+
+
+def line(value: Any, what: str, build: Any, ident: str) -> str:
+    """Return *value* as one short line of text, or "" with an issue when it is not."""
+    text = str(value or "").strip()
+    if not text:
+        return ""
+    if len(text) > MAX_LINE or "\n" in text:
+        build.issue(f"{what} must be one line of at most {MAX_LINE} characters", ident)
+        return ""
+    return text
+
+
+def area(declaration: Mapping[str, Any], entry: dict[str, Any], build: Any,
+         route: Any) -> None:
+    """Add the optional area parts (icon check, help, position, badge, cards) to *entry*."""
+    unknown_keys(declaration, AREA_KEYS, "[ui]", build)
+    icon = entry.get("icon", "")
+    if icon and icon not in ICONS:
+        build.issue(f"ui.icon {icon!r} is not drawn; use one of {', '.join(ICONS)}")
+        entry["icon"] = "module"
+    about = line(declaration.get("help"), "ui.help", build, "")
+    if about:
+        entry["help"] = build.say(about)
+    position = str(declaration.get("position") or "top")
+    if position == "bottom":
+        entry["position"] = position
+    elif position != "top":
+        build.issue(f"ui.position {position!r} is not one of {', '.join(AREA_POSITIONS)}")
+    badge = route(declaration.get("badge"), "ui.badge", build, "")
+    if badge:
+        entry["badge"] = badge
+    cards = _cards(declaration.get("cards"), {p["id"] for p in entry["panels"]}, build, route)
+    if cards:
+        entry["cards"] = cards
+
+
+def panel_extras(raw: Mapping[str, Any], panel: dict[str, Any], build: Any, ident: str) -> None:
+    """Add a panel's terminal line and side-list heading, and report keys nobody reads."""
+    unknown_keys(raw, PANEL_KEYS, "panel", build, ident)
+    terminal = line(raw.get("terminal"), "terminal", build, ident)
+    if terminal:
+        panel["terminal"] = terminal  # a command line: never translated
+    heading = line(raw.get("heading"), "heading", build, ident)
+    if heading:
+        panel["heading"] = build.say(heading)
+
+
+def _cards(raw: Any, panels: set[str], build: Any, route: Any) -> list[dict[str, Any]]:
+    """Validate ``[[ui.cards]]``: one value each from a route, shown on Home."""
+    if raw in (None, (), []):
+        return []
+    if not isinstance(raw, list | tuple):
+        build.issue("ui.cards must be an array of tables")
+        return []
+    cards: list[dict[str, Any]] = []
+    for item in raw[:MAX_CARDS]:
+        card = _card(item, panels, build, route, {c["id"] for c in cards})
+        if card:
+            cards.append(card)
+    if len(raw) > MAX_CARDS:
+        build.issue(f"more than {MAX_CARDS} cards; the rest were ignored")
+    return cards
+
+
+def _card(item: Any, panels: set[str], build: Any, route: Any,
+          seen: set[str]) -> dict[str, Any] | None:
+    if not isinstance(item, Mapping):
+        build.issue("each [[ui.cards]] entry must be a table")
+        return None
+    ident = str(item.get("id") or "")
+    if not _IDENT.match(ident) or ident in seen:
+        build.issue(f"card id {ident!r} must be unique and look like 'overdue'")
+        return None
+    unknown_keys(item, ("id", "label", "source", "path", "kind", "tones", "opens"), "card",
+                 build, ident)
+    source = route(item.get("source"), "card source", build, ident)
+    path = str(item.get("path") or "")
+    if not source or not _PATH.match(path):
+        build.issue("a card needs a source route and a dotted path into its answer", ident)
+        return None
+    card: dict[str, Any] = {"id": ident, "label": build.say(item.get("label") or ident),
+                            "source": source, "path": path}
+    kind = str(item.get("kind") or "text")
+    if kind not in CARD_KINDS:
+        build.issue(f"card kind {kind!r} is not one of {', '.join(CARD_KINDS)}", ident)
+    elif kind != "text":
+        card["kind"] = kind
+    found = ui_cells.tones(item.get("tones"), build, ident)
+    if found:
+        card["tones"] = found
+    opens = str(item.get("opens") or "")
+    if opens and opens not in panels:
+        build.issue(f"card opens {opens!r}, which is not a panel of this module", ident)
+    elif opens:
+        card["opens"] = opens
+    return card

@@ -1,8 +1,10 @@
 # @TITLE@ - web app
 
 @FRAMEWORK@ + TypeScript + Vite (GUI tier `@TIER@`). It is a client of the chassis control plane (`/api/v1/*`): it reads
-`/api/v1/ui/manifest` and draws one tab per module that declares a `[ui]` table in its
-`kdx_module.toml` (docs/AGENTS_GUIDE.md section 8.1). Nothing here holds core logic.
+`/api/v1/ui/manifest` and draws the same frame as the built-in shell (`kdx ui`): a strip of areas
+on the left (Home, one per module that declares a `[ui]` table in its `kdx_module.toml`, Settings),
+the area's screens beside it, the chosen screen in the middle and a status bar below
+(docs/AGENTS_GUIDE.md section 8.1). Nothing here holds core logic.
 
 ## Commands (package manager: @PM@)
 
@@ -24,7 +26,12 @@ and is removed from the address bar at once; without it the app shows a sign-in 
 Every app tier (`react`, `vue`) carries the same framework-neutral client; only the panel
 drawing differs. Keep project code out of it, so a newer core can replace it as a whole.
 
-- `api.ts` - `api()`, `manifest()`, `prefs()`, `catalog()`; one request path for everything.
+- `api.ts` - `api()`, `manifest()`, `prefs()`, `catalog()`, `whoami()`, `locales()`; one request
+  path for everything.
+- `frame.ts` - the frame without a framework: `declaredAreas()` and `visibleAreas()` (the
+  person's names, order and hiding over Home, the modules and Settings), `startArea()`, the deep
+  link `#/<area>/<panel>`, `loadTheme()` and `applyLook()` (the daemon's `--kdx-*` theme tokens,
+  accent colour, density, text size), `contrast()`, `upTime()`.
 - `auth.ts` - who the app is: the `X-Kdx-Token` header (sent only while a token is held), the
   HttpOnly session cookie (`core.ipc.ui_token_cookie`), or nobody. A 401 to a request that
   carried the header drops that token and retries once on the cookie. Inside an `embed` panel
@@ -44,9 +51,14 @@ Headless first. `kdx ui doctor --json` says whether this machine has a browser a
 
 ## Known limits (also in `kdx ui guide`)
 
-- Renaming, hiding, reordering and own shortcut buttons are edited in the built-in console
-  (`kdx ui`, Customize) or with `kdx ui prefs patch`; this app shows them and writes only
-  remembered form values, pinned defaults and the last tab.
+- The app and the built-in shell share one set of preferences: Settings here changes the theme,
+  accent colour, density, text size, language, names beside the icons, the areas' names, order
+  and visibility and where the app opens (the same as `kdx ui look`, `kdx ui menu`,
+  `kdx ui theme set`). Hiding single screens, favourites and own buttons are edited in `kdx ui`
+  or with `kdx ui menu`; the app shows the favourites on Home.
+- `vite.config.ts` proxies `/api` to the daemon (`vite.daemon.ts`, `KDX_DAEMON`); a request from
+  this dev or preview server is passed on with the daemon's origin, one from any other page is
+  still refused by the daemon.
 - npm, pnpm 12 and bun 1.4 were verified on Linux (install, typecheck, component tests); the
   core's own tests run none of them, so run `@RUN@ typecheck && @RUN@ test` first. With pnpm,
   `pnpm-workspace.yaml` allows esbuild's build script, which newer pnpm refuses otherwise.
@@ -60,5 +72,8 @@ Headless first. `kdx ui doctor --json` says whether this machine has a browser a
 - A new module needs no code here: declare `[ui]` panels and they appear.
 - To draw one panel yourself, call `overridePanel("<module>.<panel>", Component)` from
   `@OVERRIDES@`.
-- The person's saved choices (labels, hidden panels, order, remembered form values, last tab)
-  come from `/api/v1/ui/prefs` (`kdx ui prefs`); keep per-person state there, not in code.
+- The person's saved choices (names, hidden areas and panels, order, look, start area,
+  favourites, remembered form values) come from `/api/v1/ui/prefs` (`kdx ui prefs`); keep
+  per-person state there, not in code.
+- The look lives in `src/styles.css`: it uses only the daemon's `--kdx-*` tokens, so a theme in
+  `<project>/themes/` changes the app and the built-in shell alike.

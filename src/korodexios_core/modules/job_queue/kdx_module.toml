@@ -15,7 +15,27 @@ owner = "korodexios"
 # The GUI this module contributes: a generic renderer draws it from /api/v1/ui/manifest.
 [ui]
 title = "Queue"
+i18n = "korodexios"         # its texts are in the core catalogues (kdx locale extract finds them)
+icon = "task"
+help = "Durable work: what waits, runs, failed or finished, and the tools to retry or purge it."
 order = 40
+
+[[ui.cards]]
+id = "failed"
+label = "Failed queue tasks"
+source = "/api/v1/queue"
+path = "stats.failed"
+kind = "number"
+tones = { "0" = "ok" }
+opens = "tasks"
+
+[[ui.cards]]
+id = "queued"
+label = "Queued tasks"
+source = "/api/v1/queue"
+path = "stats.queued"
+kind = "number"
+opens = "stats"
 
 [[ui.panels]]
 id = "stats"
@@ -24,6 +44,7 @@ title = "Tasks by state"
 source = "/api/v1/queue"
 path = "stats"
 refresh = 5
+terminal = "kdx queue list --json"
 
 [[ui.panels]]
 id = "tasks"
@@ -41,6 +62,7 @@ columns = [
 ]
 refresh = 5
 detail = { source = "/api/v1/queue?id={id}", path = "" }
+terminal = "kdx queue list"
 
 [[ui.panels.actions]]
 id = "retry"

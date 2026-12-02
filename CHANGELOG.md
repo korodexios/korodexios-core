@@ -5,6 +5,51 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-02
+
+The GUI overhaul: one shell that anyone can use, the same frame in the vue and react app tiers,
+and modules that look at home in it without front-end code.
+
+### Added
+
+- One front end: the shell at `/ui/` holds everything the classic console did (Home, Commands,
+  Activity with logs, events, jobs and audit, System with daemon, modules, diagnostics, tasks and
+  config); `/ui/console.html` forwards to it. Deep links `#/<area>/<panel>`; `scripts/ui-check.mjs`
+  walks every area and screen headless in light, dark and phone modes.
+- A shell anyone can use: names beside the icons, opens on Home, a Help area (what each area is
+  for, the same commands in a terminal, shortcuts), a five-step first-run tour, plain error texts
+  with Try again, an offline banner.
+- Make it your own: `kdx ui look` (theme, accent colour with its contrast, density, text size,
+  start area) and `kdx ui menu` (order, rename, hide, favourites); the Settings area does the same
+  in the browser; favourites and own command buttons on Home. Everything is kept per user in
+  `/api/v1/ui/prefs`.
+- One View menu (panes, focus, split, theme, language, density), a Connection popover (address,
+  state, up time, version, user, sign out) and a status bar with state, up time, version, saving
+  state and user.
+- Phones and keyboards: a drawer that opens only when there is a choice, real tabs (arrow keys,
+  Delete closes), arrow keys on the areas strip, a skip link, reduced motion, an accent colour
+  checked against 3:1.
+- The vue and react app tiers draw the shell's frame from the shared client (`web/src/kdx/frame.ts`):
+  areas, side list, Home, Settings (Appearance, Menu) and a status bar, from the same prefs.
+- Module authors declare, in `[ui]`: an `icon`, a one-line `help`, Home cards (`[[ui.cards]]`: a value
+  from a route, a tone, the panel a click opens), a side-list `heading` and a `terminal` line per
+  panel. Unknown keys are reported with the nearest known one. A seeded project's own module shows
+  on Home from the first run.
+- `kdx locale extract` reads the `[ui]` table of a `kdx_module.toml` that says
+  `i18n = "<domain>"`.
+
+### Changed
+
+- The seeded app module lives in real files (`resources/seed/app`).
+- Every text of the shell and the app tiers is in `korodexios-web` (sk by hand, cs, de, es, fr, pl
+  machine translated); a test fails on a new text without a message.
+
+### Fixed
+
+- The vite dev and preview proxy of the app tiers sent the page's own Origin, so the daemon refused
+  every write; it now passes requests from the app's own page with the daemon's host and origin.
+- A terminal without `--user` wrote prefs for `default` while the browser used `owner`.
+
 ## [0.8.3] - 2026-11-30
 
 ### Changed

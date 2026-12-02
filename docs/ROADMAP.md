@@ -181,6 +181,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 44 | `v0.8.1`: MCP tools need the same role as the command on rpc (`CliCommand.role` can lower a tool below operator, a group sets a floor); downstream proposal 17 | **delivered** |
 | 45 | `v0.8.2`: `get_mapping` and `ConfigKind.MAPPING`, clean `--remote --json`, format-clean seeds, `log_level` for child processes, project modules imported by their real name; downstream proposals 001-005 of kdx-vram-broker | **delivered** |
 | 46 | `v0.8.3`: README pictures; a release waits for Linux and the package audit only, macOS and Windows report in their own job | **delivered** |
+| 47 | `v0.9.0`: the GUI overhaul - one shell for everyone (Home first, help, tour, personal look and menu with `kdx ui look|menu`, View menu, phone and keyboard use), the same frame in the vue and react app tiers, module Home cards, icons, help, headings and terminal lines in `[ui]`, every GUI text translated | **delivered** |
 
 ## Next
 

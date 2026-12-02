@@ -111,12 +111,13 @@ TIERS: dict[str, dict[str, Any]] = {
 
 NOTES: list[dict[str, str]] = [
     {
-        "id": "react-prefs-read-mostly",
+        "id": "app-shares-prefs",
         "applies_to": "app",
-        "text": N_("An app tier (react, vue) reads the saved GUI choices (labels, hidden panels, "
-        "order, last tab) and writes remembered form values and pinned defaults. Renaming, hiding, "
-        "reordering and own shortcut buttons are edited in the built-in console ('kdx ui', "
-        "Customize) or with 'kdx ui prefs patch'; the app then shows them."),
+        "text": N_("An app tier (react, vue) draws the same frame as the built-in shell (areas, "
+        "side list, Home, Settings, status bar) and shares its saved GUI choices: its Settings "
+        "change theme, accent, density, text size, language and the areas' names, order and "
+        "visibility. Hiding single panels, favourites and own buttons are edited in 'kdx ui' or "
+        "with 'kdx ui menu'; the app shows them."),
     },
     {
         "id": "package-managers",

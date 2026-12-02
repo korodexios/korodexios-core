@@ -15,7 +15,8 @@ machine and the terminal (``kdx ui prefs``). One file holds five kinds of choice
     values the person pinned on purpose; a form shows them when nothing is remembered
     and on "Restore defaults", and they survive a reset of the remembered ones;
 ``settings``
-    interface settings such as ``locale``, ``theme`` and ``last_tab``;
+    interface settings such as ``locale``, ``theme``, ``start_area`` (an area id, or ``last``)
+    and ``tour`` (``done`` once the first-run tour was finished or skipped);
 ``layout``
     the shape of the window: pane sizes in pixels (``sizes``), which panes are hidden
     (``hidden``), the ribbon mode, the open tree nodes and the active area.
@@ -35,29 +36,36 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+from .ui_personal import (
+    LAYOUT_KEYS,
+    MAX_TEXT,
+    PANE_LIMITS,
+    PANES,
+    RIBBON_MODES,
+    SETTING_KEYS,
+    SPLIT_MODES,
+    PrefsError,
+    validate_layout,
+    validate_settings,
+)
+from .ui_personal import key as _key
+from .ui_personal import text as _text
+
+__all__ = [
+    "DEFAULT_USER", "LAYOUT_KEYS", "MAX_TEXT", "PANES", "PANE_LIMITS", "PREFS_VERSION",
+    "RIBBON_MODES", "SECTIONS", "SETTING_KEYS", "SPLIT_MODES", "PrefsError", "PrefsStore",
+    "empty_prefs", "validate_prefs",
+]
+
 PREFS_VERSION = 1
 SECTIONS = ("nav", "panels", "buttons", "values", "defaults", "settings", "layout")
-PANES = ("ribbon", "side", "bottom", "inspector")
-PANE_LIMITS = {"side": (120, 600), "bottom": (60, 800), "inspector": (160, 700)}
-RIBBON_MODES = ("icons", "labels")
-SPLIT_MODES = ("off", "vertical", "horizontal")
-LAYOUT_KEYS = ("sizes", "hidden", "ribbon", "split", "open", "area")
-MAX_OPEN_NODES = 200
 MAX_BYTES = 64 * 1024
 MAX_ITEMS = 200
-MAX_TEXT = 200
 DEFAULT_USER = "default"
-_KEY = re.compile(r"^[a-z][a-z0-9_.\-]{0,95}$")
 _FIELD = re.compile(r"^[A-Za-z_][A-Za-z0-9_\-]{0,63}$")
 _COMMAND = re.compile(r"^[a-z][a-z0-9_-]*( [a-z][a-z0-9_-]*)*$")
-_SETTING_KEYS = ("locale", "theme", "last_tab", "density")
 _SAFE_NAME = re.compile(r"[^A-Za-z0-9_.-]")
 _MERGED_DEEP = ("values", "defaults", "nav", "panels", "layout")  # patched key by key, two deep
-_NODE_ID =re.compile(r"^[A-Za-z0-9_.:/\-]{1,96}$")
-
-
-class PrefsError(ValueError):
-    """The preferences sent in were not acceptable; the message says what to fix."""
 
 
 def empty_prefs() -> dict[str, Any]:
@@ -198,26 +206,12 @@ def validate_prefs(prefs: Any) -> dict[str, Any]:
     clean["buttons"] = _buttons(prefs.get("buttons"))
     for section in ("values", "defaults"):
         clean[section] = _forms(prefs.get(section), section)
-    clean["settings"] = _settings(prefs.get("settings"))
-    clean["layout"] = _layout(prefs.get("layout"))
+    clean["settings"] = validate_settings(prefs.get("settings"))
+    clean["layout"] = validate_layout(prefs.get("layout"))
     size = len(json.dumps(clean, ensure_ascii=False).encode("utf-8"))
     if size > MAX_BYTES:
         raise PrefsError(f"preferences are {size} bytes; the limit is {MAX_BYTES}")
     return clean
-
-
-def _text(value: Any, what: str) -> str:
-    text = str(value).strip()
-    if len(text) > MAX_TEXT or any(ord(ch) < 32 for ch in text):
-        raise PrefsError(f"{what} must be one line of at most {MAX_TEXT} characters")
-    return text
-
-
-def _key(value: Any, what: str) -> str:
-    key = str(value)
-    if not _KEY.match(key):
-        raise PrefsError(f"{what} {key!r} is not a valid key (lowercase letters, digits, . - _)")
-    return key
 
 
 def _overlay(value: Any, section: str) -> dict[str, dict[str, Any]]:
@@ -309,80 +303,4 @@ def _scalars(value: Any, what: str) -> dict[str, Any]:
             continue
         else:
             raise PrefsError(f"{what}.{name} must be text, a number or true/false")
-    return result
-
-
-def _layout(value: Any) -> dict[str, Any]:
-    """Validate the window shape; sizes outside a pane's limits are refused, not clamped."""
-    if value in (None, {}):
-        return {}
-    if not isinstance(value, Mapping):
-        raise PrefsError("'layout' must be an object")
-    unknown = sorted(set(value) - set(LAYOUT_KEYS))
-    if unknown:
-        raise PrefsError(
-            f"unknown layout key(s): {', '.join(unknown)}; known: {', '.join(LAYOUT_KEYS)}"
-        )
-    result: dict[str, Any] = {}
-    sizes = value.get("sizes")
-    if sizes not in (None, {}):
-        if not isinstance(sizes, Mapping):
-            raise PrefsError("layout.sizes must be an object of pixel sizes")
-        clean_sizes: dict[str, int] = {}
-        for pane, pixels in sizes.items():
-            if pane not in PANE_LIMITS:
-                raise PrefsError(
-                    f"layout.sizes: {pane!r} cannot be resized; use {', '.join(PANE_LIMITS)}"
-                )
-            low, high = PANE_LIMITS[str(pane)]
-            if isinstance(pixels, bool) or not isinstance(pixels, int) or not low <= pixels <= high:
-                raise PrefsError(f"layout.sizes.{pane} must be a whole number from {low} to {high}")
-            clean_sizes[str(pane)] = pixels
-        if clean_sizes:
-            result["sizes"] = clean_sizes
-    hidden = value.get("hidden")
-    if hidden not in (None, []):
-        if not isinstance(hidden, list | tuple) or any(item not in PANES for item in hidden):
-            raise PrefsError(f"layout.hidden must be a list of: {', '.join(PANES)}")
-        result["hidden"] = [pane for pane in PANES if pane in hidden]
-    ribbon = value.get("ribbon")
-    if ribbon not in (None, ""):
-        if ribbon not in RIBBON_MODES:
-            raise PrefsError(f"layout.ribbon must be one of: {', '.join(RIBBON_MODES)}")
-        result["ribbon"] = ribbon
-    split = value.get("split")
-    if split not in (None, ""):
-        if split not in SPLIT_MODES:
-            raise PrefsError(f"layout.split must be one of: {', '.join(SPLIT_MODES)}")
-        result["split"] = split
-    opened = value.get("open")
-    if opened not in (None, []):
-        if (
-            not isinstance(opened, list | tuple)
-            or len(opened) > MAX_OPEN_NODES
-            or any(not isinstance(item, str) or not _NODE_ID.match(item) for item in opened)
-        ):
-            raise PrefsError(
-                f"layout.open must be a list of at most {MAX_OPEN_NODES} node ids"
-            )
-        result["open"] = list(dict.fromkeys(opened))
-    area = value.get("area")
-    if area not in (None, ""):
-        result["area"] = _key(area, "layout.area")
-    return result
-
-
-def _settings(value: Any) -> dict[str, str]:
-    if value in (None, {}):
-        return {}
-    if not isinstance(value, Mapping):
-        raise PrefsError("'settings' must be an object")
-    result: dict[str, str] = {}
-    for name, item in value.items():
-        if name not in _SETTING_KEYS:
-            raise PrefsError(
-                f"unknown setting {name!r}; known settings: {', '.join(_SETTING_KEYS)}"
-            )
-        if item not in (None, ""):
-            result[str(name)] = _text(item, f"settings.{name}")
     return result

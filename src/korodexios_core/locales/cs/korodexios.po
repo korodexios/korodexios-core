@@ -118,6 +118,10 @@ msgstr "Název motivu nebo soubor .css/.json."
 msgid "AA is 4.5:1 [default], AAA is 7:1."
 msgstr "AA je 4,5:1 [výchozí], AAA je 7:1."
 
+#: modules/web_console/personal_commands.py
+msgid "Accent colour like #5b3fd1 ('none': the theme's own)."
+msgstr "Barva zvýraznění, například #5b3fd1 ('none': barva motivu)."
+
 #: cli/entry.py
 msgid "Accept defaults; never prompt (also auto-detected for non-TTY runs)."
 msgstr "Přijmout výchozí hodnoty a nikdy se neptat (zjistí se i při běhu mimo terminál)."
@@ -143,8 +147,12 @@ msgid "Also run the e2e tests with a visible browser window (needs a display)."
 msgstr "Spustit e2e testy i s viditelným oknem prohlížeče (vyžaduje displej)."
 
 #: kernel/ui_tier_data.py
-msgid "An app tier (react, vue) reads the saved GUI choices (labels, hidden panels, order, last tab) and writes remembered form values and pinned defaults. Renaming, hiding, reordering and own shortcut buttons are edited in the built-in console ('kdx ui', Customize) or with 'kdx ui prefs patch'; the app then shows them."
-msgstr "Aplikační úroveň (react, vue) čte uložené volby GUI (názvy, skryté panely, pořadí, poslední kartu) a zapisuje zapamatované hodnoty formulářů a připnuté výchozí hodnoty. Přejmenování, skrývání, pořadí a vlastní zkratková tlačítka se upravují ve vestavěné konzoli ('kdx ui', Přizpůsobit) nebo přes 'kdx ui prefs patch'; aplikace je pak zobrazí."
+msgid "An app tier (react, vue) draws the same frame as the built-in shell (areas, side list, Home, Settings, status bar) and shares its saved GUI choices: its Settings change theme, accent, density, text size, language and the areas' names, order and visibility. Hiding single panels, favourites and own buttons are edited in 'kdx ui' or with 'kdx ui menu'; the app shows them."
+msgstr "Aplikační vrstva (react, vue) kreslí stejný rám jako vestavěný shell (oblasti, boční seznam, Domů, Nastavení, stavový řádek) a sdílí jeho uložené volby GUI: její Nastavení mění motiv, barvu zvýraznění, hustotu, velikost písma, jazyk a názvy, pořadí a viditelnost oblastí. Skrytí jednotlivých panelů, oblíbené a vlastní tlačítka se upravují v 'kdx ui' nebo přes 'kdx ui menu'; aplikace je zobrazí."
+
+#: modules/web_console/personal_commands.py
+msgid "Area the shell opens on: home, an area id, or last."
+msgstr "Část, na které se shell otevře: home, id části nebo last."
 
 #: cli/jobs.py
 msgid "Ask a job to stop (its command decides when it can)."
@@ -190,6 +198,10 @@ msgstr "Bajty"
 msgid "CPU"
 msgstr "CPU"
 
+#: modules/job_queue/kdx_module.toml
+msgid "Cancel"
+msgstr "Zrušit"
+
 #: modules/job_queue/module.py
 msgid "Cancel a queued task (a running one cannot be recalled)."
 msgstr "Zruší úlohu ve frontě (běžící nelze odvolat)."
@@ -226,7 +238,7 @@ msgstr "Nic nemění; skončí kódem 3, je-li šablona zastaralá."
 msgid "Change one setting on the daemon (admin)."
 msgstr "Změní jedno nastavení na démonu (admin)."
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Change pane sizes, hide or show panes, pick the ribbon mode."
 msgstr "Změní velikosti panelů, skryje nebo zobrazí panely, vybere režim ikonového pruhu."
 
@@ -274,7 +286,19 @@ msgstr "Časový limit klienta pro čtení řídicí roviny [2.0]."
 msgid "Collect translatable strings into the template and update translations."
 msgstr "Sbírá přeložitelné texty do šablony a doplňuje překlady."
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
+msgid "Comma list of area ids in the order the ribbon shows them."
+msgstr "Seznam id částí oddělený čárkami v pořadí, v jakém je ukáže pás."
+
+#: modules/web_console/personal_commands.py
+msgid "Comma list of areas (or AREA/PANEL) to hide."
+msgstr "Seznam částí (nebo ČÁST/PANEL) oddělený čárkami ke skrytí."
+
+#: modules/web_console/personal_commands.py
+msgid "Comma list of areas (or AREA/PANEL) to show again."
+msgstr "Seznam částí (nebo ČÁST/PANEL) oddělený čárkami k opětovnému zobrazení."
+
+#: modules/web_console/personal_commands.py
 msgid "Comma list to show again (or 'all')."
 msgstr "Seznam panelů oddělený čárkou, které se mají znovu zobrazit (nebo 'all')."
 
@@ -422,6 +446,10 @@ msgstr "Zkušební běh (nezapíše se žádný soubor)"
 msgid "Durable work queue: list, submit, cancel, retry."
 msgstr "Trvalá fronta úloh: seznam, zadání, zrušení, opakování."
 
+#: modules/job_queue/kdx_module.toml
+msgid "Durable work: what waits, runs, failed or finished, and the tools to retry or purge it."
+msgstr "Trvalá práce: co čeká, běží, selhalo nebo skončilo, a nástroje k opakování či vyčištění."
+
 #: cli/entry.py
 msgid "Emit JSON log lines."
 msgstr "Řádky logu jako JSON."
@@ -538,6 +566,10 @@ msgstr "Další adresář s pluginy (opakovatelné)."
 msgid "Fail if the copy exceeds SIZE, e.g. 500MB."
 msgstr "Selže, pokud kopie překročí VELIKOST, např. 500MB."
 
+#: modules/job_queue/kdx_module.toml
+msgid "Failed queue tasks"
+msgstr "Selhané úlohy ve frontě"
+
 #: modules/system_info/module.py
 msgid "Filesystem path to inspect."
 msgstr "Cesta v souborovém systému ke kontrole."
@@ -574,7 +606,7 @@ msgstr "Vynuceně zapnout jeden modul (opakovatelné)."
 msgid "Forget the remembered choices (defaults stay unless named)."
 msgstr "Zapomenout zapamatované volby (výchozí hodnoty zůstanou, pokud je nepojmenuješ)."
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Forget the stored window layout."
 msgstr "Zapomene uložené rozvržení okna."
 
@@ -590,9 +622,17 @@ msgstr "úroveň GUI: none | static | react | vue [none]; viz 'kdx ui guide'"
 msgid "Generate TypeScript route types from a daemon's /api/v1/schema."
 msgstr "Vygenerovat typy cest v TypeScriptu z /api/v1/schema démona."
 
+#: modules/web_console/personal_commands.py
+msgid "Give an area or AREA/PANEL your own name (empty label: the original)."
+msgstr "Dej části nebo ČÁST/PANEL vlastní název (prázdný název: původní)."
+
 #: modules/web_console/tier_commands.py
 msgid "Give an existing project a GUI tier (the files 'kdx init --ui' writes); never overwrites a file."
 msgstr "Přidat existujícímu projektu úroveň GUI (soubory, které zapíše 'kdx init --ui'); nikdy nepřepíše soubor."
+
+#: kernel/ui_tiers.py
+msgid "Give each module an icon, a one-line help, Home cards ([[ui.cards]]) and a 'terminal' line per panel; 'kdx ui manifest' names every mistake with its fix."
+msgstr "Dejte každému modulu ikonu, jednořádkovou nápovědu, karty na Domů ([[ui.cards]]) a u každého panelu řádek 'terminal'; 'kdx ui manifest' pojmenuje každou chybu i s opravou."
 
 #: modules/job_queue/module.py
 msgid "Handler kind."
@@ -606,7 +646,7 @@ msgstr "Spočítá hash každého deklarovaného souboru a ohlásí odchylky; p�
 msgid "Heartbeat module utilities."
 msgstr "Nástroje modulu heartbeat."
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Height of the bottom panel in pixels."
 msgstr "Výška spodního panelu v pixelech."
 
@@ -621,6 +661,10 @@ msgstr "Diagnostika hostitele (OS, CPU, paměť, disk)."
 #: cli/limiter.py
 msgid "Hours to cool down."
 msgstr "Hodiny cooldownu."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Housekeeping"
+msgstr "Údržba"
 
 #: cli/remote.py
 msgid "How many [50]."
@@ -725,6 +769,10 @@ msgstr "Jazyk zpráv, například sk nebo sk_SK, nebo auto [en]."
 #: modules/wiki/module.py
 msgid "Language suffix, e.g. en, sk, de [modules.wiki.default_language]."
 msgstr "Jazyková přípona, např. en, sk, de [modules.wiki.default_language]."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Latest tasks"
+msgstr "Poslední úlohy"
 
 #: cli/entry.py
 msgid "Let a second daemon share this chassis root."
@@ -842,7 +890,7 @@ msgstr "Logovat jen varování a chyby."
 msgid "Logging"
 msgstr "Logování"
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Main surface in one pane (off) or two panes side by side or stacked."
 msgstr "Hlavní plocha v jednom panelu (off) nebo ve dvou vedle sebe nebo pod sebou."
 
@@ -978,10 +1026,6 @@ msgstr "Pouze záznamy tohoto uživatele."
 msgid "Open the browser console (starts the daemon when none is running)."
 msgstr "Otevře konzoli v prohlížeči (pokud démon neběží, spustí ho)."
 
-#: modules/web_console/module.py
-msgid "Open the classic console (commands, logs, config)."
-msgstr "Otevře klasickou konzoli (příkazy, logy, konfigurace)."
-
 #: cli/commands.py
 msgid "Open the interactive command wizard."
 msgstr "Otevře interaktivního průvodce příkazy."
@@ -1045,6 +1089,10 @@ msgstr "Cesta k souboru kdx.yml nebo korodexios.yml."
 #: cli/commands.py
 msgid "Paths"
 msgstr "Cesty"
+
+#: modules/web_console/personal_commands.py
+msgid "Pin a panel to Home."
+msgstr "Připni panel na Domů."
 
 #: kernel/ui_tier_data.py
 msgid "Plain HTML, CSS and ES modules in web/; no build step, no Node packages."
@@ -1162,6 +1210,10 @@ msgstr "Publikuje událost 'inbound.NAME' na sběrnici démona."
 msgid "Publish one tick and stop (CI and smoke tests)."
 msgstr "Publikuje jeden tik a skončí (CI a rychlé testy)."
 
+#: modules/job_queue/kdx_module.toml
+msgid "Purge finished tasks"
+msgstr "Vyčistit dokončené úlohy"
+
 #: cli/language.py
 msgid "Python source to scan [the chassis package]."
 msgstr "Zdrojový kód v Pythonu k prohledání [balíček šasi]."
@@ -1170,13 +1222,25 @@ msgstr "Zdrojový kód v Pythonu k prohledání [balíček šasi]."
 msgid "Query a running chassis over its control plane (local or remote)."
 msgstr "Zeptá se běžícího šasi přes řídicí rovinu (lokálně nebo vzdáleně)."
 
+#: modules/job_queue/kdx_module.toml
+msgid "Queue"
+msgstr "Fronta"
+
 #: modules/job_queue/module.py
 msgid "Queue a failed or cancelled task again."
 msgstr "Znovu zařadí selhanou nebo zrušenou úlohu do fronty."
 
+#: modules/job_queue/kdx_module.toml
+msgid "Queue a task"
+msgstr "Zařadit úlohu"
+
 #: modules/job_queue/module.py
 msgid "Queue a task for the running daemon's handler of that kind."
 msgstr "Zařadí úlohu pro handler daemona tohoto druhu."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Queued tasks"
+msgstr "Úlohy ve frontě"
 
 #: modules/web_console/module.py
 msgid "Ratio"
@@ -1274,13 +1338,21 @@ msgstr "Vyžadovat zámek instance na úrovni jádra (výchozí)."
 msgid "Require the shared token on control-plane reads."
 msgstr "Vyžadovat sdílený token při čtení řídicí roviny."
 
+#: modules/job_queue/kdx_module.toml
+msgid "Retry"
+msgstr "Zkusit znovu"
+
 #: cli/docs_sync.py
 msgid "Rewrite the conventions, the playbook and the spec template from the core."
 msgstr "Přepíše konvence, playbook a šablonu specifikace z jádra."
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Ribbon with icons only or with labels."
 msgstr "Ikonový pruh jen s ikonami nebo i s popisky."
+
+#: modules/web_console/personal_commands.py
+msgid "Room between lines."
+msgstr "Mezery mezi řádky."
 
 #: modules/wiki/module.py
 msgid "Root of the wiki to merge into."
@@ -1346,6 +1418,10 @@ msgstr "Spouští nástroje zde, i když běží démon."
 msgid "Runtime"
 msgstr "Běh"
 
+#: modules/web_console/module.py
+msgid "Same as --shell (one shell since 0.9.0)."
+msgstr "Totéž co --shell (od 0.9.0 je jeden shell)."
+
 #: cli/service.py
 msgid "Say whether the service is registered and the daemon answers."
 msgstr "Řekne, zda je služba registrována a zda démon odpovídá."
@@ -1398,6 +1474,10 @@ msgstr "Nastaví klíč v lokální vrstvě (kdx.local.yml) po kontrole vůči j
 msgid "Set up rootless-engine ids: explains why sudo is needed, shows the commands, asks, then lets sudo ask for the password."
 msgstr "Nastavit id pro rootless nástroj: vysvětlí, proč je třeba sudo, ukáže příkazy, zeptá se a heslo si vyžádá sudo samo."
 
+#: modules/job_queue/kdx_module.toml
+msgid "Settings"
+msgstr "Nastavení"
+
 #: cli/proposal.py
 msgid "Short title of the proposal."
 msgstr "Krátký název návrhu."
@@ -1426,7 +1506,15 @@ msgstr "Zobrazí jednu úlohu s daty, výsledkem a chybou."
 msgid "Show one transaction and what each file hashed to."
 msgstr "Ukáže jednu transakci a hash každého souboru."
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
+msgid "Show or change the look: accent colour, density, font size, start area."
+msgstr "Ukáže nebo změní vzhled: barvu zvýraznění, hustotu, velikost písma, úvodní část."
+
+#: modules/web_console/personal_commands.py
+msgid "Show or change the menu: order, hidden or renamed areas and panels, favourites on Home."
+msgstr "Ukáže nebo změní menu: pořadí, skryté nebo přejmenované části a panely, oblíbené na Domů."
+
+#: modules/web_console/personal_commands.py
 msgid "Show or change the shape of the window: pane sizes, hidden panes, ribbon mode."
 msgstr "Zobrazí nebo změní tvar okna: velikosti panelů, skryté panely, režim ikonového pruhu."
 
@@ -1450,7 +1538,7 @@ msgstr "Zobrazí plán; nic nezapíše."
 msgid "Show the stored GUI preferences."
 msgstr "Zobrazit uložená nastavení GUI."
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Show the stored window layout."
 msgstr "Zobrazí uložené rozvržení okna."
 
@@ -1485,6 +1573,10 @@ msgstr "Zobrazí, prokáže a ověří vyřešenou konfiguraci."
 #: cli/commands.py
 msgid "Signals"
 msgstr "Signály"
+
+#: modules/web_console/personal_commands.py
+msgid "Size of the text."
+msgstr "Velikost písma."
 
 #: cli/entry.py
 msgid "Skip destructive confirmations."
@@ -1566,6 +1658,10 @@ msgstr "Odešle návrh jako GitHub issue po zobrazení a dotazu."
 msgid "Suggest a change to the core (projects never edit the core)."
 msgstr "Navrhne změnu jádra (projekty jádro nikdy neupravují)."
 
+#: modules/web_console/personal_commands.py
+msgid "Take a panel off Home."
+msgstr "Odepne panel z Domů."
+
 #: cli/txn.py
 msgid "Take back a finished transaction (refused if its files changed since)."
 msgstr "Vrátí zpět dokončenou transakci (odmítne, pokud se její soubory mezitím změnily)."
@@ -1577,6 +1673,10 @@ msgstr "Cílový soubor (výchozí: data/db/backups/NAME-<čas>.sqlite3)."
 #: modules/job_queue/module.py
 msgid "Task id (see 'kdx queue list')."
 msgstr "ID úlohy (viz 'kdx queue list')."
+
+#: modules/job_queue/kdx_module.toml
+msgid "Tasks by state"
+msgstr "Úlohy podle stavu"
 
 #: cli/entry.py
 msgid "Terminal table width for the CLI [100]."
@@ -1718,11 +1818,11 @@ msgstr "Čí nastavení (výchozí je přihlášený uživatel, jinak 'default')
 msgid "Why, shown in doctor."
 msgstr "Důvod, zobrazí se v doctor."
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Width of the inspector in pixels."
 msgstr "Šířka inspektoru v pixelech."
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Width of the side list in pixels."
 msgstr "Šířka bočního seznamu v pixelech."
 
@@ -2466,7 +2566,7 @@ msgstr "jazyky"
 msgid "layer"
 msgstr "vrstva"
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "layout forgotten"
 msgstr "rozvržení zapomenuto"
 
@@ -2802,7 +2902,7 @@ msgstr "zatím se nic nezkopírovalo: šlo o plán"
 msgid "nothing found for {query}"
 msgstr "pro {query} nic nenalezeno"
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon or --split"
 msgstr "není co měnit: zadej --side, --bottom, --inspector, --hide, --show, --ribbon nebo --split"
 
@@ -3790,9 +3890,13 @@ msgstr "{name} nebyla registrována; není co odstranit"
 msgid "{name}: {count} keys, required={required} secrets={secrets}"
 msgstr "{name}: {count} klíčů, povinné={required} tajné={secrets}"
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "{note} no layout stored; the shell uses its defaults."
 msgstr "{note} není uloženo žádné rozvržení; shell použije výchozí."
+
+#: modules/web_console/personal_commands.py
+msgid "{note} the accent is hard to see on: {themes} (3:1 is needed)."
+msgstr "{note} barva zvýraznění je špatně vidět na: {themes} (je potřeba 3:1)."
 
 #: modules/web_console/module.py
 msgid "{n} pair(s) below {level}"
@@ -3894,8 +3998,14 @@ msgstr "{value} není jazyk, do kterého lze překládat"
 msgid "{verb}; this token is shown only now - hand it over privately"
 msgstr "{verb}; tento token se zobrazí pouze teď - předej ho soukromě"
 
+#~ msgid "An app tier (react, vue) reads the saved GUI choices (labels, hidden panels, order, last tab) and writes remembered form values and pinned defaults. Renaming, hiding, reordering and own shortcut buttons are edited in the built-in console ('kdx ui', Customize) or with 'kdx ui prefs patch'; the app then shows them."
+#~ msgstr "Aplikační úroveň (react, vue) čte uložené volby GUI (názvy, skryté panely, pořadí, poslední kartu) a zapisuje zapamatované hodnoty formulářů a připnuté výchozí hodnoty. Přejmenování, skrývání, pořadí a vlastní zkratková tlačítka se upravují ve vestavěné konzoli ('kdx ui', Přizpůsobit) nebo přes 'kdx ui prefs patch'; aplikace je pak zobrazí."
+
 #~ msgid "GUI tier: none | static | react [none]; see 'kdx ui guide'"
 #~ msgstr "úroveň GUI: none | static | react [none]; viz 'kdx ui guide'"
+
+#~ msgid "Open the classic console (commands, logs, config)."
+#~ msgstr "Otevře klasickou konzoli (příkazy, logy, konfigurace)."
 
 #~ msgid "Open the one-window shell (ribbon, side list, panels) instead of the classic console."
 #~ msgstr "Otevře jednookenní shell (ikonový pruh, boční seznam, panely) místo klasické konzole."

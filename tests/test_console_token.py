@@ -147,7 +147,7 @@ def test_the_cookie_session_is_refused_while_the_option_is_off(project_root: Pat
 def test_both_consoles_share_one_token_helper() -> None:
     helper = (STATIC_DIR / "token-store.js").read_text(encoding="utf-8")
     assert "localStorage" in helper and "sessionStorage" in helper
-    for page, script in (("console.html", "app.js"), ("shell.html", "shell.js")):
+    for page, script in (("shell.html", "shell.js"),):
         html = (STATIC_DIR / page).read_text(encoding="utf-8")
         assert html.index("token-store.js") < html.index(script)
         assert 'id="token-keep"' in html and 'id="token-forget"' in html

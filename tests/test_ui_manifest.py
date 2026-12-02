@@ -263,12 +263,13 @@ def _json_part(output: str) -> str:
     return output[start:output.rindex("}") + 1]
 
 
-def test_the_page_loads_modules_js_and_never_writes_html() -> None:
-    page = (STATIC_DIR / "console.html").read_text(encoding="utf-8")
-    assert 'src="modules.js"' in page
-    script = (STATIC_DIR / "modules.js").read_text(encoding="utf-8")
-    assert "innerHTML" not in script
-    assert "eval(" not in script
+def test_the_page_loads_the_builtin_areas_first_and_never_writes_html() -> None:
+    page = (STATIC_DIR / "shell.html").read_text(encoding="utf-8")
+    assert page.index('src="shell-builtin.js"') < page.index('src="shell.js"')
+    for name in ("shell.js", "shell-builtin.js"):
+        script = (STATIC_DIR / name).read_text(encoding="utf-8")
+        assert "innerHTML" not in script
+        assert "eval(" not in script
 
 
 def test_the_prefs_store_is_shared_so_concurrent_changes_are_not_lost(project_root) -> None:
@@ -417,7 +418,7 @@ def test_settings_panel_points_at_the_schema_route() -> None:
 
 
 def test_the_console_scripts_stay_free_of_innerhtml_and_unsafe_links() -> None:
-    script = (STATIC_DIR / "modules.js").read_text(encoding="utf-8")
+    script = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
     assert "innerHTML" not in script
     assert "safeHref" in script  # a link cell never follows a javascript: address
 
