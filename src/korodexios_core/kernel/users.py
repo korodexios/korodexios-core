@@ -115,6 +115,36 @@ def acting_as(caller: Caller | None) -> Iterator[None]:
         _CALLER.reset(token)
 
 
+_REMOTE: ContextVar[bool] = ContextVar("kdx_remote_request", default=False)
+
+
+@contextlib.contextmanager
+def from_control_plane() -> Iterator[None]:
+    """Mark the block as serving a control-plane request (anonymous or not)."""
+    token = _REMOTE.set(True)
+    try:
+        yield
+    finally:
+        _REMOTE.reset(token)
+
+
+def rpc_refusal(caller: Caller | None, required: str, command: str) -> str:
+    """Return why *caller* may not run 'kdx *command*', or '' when it may.
+
+    No caller means a terminal on the daemon's own machine, which may run anything - unless the
+    call comes from the control plane: an anonymous request that reached a module route opened
+    with 'auth=False' must not run a command with full rights.
+    """
+    if caller is None:
+        if _REMOTE.get():
+            return (f"'kdx {command}' needs a signed-in caller; this control-plane request "
+                    "presented no token")
+        return ""
+    if not caller.allows(required):
+        return f"'kdx {command}' needs the {required} role; {caller.name} is {caller.role}"
+    return ""
+
+
 @dataclass(frozen=True, slots=True)
 class UserRecord:
     """One stored user; the token itself is never kept."""

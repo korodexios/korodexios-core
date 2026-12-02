@@ -59,7 +59,7 @@ from .ipc_hosts import (
 from .jobs import JobLimitError
 from .request_tracker import TrackedHTTPServer
 from .ui_session import caller_for as session_caller
-from .users import OWNER_NAME, ROLES, Caller, UserStore, acting_as
+from .users import OWNER_NAME, ROLES, Caller, UserStore, acting_as, from_control_plane
 from .websocket import IpcWebSocket, WebSocket, accept_key, offered_protocols, protocol_token
 
 DISCOVERY_NAME = "chassis.ipc"
@@ -1006,7 +1006,7 @@ class _ControlHandler(HeaderDeadline, BaseHTTPRequestHandler):
             )
             return
         caller = ipc.identify(presented_token(self.headers, cookie=ipc.cookie_auth))
-        with acting_as(caller):
+        with acting_as(caller), from_control_plane():
             self._route_as(ipc, method, caller)
 
     def _refuse(

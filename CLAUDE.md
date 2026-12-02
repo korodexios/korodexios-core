@@ -9,7 +9,7 @@ adds what AGENTS.md does not say: project state and working preferences.
 
 Headless microkernel chassis that seeds every Korodexios project. Python >= 3.11,
 runtime deps only PyYAML + rich. Console entry points: `kdx` (primary) and `korodexios`.
-Version lives in `src/korodexios_core/version.py` (single source of truth); current: 0.9.9.
+Version lives in `src/korodexios_core/version.py` (single source of truth); current: 0.9.10.
 
 ## Working preferences
 
@@ -60,6 +60,7 @@ Version lives in `src/korodexios_core/version.py` (single source of truth); curr
 
 ## Current state (2026-12-02)
 
+- v0.9.10 (hardening loop, phase 6): `kernel/users.py` `from_control_plane()` marks a control-plane request and `rpc_refusal()` refuses a command with no caller inside one (an `auth=False` module route calling `dispatch_rpc`). Verified: tests failing before, `make check`, a real daemon with an anonymous route.
 - v0.9.9 (hardening loop, phase 5, review S6): `modules/backup_engine/remote_paths.py` - over the control plane a non-admin's `backup --source/--dest` must resolve inside the project root or the configured folders. Verified: tests failing before, `make check`, a real daemon with an operator token.
 - v0.9.8 (hardening loop, phase 4): `kernel/ui_session.py` - the console cookie `kdx_session_<port>` holds `v1.<name>.<expires>.<nonce>.<hmac>` keyed by the token's SHA-256 (never the token), checked by `IpcServer.identify`; `Secure` with `core.ipc.tls`. Verified: tests failing before, `make check`, two real daemons with a curl cookie jar, headless Chromium signing in to the shell in cookie mode.
 - v0.9.7 (hardening loop, phase 3): `kernel/http_guard.py` - request line and headers within 10 s in total (`HeaderDeadline` mixin on the handler), at most 256 connections (`TrackedHTTPServer.process_request` answers 503). Verified: tests failing before, `make check`, a real daemon (300 slow-opened sockets: 256 served, the rest 503, recovered).

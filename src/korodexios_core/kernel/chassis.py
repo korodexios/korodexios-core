@@ -79,7 +79,7 @@ from .scheduler import TaskScheduler
 from .shutdown import Budget
 from .signals import SignalCoordinator, signal_name
 from .supervision import WorkerRecord, WorkerSupervisor
-from .users import USERS_FILE_NAME, UserStore, current_caller, role_rank
+from .users import USERS_FILE_NAME, UserStore, current_caller, role_rank, rpc_refusal
 
 TLS_DIR_NAME = "tls"
 TLS_CERT_NAME = "cert.pem"
@@ -1097,11 +1097,9 @@ class Chassis:
                 "(the module declared it remote=False)"
             )
         caller = current_caller()
-        if caller is not None and not caller.allows(required):
-            raise PermissionError(
-                f"'kdx {' '.join(walked)}' needs the {required} role; "
-                f"{caller.name} is {caller.role}"
-            )
+        refusal = rpc_refusal(caller, required, " ".join(walked))
+        if refusal:
+            raise PermissionError(refusal)
         namespace = self._rpc_namespace(target, args, trailing)
         request = CliRequest(
             context=self.context,
