@@ -13,7 +13,7 @@ section is a contract, not a suggestion. Human-oriented narrative lives in
 | Distribution | `korodexios-core` |
 | Import root | `korodexios_core` |
 | Console scripts | `kdx` (primary short alias), `korodexios` (canonical) |
-| Version | `0.9.14` (production), core API frozen at `v2` (additive changes only inside v2) |
+| Version | `0.9.15` (production), core API frozen at `v2` (additive changes only inside v2) |
 | Runtime | CPython 3.11+, stdlib first (PyYAML for config, rich for the CLI surface) |
 | Config file | `kdx.yml` / `kdx.yaml` / `kdx.json` (then `korodexios.*`) |
 | Env prefix | `KDX_` primary; `KORODEXIOS_` is the canonical long prefix |
@@ -1269,6 +1269,9 @@ task = queue.submit("render", {"id": 7}, max_attempts=3)
   `core.process.finished`. `log_level="debug"` moves the start, output and finish lines to that
   level, for a command polled every few seconds; a failure is still logged as a warning (both
   `run_process` and `run_json` take it). `check=True` raises `ProcessError` carrying the result.
+  A line longer than 64 KiB (`MAX_LINE_CHARS`; a child that never prints a newline) is cut in
+  the log and in the result's tail, with the number of characters left out; `tail_lines=None`
+  keeps whole lines for output that is parsed, and only its log line is cut.
 - **JSON from a child.** `context.run_json(argv, timeout=60)` runs the child like `run_process`
   (output is not cut at the 200-line tail) and returns its stdout parsed as one JSON object.
   A non-zero exit, a timeout, output that is not JSON, or JSON that is not an object raises

@@ -18,7 +18,7 @@ import os
 import subprocess
 import threading
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path
@@ -39,6 +39,8 @@ __all__ = [
 
 PROCESS_FINISHED_EVENT: Final[str] = "core.process.finished"
 POLL: Final[float] = 0.05
+MAX_LINE_CHARS: Final[int] = 64 * 1024
+"""The longest output line kept in a result's tail or written to the log; the rest is counted."""
 
 
 class ProcessError(KorodexiosError):
@@ -318,15 +320,20 @@ class ProcessSupervisor:
     def _pump(
         self, label: str, stream: str, pipe: Any, *, tail: collections.deque[str], level: str
     ) -> None:
-        """Forward one output stream to the log, line by line, keeping the tail."""
+        """Forward one output stream to the log, line by line, keeping the tail.
+
+        A line is read at most MAX_LINE_CHARS at a time, so a child that never prints a newline
+        cannot grow one string until the daemon runs out of memory. A tail that keeps everything
+        (``tail_lines=None``, output parsed whole) still gets whole lines; the log never does.
+        """
         if pipe is None:
             return
+        limit = MAX_LINE_CHARS if tail.maxlen is not None else None
         try:
-            for raw in pipe:
-                line = raw.rstrip("\r\n")
+            for line in bounded_lines(pipe, limit):
                 tail.append(line)
                 if line.strip():
-                    self._log(level, line, process=label, stream=stream)
+                    self._log(level, cut_line(line), process=label, stream=stream)
         except (OSError, ValueError):
             return
 
@@ -341,6 +348,34 @@ class ProcessSupervisor:
         )
         if self._bus is not None:
             self._bus.publish(PROCESS_FINISHED_EVENT, result.as_dict(), source="process")
+
+
+def cut_line(line: str, limit: int = MAX_LINE_CHARS) -> str:
+    """Return *line* cut to *limit* characters, saying how many were left out."""
+    if len(line) <= limit:
+        return line
+    return f"{line[:limit]} ... [{len(line) - limit} more characters cut]"
+
+
+def bounded_lines(pipe: Any, limit: int | None) -> Iterator[str]:
+    """Yield the lines of a text *pipe* without their ending, each cut to *limit* characters.
+
+    The rest of a cut line is read and dropped in *limit*-sized pieces and only counted.
+    """
+    while True:
+        piece = pipe.readline(limit) if limit else pipe.readline()
+        if not piece:
+            return
+        if not limit or piece.endswith("\n") or len(piece) < limit:
+            yield piece.rstrip("\r\n")
+            continue
+        dropped = 0
+        while True:
+            more = pipe.readline(limit)
+            dropped += len(more.rstrip("\r\n"))
+            if not more or more.endswith("\n"):
+                break
+        yield f"{piece} ... [{dropped} more characters cut]"
 
 
 def safe_argv(argv: Sequence[str]) -> list[str]:

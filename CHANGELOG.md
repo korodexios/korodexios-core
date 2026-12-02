@@ -5,6 +5,17 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.9.15] - 2026-12-02
+
+### Fixed
+
+- A child process that prints one endless line (a blob, a progress bar, output with no newline)
+  no longer grows one string in the daemon until it runs out of memory. `run_process` reads
+  each line at most 64 KiB at a time (`kernel.process.MAX_LINE_CHARS`); the rest of a longer
+  line is counted and dropped, and the kept part ends with "... [N more characters cut]" in
+  the log and the result's tail. `tail_lines=None` (output parsed whole) still gets whole
+  lines; only the log copy is cut.
+
 ## [0.9.14] - 2026-12-02
 
 ### Security
