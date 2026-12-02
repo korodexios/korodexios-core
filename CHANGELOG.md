@@ -5,6 +5,15 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.9.9] - 2026-12-02
+
+### Security
+
+- `kdx backup plan|run --source/--dest` over the control plane must name a folder inside the
+  project (or the configured `modules.backup_engine.source`/`dest`) unless the caller is an
+  admin. An operator could run `backup plan --source ~/.ssh` over rpc and read the file names
+  and sizes of any folder the daemon can see (review 2026-11-08, S6). A terminal is not limited.
+
 ## [0.9.8] - 2026-12-02
 
 ### Security

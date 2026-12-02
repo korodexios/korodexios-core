@@ -190,6 +190,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 53 | `v0.9.6`: hardening phase 2 - static files and the new `IpcFile` answer are sent in chunks, never read whole into memory | **delivered** |
 | 54 | `v0.9.7`: hardening phase 3 - a 10 s deadline for request headers and a cap of 256 connections (`kernel/http_guard.py`) | **delivered** |
 | 55 | `v0.9.8`: hardening phase 4 - the session cookie holds a signed, expiring session instead of the token, is named per port and `Secure` over TLS (`kernel/ui_session.py`) | **delivered** |
+| 56 | `v0.9.9`: hardening phase 5 - `backup plan|run --source/--dest` over the control plane stay inside the project unless admin (S6) | **delivered** |
 
 ## Next
 

@@ -43,6 +43,7 @@ from .engine import (
     execute_plan,
     parse_stamp,
 )
+from .remote_paths import confined
 
 DEFAULT_EXCLUDES = (".git", ".venv", "__pycache__", "var", "node_modules", "*.pyc", "*.log")
 CONFIGURED_EVENT = "backup.configured"
@@ -1077,11 +1078,10 @@ def _overrides(request: CliRequest) -> dict[str, Any]:
             max_bytes = parse_size(str(raw_max))
         except ValueError as exc:
             raise BackupError(str(exc), hint="Use a size like 500MB or 1.5GiB.") from exc
-    include = request.option("include") or None
-    exclude = request.option("exclude") or None
+    include, exclude = request.option("include") or None, request.option("exclude") or None
     return {
-        "source": request.option("source"),
-        "dest": request.option("dest"),
+        "source": confined(request, "source", _module(request)._source),
+        "dest": confined(request, "dest", _module(request)._dest),
         "include": list(include) if include else None,
         "exclude": list(exclude) if exclude else None,
         "max_bytes": max_bytes,
