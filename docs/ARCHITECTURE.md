@@ -161,8 +161,11 @@ cannot order.
   The first stops a foreign web page POSTing a CORS "simple" request at `127.0.0.1`; the
   second stops DNS rebinding. Command-line clients send neither header.
 - **Slow clients** - every connection's socket reads and writes time out after
-  `REQUEST_TIMEOUT_SECONDS` (30 s), so a client that never finishes its request cannot pin
-  a server thread.
+  `REQUEST_TIMEOUT_SECONDS` (30 s), and the request line and headers (the TLS handshake
+  included) must arrive within `HEADER_DEADLINE_SECONDS` (10 s) in total, so a client that
+  dribbles one byte at a time cannot pin a server thread (`kernel/http_guard.py`). At most
+  `MAX_CONNECTIONS` (256, streams included) are served at once; one more is answered `503`
+  and closed before a thread is started.
 - **TLS** - `core.ipc.tls: true` wraps the listening socket with a TLS 1.2+ server context.
   The handshake runs on the connection's own handler thread (on its first read), so a slow
   or plain-http client never blocks the accept loop and a failed handshake is a debug line,
