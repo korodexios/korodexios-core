@@ -5,6 +5,17 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.9.16] - 2026-12-02
+
+### Added
+
+- `korodexios_core.modules.webhooks.replay.ReplayGuard(window=300)` for the receiving side of a
+  signed webhook: `guard.check(delivery, timestamp)` accepts a delivery id once inside the
+  window and refuses a repeat, an empty id or a stale stamp; bounded (`max_entries`, oldest
+  first), thread-safe. `verify` proved a delivery genuine and fresh but passed the same request
+  twice inside its window, so every receiver had to write its own id cache.
+  `docs/INTEGRATIONS.md` shows it in Python and in an n8n Code node. `verify` is unchanged.
+
 ## [0.9.15] - 2026-12-02
 
 ### Fixed
