@@ -415,7 +415,7 @@
     const nav = $("ribbon");
     const make = (area) => {
       const button = el("button", {
-        type: "button", class: "ribbon-item", title: area.title, "aria-label": area.title,
+        type: "button", class: "ribbon-item", title: area.title, "aria-label": area.title, "data-area": area.id,
         "aria-current": String(area.id === state.area), onclick: () => selectArea(area.id),
       });
       button.append(icon(area.icon), el("span", { class: "label", text: area.title }));
@@ -496,7 +496,7 @@
       if (sections.length) parts.push(el("div", { class: "tree-section-head", text: "Panels" }));
       panels.forEach((panel) => {
         const key = `${area.id}:${panel.id}`;
-        const row = el("button", { type: "button", class: "tree-node", "aria-selected": String(state.active === key), onclick: () => openPanel(area, panel) });
+        const row = el("button", { type: "button", class: "tree-node", "data-panel": panel.id, "aria-selected": String(state.active === key), onclick: () => openPanel(area, panel) });
         row.append(chevron(false, true), el("span", { class: "name", text: panel.title || panel.id }));
         row.style.paddingLeft = "8px";
         parts.push(row);
@@ -635,6 +635,31 @@
     } else { renderTabs(); renderPanes(); }
   }
 
+  // ---- deep links: #/<area>/<panel> names the screen, so it can be bookmarked or shared ----
+
+  function writeRoute(key) {
+    const tab = state.tabs.find((item) => item.key === key);
+    const route = tab ? `#/${encodeURIComponent(tab.area)}/${encodeURIComponent(tab.panel.id)}` : `#/${encodeURIComponent(state.area || "")}`;
+    if (location.hash !== route) history.replaceState(null, "", location.pathname + location.search + route);
+  }
+
+  function readRoute() {
+    if (!location.hash.startsWith("#/")) return null;
+    const [area, panel] = location.hash.slice(2).split("/").map((part) => decodeURIComponent(part || ""));
+    return { area, panel };
+  }
+
+  function followRoute() {
+    const route = readRoute();
+    if (!route || !state.manifest) return false;
+    const area = areas().find((item) => item.id === route.area);
+    if (!area) return false;
+    if (state.area !== area.id) selectArea(area.id);
+    const panel = route.panel && panelsOf(area).find((item) => item.id === route.panel);
+    if (panel) openPanel(area, panel);
+    return true;
+  }
+
   function renderTabs() {
     $("tabs").replaceChildren(...state.tabs.map((tab) => {
       const button = el("button", { type: "button", role: "tab", class: "tab", "aria-selected": String(tab.key === (state.focus === "b" && splitMode() !== "off" ? state.activeB : state.active)), onclick: () => activate(tab.key) });
@@ -654,6 +679,7 @@
   // a tab opens in the pane that has the focus; with the split off that is always the first
   function activate(key) {
     if (state.focus === "b" && splitMode() !== "off") state.activeB = key; else state.active = key;
+    writeRoute(key);
     renderTabs();
     renderSide();
     renderPanes();
@@ -1381,7 +1407,7 @@
     const all = areas();
     const wanted = layout().area;
     renderRibbon();
-    selectArea(all.some((a) => a.id === wanted) ? wanted : all[0].id);
+    if (!followRoute()) selectArea(all.some((a) => a.id === wanted) ? wanted : all[0].id);
     if (narrow()) $("app").classList.add("hide-side"); // start on the content, the list is a tap away
     await refreshStatus();
     try { await refreshBadges(); } catch (error) { /* a badge never blocks the shell */ }
@@ -1539,6 +1565,7 @@
   splitter($("split-bottom"), "bottom", "y", -1);
   splitter($("split-inspector"), "inspector", "x", -1);
   document.addEventListener("keydown", shortcuts);
+  window.addEventListener("hashchange", () => { followRoute(); });
   window.addEventListener("resize", () => { if (state.prefs) applyLayout(); });
   renderInspector([]);
   KdxToken.ready.then(async () => {
