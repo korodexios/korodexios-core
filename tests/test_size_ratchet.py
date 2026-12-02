@@ -29,7 +29,7 @@ FILES: dict[str, int] = {
     "kernel/contract.py": 413,
     "kernel/discovery.py": 624,
     "kernel/instance_lock.py": 418,
-    "kernel/ipc.py": 2152,
+    "kernel/ipc.py": 2151,
     "kernel/limiter.py": 441,
     "kernel/locks.py": 558,
     "kernel/mcp.py": 532,

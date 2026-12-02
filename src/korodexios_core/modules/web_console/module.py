@@ -234,7 +234,7 @@ class WebConsoleModule(Module):
                 role="viewer",
                 summary="the caller's own GUI preferences: read, replace, merge, reset",
             ),
-            *token_routes(self.name, lambda: self.require_context().config),
+            *token_routes(self.name, self.require_context),
             IpcRoute(
                 path=THEME_PATH,
                 handler=self._theme_route,

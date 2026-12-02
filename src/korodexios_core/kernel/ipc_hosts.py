@@ -17,7 +17,7 @@ from typing import Any
 
 LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "::1")
 SESSION_COOKIE = "kdx_session"
-"""Name of the HttpOnly cookie that stands in for the token when ui_token_cookie is on."""
+"""Prefix of the HttpOnly session cookie (``kdx_session_<port>``, see ``ui_session``)."""
 
 
 def is_loopback_host(host: str) -> bool:
@@ -99,9 +99,7 @@ def origin_refusal(origin_text: str, host_text: str) -> str | None:
 
 
 def cookie_token(headers: Mapping[str, str] | Any) -> str:
-    """Return the token in the session cookie, or an empty string."""
-    for part in str(headers.get("Cookie") or "").split(";"):
-        name, _, value = part.strip().partition("=")
-        if name == SESSION_COOKIE:
-            return urllib.parse.unquote(value.strip())
-    return ""
+    """Return the session value in this daemon's cookie (``kdx_session_<port>``), or ''."""
+    from .ui_session import presented  # the session module needs users; keep this one light
+
+    return presented(headers)
