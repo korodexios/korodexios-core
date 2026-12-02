@@ -195,6 +195,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 58 | `v0.9.11`: hardening phase 7 - an open WebSocket re-reads its caller for every message and event; a removed user or rotated token closes it | **delivered** |
 | 59 | `v0.9.12`: hardening phase 8 - the audit log masks secrets typed inline into the command string | **delivered** |
 | 60 | `v0.9.13`: hardening phase 9 - seeded web tiers install frozen to their lockfile and audit npm packages in CI | **delivered** |
+| 61 | `v0.9.14`: hardening phase 13 - opt-in `untrusted=True` static mounts: sandboxed, active types downloaded | **delivered** |
 
 ## Next
 

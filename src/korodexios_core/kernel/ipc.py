@@ -38,10 +38,10 @@ from ..version import CORE_API_VERSION
 from .audit import AuditLog
 from .http_files import (
     CONTENT_OCTET_STREAM,
-    EMBEDDABLE_HEADERS,
     IpcFile,
     copy_file,
     guess_content_type,
+    mount_headers,
     parse_byte_range,
     plan_file,
     range_headers,
@@ -455,6 +455,7 @@ class IpcStaticMount:
     auth: bool = False
     module: str = ""
     embeddable: bool = False  # the same origin (the shell's embed panel) may frame it
+    untrusted: bool = False  # user content: sandboxed, html/svg/xml downloaded, never run
 
     def __post_init__(self) -> None:
         prefix = normalize_route_path(self.route_prefix).rstrip("/")
@@ -486,12 +487,7 @@ class IpcStaticMount:
         """Build a mount from keyword options; ``index`` may be one name or several."""
         index = options.pop("index", "index.html")
         names = (str(index),) if isinstance(index, str) else tuple(str(item) for item in index)
-        return cls(
-            route_prefix,
-            Path(directory),
-            index_names=names or ("index.html",),
-            **options,
-        )
+        return cls(route_prefix, Path(directory), index_names=names or ("index.html",), **options)
 
     @property
     def prefix(self) -> str:
@@ -1271,7 +1267,7 @@ class _ControlHandler(HeaderDeadline, BaseHTTPRequestHandler):
         self, ipc: IpcServer, mount: IpcStaticMount, target: Path, method: str
     ) -> None:
         """Answer with *target* from a mount: conditional, whole or one range, in chunks."""
-        headers = EMBEDDABLE_HEADERS if mount.embeddable else ()
+        headers = mount_headers(target, embeddable=mount.embeddable, untrusted=mount.untrusted)
         self._send_file(ipc, IpcFile(target, "", mount.cache_control, headers), method)
 
     def _send_file(self, ipc: IpcServer, answer: IpcFile, method: str) -> None:

@@ -13,7 +13,7 @@ section is a contract, not a suggestion. Human-oriented narrative lives in
 | Distribution | `korodexios-core` |
 | Import root | `korodexios_core` |
 | Console scripts | `kdx` (primary short alias), `korodexios` (canonical) |
-| Version | `0.9.13` (production), core API frozen at `v2` (additive changes only inside v2) |
+| Version | `0.9.14` (production), core API frozen at `v2` (additive changes only inside v2) |
 | Runtime | CPython 3.11+, stdlib first (PyYAML for config, rich for the CLI surface) |
 | Config file | `kdx.yml` / `kdx.yaml` / `kdx.json` (then `korodexios.*`) |
 | Env prefix | `KDX_` primary; `KORODEXIOS_` is the canonical long prefix |
@@ -581,7 +581,9 @@ and a button, so its own module shows on Home from the first run.
 | `embed` | `src = "/player/"`, `height` (120-2000, default 360) | a page of a static mount of yours, in a sandboxed same-origin iframe (see below) |
 
 An `embed` panel needs a mount registered with `context.register_static_dir(prefix, dir,
-embeddable=True)`; without it the browser refuses to frame the page. The embedded page gets the
+embeddable=True)`; without it the browser refuses to frame the page. A mount that holds files
+people upload or export (anything your own code did not write) takes `untrusted=True`: an `.html`
+or `.svg` there would otherwise run script with the console's rights. The embedded page gets the
 session by message, never in its URL - **embed protocol v1** (`kernel/ui_embed.py`, also in
 `kdx ui guide --json` under `embed`):
 

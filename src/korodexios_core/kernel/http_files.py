@@ -23,6 +23,30 @@ EMBEDDABLE_HEADERS: tuple[tuple[str, str], ...] = (
 """Sent instead of the default DENY by a mount that opted in to being framed (the shell's
 embed panel). Only the same origin may frame it; every other mount keeps DENY."""
 
+ACTIVE_SUFFIXES = frozenset(
+    {".htm", ".html", ".shtml", ".svg", ".svgz", ".xht", ".xhtml", ".xml", ".xsl", ".xslt"}
+)
+"""File types a browser runs script in when it opens them: an untrusted mount downloads them."""
+
+
+def mount_headers(path: Path, *, embeddable: bool, untrusted: bool) -> tuple[tuple[str, str], ...]:
+    """Return the headers a static mount adds to *path*: its frame rule, and the sandbox.
+
+    A mount of user content (uploads, exports, reports) is same-origin with the console, so an
+    '.html' or '.svg' someone put there would run script with the console's rights and could
+    read its token. ``untrusted`` answers every file with ``Content-Security-Policy: sandbox``
+    (no script, an opaque origin) and makes the active types a download.
+    """
+    frame = EMBEDDABLE_HEADERS if embeddable else ()
+    if not untrusted:
+        return frame
+    ancestors = "frame-ancestors 'self'" if embeddable else "frame-ancestors 'none'"
+    headers = [item for item in frame if item[0] != "Content-Security-Policy"]
+    headers.append(("Content-Security-Policy", f"sandbox; {ancestors}"))
+    if Path(path).suffix.lower() in ACTIVE_SUFFIXES:
+        headers.append(("Content-Disposition", "attachment"))
+    return tuple(headers)
+
 _EXTRA_CONTENT_TYPES: dict[str, str] = {
     ".css": "text/css",
     ".csv": "text/csv",

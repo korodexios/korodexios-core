@@ -238,6 +238,10 @@ cannot order.
   are folded to one separator, Windows drive letters, alternate data streams, and reserved
   device names are refused, and containment is verified on the resolved path - case-folded
   on a case-insensitive filesystem, so a real file is never answered with a 404.
+  A mount shares the console's origin, so a directory of **user content** (uploads, exports,
+  reports) is registered with `untrusted=True`: every file is answered with
+  `Content-Security-Policy: sandbox` and the types a browser runs script in (html, svg, xml)
+  with `Content-Disposition: attachment` (`http_files.mount_headers`). Media still shows inline.
 - **One request, one connection.** The control plane answers with `Connection: close` and the
   handler sets its own `close_connection` flag, so an HTTP/1.1 client that offered keep-alive
   receives exactly one answer and a closed socket; the dispatch loop never waits for a
