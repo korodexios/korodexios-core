@@ -398,3 +398,4 @@ html.density-compact .tile { padding: 6px 10px; }
   .card .content table { width: max-content; min-width: 100%; }
   .card .content td { max-width: 16em; }
 }
+.terminal-line { margin: 0; padding: 0 12px 10px; display: flex; gap: 6px; flex-wrap: wrap; align-items: baseline; }

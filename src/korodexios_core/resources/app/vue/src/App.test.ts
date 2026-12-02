@@ -20,6 +20,8 @@ const answers: Record<string, unknown> = {
         title: "Demo",
         icon: "",
         order: 1,
+        help: "Demo rows.",
+        cards: [{ id: "count", label: "Rows", source: "/api/v1/demo", path: "items.length", opens: "rows" }],
         panels: [
           {
             id: "rows",
@@ -30,6 +32,7 @@ const answers: Record<string, unknown> = {
             source: "/api/v1/demo",
             path: "items",
             columns: [{ key: "name", label: "Name" }],
+            terminal: "demo rows --json",
           },
         ],
       },
@@ -63,6 +66,14 @@ test("draws the frame: Home first, a module area with its screen, the status bar
   expect(wrapper.get('[data-testid="state"]').text()).toContain("running");
   expect(wrapper.get(".statusbar").text()).toContain("owner · admin");
   expect(wrapper.get(".statusbar").text()).toContain("1 min");
+  // the module's Home card shows its value and opens its panel
+  await flushPromises();
+  expect(wrapper.get('[data-card="demo.count"]').text()).toContain("2");
+  await wrapper.get('[data-card="demo.count"]').trigger("click");
+  for (let i = 0; i < 3; i += 1) await flushPromises();
+  expect(wrapper.text()).toContain("demo rows --json");
+  await wrapper.get('[data-area="home"]').trigger("click");
+  await flushPromises();
   await wrapper.get('[data-area="demo"]').trigger("click");
   for (let i = 0; i < 3; i += 1) await flushPromises();
   expect(wrapper.get('[data-panel="rows"]').attributes("aria-current")).toBe("page");

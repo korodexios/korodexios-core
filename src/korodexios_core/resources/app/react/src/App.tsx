@@ -5,6 +5,7 @@ import {
   ApiError,
   applyLook,
   declaredAreas,
+  headed,
   loadTheme,
   manifest as loadManifest,
   readRoute,
@@ -178,15 +179,20 @@ function Shell({ onSignedIn }: { onSignedIn: () => void }) {
         {area ? (
           <aside className={`side${sideOpen ? "" : " closed"}`} aria-label={t("Side list")}>
             <h2>{area.title}</h2>
-            {area.panels.map((item) => (
-              <button key={item.id} type="button" className="side-item" data-panel={item.id}
-                aria-current={item.id === panel?.id ? "page" : undefined}
-                onClick={() => {
-                  go(area.id, item.id);
-                  setSideOpen(false);
-                }}>
-                {item.title}
-              </button>
+            {headed(area.panels).map((group) => (
+              <Fragment key={group.heading}>
+                {group.heading ? <h3 className="side-heading">{group.heading}</h3> : null}
+                {group.panels.map((item) => (
+                  <button key={item.id} type="button" className="side-item" data-panel={item.id}
+                    title={item.help || undefined} aria-current={item.id === panel?.id ? "page" : undefined}
+                    onClick={() => {
+                      go(area.id, item.id);
+                      setSideOpen(false);
+                    }}>
+                    {item.title}
+                  </button>
+                ))}
+              </Fragment>
             ))}
             {area.panels.length ? null : <p className="muted">{t("This area declares nothing to list.")}</p>}
           </aside>

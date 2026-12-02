@@ -618,6 +618,10 @@ msgstr "Daj časti alebo ČASŤ/PANEL vlastný názov (prázdny názov: pôvodn�
 msgid "Give an existing project a GUI tier (the files 'kdx init --ui' writes); never overwrites a file."
 msgstr "Pridať existujúcemu projektu úroveň GUI (súbory, ktoré zapíše 'kdx init --ui'); nikdy neprepíše súbor."
 
+#: kernel/ui_tiers.py
+msgid "Give each module an icon, a one-line help, Home cards ([[ui.cards]]) and a 'terminal' line per panel; 'kdx ui manifest' names every mistake with its fix."
+msgstr "Daj každému modulu ikonu, jednoriadkovú nápovedu, karty na Domove ([[ui.cards]]) a pri každom paneli riadok 'terminal'; 'kdx ui manifest' pomenuje každú chybu aj s opravou."
+
 #: modules/job_queue/module.py
 msgid "Handler kind."
 msgstr "Druh handlera."

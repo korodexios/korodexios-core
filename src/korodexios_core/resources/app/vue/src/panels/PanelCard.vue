@@ -4,6 +4,7 @@ import type { Component } from "vue";
 
 import type { Area, PanelSpec, Status } from "../kdx";
 import { overrideFor } from "../overrides";
+import { t } from "../state";
 import AppearancePanel from "./AppearancePanel.vue";
 import { GENERIC } from "./generic";
 import HomePanel from "./HomePanel.vue";
@@ -34,5 +35,6 @@ const component = computed(
       @go="(area: string, id: string) => emit('go', area, id)"
     />
     <component :is="component" v-else :module="module" :panel="panel" />
+    <p v-if="panel.terminal" class="muted terminal-line">{{ t("Same in a terminal:") }} <code>{{ panel.terminal }}</code></p>
   </section>
 </template>

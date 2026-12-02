@@ -151,6 +151,32 @@ each file's own media type. Files that must outlive a moved `var/` belong under
 `context.paths.durable_dir` (default `data/`), reachable per module as
 `context.durable_module_dir("greeter")`.
 
+Give it a screen while you are here - data, not HTML. Add to `kdx_module.toml`:
+
+```toml
+[ui]
+title = "Sampler"
+icon = "chart"
+help = "Samples a counter every few seconds."
+
+[[ui.cards]]                 # a tile on Home; a click opens the panel below
+id = "samples"
+label = "Samples taken"
+source = "/api/v1/sampler/status"   # a route your ipc_routes() serves
+path = "samples"
+kind = "number"
+opens = "status"
+
+[[ui.panels]]
+id = "status"
+type = "keyvalue"
+source = "/api/v1/sampler/status"
+terminal = "kdx sampler status --json"   # shown under the panel
+```
+
+`kdx ui` now shows a Sampler area with an icon, and Home shows the card. `kdx ui manifest`
+lists any mistake with its fix (a typo such as `titel` gets "did you mean 'title'?").
+
 ## 4. Prove it (60 seconds)
 
 ```bash

@@ -618,6 +618,10 @@ msgstr "Da tu propio nombre a un área o ÁREA/PANEL (vacío: el original)."
 msgid "Give an existing project a GUI tier (the files 'kdx init --ui' writes); never overwrites a file."
 msgstr "Dar a un proyecto existente un nivel de GUI (los archivos que escribe 'kdx init --ui'); nunca sobrescribe un archivo."
 
+#: kernel/ui_tiers.py
+msgid "Give each module an icon, a one-line help, Home cards ([[ui.cards]]) and a 'terminal' line per panel; 'kdx ui manifest' names every mistake with its fix."
+msgstr "Dé a cada módulo un icono, una ayuda de una línea, tarjetas de Inicio ([[ui.cards]]) y una línea 'terminal' por panel; 'kdx ui manifest' nombra cada error con su solución."
+
 #: modules/job_queue/module.py
 msgid "Handler kind."
 msgstr "Tipo de manejador."

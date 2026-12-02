@@ -317,6 +317,7 @@ const GENERIC: Record<PanelType, ComponentType<PanelProps>> = {
 
 // The app's own screens (Home, Settings) beside the generic drawing of every panel type.
 export function Panel({ module, panel, solo, frame }: PanelProps & { solo?: boolean; frame?: FrameProps }) {
+  const t = useT();
   const Custom = overrideFor(module, panel.id);
   const Builtin = BUILTIN[panel.type as string];
   const Component = Custom ?? GENERIC[panel.type];
@@ -325,6 +326,9 @@ export function Panel({ module, panel, solo, frame }: PanelProps & { solo?: bool
       <h2>{panel.title}</h2>
       {panel.help ? <p className="muted">{panel.help}</p> : null}
       {!Custom && Builtin && frame ? <Builtin {...frame} /> : <Component module={module} panel={panel} />}
+      {panel.terminal ? (
+        <p className="muted terminal-line">{t("Same in a terminal:")} <code>{panel.terminal}</code></p>
+      ) : null}
     </section>
   );
 }

@@ -548,7 +548,7 @@
       if (sections.length) parts.push(el("div", { class: "tree-section-head", text: "Panels" }));
       let group = null;
       panels.filter((panel) => !needle || `${panel.title || panel.id} ${panel.help || ""}`.toLowerCase().includes(needle)).forEach((panel) => {
-        if ((panel.group || null) !== group) { group = panel.group || null; if (group) parts.push(el("div", { class: "tree-group", plain: group })); }
+        if ((panel.heading || null) !== group) { group = panel.heading || null; if (group) parts.push(el("div", { class: "tree-group", plain: group })); }
         const key = `${area.id}:${panel.id}`;
         const row = el("button", { type: "button", class: "tree-node", "data-panel": panel.id, "aria-current": state.active === key ? "page" : null, title: panel.help || null, onclick: () => openPanel(area, panel) });
         row.append(chevron(false, true), el("span", { class: "name", [panel.plainTitle ? "plain" : "text"]: panel.title || panel.id }));
@@ -919,8 +919,10 @@
   function panelCard(panel, area, timers) {
     const content = el("div", { class: "content" });
     const card = el("section", { class: "card" }, [el("h3", { text: panel.title || panel.id })]);
-    if (panel.help && panel.type !== "text") card.append(el("div", { class: "help", text: panel.help }));
+    if (panel.help && panel.type !== "text") card.append(el("div", { class: "help", plain: panel.help }));
     card.append(content);
+    // the same screen from a terminal, when the module says which command it is
+    if (panel.terminal) card.append(el("p", { class: "muted terminal-line" }, [el("span", { text: "Same in a terminal:" }), el("code", { plain: panel.terminal })]));
     const draw = async () => {
       try { await fill(content, panel, area); } catch (error) {
         if (error instanceof AuthError) { showGate(error.message); return; }

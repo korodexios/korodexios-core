@@ -68,6 +68,8 @@ def guide() -> dict[str, Any]:
             N_("A person's GUI choices (labels, hidden panels, form values) live in "
             "'kdx ui prefs', not in the project's code."),
             N_("UI texts go through the language service; machine output stays English."),
+            N_("Give each module an icon, a one-line help, Home cards ([[ui.cards]]) and a "
+            "'terminal' line per panel; 'kdx ui manifest' names every mistake with its fix."),
         ],
     }
 

@@ -3,8 +3,8 @@
 // (#/<area>/<panel>), the theme and look from /api/v1/ui/theme and /api/v1/ui/prefs, and small
 // formatters. The built-in shell (kdx ui) reads the same preferences, so a choice made in one
 // front end shows in the other.
-import { api } from "./api";
-import type { Overlay, PanelSpec, Prefs } from "./types";
+import { api, dig } from "./api";
+import type { CardSpec, ModuleSpec, Overlay, PanelSpec, Prefs, Tone } from "./types";
 
 export const HOME = "home";
 export const SETTINGS = "settings";
@@ -16,6 +16,8 @@ export interface Area {
   position: "top" | "bottom";
   builtin: boolean;
   panels: PanelSpec[];
+  help?: string;
+  cards?: CardSpec[];
 }
 
 /** A panel the app draws itself (Home, Appearance, Menu); `type` names the component. */
@@ -23,18 +25,20 @@ export const builtinPanel = (id: string, type: string, title: string): PanelSpec
   ({ id, type, title, help: "", refresh: 0 }) as unknown as PanelSpec;
 
 /** The areas as declared: Home first, the modules in manifest order, Settings last. */
-export function declaredAreas(
-  modules: { module: string; title: string; icon: string; order: number; panels: PanelSpec[] }[],
-  t: (text: string) => string,
-): Area[] {
+export function declaredAreas(modules: ModuleSpec[], t: (text: string) => string): Area[] {
   const list: Area[] = [
     { id: HOME, title: t("Home"), icon: "home", position: "top", builtin: true, panels: [builtinPanel("overview", "home", t("Overview"))] },
   ];
   [...modules]
     .sort((a, b) => a.order - b.order || a.module.localeCompare(b.module))
     .forEach((entry) =>
-      list.push({ id: entry.module, title: entry.title, icon: entry.icon || "module", position: "top", builtin: false, panels: entry.panels }),
+      list.push({
+        id: entry.module, title: entry.title, icon: entry.icon || "module", position: entry.position ?? "top",
+        builtin: false, panels: entry.panels, help: entry.help, cards: entry.cards,
+      }),
     );
+  // the bottom of the ribbon: modules placed there, then Settings
+  list.sort((a, b) => Number(a.position === "bottom") - Number(b.position === "bottom"));
   list.push({
     id: SETTINGS, title: t("Settings"), icon: "settings", position: "bottom", builtin: true,
     panels: [builtinPanel("appearance", "appearance", t("Appearance")), builtinPanel("menu", "menu", t("Menu"))],
@@ -145,4 +149,40 @@ export function moveArea(areas: Area[], index: number, step: number): Record<str
   const order = areas.map((area) => area.id);
   [order[index], order[target]] = [order[target], order[index]];
   return Object.fromEntries(order.map((id, at) => [id, { order: at }]));
+}
+
+/** A side list in groups: panels with the same heading (a module's 'heading') together. */
+export function headed(panels: PanelSpec[]): { heading: string; panels: PanelSpec[] }[] {
+  const groups: { heading: string; panels: PanelSpec[] }[] = [];
+  panels.forEach((panel) => {
+    const heading = panel.heading ?? "";
+    const last = groups[groups.length - 1];
+    if (last && last.heading === heading) last.panels.push(panel);
+    else groups.push({ heading, panels: [panel] });
+  });
+  return groups;
+}
+
+export function fmtBytes(value: unknown): string {
+  let size = Number(value);
+  if (!Number.isFinite(size)) return "-";
+  const units = ["B", "KB", "MB", "GB", "TB"];
+  let unit = 0;
+  while (size >= 1024 && unit < units.length - 1) {
+    size /= 1024;
+    unit += 1;
+  }
+  return `${unit ? size.toFixed(1) : size} ${units[unit]}`;
+}
+
+/** Read one Home card's value and the tone its declaration gives that value. */
+export async function cardValue(card: CardSpec): Promise<{ text: string; tone?: Tone }> {
+  const value = dig(await api<unknown>(card.source), card.path);
+  const text =
+    value === null || value === undefined ? "-"
+      : card.kind === "bytes" ? fmtBytes(value)
+        : card.kind === "duration" ? upTime(Number(value)) || "-"
+          : card.kind === "time" ? new Date(Number(value) * 1000).toLocaleString()
+            : typeof value === "object" ? JSON.stringify(value) : String(value);
+  return { text, tone: card.tones?.[String(value)] };
 }

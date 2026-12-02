@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { App } from "./App";
@@ -20,6 +20,8 @@ const answers: Record<string, unknown> = {
         title: "Demo",
         icon: "",
         order: 1,
+        help: "Demo rows.",
+        cards: [{ id: "count", label: "Rows", source: "/api/v1/demo", path: "items.length", opens: "rows" }],
         panels: [
           {
             id: "rows",
@@ -30,6 +32,7 @@ const answers: Record<string, unknown> = {
             source: "/api/v1/demo",
             path: "items",
             columns: [{ key: "name", label: "Name" }],
+            terminal: "demo rows --json",
           },
         ],
       },
@@ -62,6 +65,11 @@ test("draws the frame: Home first, a module area with its screen, the status bar
   expect(areas()).toEqual(["home", "demo", "settings"]);
   expect(container.querySelector('[data-area="home"]')).toHaveAttribute("aria-current", "page");
   expect(container.querySelector(".statusbar")).toHaveTextContent("1 min");
+  // the module's Home card shows its value and opens its panel
+  await waitFor(() => expect(container.querySelector('[data-card="demo.count"]')).toHaveTextContent("2"));
+  fireEvent.click(container.querySelector('[data-card="demo.count"]') as HTMLElement);
+  expect(await screen.findByText("demo rows --json")).toBeInTheDocument();
+  fireEvent.click(container.querySelector('[data-area="home"]') as HTMLElement);
   fireEvent.click(container.querySelector('[data-area="demo"]') as HTMLElement);
   expect(await screen.findByText("alpha")).toBeInTheDocument();
   expect(screen.getByText("beta")).toBeInTheDocument();

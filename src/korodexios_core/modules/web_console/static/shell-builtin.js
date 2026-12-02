@@ -17,7 +17,7 @@
 
   function commandPanels() {
     return state.catalog.map((command) => ({
-      id: panelId(command.path), type: "command", title: command.path, group: command.module,
+      id: panelId(command.path), type: "command", title: command.path, heading: command.module,
       command: command.path, help: command.help, plainTitle: true,
     }));
   }
@@ -99,7 +99,29 @@
       { key: "state", label: "State", kind: "chip" },
       { key: "description", label: "What it does", value: (m) => (m.error ? `${m.description} - ${m.error}` : m.description) },
     ], modulesOf(status), "No modules are loaded.");
-    content.replaceChildren(...mine(), tiles, el("h2", { text: "Modules" }), list);
+    content.replaceChildren(...mine(), ...moduleCards(), tiles, el("h2", { text: "Modules" }), list);
+  }
+
+  // the cards modules declare ([[ui.cards]]): one value each, a click opens the named panel
+  function moduleCards() {
+    const areas = K.areas().filter((area) => area.entry && (area.entry.cards || []).length);
+    if (!areas.length) return [];
+    const row = el("div", { class: "tiles" });
+    areas.forEach((area) => area.entry.cards.forEach((card) => {
+      const node = tile(card.label, "…", "", card.opens ? () => K.go(area.id, card.opens) : null);
+      node.dataset.card = `${area.id}.${card.id}`;
+      node.title = area.title;
+      row.append(node);
+      K.api(card.source).then((answer) => {
+        const value = card.path.split(".").filter(Boolean).reduce((at, key) => (at == null ? at : at[key]), answer);
+        const shown = card.kind === "bytes" ? K.fmtBytes(value) : card.kind === "duration" ? K.fmtDuration(value)
+          : card.kind === "time" ? K.fmtTime(value) : value == null ? "-" : K.fmt(value);
+        node.querySelector("strong").textContent = shown;
+        const tone = (card.tones || {})[String(value)];
+        if (tone) node.classList.add(`tone-${tone}`);
+      }).catch((error) => { node.querySelector("strong").textContent = "-"; node.title = error.message; });
+    }));
+    return [el("h2", { text: "Your modules" }), row];
   }
 
   // what this person pinned (layout.favorites) and their own buttons (prefs.buttons), first

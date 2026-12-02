@@ -54,6 +54,21 @@ export interface PanelSpec {
   /** settings: the module or config group the panel edits. */
   module?: string;
   group?: string;
+  /** The same screen from a terminal ("kdx queue list"), shown under the panel. */
+  terminal?: string;
+  /** Panels with one heading are listed together in the side list. */
+  heading?: string;
+}
+
+/** A Home card ([[ui.cards]]): one value from a route; a click opens the panel 'opens'. */
+export interface CardSpec {
+  id: string;
+  label: string;
+  source: string;
+  path: string;
+  kind?: "number" | "bytes" | "duration" | "time";
+  tones?: Record<string, Tone>;
+  opens?: string;
 }
 
 export interface ModuleSpec {
@@ -62,6 +77,10 @@ export interface ModuleSpec {
   icon: string;
   order: number;
   panels: PanelSpec[];
+  /** One line: what the area is for (Home, Help). */
+  help?: string;
+  position?: "top" | "bottom";
+  cards?: CardSpec[];
 }
 
 export interface Manifest {

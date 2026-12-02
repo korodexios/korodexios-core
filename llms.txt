@@ -537,6 +537,38 @@ refresh = 5                  # seconds; 0 (default) loads once
 # refresh_on = ["queue."]   # bus event name prefixes ("*" = all) that load it again at once
 ```
 
+**What the module adds to the shell.** Optional keys make the module look like it belongs
+there without any front-end code; the built-in shell and both app tiers draw all of them:
+
+```toml
+[ui]
+icon = "folder"              # home list document folder search task shield chip pulse chart
+                             # database bell user play system settings module star help
+help = "Your books: search, borrow, return."   # one line: the area's purpose (Home, tooltips)
+
+[[ui.cards]]                 # a Home card: one value from a route; at most 8 per module
+id = "overdue"
+label = "Books overdue"
+source = "/api/v1/library/stats"
+path = "overdue"             # dotted key into the answer
+kind = "number"              # text | number | bytes | duration | time
+tones = { "0" = "ok" }       # value -> ok | warn | bad | busy | muted (the card's colour)
+opens = "loans"              # a panel of this module; a click on the card opens it
+
+[[ui.panels]]
+id = "loans"
+heading = "Reports"          # panels with one heading are listed together in the side list
+terminal = "kdx library loans --json"   # shown under the panel: the same screen in a terminal
+```
+
+Write `terminal` on every panel that has a CLI twin: the GUI is an add-on to the terminal, and
+this line teaches the person the command. The validator names every mistake with its fix: an
+unknown key gets the nearest known one (`'titel' ... did you mean 'title'?`), an unknown icon
+falls back to `module` and lists the drawn names, a card without a source, with a duplicate
+id or opening a panel the module does not have is dropped and explained. A project seeded with
+`kdx init` already declares an icon, help, a Home card, a `keyvalue` panel with its terminal line
+and a button, so its own module shows on Home from the first run.
+
 | Panel type | Fields | Draws |
 | --- | --- | --- |
 | `table` | `source`, `path`, `columns`, `actions`, `detail` | rows of an array of objects, typed cells, per-row buttons |

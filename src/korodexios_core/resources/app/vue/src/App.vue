@@ -5,6 +5,7 @@ import {
   ApiError,
   applyLook,
   declaredAreas,
+  headed,
   loadTheme,
   manifest as loadManifest,
   readRoute,
@@ -169,17 +170,21 @@ const initial = (title: string) => title.trim().charAt(0).toUpperCase() || "?";
       </nav>
       <aside v-if="area" class="side" :class="{ closed: !sideOpen }" :aria-label="t('Side list')">
         <h2>{{ area.title }}</h2>
-        <button
-          v-for="item in area.panels"
-          :key="item.id"
-          type="button"
-          class="side-item"
-          :data-panel="item.id"
-          :aria-current="item.id === panel?.id ? 'page' : undefined"
-          @click="pick(item.id)"
-        >
-          {{ item.title }}
-        </button>
+        <template v-for="group in headed(area.panels)" :key="group.heading">
+          <h3 v-if="group.heading" class="side-heading">{{ group.heading }}</h3>
+          <button
+            v-for="item in group.panels"
+            :key="item.id"
+            type="button"
+            class="side-item"
+            :data-panel="item.id"
+            :title="item.help || undefined"
+            :aria-current="item.id === panel?.id ? 'page' : undefined"
+            @click="pick(item.id)"
+          >
+            {{ item.title }}
+          </button>
+        </template>
         <p v-if="!area.panels.length" class="muted">{{ t("This area declares nothing to list.") }}</p>
       </aside>
       <main @click="sideOpen = false">
