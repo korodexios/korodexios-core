@@ -17,6 +17,7 @@ from ...constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ...kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ...kernel.i18n import N_
 from ...kernel.ui_personal import (
+    AUTO_PANES,
     DENSITIES,
     FONT_SIZES,
     PANE_LIMITS,
@@ -117,15 +118,24 @@ class Personal:
                     pane for pane in PANES
                     if (pane in current.get("hidden", []) or pane in hidden) and pane not in shown
                 ]
+                # a pane shown by name stays on screen even while it holds nothing
+                change["shown"] = [
+                    pane for pane in AUTO_PANES
+                    if (pane in current.get("shown", []) or pane in shown) and pane not in hidden
+                ]
         except ValueError as exc:
             write_line(f"{TAG_ERROR} {exc}")
             return int(ExitCode.USAGE_ERROR)
+        docked = [*current.get("docked", []), *(str(d) for d in request.option("dock") or ())]
+        undocked = {str(d) for d in request.option("undock") or ()}
+        if request.option("dock") or undocked:
+            change["docked"] = [d for d in dict.fromkeys(docked) if d not in undocked]
         for name in ("ribbon", "split", "tabs"):
             if request.option(name):
                 change[name] = str(request.option(name))
         if not change:
             write_line(f"{TAG_ERROR} nothing to change: give --side, --bottom, --inspector, "
-                       "--hide, --show, --ribbon, --split or --tabs")
+                       "--hide, --show, --ribbon, --split, --tabs, --dock or --undock")
             return int(ExitCode.USAGE_ERROR)
         prefs = self._patch(request, {"layout": change})
         return int(ExitCode.USAGE_ERROR) if prefs is None else self._done(request, prefs["layout"])
@@ -225,7 +235,12 @@ LAYOUT_ARGS = (
     CliArgument(("--hide",), dest="hide", metavar="PANES",
                 help="Comma list to hide: " + ", ".join(PANES) + " (or 'all')."),
     CliArgument(("--show",), dest="show", metavar="PANES",
-                help="Comma list to show again (or 'all')."),
+                help="Comma list to show (or 'all'); a shown bottom panel or inspector stays "
+                     "even when empty."),
+    CliArgument(("--dock",), dest="dock", action="append", metavar="AREA/PANEL",
+                help="Pin a screen to the bottom panel (repeatable), e.g. activity/logs."),
+    CliArgument(("--undock",), dest="undock", action="append", metavar="AREA/PANEL",
+                help="Take a screen out of the bottom panel (repeatable)."),
     CliArgument(("--ribbon",), dest="ribbon", choices=RIBBON_MODES,
                 help="Ribbon with icons only or with labels."),
     CliArgument(("--split",), dest="split", choices=SPLIT_MODES,

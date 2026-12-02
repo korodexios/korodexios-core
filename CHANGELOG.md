@@ -5,6 +5,25 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.9.4] - 2026-12-02
+
+### Added
+
+- Any screen can be pinned to the bottom panel ("Pin to the bottom panel" beside its title, or
+  `kdx ui layout set --dock AREA/PANEL`, `--undock`; prefs `layout.docked`). Pinned screens stay
+  there in every area, each with an Unpin button.
+
+### Changed
+
+- The bottom panel and the inspector, turned on in View (or `kdx ui layout set --show`), stay on
+  screen while empty and say how to fill them (prefs `layout.shown`); before, they stayed hidden
+  until a module docked something or a row was picked, so turning them on seemed to do nothing.
+  The View boxes now show what is on screen.
+
+### Fixed
+
+- A long key in the inspector ran into its value.
+
 ## [0.9.3] - 2026-12-02
 
 ### Added

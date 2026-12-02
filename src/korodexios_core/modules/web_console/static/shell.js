@@ -260,6 +260,13 @@
 
   function layout() { return (state.prefs && state.prefs.layout) || {}; }
   function hidden() { return layout().hidden || []; }
+  // the bottom panel and the inspector show only when they hold something, unless the person
+  // turned them on (layout.shown): then they stay, and an empty one says how to fill it
+  const AUTO = { bottom: "no-dock", inspector: "no-inspect" };
+  function paneVisible(pane) {
+    if (hidden().includes(pane)) return false;
+    return !AUTO[pane] || (layout().shown || []).includes(pane) || !$("app").classList.contains(AUTO[pane]);
+  }
   function sizeOf(key) { return (layout().sizes || {})[key] || LIMITS[key][2]; }
 
   let pending = null;
@@ -301,6 +308,7 @@
     $("side").hidden = $("split-side").hidden = off.includes("side");
     $("bottom").hidden = $("split-bottom").hidden = off.includes("bottom");
     $("inspector").hidden = $("split-inspector").hidden = off.includes("inspector");
+    Object.keys(AUTO).forEach((pane) => $("app").classList.toggle(`keep-${pane}`, (layout().shown || []).includes(pane)));
     $("ribbon").classList.toggle("labels", layout().ribbon !== "icons"); // labels unless chosen off
     const mode = splitMode();
     $("surfaces").className = `surfaces ${mode === "off" ? "" : mode}`;
@@ -322,8 +330,18 @@
       return;
     }
     const off = new Set(hidden());
-    if (pane === "focus") setHidden(PANES.every((p) => off.has(p)) ? [] : PANES);
-    else { if (off.has(pane)) off.delete(pane); else off.add(pane); setHidden([...off]); }
+    if (pane === "focus") { setHidden(PANES.every((p) => off.has(p)) ? [] : PANES); return; }
+    if (AUTO[pane]) {
+      // what the box shows is what is on screen: a visible pane hides, a missing one stays shown
+      const on = !paneVisible(pane);
+      const shown = (layout().shown || []).filter((item) => item !== pane);
+      if (on) off.delete(pane); else off.add(pane);
+      saveLayout({ shown: on ? [...shown, pane] : shown });
+      setHidden([...off]);
+      return;
+    }
+    if (off.has(pane)) off.delete(pane); else off.add(pane);
+    setHidden([...off]);
   }
 
   // ---- splitters: pointer, touch and arrow keys ---------------------------------
@@ -675,7 +693,7 @@
   function renderInspector(pairs) {
     const body = $("inspector-body");
     $("app").classList.toggle("no-inspect", !pairs.length); // the inspector opens when something is picked
-    if (!pairs.length) { body.replaceChildren(el("div", { class: "side-note", text: "Select an item to see its properties." })); return; }
+    if (!pairs.length) { body.replaceChildren(el("div", { class: "side-note", text: "Click a row in a table or an item in the side list: its properties show here." })); return; }
     body.replaceChildren(pairList(pairs));
   }
 
@@ -825,7 +843,7 @@
     const tab = state.tabs.find((t) => t.key === key);
     if (!tab) { surface.append(el("p", { class: "empty", text: "Pick something in the side list. Every panel a module declares in its [ui] table appears here, with no GUI code." })); return; }
     const area = areas().find((a) => a.id === tab.area);
-    surface.append(el("div", { class: "title-row" }, [el("h1", { [tab.panel.plainTitle ? "plain" : "text"]: tab.title }), pinButton(tab)])); // the card carries the help
+    surface.append(el("div", { class: "title-row" }, [el("h1", { [tab.panel.plainTitle ? "plain" : "text"]: tab.title }), el("span", { class: "pins" }, [pinButton(tab), tab.area === "home" ? null : dockButton(tab)].filter(Boolean))])); // the card carries the help
     const card = panelCard(tab.panel, area, timers);
     card.classList.add("solo"); // the title above names it; the card keeps only its help and body
     surface.append(card);
@@ -851,6 +869,29 @@
     return button;
   }
 
+  // pins the panel to the bottom panel, where it stays in every area (layout.docked,
+  // kdx ui layout set --dock AREA/PANEL)
+  const docked = () => layout().docked || [];
+  function setDocked(id, on) {
+    const list = docked().filter((item) => item !== id);
+    saveLayout({ docked: on ? [...list, id] : list });
+    if (on && hidden().includes("bottom")) setHidden(hidden().filter((pane) => pane !== "bottom"));
+    renderDock();
+  }
+
+  function dockButton(tab) {
+    const id = `${tab.area}/${tab.panel.id}`;
+    const button = el("button", { type: "button", class: "plain pin" });
+    const draw = () => {
+      const on = docked().includes(id);
+      button.replaceChildren(icon("pane-bottom", 16), el("span", { text: on ? "In the bottom panel" : "Pin to the bottom panel" }));
+      button.setAttribute("aria-pressed", String(on));
+    };
+    button.addEventListener("click", () => { setDocked(id, !docked().includes(id)); draw(); });
+    draw();
+    return button;
+  }
+
   function setSplit(mode) {
     saveLayout({ split: mode });
     if (mode !== "off" && !state.activeB) state.activeB = state.active;
@@ -863,15 +904,26 @@
   function renderDock() {
     clearTimers(state.dockTimers);
     const area = currentArea();
-    const docked = ((area.entry && area.entry.panels) || []).filter((panel) => panel.dock === "bottom");
+    const cards = ((area.entry && area.entry.panels) || []).filter((panel) => panel.dock === "bottom")
+      .map((panel) => panelCard(panel, area, state.dockTimers));
+    // the screens this person pinned here stay in every area; each card can be taken out
+    docked().forEach((id) => {
+      const [areaId, panelId] = id.split("/");
+      const owner = areas().find((item) => item.id === areaId);
+      const panel = owner && panelsOf(owner).find((item) => item.id === panelId);
+      if (!owner || !panel) return;
+      const card = panelCard(panel, owner, state.dockTimers);
+      card.querySelector("h3").append(el("button", { type: "button", class: "plain undock", text: "Unpin", title: t("Take it out of the bottom panel"), onclick: () => { setDocked(id, false); renderPanes(); } }));
+      cards.push(card);
+    });
     const body = $("bottom-body");
-    $("bottom").classList.toggle("empty", !docked.length);
-    $("app").classList.toggle("no-dock", !docked.length); // the bottom panel shows only when something is docked
-    if (!docked.length) {
-      body.replaceChildren(el("div", { class: "side-note", text: "Nothing is docked in this area. A module can dock a panel here with dock = \"bottom\"." }));
+    $("bottom").classList.toggle("empty", !cards.length);
+    $("app").classList.toggle("no-dock", !cards.length); // the bottom panel shows only when something is docked
+    if (!cards.length) {
+      body.replaceChildren(el("div", { class: "side-note", text: "Nothing is pinned here yet. Open a screen and choose Pin to the bottom panel beside its title (or kdx ui layout set --dock AREA/PANEL)." }));
       return;
     }
-    body.replaceChildren(...docked.map((panel) => panelCard(panel, area, state.dockTimers)));
+    body.replaceChildren(...cards);
   }
 
   // ---- live panels (refresh_on) -------------------------------------------------------
@@ -1542,7 +1594,7 @@
     renderForm, runCommand, runCard, followJob, commandEntry, watchEvents, fmtDuration, fmtBytes, fmtTime, AuthError,
     areas, panelsOf, savePrefs, problem, narrow, openShortcuts, shortcuts: () => SHORTCUTS, afterBoot: [],
     declaredAreas, declaredPanels, layout, saveLayout, applyLayout, setSize, sizeOf, LIMITS, loadTheme, chooseTheme,
-    applyLook, contrast, renderRibbon, renderSide, $, togglePane, setSplit, setHidden, hidden, splitMode, PANES, languages,
+    applyLook, contrast, renderRibbon, renderSide, $, togglePane, paneVisible, setSplit, setHidden, hidden, splitMode, PANES, languages,
     setLocale, showGate, refreshStatus, saved, selectArea, tabsOn, setTabs, closeGroup, shownTabs, onLayout: [], onStatus: [],
   });
   (window.kdxShellParts || []).forEach((part) => part(K));

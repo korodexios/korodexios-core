@@ -300,7 +300,8 @@ def test_layout_commands_round_trip(project_root, capsys) -> None:
     capsys.readouterr()
     assert main([*base, "show", "--user", "t", "--json"]) == 0
     layout = json.loads(capsys.readouterr().out)
-    assert layout == {"sizes": {"side": 300}, "hidden": ["bottom"], "ribbon": "labels"}
+    assert layout == {"sizes": {"side": 300}, "hidden": ["bottom"], "shown": ["inspector"],
+                      "ribbon": "labels"}
     assert main([*base, "set", "--hide", "all", "--show", "side", "--user", "t"]) == 0
     capsys.readouterr()
     assert main([*base, "show", "--user", "t", "--json"]) == 0
@@ -435,6 +436,30 @@ def test_tabs_are_off_unless_chosen_and_can_be_closed_in_groups(project_root, ca
     for which in ('"one"', '"others"', '"right"', '"all"'):
         assert which in frame
     assert 'id="tabbar" class="tabbar" hidden' in (static / "shell.html").read_text("utf-8")
+
+
+def test_empty_panes_can_be_kept_and_any_screen_docked_at_the_bottom(project_root, capsys) -> None:
+    layout = {"shown": ["inspector", "bottom"], "docked": ["activity/logs"]}
+    assert validate_prefs({"layout": layout})["layout"] == {
+        "shown": ["bottom", "inspector"], "docked": ["activity/logs"]}
+    for wrong in ({"shown": ["side"]}, {"docked": ["no slash"]}):
+        with pytest.raises(PrefsError):
+            validate_prefs({"layout": wrong})
+    base = [*base_args(project_root), "ui", "layout"]
+    assert main([*base, "set", "--hide", "bottom", "--user", "d"]) == 0
+    assert main([*base, "set", "--show", "bottom,inspector", "--dock", "activity/logs",
+                 "--dock", "system/modules", "--user", "d"]) == 0
+    assert main([*base, "set", "--undock", "activity/logs", "--hide", "inspector",
+                 "--user", "d"]) == 0
+    capsys.readouterr()
+    assert main([*base, "show", "--user", "d", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "hidden": ["inspector"], "shown": ["bottom"], "docked": ["system/modules"]}
+    static = Path(__file__).resolve().parents[1] / "src/korodexios_core/modules/web_console/static"
+    shell = (static / "shell.js").read_text(encoding="utf-8")
+    assert "function dockButton(tab)" in shell and "keep-${pane}" in shell
+    assert ".app.no-dock:not(.keep-bottom) #bottom" in (static / "shell.css").read_text("utf-8")
+    assert "K.paneVisible(pane)" in (static / "shell-frame.js").read_text(encoding="utf-8")
 
 
 def test_shell_files_stay_project_neutral_and_have_palette_split_and_language() -> None:

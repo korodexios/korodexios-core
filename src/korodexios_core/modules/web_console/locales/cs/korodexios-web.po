@@ -578,9 +578,6 @@ msgstr "Načítá se…"
 msgid "Nothing here."
 msgstr "Zde nic není."
 
-#: static/shell.js
-msgid "Select an item to see its properties."
-msgstr "Vyber položku a uvidíš její vlastnosti."
 
 #: static/shell.js
 msgid "Close {title}"
@@ -590,9 +587,6 @@ msgstr "Zavřít {title}"
 msgid "Pick something in the side list. Every panel a module declares in its [ui] table appears here, with no GUI code."
 msgstr "Vyber něco v bočním seznamu. Každý panel, který modul deklaruje v tabulce [ui], se objeví zde, bez GUI kódu."
 
-#: static/shell.js
-msgid "Nothing is docked in this area. A module can dock a panel here with dock = \"bottom\"."
-msgstr "V této oblasti není nic připnuto. Modul zde může připnout panel přes dock = \"bottom\"."
 
 #: static/shell.js
 msgid "Unknown panel type {type}."
@@ -1618,3 +1612,27 @@ msgstr "Zavřít všechny taby"
 #: static/shell-frame.js
 msgid "Turn tabs off"
 msgstr "Vypnout taby"
+
+#: static/shell.js
+msgid "Click a row in a table or an item in the side list: its properties show here."
+msgstr "Klikněte na řádek v tabulce nebo na položku v bočním seznamu: zde uvidíte její vlastnosti."
+
+#: static/shell.js
+msgid "Pin to the bottom panel"
+msgstr "Připnout do spodního panelu"
+
+#: static/shell.js
+msgid "In the bottom panel"
+msgstr "Ve spodním panelu"
+
+#: static/shell.js
+msgid "Unpin"
+msgstr "Odepnout"
+
+#: static/shell.js
+msgid "Take it out of the bottom panel"
+msgstr "Vyjmout ze spodního panelu"
+
+#: static/shell.js
+msgid "Nothing is pinned here yet. Open a screen and choose Pin to the bottom panel beside its title (or kdx ui layout set --dock AREA/PANEL)."
+msgstr "Zatím zde není nic připnuto. Otevřete obrazovku a u jejího názvu zvolte Připnout do spodního panelu (nebo kdx ui layout set --dock AREA/PANEL)."

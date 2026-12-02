@@ -307,8 +307,8 @@ msgid "Comma list of areas (or AREA/PANEL) to show again."
 msgstr "Kommaliste von Bereichen (oder BEREICH/PANEL) zum erneuten Anzeigen."
 
 #: modules/web_console/personal_commands.py
-msgid "Comma list to show again (or 'all')."
-msgstr "Kommagetrennte Liste der Panels, die wieder angezeigt werden (oder 'all')."
+msgid "Comma list to show (or 'all'); a shown bottom panel or inspector stays even when empty."
+msgstr "Kommaliste der anzuzeigenden Bereiche (oder 'all'); ein angezeigter unterer Bereich oder Inspektor bleibt auch leer sichtbar."
 
 #: modules/wiki/module.py
 msgid "Comma-separated names of the source pages used."
@@ -1126,6 +1126,10 @@ msgstr "Pfade"
 msgid "Pin a panel to Home."
 msgstr "Ein Panel an Start anheften."
 
+#: modules/web_console/personal_commands.py
+msgid "Pin a screen to the bottom panel (repeatable), e.g. activity/logs."
+msgstr "Heftet eine Ansicht im unteren Bereich an (wiederholbar), z. B. activity/logs."
+
 #: kernel/ui_tier_data.py
 msgid "Plain HTML, CSS and ES modules in web/; no build step, no Node packages."
 msgstr "Reines HTML, CSS und ES-Module in web/; kein Build-Schritt, keine Node-Pakete."
@@ -1693,6 +1697,10 @@ msgstr "Schlägt eine Änderung am Kern vor (Projekte ändern den Kern nie)."
 #: modules/web_console/personal_commands.py
 msgid "Take a panel off Home."
 msgstr "Ein Panel von Start lösen."
+
+#: modules/web_console/personal_commands.py
+msgid "Take a screen out of the bottom panel (repeatable)."
+msgstr "Entfernt eine Ansicht aus dem unteren Bereich (wiederholbar)."
 
 #: cli/txn.py
 msgid "Take back a finished transaction (refused if its files changed since)."
@@ -2955,8 +2963,8 @@ msgid "nothing found for {query}"
 msgstr "nichts gefunden für {query}"
 
 #: modules/web_console/personal_commands.py
-msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split or --tabs"
-msgstr "nichts zu ändern: geben Sie --side, --bottom, --inspector, --hide, --show, --ribbon, --split oder --tabs an"
+msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split, --tabs, --dock or --undock"
+msgstr "nichts zu ändern: geben Sie --side, --bottom, --inspector, --hide, --show, --ribbon, --split, --tabs, --dock oder --undock an"
 
 #: cli/container_doctor.py
 msgid "nothing to fix: a rootless engine has the ids it needs"
@@ -4057,6 +4065,9 @@ msgstr "{verb}; dieser Token wird nur jetzt angezeigt - gib ihn privat weiter"
 #~ msgid "An app tier (react, vue) reads the saved GUI choices (labels, hidden panels, order, last tab) and writes remembered form values and pinned defaults. Renaming, hiding, reordering and own shortcut buttons are edited in the built-in console ('kdx ui', Customize) or with 'kdx ui prefs patch'; the app then shows them."
 #~ msgstr "Eine App-Stufe (react, vue) liest die gespeicherten GUI-Einstellungen (Beschriftungen, ausgeblendete Panels, Reihenfolge, letzter Tab) und schreibt gemerkte Formularwerte und angeheftete Vorgaben. Umbenennen, Ausblenden, Umordnen und eigene Schnelltasten werden in der eingebauten Konsole ('kdx ui', Anpassen) oder mit 'kdx ui prefs patch' bearbeitet; die App zeigt sie dann an."
 
+#~ msgid "Comma list to show again (or 'all')."
+#~ msgstr "Kommagetrennte Liste der Panels, die wieder angezeigt werden (oder 'all')."
+
 #~ msgid "GUI tier: none | static | react [none]; see 'kdx ui guide'"
 #~ msgstr "GUI-Stufe: none | static | react [none]; siehe 'kdx ui guide'"
 
@@ -4068,6 +4079,9 @@ msgstr "{verb}; dieser Token wird nur jetzt angezeigt - gib ihn privat weiter"
 
 #~ msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon or --split"
 #~ msgstr "nichts zu ändern: gib --side, --bottom, --inspector, --hide, --show, --ribbon oder --split an"
+
+#~ msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split or --tabs"
+#~ msgstr "nichts zu ändern: geben Sie --side, --bottom, --inspector, --hide, --show, --ribbon, --split oder --tabs an"
 
 #~ msgid "package manager of the react tier: npm | bun | pnpm [npm]"
 #~ msgstr "Paketmanager der react-Stufe: npm | bun | pnpm [npm]"

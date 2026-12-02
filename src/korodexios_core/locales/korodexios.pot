@@ -305,7 +305,7 @@ msgid "Comma list of areas (or AREA/PANEL) to show again."
 msgstr ""
 
 #: modules/web_console/personal_commands.py
-msgid "Comma list to show again (or 'all')."
+msgid "Comma list to show (or 'all'); a shown bottom panel or inspector stays even when empty."
 msgstr ""
 
 #: modules/wiki/module.py
@@ -1124,6 +1124,10 @@ msgstr ""
 msgid "Pin a panel to Home."
 msgstr ""
 
+#: modules/web_console/personal_commands.py
+msgid "Pin a screen to the bottom panel (repeatable), e.g. activity/logs."
+msgstr ""
+
 #: kernel/ui_tier_data.py
 msgid "Plain HTML, CSS and ES modules in web/; no build step, no Node packages."
 msgstr ""
@@ -1690,6 +1694,10 @@ msgstr ""
 
 #: modules/web_console/personal_commands.py
 msgid "Take a panel off Home."
+msgstr ""
+
+#: modules/web_console/personal_commands.py
+msgid "Take a screen out of the bottom panel (repeatable)."
 msgstr ""
 
 #: cli/txn.py
@@ -2953,7 +2961,7 @@ msgid "nothing found for {query}"
 msgstr ""
 
 #: modules/web_console/personal_commands.py
-msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split or --tabs"
+msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split, --tabs, --dock or --undock"
 msgstr ""
 
 #: cli/container_doctor.py

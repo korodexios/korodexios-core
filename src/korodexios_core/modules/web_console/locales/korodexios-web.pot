@@ -576,9 +576,6 @@ msgstr ""
 msgid "Nothing here."
 msgstr ""
 
-#: static/shell.js
-msgid "Select an item to see its properties."
-msgstr ""
 
 #: static/shell.js
 msgid "Close {title}"
@@ -588,9 +585,6 @@ msgstr ""
 msgid "Pick something in the side list. Every panel a module declares in its [ui] table appears here, with no GUI code."
 msgstr ""
 
-#: static/shell.js
-msgid "Nothing is docked in this area. A module can dock a panel here with dock = \"bottom\"."
-msgstr ""
 
 #: static/shell.js
 msgid "Unknown panel type {type}."
@@ -1616,4 +1610,28 @@ msgstr ""
 
 #: static/shell-frame.js
 msgid "Turn tabs off"
+msgstr ""
+
+#: static/shell.js
+msgid "Click a row in a table or an item in the side list: its properties show here."
+msgstr ""
+
+#: static/shell.js
+msgid "Pin to the bottom panel"
+msgstr ""
+
+#: static/shell.js
+msgid "In the bottom panel"
+msgstr ""
+
+#: static/shell.js
+msgid "Unpin"
+msgstr ""
+
+#: static/shell.js
+msgid "Take it out of the bottom panel"
+msgstr ""
+
+#: static/shell.js
+msgid "Nothing is pinned here yet. Open a screen and choose Pin to the bottom panel beside its title (or kdx ui layout set --dock AREA/PANEL)."
 msgstr ""
