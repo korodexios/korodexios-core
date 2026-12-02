@@ -5,6 +5,17 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.9.10] - 2026-12-02
+
+### Security
+
+- A command run while serving a control-plane request with no signed-in caller is refused.
+  A module route opened with `auth=False` (a status page, a webhook drop box) that called
+  `chassis.dispatch_rpc(...)` ran the command with full rights for anyone who reached the
+  port, because "no caller" meant "a terminal on this machine". Inside a request it now means
+  "anonymous", and `prepare_rpc` answers `PermissionError` ("needs a signed-in caller").
+  Terminals, the scheduler, bus handlers and jobs are unchanged.
+
 ## [0.9.9] - 2026-12-02
 
 ### Security

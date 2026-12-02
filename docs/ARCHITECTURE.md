@@ -183,6 +183,9 @@ cannot order.
   travels in a context variable (`acting_as` / `current_caller`), so `Chassis.prepare_rpc`
   checks a command's role (`role`, or admin for `danger`, else operator) without any
   signature changing. `IpcServer.required_role(route)` is the single policy table.
+  No caller means a terminal on the daemon's machine, except inside a control-plane request:
+  a module route opened with `auth=False` that calls `dispatch_rpc` is refused
+  (`users.rpc_refusal`), so an anonymous request never runs a command with full rights.
 - **Audit** - `AuditLog` appends one JSON line per action or refusal on the acting routes
   (`rpc`, `reload`, `shutdown`) and per job ending, to `data/audit.jsonl`, rotating at
   5 MiB. A disk error is counted, never raised into the request.
