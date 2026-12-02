@@ -188,6 +188,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 51 | `v0.9.4`: bottom panel and inspector stay when turned on (`layout.shown`), any screen pinned to the bottom panel (`layout.docked`, `--dock`) | **delivered** |
 | 52 | `v0.9.5`: hardening phase 1 - `kdx ui` no longer reachable over rpc (it printed the admin token), `--user` of the GUI preference commands limited to the caller unless admin | **delivered** |
 | 53 | `v0.9.6`: hardening phase 2 - static files and the new `IpcFile` answer are sent in chunks, never read whole into memory | **delivered** |
+| 54 | `v0.9.7`: hardening phase 3 - a 10 s deadline for request headers and a cap of 256 connections (`kernel/http_guard.py`) | **delivered** |
 
 ## Next
 

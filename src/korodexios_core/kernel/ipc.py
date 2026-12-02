@@ -47,6 +47,7 @@ from .http_files import (
     range_headers,
     read_window,
 )
+from .http_guard import HeaderDeadline
 from .instance_lock import pid_alive
 from .ipc_hosts import (
     LOOPBACK_HOSTS,
@@ -599,7 +600,6 @@ def presented_token(headers: Mapping[str, str] | Any, *, cookie: bool = False) -
     return cookie_token(headers) if cookie else ""
 
 
-
 def new_token() -> str:
     """Return a fresh ephemeral shared secret."""
     return secrets.token_hex(DEFAULT_TOKEN_BYTES)
@@ -927,7 +927,7 @@ def _is_teardown_error(exc: BaseException) -> bool:
     return isinstance(exc, OSError) and int(getattr(exc, "errno", 0) or 0) in _TEARDOWN_ERRNOS
 
 
-class _ControlHandler(BaseHTTPRequestHandler):
+class _ControlHandler(HeaderDeadline, BaseHTTPRequestHandler):
     """Routes the chassis control plane, the module routes, and the token check."""
 
     protocol_version = "HTTP/1.1"
@@ -1468,13 +1468,13 @@ class _ControlHandler(BaseHTTPRequestHandler):
         running = bool(getattr(ipc, "running", True))
         level = logger.warning if running else logger.debug
         message = "ipc socket closed mid-response" if running else "ipc socket closed at shutdown"
-        level(message, path=str(self.path), where=where, error=str(exc))
+        level(message, path=str(getattr(self, "path", "")), where=where, error=str(exc))
 
     def log_message(self, format: str, *args: Any) -> None:
         """Route request logging to the chassis logger, never to stderr directly."""
         ipc = getattr(self.server, "kdx_ipc", None)
         if ipc is not None and ipc.logger is not None:
-            ipc.logger.debug("ipc " + (format % args), path=self.path)
+            ipc.logger.debug("ipc " + (format % args), path=getattr(self, "path", ""))
 
 
 def _with_security_headers(

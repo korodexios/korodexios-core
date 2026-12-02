@@ -5,6 +5,22 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.9.7] - 2026-12-02
+
+### Security
+
+- The control plane limits slow and numerous clients before any token is checked. The request
+  line and headers (the TLS handshake included) must arrive within 10 s in total; before, each
+  read had its own 30 s timeout, so a client sending one byte at a time kept its thread forever.
+  At most 256 connections are served at once (streams included); one more is answered `503`
+  and closed without starting a thread. Both matter most on a LAN bind
+  (`core.ipc.host: 0.0.0.0`), where anyone who reaches the port could exhaust the threads.
+
+### Fixed
+
+- A connection that timed out before sending a request line printed a traceback to the
+  daemon's stderr (the request log read a path the request never had); it is a log line now.
+
 ## [0.9.6] - 2026-12-02
 
 ### Added

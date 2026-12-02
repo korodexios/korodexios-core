@@ -15,24 +15,46 @@ from collections.abc import Callable
 from http.server import ThreadingHTTPServer
 from typing import Any
 
+from . import http_guard
+
 
 class TrackedHTTPServer(ThreadingHTTPServer):
     """ThreadingHTTPServer that counts the requests being served."""
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         self._busy = 0
+        self.turned_away = 0
         self._idle = threading.Condition()
         super().__init__(*args, **kwargs)
 
-    def process_request_thread(self, request: Any, client_address: Any) -> None:
+    def process_request(self, request: Any, client_address: Any) -> None:
+        """Serve the connection on a thread, or turn it away when MAX_CONNECTIONS are busy."""
         with self._idle:
-            self._busy += 1
+            if self._busy >= http_guard.MAX_CONNECTIONS:
+                self.turned_away += 1
+                full = True
+            else:
+                self._busy += 1
+                full = False
+        if full:
+            http_guard.turn_away(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self._release()
+            raise
+
+    def process_request_thread(self, request: Any, client_address: Any) -> None:
         try:
             super().process_request_thread(request, client_address)
         finally:
-            with self._idle:
-                self._busy -= 1
-                self._idle.notify_all()
+            self._release()
+
+    def _release(self) -> None:
+        with self._idle:
+            self._busy -= 1
+            self._idle.notify_all()
 
     @property
     def busy(self) -> int:
