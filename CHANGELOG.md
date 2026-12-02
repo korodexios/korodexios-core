@@ -5,6 +5,17 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.9.14] - 2026-12-02
+
+### Security
+
+- `IpcStaticMount(..., untrusted=True)` (also `context.register_static_dir(..., untrusted=True)`)
+  for a directory of user content. A mount shares the console's origin, so an `.html` or `.svg`
+  a user put into a mounted folder ran script with the console's rights and could read the
+  stored token. An untrusted mount answers every file with `Content-Security-Policy: sandbox`
+  and downloads the active types (html, svg, xml) with `Content-Disposition: attachment`;
+  images, audio, video and text still show inline. Existing mounts are unchanged (opt-in).
+
 ## [0.9.13] - 2026-12-02
 
 ### Security
