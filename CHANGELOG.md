@@ -5,6 +5,18 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.9.11] - 2026-12-02
+
+### Security
+
+- An open WebSocket (`/api/v1/ws`) follows the user store. The caller was fixed at connect, so
+  a user removed with `kdx users remove`, or demoted with `kdx users role`, kept running
+  commands and receiving events on a socket opened before the change. Every message and every
+  event now re-reads the store (one `stat` while the file is unchanged): a removed user or a
+  rotated token closes the socket with 1008, a changed role applies to the next message.
+- A deeply nested WebSocket message is answered "messages are JSON objects" instead of ending
+  the connection's thread with a `RecursionError` (`receive_json` uses `jsonio.loads`).
+
 ## [0.9.10] - 2026-12-02
 
 ### Security

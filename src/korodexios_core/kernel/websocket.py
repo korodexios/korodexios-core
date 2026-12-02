@@ -25,6 +25,8 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any, BinaryIO, Final
 
+from .. import jsonio
+
 __all__ = [
     "MAX_MESSAGE_BYTES",
     "WS_GUID",
@@ -233,7 +235,7 @@ class WebSocket:
         """Return the next message decoded as JSON; a non-JSON message raises ValueError."""
         message = self.receive()
         text = message.decode("utf-8") if isinstance(message, bytes) else message
-        return json.loads(text)
+        return jsonio.loads(text)  # deep nesting is a ValueError, not a RecursionError
 
     def _fail(self, code: int, reason: str) -> None:
         self.close(code, reason)
