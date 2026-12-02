@@ -39,8 +39,11 @@ from .audit import AuditLog
 from .http_files import (
     CONTENT_OCTET_STREAM,
     EMBEDDABLE_HEADERS,
+    IpcFile,
+    copy_file,
     guess_content_type,
     parse_byte_range,
+    plan_file,
     range_headers,
     read_window,
 )
@@ -1212,6 +1215,9 @@ class _ControlHandler(BaseHTTPRequestHandler):
         if isinstance(payload, IpcWebSocket):
             self._websocket(payload)
             return
+        if isinstance(payload, IpcFile):
+            self._send_file(cast("_ControlServer", self.server).kdx_ipc, payload, self.command)
+            return
         if isinstance(payload, IpcResponse):
             # The response owns its status and media type; the route only decided
             # the path, so 'IpcResponse.text(..., status=201)' means 201.
@@ -1263,39 +1269,28 @@ class _ControlHandler(BaseHTTPRequestHandler):
     def _send_static_file(
         self, ipc: IpcServer, mount: IpcStaticMount, target: Path, method: str
     ) -> None:
-        """Answer with *target*: conditional (304), whole (200) or one byte range (206, 416)."""
+        """Answer with *target* from a mount: conditional, whole or one range, in chunks."""
+        headers = EMBEDDABLE_HEADERS if mount.embeddable else ()
+        self._send_file(ipc, IpcFile(target, "", mount.cache_control, headers), method)
+
+    def _send_file(self, ipc: IpcServer, answer: IpcFile, method: str) -> None:
+        """Answer with a file: 304, 200, 206 or 416, read CHUNK_BYTES at a time."""
         try:
-            stamp = target.stat()
+            plan = plan_file(answer, self.headers.get("Range"), self.headers.get("If-None-Match"))
         except OSError as exc:
             ipc.count_error()
-            self._reply(500, {"error": f"cannot read {target.name}: {exc}", "prefix": mount.prefix})
+            self._reply(500, {"error": f"cannot read {Path(answer.path).name}: {exc}"})
             return
-        size = stamp.st_size
-        etag = f'W/"{int(stamp.st_mtime)}-{size}"'
-        headers: tuple[tuple[str, str], ...] = (
-            ("Cache-Control", mount.cache_control),
-            ("ETag", etag),
-            ("Accept-Ranges", "bytes"),
-            *(EMBEDDABLE_HEADERS if mount.embeddable else ()),
-        )
-        if str(self.headers.get("If-None-Match") or "").strip() == etag:
-            self._send(304, b"", CONTENT_PLAIN, headers, body=False)
+        length = () if plan.status == 304 else (("Content-Length", str(plan.length)),)
+        self._send(plan.status, b"", plan.content_type, (*plan.headers, *length), body=False)
+        if str(method).upper() == "HEAD" or not plan.length:
             return
-        window = parse_byte_range(self.headers.get("Range"), size)
         try:
-            data = b"" if isinstance(window, str) else read_window(target, window)
+            copy_file(plan, self.wfile.write)
         except OSError as exc:
-            ipc.count_error()
-            self._reply(500, {"error": f"cannot read {target.name}: {exc}", "prefix": mount.prefix})
-            return
-        status = 416 if isinstance(window, str) else 200 if window is None else 206
-        self._send(
-            status,
-            data,
-            guess_content_type(target.name),
-            (*headers, *range_headers(window, size)),
-            body=str(method).upper() != "HEAD",
-        )
+            if not _is_teardown_error(exc):
+                ipc.count_error()  # the headers are out: the client sees a short body
+            self._note_socket_gone(exc, "file body")
 
     def _stream(self, stream: IpcStream) -> None:
         """Write a feed chunk by chunk; a vanished client ends it quietly.
@@ -1436,11 +1431,12 @@ class _ControlHandler(BaseHTTPRequestHandler):
 
         The client may stop reading, or the chassis may stop serving, between the status
         line and the body: a socket that closed mid-response is answered quietly here too.
+        A 'Content-Length' in *headers* wins: a file answer streams its body afterwards.
         """
         try:
             self.send_response(code)
             self.send_header("Content-Type", content_type)
-            if code != 304:
+            if code != 304 and not any(str(key).lower() == "content-length" for key, _ in headers):
                 self.send_header("Content-Length", str(len(raw)))
             for key, value in _with_security_headers(headers):
                 self.send_header(str(key), str(value))
@@ -2139,6 +2135,7 @@ __all__ = [
     "WILDCARD_HOSTS",
     "IpcDiscovery",
     "IpcError",
+    "IpcFile",
     "IpcOptions",
     "IpcRequest",
     "IpcResponse",

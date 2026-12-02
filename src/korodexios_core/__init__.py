@@ -66,6 +66,7 @@ from .kernel.instance_lock import InstanceLock, LockHolder
 from .kernel.ipc import (
     IpcDiscovery,
     IpcError,
+    IpcFile,
     IpcOptions,
     IpcRequest,
     IpcResponse,
@@ -130,6 +131,7 @@ __all__ = [
     "InstanceLockError",
     "IpcDiscovery",
     "IpcError",
+    "IpcFile",
     "IpcOptions",
     "IpcRequest",
     "IpcResponse",

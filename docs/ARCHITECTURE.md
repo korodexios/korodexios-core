@@ -221,6 +221,9 @@ cannot order.
   owns body, media type, status, and headers; `guess_content_type()` labels a file name the
   same way the static server does. The chassis writes the bytes it is handed - nothing here
   knows what a dashboard is.
+  A large file goes back as `IpcFile(path)`: the chassis answers its `Range` and
+  `If-None-Match` and sends it in 256 KiB chunks, so it never sits in memory whole (a static
+  mount is served the same way since 0.9.6).
 - **Static mounts** - `IpcStaticMount(route_prefix, directory)` puts a directory on the same
   port: an index name decides `/`, a weak `ETag` answers `If-None-Match` with `304`, `HEAD`
   answers without a body, writes get `405`, an `auth=True` mount asks for the token, and every

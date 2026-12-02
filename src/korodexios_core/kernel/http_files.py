@@ -7,10 +7,14 @@ file keeps one place to look; nothing here opens a socket.
 from __future__ import annotations
 
 import mimetypes
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 
 CONTENT_OCTET_STREAM = "application/octet-stream"
 UNSATISFIABLE = "unsatisfiable"
+CHUNK_BYTES = 256 * 1024
+"""The most a file answer reads from disk at a time: a large file never sits in memory whole."""
 
 EMBEDDABLE_HEADERS: tuple[tuple[str, str], ...] = (
     ("X-Frame-Options", "SAMEORIGIN"),
@@ -93,3 +97,69 @@ def range_headers(window: tuple[int, int] | str | None, size: int) -> tuple[tupl
     if window is None:
         return ()
     return (("Content-Range", f"bytes {window[0]}-{window[1]}/{size}"),)
+
+
+@dataclass(frozen=True, slots=True)
+class IpcFile:
+    """A route's answer that is a file on disk, sent in chunks and never read whole.
+
+    Return it from a route for anything that may be large (media, exports, backups). The
+    control plane answers the request's own ``Range`` (206 / 416) and ``If-None-Match`` (304)
+    itself, as it does for a static mount. ``IpcResponse.file`` stays for small files that a
+    handler wants to hold as bytes.
+    """
+
+    path: Path | str
+    content_type: str = ""
+    cache_control: str = "no-cache"
+    headers: tuple[tuple[str, str], ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class FilePlan:
+    """What answering one file request takes: status, headers, and the bytes to copy."""
+
+    path: Path
+    status: int
+    content_type: str
+    headers: tuple[tuple[str, str], ...]
+    window: tuple[int, int] | None
+    size: int
+
+    @property
+    def length(self) -> int:
+        """Return the number of body bytes the answer carries."""
+        if self.status not in (200, 206):
+            return 0
+        return self.size if self.window is None else self.window[1] - self.window[0] + 1
+
+
+def plan_file(answer: IpcFile, range_header: str | None, if_none_match: str | None) -> FilePlan:
+    """Return how to answer *answer* for this request; raise OSError when it cannot be read."""
+    target = Path(answer.path)
+    stamp = target.stat()
+    size = stamp.st_size
+    etag = f'W/"{int(stamp.st_mtime)}-{size}"'
+    headers = (("Cache-Control", answer.cache_control), ("ETag", etag),
+               ("Accept-Ranges", "bytes"), *answer.headers)
+    kind = answer.content_type or guess_content_type(target.name)
+    if str(if_none_match or "").strip() == etag:
+        return FilePlan(target, 304, kind, headers, None, size)
+    window = parse_byte_range(range_header, size)
+    status = 416 if isinstance(window, str) else 200 if window is None else 206
+    return FilePlan(target, status, kind, (*headers, *range_headers(window, size)),
+                    None if isinstance(window, str) else window, size)
+
+
+def copy_file(plan: FilePlan, write: Callable[[bytes], object]) -> None:
+    """Write the planned bytes through *write*, at most CHUNK_BYTES read at a time."""
+    remaining = plan.length
+    with plan.path.open("rb") as handle:
+        if plan.window is not None:
+            handle.seek(plan.window[0])
+        while remaining > 0:
+            chunk = handle.read(min(CHUNK_BYTES, remaining))
+            if not chunk:
+                return  # the file shrank under us; the client sees a short body
+            write(chunk)
+            remaining -= len(chunk)

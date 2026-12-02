@@ -37,6 +37,7 @@ from .discovery import (
 )
 from .instance_lock import InstanceLock, LockHolder, pid_alive
 from .ipc import (
+    IpcFile,
     IpcRequest,
     IpcResponse,
     IpcRoute,
@@ -70,6 +71,7 @@ __all__ = [
     "DiscoveryOptional",
     "DiscoveryReport",
     "InstanceLock",
+    "IpcFile",
     "IpcRequest",
     "IpcResponse",
     "IpcRoute",

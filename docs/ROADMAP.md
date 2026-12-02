@@ -187,6 +187,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 50 | `v0.9.3`: the AI agents area (`/api/v1/mcp/agents`): how to connect, tools by role, configuration to paste; multi-line `code` cells | **delivered** |
 | 51 | `v0.9.4`: bottom panel and inspector stay when turned on (`layout.shown`), any screen pinned to the bottom panel (`layout.docked`, `--dock`) | **delivered** |
 | 52 | `v0.9.5`: hardening phase 1 - `kdx ui` no longer reachable over rpc (it printed the admin token), `--user` of the GUI preference commands limited to the caller unless admin | **delivered** |
+| 53 | `v0.9.6`: hardening phase 2 - static files and the new `IpcFile` answer are sent in chunks, never read whole into memory | **delivered** |
 
 ## Next
 
