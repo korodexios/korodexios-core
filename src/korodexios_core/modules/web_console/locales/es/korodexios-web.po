@@ -801,3 +801,15 @@ msgstr "Pegue el token de 'kdx ui --no-browser' o de var/chassis.ipc."
 #: app tiers (web/src)
 msgid "Settings are edited in the built-in console or in the terminal:"
 msgstr "La configuración se edita en la consola integrada o en el terminal:"
+
+msgid "Connection"
+msgstr "Conexión"
+
+msgid "Go to Home"
+msgstr "Ir a Inicio"
+
+msgid "View: panes, theme, language"
+msgstr "Vista: paneles, tema, idioma"
+
+msgid "Connection details"
+msgstr "Detalles de la conexión"

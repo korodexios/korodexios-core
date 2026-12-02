@@ -51,7 +51,7 @@
     catalog: [], me: null,
     area: "", tabs: [], active: "", activeB: "", focus: "a", selected: null,
     trees: {}, open: new Set(), badges: {}, timers: [], timersB: [], dockTimers: [],
-    live: new Set(), streaming: false, media: new Map(), sideFilter: {},
+    live: new Set(), streaming: false, media: new Map(), sideFilter: {}, lastTab: {},
   };
   const K = {}; // what the parts (shell-builtin.js) may use; filled in below
   const $ = (id) => document.getElementById(id);
@@ -63,8 +63,8 @@
 
   const TRANSLATED_ATTRS = ["title", "aria-label", "placeholder"];
   const LANGUAGE_NAMES = { en: "English", sk: "Slovenčina", cs: "Čeština", de: "Deutsch", es: "Español", fr: "Français", pl: "Polski" };
-  const KEEP_AS_IS = new Set(["state-pill", "toast", "app-name", "crumb-area", "crumb-item", "status-theme", "status-layout", "status-user"]);
-  const i18n = { locale: "en", messages: {} };
+  const KEEP_AS_IS = new Set(["state-pill", "toast", "app-name", "crumb-area", "crumb-item", "status-state", "status-uptime", "status-version", "status-save", "status-user"]);
+  const i18n = { locale: "en", messages: {}, locales: ["en"] };
 
   function t(text) {
     const key = String(text);
@@ -102,10 +102,14 @@
     const payload = await api(`/api/v1/ui/i18n${query}`);
     i18n.locale = payload.locale || "en";
     i18n.messages = payload.messages || {};
-    const select = $("lang");
-    select.replaceChildren(...(payload.locales || ["en"]).map((code) => el("option", { value: code, plain: LANGUAGE_NAMES[code] || code })));
-    select.value = i18n.locale;
+    i18n.locales = payload.locales || ["en"];
     applyStatic();
+  }
+
+  // the languages the daemon has catalogues for, as [code, name]; a change reloads the page
+  const languages = () => i18n.locales.map((code) => [code, LANGUAGE_NAMES[code] || code]);
+  function setLocale(code) {
+    api("/api/v1/ui/prefs", { method: "PATCH", body: { settings: { locale: code } } }).then(() => location.reload()).catch((e) => toast(e.message, true));
   }
 
   // ---- helpers ---------------------------------------------------------------
@@ -273,11 +277,19 @@
       pending[key] = key === "sizes" ? Object.assign({}, pending.sizes || {}, value) : value;
     });
     clearTimeout(saveLayout.timer);
+    saved("saving");
     saveLayout.timer = setTimeout(async () => {
       const body = pending; pending = null;
-      try { await api("/api/v1/ui/prefs", { method: "PATCH", body: { layout: body } }); $("status-layout").textContent = t("layout saved"); }
-      catch (error) { toast(tf("layout not saved: {reason}", { reason: error.message }), true); }
+      try { await api("/api/v1/ui/prefs", { method: "PATCH", body: { layout: body } }); saved("saved"); }
+      catch (error) { saved("failed"); toast(tf("layout not saved: {reason}", { reason: error.message }), true); }
     }, SAVE_DELAY_MS);
+  }
+
+  // what the status bar says about the last change: Saving..., Saved, Not saved
+  function saved(phase) {
+    const words = { saving: "Saving...", saved: "Saved", failed: "Not saved" };
+    $("status-save").textContent = t(words[phase]);
+    $("status-save").className = phase === "failed" ? "save-failed" : "";
   }
 
   function applyLayout() {
@@ -292,14 +304,7 @@
     const mode = splitMode();
     $("surfaces").className = `surfaces ${mode === "off" ? "" : mode}`;
     $("surface-b").hidden = mode === "off";
-    const split = document.querySelector('[data-pane="split"]');
-    if (split) split.setAttribute("aria-pressed", String(mode !== "off"));
-    PANES.forEach((pane) => {
-      const button = document.querySelector(`[data-pane="${pane}"]`);
-      if (button) button.setAttribute("aria-pressed", String(!off.includes(pane)));
-    });
-    const focus = document.querySelector('[data-pane="focus"]');
-    if (focus) focus.setAttribute("aria-pressed", String(PANES.every((pane) => off.includes(pane))));
+    K.onLayout.forEach((hook) => hook());
   }
 
   function setHidden(list) {
@@ -318,17 +323,6 @@
     const off = new Set(hidden());
     if (pane === "focus") setHidden(PANES.every((p) => off.has(p)) ? [] : PANES);
     else { if (off.has(pane)) off.delete(pane); else off.add(pane); setHidden([...off]); }
-  }
-
-  function buildToggles() {
-    const box = $("pane-toggles");
-    box.replaceChildren();
-    [["ribbon", "Ribbon"], ["side", "Side list"], ["bottom", "Bottom panel"], ["inspector", "Inspector"], ["split", "Split view (Ctrl+\\)"], ["focus", "Focus: hide or show all panels"]]
-      .forEach(([pane, label]) => {
-        const button = el("button", { type: "button", class: "toggle", "data-pane": pane, title: label, "aria-label": label, "aria-pressed": "true", onclick: () => togglePane(pane) });
-        button.append(icon(pane === "focus" ? "focus" : `pane-${pane}`, 16));
-        box.append(button);
-      });
   }
 
   // ---- splitters: pointer, touch and arrow keys ---------------------------------
@@ -389,10 +383,6 @@
     }
     applyTokens(payload.tokens);
     applyLook();
-    $("status-theme").textContent = tf("theme: {name}", { name: state.themes.active });
-    const select = $("theme-select");
-    select.replaceChildren(...state.themes.themes.map((theme) => el("option", { value: theme.name, plain: theme.name })));
-    select.value = state.themes.active;
     (payload.problems || []).forEach((problem) => toast(problem, true));
   }
 
@@ -494,10 +484,12 @@
     renderRibbon();
     renderSide();
     renderDock();
+    renderInspector([]);
     const area = currentArea();
+    // back to the screen this area showed last; else its first screen
+    const last = state.tabs.find((tab) => tab.key === state.lastTab[area.id]);
     const first = panelsOf(area)[0];
-    if (first) openPanel(area, first); else if (!state.tabs.some((t) => t.area === area.id)) renderEmpty();
-    else activate(state.tabs.filter((t) => t.area === area.id)[0].key);
+    if (last) activate(last.key); else if (first) openPanel(area, first); else renderEmpty();
     if (narrow()) $("app").classList.remove("hide-side");
   }
 
@@ -660,6 +652,7 @@
 
   function renderInspector(pairs) {
     const body = $("inspector-body");
+    $("app").classList.toggle("no-inspect", !pairs.length); // the inspector opens when something is picked
     if (!pairs.length) { body.replaceChildren(el("div", { class: "side-note", text: "Select an item to see its properties." })); return; }
     body.replaceChildren(pairList(pairs));
   }
@@ -675,7 +668,8 @@
 
   function closeTab(key) {
     state.tabs = state.tabs.filter((tab) => tab.key !== key);
-    const last = state.tabs[state.tabs.length - 1];
+    const same = state.tabs.filter((tab) => tab.area === state.area);
+    const last = same[same.length - 1];
     if (state.activeB === key) state.activeB = last ? last.key : "";
     if (state.active === key) {
       if (last) { state.focus = "a"; activate(last.key); } else { state.active = ""; renderTabs(); renderPanes(); }
@@ -707,8 +701,10 @@
     return true;
   }
 
+  // the tab strip shows the screens opened in this area; another area keeps its own
   function renderTabs() {
-    $("tabs").replaceChildren(...state.tabs.map((tab) => {
+    const shown = state.tabs.filter((tab) => tab.area === state.area || tab.key === state.active || tab.key === state.activeB);
+    $("tabs").replaceChildren(...shown.map((tab) => {
       const button = el("button", { type: "button", role: "tab", class: "tab", "aria-selected": String(tab.key === (state.focus === "b" && splitMode() !== "off" ? state.activeB : state.active)), onclick: () => activate(tab.key) });
       button.append(el("span", { text: tab.title }),
         el("span", { class: "muted", title: "Close", "aria-label": tf("Close {title}", { title: tab.title }), text: "×", onclick: (event) => { event.stopPropagation(); closeTab(tab.key); } }));
@@ -726,6 +722,8 @@
   // a tab opens in the pane that has the focus; with the split off that is always the first
   function activate(key) {
     if (state.focus === "b" && splitMode() !== "off") state.activeB = key; else state.active = key;
+    const tab = state.tabs.find((item) => item.key === key);
+    if (tab) state.lastTab[tab.area] = key;
     writeRoute(key);
     renderTabs();
     renderSide();
@@ -748,7 +746,9 @@
     if (!tab) { surface.append(el("p", { class: "empty", text: "Pick something in the side list. Every panel a module declares in its [ui] table appears here, with no GUI code." })); return; }
     const area = areas().find((a) => a.id === tab.area);
     surface.append(el("div", { class: "title-row" }, [el("h1", { [tab.panel.plainTitle ? "plain" : "text"]: tab.title }), pinButton(tab)])); // the card carries the help
-    surface.append(panelCard(tab.panel, area, timers));
+    const card = panelCard(tab.panel, area, timers);
+    card.classList.add("solo"); // the title above names it; the card keeps only its help and body
+    surface.append(card);
   }
 
   // a star beside the title pins the panel to Home (layout.favorites, kdx ui menu --favorite)
@@ -786,6 +786,7 @@
     const docked = ((area.entry && area.entry.panels) || []).filter((panel) => panel.dock === "bottom");
     const body = $("bottom-body");
     $("bottom").classList.toggle("empty", !docked.length);
+    $("app").classList.toggle("no-dock", !docked.length); // the bottom panel shows only when something is docked
     if (!docked.length) {
       body.replaceChildren(el("div", { class: "side-note", text: "Nothing is docked in this area. A module can dock a panel here with dock = \"bottom\"." }));
       return;
@@ -1231,8 +1232,10 @@
 
   async function savePrefs(changes) {
     const layoutKept = state.prefs.layout;
-    state.prefs = await api("/api/v1/ui/prefs", { method: "PATCH", body: changes });
-    state.prefs.layout = layoutKept;
+    saved("saving");
+    try { state.prefs = await api("/api/v1/ui/prefs", { method: "PATCH", body: changes }); } catch (error) { saved("failed"); throw error; }
+    saved("saved");
+    state.prefs.layout = Object.assign({}, layoutKept, changes.layout || {});
   }
 
   function renderActions(content, panel) {
@@ -1456,7 +1459,8 @@
     renderForm, runCommand, runCard, followJob, commandEntry, watchEvents, fmtDuration, fmtBytes, fmtTime, AuthError,
     areas, panelsOf, savePrefs, problem, narrow, openShortcuts, shortcuts: () => SHORTCUTS, afterBoot: [],
     declaredAreas, declaredPanels, layout, saveLayout, applyLayout, setSize, sizeOf, LIMITS, loadTheme, chooseTheme,
-    applyLook, renderRibbon, renderSide, $,
+    applyLook, renderRibbon, renderSide, $, togglePane, setSplit, setHidden, hidden, splitMode, PANES, languages,
+    setLocale, showGate, refreshStatus, saved, selectArea, onLayout: [], onStatus: [],
   });
   (window.kdxShellParts || []).forEach((part) => part(K));
 
@@ -1468,7 +1472,8 @@
     const error = $("token-error");
     error.hidden = !message;
     error.textContent = message || "";
-    $("state-pill").textContent = "locked";
+    $("state-pill").textContent = t("locked");
+    K.onStatus.forEach((hook) => hook());
   }
 
   async function refreshStatus() {
@@ -1481,12 +1486,15 @@
       const name = (state.status.project && state.status.project.name) || app.name;
       if (name) { $("app-name").textContent = name; document.title = name; }
       if (!$("banner").hidden) { $("banner").hidden = true; renderPanes(); renderDock(); }
+      K.onStatus.forEach((hook) => hook());
     } catch (error) {
       if (error instanceof AuthError) throw error;
       $("state-pill").textContent = t("offline");
       $("state-pill").className = "pill bad";
       $("banner-text").textContent = tf("The daemon does not answer. The page tries again every {seconds} seconds; in a terminal, kdx status tells whether it runs.", { seconds: BADGE_MS / 1000 });
       $("banner").hidden = false;
+      state.status = null;
+      K.onStatus.forEach((hook) => hook());
     }
   }
 
@@ -1494,7 +1502,6 @@
     try {
       const prefs = await api("/api/v1/ui/prefs");
       await loadI18n((prefs.settings || {}).locale);
-      buildToggles(); // built again now that the texts are translated
       state.manifest = await api(`/api/v1/ui/manifest?locale=${encodeURIComponent(i18n.locale)}`);
       state.prefs = prefs;
       state.prefs.layout = prefs.layout || {};
@@ -1502,7 +1509,6 @@
       state.catalog = (await api("/api/v1/ui/catalog").catch(() => ({}))).commands || [];
       const me = await api("/api/v1/whoami").catch(() => ({}));
       state.me = me.name ? me : null;
-      $("status-user").textContent = state.me ? `${state.me.name} · ${state.me.role}` : t("anonymous");
       $("token-gate").hidden = true;
     } catch (error) {
       if (error instanceof AuthError) showGate(error.message); else toast(error.message, true);
@@ -1653,7 +1659,6 @@
   $("token-forget").addEventListener("click", () => {
     KdxToken.forget().then(() => { state.token = ""; showGate(t("Token forgotten.")); });
   });
-  $("theme-select").addEventListener("change", (event) => chooseTheme(event.target.value).catch((e) => toast(e.message, true)));
   $("btn-collapse").append(icon("collapse", 16));
   $("btn-collapse").addEventListener("click", () => {
     [...state.open].filter((key) => !key.startsWith("closed:")).forEach((key) => state.open.delete(key));
@@ -1667,11 +1672,8 @@
   $("side-back").addEventListener("click", () => $("app").classList.add("hide-side"));
   $("banner-retry").addEventListener("click", () => refreshStatus().catch((error) => { if (error instanceof AuthError) showGate(error.message); }));
   $("brand-logo").append(icon("logo", 20));
+  $("brand").addEventListener("click", () => { if (state.manifest) selectArea(areas()[0].id); }); // the first area, Home unless moved
   markStatic();
-  buildToggles();
-  $("lang").addEventListener("change", (event) => {
-    api("/api/v1/ui/prefs", { method: "PATCH", body: { settings: { locale: event.target.value } } }).then(() => location.reload()).catch((e) => toast(e.message, true));
-  });
   splitter($("split-side"), "side", "x", 1);
   splitter($("split-bottom"), "bottom", "y", -1);
   splitter($("split-inspector"), "inspector", "x", -1);

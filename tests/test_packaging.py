@@ -36,6 +36,7 @@ REQUIRED_WHEEL_ENTRIES = (
     "korodexios_core/modules/web_console/static/shell-builtin.js",
     "korodexios_core/modules/web_console/static/shell-help.js",
     "korodexios_core/modules/web_console/static/shell-settings.js",
+    "korodexios_core/modules/web_console/static/shell-frame.js",
     "korodexios_core/modules/web_console/static/shell.css",
     "korodexios_core/modules/web_console/static/console.html",
 )

@@ -39,9 +39,7 @@
       (value) => saveLook({ density: value === "comfortable" ? null : value }, content));
     const size = select("look-size", [["small", t("Small")], ["normal", t("Normal")], ["large", t("Large")]], look.font_size || "normal",
       (value) => saveLook({ font_size: value === "normal" ? null : value }, content));
-    const lang = K.$("lang");
-    const language = select("look-language", [...lang.options].map((o) => [o.value, o.textContent]), lang.value,
-      (value) => { lang.value = value; lang.dispatchEvent(new Event("change")); });
+    const language = select("look-language", K.languages(), document.documentElement.lang || "en", K.setLocale);
     content.replaceChildren(
       row("Theme", "look-theme", theme), row("Accent colour", "look-accent", accent), row("Density", "look-density", density),
       row("Text size", "look-size", size), row("Language", "look-language", language),

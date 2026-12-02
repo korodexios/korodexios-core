@@ -799,3 +799,16 @@ msgstr ""
 #: app tiers (web/src)
 msgid "Settings are edited in the built-in console or in the terminal:"
 msgstr ""
+
+#: shell frame (shell.html)
+msgid "Connection"
+msgstr ""
+
+msgid "Go to Home"
+msgstr ""
+
+msgid "View: panes, theme, language"
+msgstr ""
+
+msgid "Connection details"
+msgstr ""

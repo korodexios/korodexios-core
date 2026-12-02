@@ -29,7 +29,9 @@ from korodexios_core.modules.web_console.personal_commands import pane_list as _
 from .test_ipc import base_args, ipc_chassis
 from .test_web_console import console_of
 
-SHELL_SCRIPTS = ("shell.js", "shell-builtin.js", "shell-help.js", "shell-settings.js")
+SHELL_SCRIPTS = (
+    "shell.js", "shell-builtin.js", "shell-help.js", "shell-settings.js", "shell-frame.js",
+)
 
 # -- layout preferences ----------------------------------------------------------
 
@@ -420,7 +422,7 @@ def test_shell_files_stay_project_neutral_and_have_palette_split_and_language() 
 
     page = (STATIC_DIR / "shell.html").read_text(encoding="utf-8")
     script = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
-    for needle in ("palette", "shortcuts", "surface-b", 'id="lang"'):
+    for needle in ("palette", "shortcuts", "surface-b", 'id="btn-view"', 'id="state-pill"'):
         assert needle in page, needle
     for needle in ("openPalette", "setSplit", "loadI18n", "/api/v1/ui/i18n"):
         assert needle in script, needle
@@ -647,3 +649,26 @@ def test_the_shell_draws_every_personal_choice() -> None:
     for kind in ("appearance", "menu", '"home-items"', "layout"):
         assert re.search(rf"{kind}: render\w+", settings), kind
     assert "innerHTML" not in settings and "eval(" not in settings
+
+
+def test_the_frame_has_a_view_menu_connection_details_and_a_useful_status_bar() -> None:
+    from korodexios_core.modules.web_console.module import STATIC_DIR
+
+    page = (STATIC_DIR / "shell.html").read_text(encoding="utf-8")
+    assert page.index('src="shell-frame.js"') < page.index('src="shell.js"')
+    # no loose pane toggles or selects in the top bar: one View button and the state pill
+    for gone in ('id="pane-toggles"', 'id="theme-select"', '<select id="lang"', "status-theme"):
+        assert gone not in page, gone
+    for needle in ('aria-controls="view-menu"', 'aria-controls="conn"', 'id="status-uptime"',
+                   'id="status-save"', 'id="status-user"', 'id="brand"'):
+        assert needle in page, needle
+    frame = (STATIC_DIR / "shell-frame.js").read_text(encoding="utf-8")
+    for needle in ('"data-pane": pane', "K.togglePane", "K.setSplit", "K.chooseTheme",
+                   "K.setLocale", "density", "KdxToken.forget", "uptime_seconds",
+                   "K.onStatus.push", "Escape"):
+        assert needle in frame, needle
+    shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
+    # tabs per area, a single card without a second title, panes that show only when useful
+    for needle in ("state.lastTab[tab.area] = key", 'card.classList.add("solo")', '"no-dock"',
+                   '"no-inspect"', 'saved("saving")', "buildToggles"):
+        assert (needle in shell) is (needle != "buildToggles"), needle
