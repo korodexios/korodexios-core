@@ -66,8 +66,9 @@ from ...kernel.ui_theme import (
     parse_theme,
 )
 from ...kernel.ui_tiers import probe_environment
-from ...kernel.users import OWNER_NAME, current_caller, role_rank
+from ...kernel.users import current_caller, role_rank
 from ...logging.engine import tail_lines
+from .caller_rules import prefs_user, refuse_over_rpc
 from .describe import describe_argument
 from .page_i18n import WEB_DOMAIN, WEB_LOCALES_DIR, accept_language, page_locale, page_messages
 from .personal_commands import personal_commands
@@ -446,11 +447,7 @@ class WebConsoleModule(Module):
         return int(ExitCode.SUCCESS if report.ok else ExitCode.ERROR)
 
     def _prefs_user(self, request: CliRequest) -> str | None:
-        named = request.option("user")
-        if named:
-            return str(named)
-        # a terminal on the daemon's machine holds the shared token: the owner, as in the browser
-        return request.caller.name if request.caller is not None else OWNER_NAME
+        return prefs_user(request)
 
     def _prefs_emit(self, request: CliRequest, prefs: dict[str, Any]) -> int:
         if request.flag("as_json"):
@@ -821,6 +818,7 @@ class WebConsoleModule(Module):
 
     def _ui_command(self, request: CliRequest) -> int:
         """Open the console of the live daemon, or boot one here and open it once ready."""
+        refuse_over_rpc(request)
         context = request.context
         open_browser = self.config.get_bool("open_browser", True) and not request.flag(
             "no_browser"

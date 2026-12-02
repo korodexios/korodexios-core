@@ -5,6 +5,17 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.9.5] - 2026-12-02
+
+### Security
+
+- `kdx ui` (the console opener) refuses to run over rpc, MCP or the WebSocket. Over the control
+  plane it printed the console URL with the shared admin token, so any operator could become
+  admin; it also opened a browser on the daemon's machine. It still works in a terminal there.
+- `kdx ui prefs|layout|look|menu --user NAME` over the control plane may name only the caller,
+  unless the caller is an admin. An operator could plant a harmless-looking button that runs a
+  `danger` command into the owner's console. A local terminal still names anyone.
+
 ## [0.9.4] - 2026-12-02
 
 ### Added

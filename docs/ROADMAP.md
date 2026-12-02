@@ -186,6 +186,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 49 | `v0.9.2`: tabs off by default (`layout.tabs`, `kdx ui layout set --tabs`), a tab menu to close several at once, a tab row without arrows or scrollbar | **delivered** |
 | 50 | `v0.9.3`: the AI agents area (`/api/v1/mcp/agents`): how to connect, tools by role, configuration to paste; multi-line `code` cells | **delivered** |
 | 51 | `v0.9.4`: bottom panel and inspector stay when turned on (`layout.shown`), any screen pinned to the bottom panel (`layout.docked`, `--dock`) | **delivered** |
+| 52 | `v0.9.5`: hardening phase 1 - `kdx ui` no longer reachable over rpc (it printed the admin token), `--user` of the GUI preference commands limited to the caller unless admin | **delivered** |
 
 ## Next
 
