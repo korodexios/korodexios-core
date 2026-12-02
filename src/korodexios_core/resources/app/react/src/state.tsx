@@ -28,7 +28,7 @@ export function useT(): (text: string) => string {
   return (text) => messages[text] ?? text;
 }
 
-export function AppProvider({ children, locale }: { children: ReactNode; locale: string }) {
+export function AppProvider({ children }: { children: ReactNode }) {
   const [prefs, setPrefs] = useState<Prefs>(emptyPrefs());
   const [commands, setCommands] = useState<CommandSpec[]>([]);
   const [messages, setMessages] = useState<Record<string, string>>({});
@@ -41,6 +41,8 @@ export function AppProvider({ children, locale }: { children: ReactNode; locale:
     void Promise.all([prefsLoaded, catalogLoaded]).then(() => setReady(true));
   }, []);
 
+  // the language is the person's saved choice (settings.locale; empty: the daemon's default)
+  const locale = prefs.settings.locale ?? "";
   useEffect(() => {
     loadMessages(locale).then(setMessages).catch(() => undefined);
   }, [locale]);

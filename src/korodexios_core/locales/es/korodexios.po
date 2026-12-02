@@ -147,8 +147,8 @@ msgid "Also run the e2e tests with a visible browser window (needs a display)."
 msgstr "Ejecutar también las pruebas e2e con una ventana de navegador visible (requiere pantalla)."
 
 #: kernel/ui_tier_data.py
-msgid "An app tier (react, vue) reads the saved GUI choices (labels, hidden panels, order, last tab) and writes remembered form values and pinned defaults. Renaming, hiding, reordering and own shortcut buttons are edited in the built-in console ('kdx ui', Customize) or with 'kdx ui prefs patch'; the app then shows them."
-msgstr "Un nivel de aplicación (react, vue) lee las elecciones guardadas de la GUI (etiquetas, paneles ocultos, orden, última pestaña) y escribe los valores recordados de formularios y los valores fijados. Renombrar, ocultar, reordenar y los botones de acceso propios se editan en la consola integrada ('kdx ui', Personalizar) o con 'kdx ui prefs patch'; la aplicación los muestra después."
+msgid "An app tier (react, vue) draws the same frame as the built-in shell (areas, side list, Home, Settings, status bar) and shares its saved GUI choices: its Settings change theme, accent, density, text size, language and the areas' names, order and visibility. Hiding single panels, favourites and own buttons are edited in 'kdx ui' or with 'kdx ui menu'; the app shows them."
+msgstr "Un nivel de aplicación (react, vue) dibuja el mismo marco que el shell integrado (áreas, lista lateral, Inicio, Ajustes, barra de estado) y comparte sus preferencias guardadas: sus Ajustes cambian el tema, el color de acento, la densidad, el tamaño del texto, el idioma y los nombres, el orden y la visibilidad de las áreas. Ocultar paneles sueltos, los favoritos y los botones propios se editan en 'kdx ui' o con 'kdx ui menu'; la aplicación los muestra."
 
 #: modules/web_console/personal_commands.py
 msgid "Area the shell opens on: home, an area id, or last."
@@ -3945,6 +3945,9 @@ msgstr "{value} no es un idioma al que se pueda traducir"
 #: cli/users.py
 msgid "{verb}; this token is shown only now - hand it over privately"
 msgstr "{verb}; este token solo se muestra ahora - entrégalo en privado"
+
+#~ msgid "An app tier (react, vue) reads the saved GUI choices (labels, hidden panels, order, last tab) and writes remembered form values and pinned defaults. Renaming, hiding, reordering and own shortcut buttons are edited in the built-in console ('kdx ui', Customize) or with 'kdx ui prefs patch'; the app then shows them."
+#~ msgstr "Un nivel de aplicación (react, vue) lee las elecciones guardadas de la GUI (etiquetas, paneles ocultos, orden, última pestaña) y escribe los valores recordados de formularios y los valores fijados. Renombrar, ocultar, reordenar y los botones de acceso propios se editan en la consola integrada ('kdx ui', Personalizar) o con 'kdx ui prefs patch'; la aplicación los muestra después."
 
 #~ msgid "GUI tier: none | static | react [none]; see 'kdx ui guide'"
 #~ msgstr "nivel de GUI: none | static | react [none]; véase 'kdx ui guide'"

@@ -82,7 +82,17 @@ export interface Prefs {
   panels: Record<string, Overlay>;
   values: Record<string, Record<string, Scalar>>;
   defaults: Record<string, Record<string, Scalar>>;
-  settings: { last_tab?: string; locale?: string };
+  settings: {
+    last_tab?: string;
+    locale?: string;
+    theme?: string;
+    accent?: string;
+    density?: string;
+    font_size?: string;
+    start_area?: string;
+  };
+  /** The window shape the built-in shell keeps; the app reads ribbon, favorites and area. */
+  layout: { ribbon?: "icons" | "labels"; favorites?: string[]; area?: string; [key: string]: unknown };
 }
 
 export interface CliArgSpec {
@@ -109,8 +119,17 @@ export interface CommandSpec {
 }
 
 export interface Status {
-  app: { name?: string; state: string; version?: string };
-  modules: { total: number };
+  app: { name?: string; state: string; version?: string; uptime_seconds?: number };
+  modules: {
+    total: number;
+    by_state?: Record<string, number>;
+    modules?: { name: string; description?: string; state?: string }[];
+  };
+}
+
+export interface Me {
+  name: string;
+  role: string;
 }
 
 export const emptyPrefs = (): Prefs => ({
@@ -119,4 +138,5 @@ export const emptyPrefs = (): Prefs => ({
   values: {},
   defaults: {},
   settings: {},
+  layout: {},
 });
