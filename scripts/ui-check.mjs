@@ -97,6 +97,9 @@ async function checkMode(browser, mode, options, problems) {
   await page.waitForSelector("[data-area]", { timeout: 15000 }).catch(() => report("boot", "no area appeared within 15 s"));
   await page.waitForTimeout(options.wait);
   await page.screenshot({ path: join(options.out, `${mode}--start.png`) });
+  // the first-run tour covers the page: look at it once, then skip it
+  const skip = await page.$("[data-tour-skip]");
+  if (skip) { await skip.click(); await page.waitForTimeout(200); }
 
   const base = `${options.url.origin}${options.url.pathname}`;
   const areaIds = await page.$$eval("[data-area]", (nodes) => [...new Set(nodes.map((n) => n.dataset.area))]);

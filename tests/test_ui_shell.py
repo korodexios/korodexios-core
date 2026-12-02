@@ -29,7 +29,7 @@ from korodexios_core.modules.web_console.module import _pane_list
 from .test_ipc import base_args, ipc_chassis
 from .test_web_console import console_of
 
-SHELL_SCRIPTS = ("shell.js", "shell-builtin.js")
+SHELL_SCRIPTS = ("shell.js", "shell-builtin.js", "shell-help.js")
 
 # -- layout preferences ----------------------------------------------------------
 
@@ -367,6 +367,28 @@ def test_the_shell_holds_everything_the_classic_console_did() -> None:
     assert "window.kdxShellParts" in shell and "K.renderers[panel.type]" in shell
     # a command form shows the line a terminal user would type
     assert "Same in a terminal:" in shell
+
+
+def test_the_shell_helps_a_first_time_user() -> None:
+    from korodexios_core.modules.web_console.module import STATIC_DIR
+
+    page = (STATIC_DIR / "shell.html").read_text(encoding="utf-8")
+    assert page.index('src="shell-help.js"') < page.index('src="shell.js"')
+    assert 'id="banner"' in page and 'id="banner-retry"' in page  # offline: say so, offer a retry
+    shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
+    assert 'layout().ribbon !== "icons"' in shell  # labels unless a person turned them off
+    assert '.start_area || "home"' in shell  # opens on Home
+    assert "problem(error, draw)" in shell  # a failed panel says why and offers to try again
+    help_js = (STATIC_DIR / "shell-help.js").read_text(encoding="utf-8")
+    assert 'id: "help"' in help_js and "data-tour-skip" in help_js
+    assert 'settings: { tour: "done" }' in help_js
+
+
+def test_start_area_and_tour_are_remembered_settings() -> None:
+    prefs = validate_prefs({"settings": {"start_area": "last", "tour": "done"}})
+    assert prefs["settings"] == {"start_area": "last", "tour": "done"}
+    with pytest.raises(PrefsError):
+        validate_prefs({"settings": {"tour": "x" * 500}})
 
 
 def test_console_url_can_point_at_the_shell() -> None:

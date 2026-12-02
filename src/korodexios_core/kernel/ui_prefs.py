@@ -15,7 +15,8 @@ machine and the terminal (``kdx ui prefs``). One file holds five kinds of choice
     values the person pinned on purpose; a form shows them when nothing is remembered
     and on "Restore defaults", and they survive a reset of the remembered ones;
 ``settings``
-    interface settings such as ``locale``, ``theme`` and ``last_tab``;
+    interface settings such as ``locale``, ``theme``, ``start_area`` (an area id, or ``last``)
+    and ``tour`` (``done`` once the first-run tour was finished or skipped);
 ``layout``
     the shape of the window: pane sizes in pixels (``sizes``), which panes are hidden
     (``hidden``), the ribbon mode, the open tree nodes and the active area.
@@ -50,7 +51,7 @@ DEFAULT_USER = "default"
 _KEY = re.compile(r"^[a-z][a-z0-9_.\-]{0,95}$")
 _FIELD = re.compile(r"^[A-Za-z_][A-Za-z0-9_\-]{0,63}$")
 _COMMAND = re.compile(r"^[a-z][a-z0-9_-]*( [a-z][a-z0-9_-]*)*$")
-_SETTING_KEYS = ("locale", "theme", "last_tab", "density")
+_SETTING_KEYS = ("locale", "theme", "last_tab", "density", "start_area", "tour")
 _SAFE_NAME = re.compile(r"[^A-Za-z0-9_.-]")
 _MERGED_DEEP = ("values", "defaults", "nav", "panels", "layout")  # patched key by key, two deep
 _NODE_ID =re.compile(r"^[A-Za-z0-9_.:/\-]{1,96}$")

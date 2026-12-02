@@ -80,7 +80,8 @@ select, input[type="password"], input[type="search"] {
   flex: none; width: var(--ribbon-w); display: flex; flex-direction: column; align-items: stretch;
   gap: 2px; padding: 6px 4px; background: var(--kdx-panel); border-right: 1px solid var(--kdx-line);
 }
-.ribbon.labels { width: 150px; }
+.ribbon.labels { width: auto; min-width: 150px; max-width: 220px; }
+.ribbon.labels .ribbon-item span.label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ribbon .spacer { flex: 1; }
 .ribbon-item {
   position: relative; height: 36px; display: flex; align-items: center; gap: 10px; padding: 0 9px;
@@ -315,3 +316,16 @@ li.check { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline;
 li.check > div { flex-basis: 100%; }
 tr.denied td { color: var(--kdx-bad); }
 button.danger { color: var(--kdx-bad); border-color: var(--kdx-bad); }
+
+/* help for everyone: the offline banner, a problem with a retry, the area list, the tour */
+.banner { flex: none; display: flex; gap: 12px; align-items: center; padding: 6px 12px; background: var(--kdx-panel); color: var(--kdx-bad); border-bottom: 1px solid var(--kdx-bad); }
+.banner span { flex: 1; }
+.problem { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.problem p { margin: 0; }
+.area-list { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 16px; max-width: 760px; }
+.area-row { display: grid; grid-template-columns: 24px 140px 1fr; gap: 10px; align-items: center; text-align: left; padding: 8px 10px; border: 1px solid var(--kdx-line); border-radius: 8px; background: var(--kdx-bg); }
+.area-row:hover { background: var(--kdx-sel); }
+.tour { position: fixed; z-index: 50; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--kdx-accent); background: var(--kdx-panel); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+.tour p { margin: 0 0 10px; }
+.tour-lit { outline: 2px solid var(--kdx-accent); outline-offset: -2px; }
+@media (max-width: 699px) { .area-row { grid-template-columns: 24px 1fr; } .area-row span.muted { grid-column: 2; } }

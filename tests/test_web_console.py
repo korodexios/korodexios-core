@@ -46,11 +46,12 @@ def request_for(path: str, **query: str) -> IpcRequest:
 
 
 def test_static_files_ship_with_the_module() -> None:
-    for name in ("shell.html", "shell.js", "shell-builtin.js", "shell.css", "console.html"):
+    for name in ("shell.html", "shell.js", "shell-builtin.js", "shell-help.js", "shell.css",
+                 "console.html"):
         assert (STATIC_DIR / name).is_file(), name
     for name in ("app.js", "modules.js", "app.css"):  # the classic console is part of the shell
         assert not (STATIC_DIR / name).exists(), name
-    for name in ("shell.js", "shell-builtin.js"):
+    for name in ("shell.js", "shell-builtin.js", "shell-help.js"):
         script = (STATIC_DIR / name).read_text(encoding="utf-8")
         assert "innerHTML" not in script and "eval(" not in script, name
 

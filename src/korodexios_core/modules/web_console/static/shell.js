@@ -42,6 +42,7 @@
     chevron: "M9 6l6 6-6 6",
     collapse: "M7 9l5-5 5 5M7 15l5 5 5-5",
     ribbon: "M9 6l6 6-6 6",
+    help: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z|M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14|M12 17h.01",
   };
 
   const state = {
@@ -286,7 +287,7 @@
     $("side").hidden = $("split-side").hidden = off.includes("side");
     $("bottom").hidden = $("split-bottom").hidden = off.includes("bottom");
     $("inspector").hidden = $("split-inspector").hidden = off.includes("inspector");
-    $("ribbon").classList.toggle("labels", layout().ribbon === "labels");
+    $("ribbon").classList.toggle("labels", layout().ribbon !== "icons"); // labels unless chosen off
     const mode = splitMode();
     $("surfaces").className = `surfaces ${mode === "off" ? "" : mode}`;
     $("surface-b").hidden = mode === "off";
@@ -408,8 +409,9 @@
     const fromModules = (state.manifest.modules || []).filter((entry) => !taken.has(entry.module)).map((entry) => ({
       id: entry.module, title: entry.title || entry.module, icon: entry.icon, position: entry.position || "top", entry,
     }));
-    return [...builtin.filter((area) => area.position === "top"), ...fromModules, ...builtin.filter((area) => area.position !== "top"),
-      { id: "settings", title: t("Settings"), icon: "settings", position: "bottom", builtin: true, panels: settingsPanels }];
+    return [...builtin.filter((area) => area.position === "top"), ...fromModules, ...builtin.filter((area) => area.position !== "top" && !area.last),
+      { id: "settings", title: t("Settings"), icon: "settings", position: "bottom", builtin: true, panels: settingsPanels },
+      ...builtin.filter((area) => area.last)];
   }
 
   function currentArea() { return areas().find((area) => area.id === state.area) || areas()[0]; }
@@ -428,7 +430,7 @@
     const all = areas();
     const expand = el("button", {
       type: "button", class: "ribbon-item expand", title: "Expand or shrink the ribbon", "aria-label": "Expand or shrink the ribbon",
-      onclick: () => { saveLayout({ ribbon: layout().ribbon === "labels" ? "icons" : "labels" }); applyLayout(); },
+      onclick: () => { saveLayout({ ribbon: layout().ribbon === "icons" ? "labels" : "icons" }); applyLayout(); },
     });
     expand.append(icon("ribbon"));
     nav.replaceChildren(...all.filter((a) => a.position === "top").map(make), el("span", { class: "spacer" }),
@@ -748,13 +750,13 @@
   }
 
   // every event, as it arrives, for as long as node is on the page (the Events panel)
-  function watchEvents(node, each) {
-    state.live.add({ prefixes: ["*"], card: node, each });
+  function watchEvents(node, each, keep) {
+    state.live.add({ prefixes: ["*"], card: node, each, keep: Boolean(keep) });
     setTimeout(streamLive, 0);
   }
 
   function liveEntries() {
-    state.live.forEach((entry) => { if (!entry.card.isConnected) state.live.delete(entry); });
+    state.live.forEach((entry) => { if (!entry.card.isConnected && !entry.keep) state.live.delete(entry); });
     return state.live;
   }
 
@@ -820,13 +822,24 @@
     const draw = async () => {
       try { await fill(content, panel, area); } catch (error) {
         if (error instanceof AuthError) { showGate(error.message); return; }
-        content.replaceChildren(el("p", { class: "error", text: error.message }));
+        content.replaceChildren(problem(error, draw));
       }
     };
     draw();
     if (panel.refresh > 0) timers.push(setInterval(draw, panel.refresh * 1000));
     if ((panel.refresh_on || []).length) watchTopics(panel.refresh_on, draw, card);
     return card;
+  }
+
+  // what went wrong in words a person can act on, and a button to try again
+  function explain(error) {
+    if (error instanceof TypeError) return t("The daemon does not answer. Check that it runs (kdx status in a terminal), then try again.");
+    return error.message;
+  }
+
+  function problem(error, retry) {
+    return el("div", { class: "problem", role: "alert" }, [el("p", { class: "error", plain: explain(error) }),
+      ...(retry ? [el("button", { type: "button", text: "Try again", onclick: retry })] : [])]);
   }
 
   async function fill(content, panel, area) {
@@ -1396,6 +1409,7 @@
   Object.assign(K, {
     state, el, t, tf, api, call, toast, fmt, icon, can, armed, go, pairList, cellNode, renderTable, renderInspector,
     renderForm, runCommand, runCard, followJob, commandEntry, watchEvents, fmtDuration, fmtBytes, fmtTime, AuthError,
+    areas, panelsOf, savePrefs, problem, narrow, openShortcuts, shortcuts: () => SHORTCUTS, afterBoot: [],
   });
   (window.kdxShellParts || []).forEach((part) => part(K));
 
@@ -1419,10 +1433,13 @@
       $("state-pill").className = `pill ${label === "running" || label === "online" ? "ok" : "warn"}`;
       const name = (state.status.project && state.status.project.name) || app.name;
       if (name) { $("app-name").textContent = name; document.title = name; }
+      if (!$("banner").hidden) { $("banner").hidden = true; renderPanes(); renderDock(); }
     } catch (error) {
       if (error instanceof AuthError) throw error;
-      $("state-pill").textContent = "offline";
+      $("state-pill").textContent = t("offline");
       $("state-pill").className = "pill bad";
+      $("banner-text").textContent = tf("The daemon does not answer. The page tries again every {seconds} seconds; in a terminal, kdx status tells whether it runs.", { seconds: BADGE_MS / 1000 });
+      $("banner").hidden = false;
     }
   }
 
@@ -1450,7 +1467,10 @@
     const all = areas();
     const wanted = layout().area;
     renderRibbon();
-    if (!followRoute()) selectArea(all.some((a) => a.id === wanted) ? wanted : all[0].id);
+    const start = (state.prefs.settings || {}).start_area || "home";
+    const first = start === "last" ? wanted : start;
+    if (!followRoute()) selectArea(all.some((a) => a.id === first) ? first : all[0].id);
+    (K.afterBoot || []).forEach((hook) => { try { hook(); } catch (error) { toast(error.message, true); } });
     if (narrow()) $("app").classList.add("hide-side"); // start on the content, the list is a tap away
     await refreshStatus();
     try { await refreshBadges(); } catch (error) { /* a badge never blocks the shell */ }
@@ -1598,6 +1618,7 @@
   document.querySelector(".center").addEventListener("click", () => { if (narrow()) $("app").classList.add("hide-side"); });
   document.querySelector(".crumbs").addEventListener("click", () => { if (narrow()) $("app").classList.remove("hide-side"); });
   $("side-back").addEventListener("click", () => $("app").classList.add("hide-side"));
+  $("banner-retry").addEventListener("click", () => refreshStatus().catch((error) => { if (error instanceof AuthError) showGate(error.message); }));
   $("brand-logo").append(icon("logo", 20));
   markStatic();
   buildToggles();

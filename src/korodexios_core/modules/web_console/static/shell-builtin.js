@@ -256,8 +256,14 @@
     every(content, FOLLOW_MS, () => { if (follow.checked) safe(); });
   }
 
+  // events are collected from the start, so the Events screen also shows what came before it
+  const events = [];
+  K.afterBoot.push(() => K.watchEvents(document.body, (event) => {
+    events.push(event);
+    if (events.length > MAX_EVENTS) events.shift();
+  }, true));
+
   async function renderEvents(content) {
-    const events = [];
     const routine = el("input", { type: "checkbox", id: "events-routine" });
     const pause = el("input", { type: "checkbox", id: "events-pause" });
     const note = el("span", { class: "muted" });
@@ -283,11 +289,7 @@
       el("button", { type: "button", class: "plain", text: "Clear", onclick: () => { events.length = 0; draw(); } }), note]), holder,
     el("p", { class: "muted", text: "Same in a terminal: kdx events." }));
     draw();
-    K.watchEvents(content, (event) => {
-      events.push(event);
-      if (events.length > MAX_EVENTS) events.shift();
-      if (!pause.checked) draw();
-    });
+    K.watchEvents(content, () => { if (!pause.checked) draw(); });
   }
 
   async function renderJobs(content) {

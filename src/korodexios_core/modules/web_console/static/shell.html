@@ -23,6 +23,8 @@
       <span id="state-pill" class="pill">offline</span>
     </header>
 
+    <div id="banner" class="banner" role="alert" hidden><span id="banner-text"></span><button id="banner-retry" type="button">Try again</button></div>
+
     <div class="body">
       <nav id="ribbon" class="ribbon" aria-label="Areas"></nav>
 
@@ -61,8 +63,9 @@
   </div>
 
   <section id="token-gate" class="gate" hidden>
-    <h2>Session token needed</h2>
-    <p>Open the shell with "kdx ui", or paste a token.</p>
+    <h2>Sign in to this daemon</h2>
+    <p>The easy way: in a terminal on the daemon's machine, run kdx ui. It opens this page already signed in.</p>
+    <p class="muted">Or paste a session token below (kdx users add NAME prints one for a new user).</p>
     <form id="token-form" class="row">
       <input id="token-input" type="password" autocomplete="off" placeholder="token" aria-label="token">
       <label class="keep">Remember <select id="token-keep"></select></label>
@@ -90,6 +93,7 @@
   <div id="toast" class="toast" role="status" hidden></div>
   <script src="token-store.js"></script>
   <script src="shell-builtin.js"></script>
+  <script src="shell-help.js"></script>
   <script src="shell.js"></script>
 </body>
 </html>
