@@ -20,23 +20,14 @@ from ..validate import ValidationResult
 from ..version import __version__ as CORE_VERSION
 from .container import container_files
 from .seed_quality import coverage_config, pre_commit_config, rules_test, size_ratchet_test
+from .seed_web import ci_tail
 from .ui_app import APP_TIERS, app_files, app_skill, app_tree_lines
 from .ux import UserExperience
 
 NAME_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
 RAW_NAME_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9_-]*$")
 RESERVED_NAMES = frozenset(
-    {
-        "build",
-        "dist",
-        "docs",
-        "kdx",
-        "korodexios",
-        "korodexios_core",
-        "src",
-        "tests",
-        "tools",
-    }
+    {"build", "dist", "docs", "kdx", "korodexios", "korodexios_core", "src", "tests", "tools"}
 )
 DEFAULT_AUTHOR = "Korodexios"
 SEED_APP_ROOT = Path(__file__).resolve().parent.parent / "resources" / "seed" / "app"
@@ -1059,7 +1050,7 @@ def _ci_workflow(project: ProjectTemplate) -> str:
             "      - run: uv run kdx docs check",
             "      - run: uv run kdx agents sync --check",
             "      - run: uv run pip-audit",
-            "",
+            *ci_tail(project),
         ]
     )
 

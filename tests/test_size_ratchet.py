@@ -20,7 +20,7 @@ ARGUMENTS = 5
 FILES: dict[str, int] = {
     "cli/commands.py": 1709,
     "cli/entry.py": 725,
-    "cli/init_project.py": 1772,
+    "cli/init_project.py": 1763,
     "cli/language.py": 518,
     "cli/proposal.py": 439,
     "cli/service.py": 463,

@@ -5,6 +5,24 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.9.13] - 2026-12-02
+
+### Security
+
+- A seeded web app (`kdx init --ui react|vue`) keeps to its lockfile. `kdx ui test --install`
+  runs `npm ci` / `pnpm install --frozen-lockfile` / `bun install --frozen-lockfile` when a
+  lockfile exists (it ran a plain install, which re-resolves the caret ranges), and a first
+  install that writes the lockfile says to commit it.
+- The seeded CI workflow of an app tier gets a `web` job: the same lockfile install (a warning
+  and a plain install while no lockfile is committed) and the package manager's audit at
+  `high` (`npm audit`, `pnpm audit`, `bun audit`). Projects seeded earlier keep their workflow;
+  `cli/seed_web.py` holds the job to copy.
+- The seeded app tiers move to Vite 8, Vitest 5, `@vitejs/plugin-react` 6 and `@vitejs/plugin-vue` 6:
+  the audit found the earlier ranges (Vite 5, Vitest 2) pulling in critical advisories
+  (tinypool, `@vitest/mocker`, esbuild's dev server), so a new seed's CI would have been red.
+  Checked with react/npm, react/bun and vue/pnpm: install, audit, typecheck, tests, build and
+  the Playwright smoke against a real daemon.
+
 ## [0.9.12] - 2026-12-02
 
 ### Security

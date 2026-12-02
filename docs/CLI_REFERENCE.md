@@ -20,8 +20,8 @@ docs. `kdx --help` lists every command, including the ones modules contributed.
 | uv, in the chassis repository | `uv venv --python 3.13 && uv sync --extra dev && uv run kdx doctor` | uv (Astral) owns the environment; `make` resolves to `uv run` when uv is on `PATH` |
 | guided installer | `./install.sh` (Linux, macOS) or `.\install.ps1` (Windows) | four coloured steps - check, install, verify, first project; asks before installing uv; `--lang sk`, `--yes`, `--dry-run` (`-Language`, `-Yes`, `-DryRun` on Windows) |
 | uv tool | `uv tool install korodexios-core` | a global `kdx` on PATH, no project involved |
-| git pin, the consumer path | `uv pip install "korodexios-core @ git+https://github.com/korodexios/korodexios-core.git@v0.9.12"` | the documented pin before an index publish; needs network |
-| git bootstrap, ssh form | `pip install "korodexios-core @ git+ssh://git@github.com/korodexios/korodexios-core.git@v0.9.12"` | what `kdx init --chassis-source git` writes into the seed |
+| git pin, the consumer path | `uv pip install "korodexios-core @ git+https://github.com/korodexios/korodexios-core.git@v0.9.13"` | the documented pin before an index publish; needs network |
+| git bootstrap, ssh form | `pip install "korodexios-core @ git+ssh://git@github.com/korodexios/korodexios-core.git@v0.9.13"` | what `kdx init --chassis-source git` writes into the seed |
 | pipx, or venv + pip | `pipx install korodexios-core`; `python3 -m venv .venv && pip install -e ".[dev]"` | the fallback when uv is absent - and it fails as written on a PEP 668 `EXTERNALLY-MANAGED` interpreter with no `pip` and no `ensurepip` |
 | from an index | `uv pip install korodexios-core`, or `pip install korodexios-core` | once published; a consumer pins it with `uv lock` |
 
@@ -367,7 +367,7 @@ The seed ships `kdx.yml`, `.env.example`, `Makefile`, `README.md`, `AGENTS.md`,
 smoke tests. It passes `make check` on arrival.
 
 The chassis dependency is pinned to the repository by default
-(`korodexios-core @ git+https://github.com/korodexios/korodexios-core.git@v0.9.12`), so a fresh
+(`korodexios-core @ git+https://github.com/korodexios/korodexios-core.git@v0.9.13`), so a fresh
 venv can `pip install -e .` the seeded project before any index publish. Pass
 `--chassis-source index` once the package is on an index; an unknown choice is refused
 with a hint. A git pin needs network and uv at install time - `uv venv`,
@@ -805,7 +805,10 @@ runs the type check, the component tests and the end-to-end tests with the packa
 the lockfile (else npm). The e2e run is **headless**; `--headed` adds a second run with a visible
 browser window, but only when `kdx ui doctor` found a display - a step that cannot run here is
 `skipped` with the reason (no browser, no display, `node_modules` missing, package manager not
-installed), never a silent pass. `--install` runs the package manager's install first. Exit code 0
+installed), never a silent pass. `--install` runs the package manager's install first: frozen to
+the lockfile when there is one (`npm ci`, `pnpm|bun install --frozen-lockfile`); a first install
+that writes the lockfile says to commit it. A seeded app tier's CI has a `web` job that installs
+the same way and runs the package manager's audit at `high`. Exit code 0
 when nothing failed, 1 otherwise; `--json` prints every step with its status, seconds and the
 output tail of a failure. It sets `PW_CHANNEL` from `kdx ui doctor` so an installed Chrome or
 Edge is used.
