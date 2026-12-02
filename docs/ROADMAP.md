@@ -198,6 +198,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 61 | `v0.9.14`: hardening phase 13 - opt-in `untrusted=True` static mounts: sandboxed, active types downloaded | **delivered** |
 | 62 | `v0.9.15`: hardening phase 14 - child output lines are read and logged at most 64 KiB at a time | **delivered** |
 | 63 | `v0.9.16`: hardening phase 15 - `ReplayGuard` for webhook receivers | **delivered** |
+| 64 | `v0.9.17`: hardening phase 10 (owner said yes) - MCP over HTTP capped at `modules.mcp.role` | **delivered** |
 
 ## Next
 

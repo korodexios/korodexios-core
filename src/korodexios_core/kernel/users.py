@@ -93,6 +93,10 @@ class Caller:
         """Return True when this caller holds at least *required*."""
         return role_allows(self.role, required)
 
+    def capped(self, ceiling: str) -> Caller:
+        """Return this caller with at most *ceiling*'s rights (an agent's ceiling); never more."""
+        return self if role_allows(ceiling, self.role) else Caller(self.name, ceiling, self.source)
+
     def as_dict(self) -> dict[str, Any]:
         return {"name": self.name, "role": self.role, "source": self.source}
 

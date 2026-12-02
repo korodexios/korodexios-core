@@ -57,6 +57,10 @@ writes a local note for the owner and sends nothing. Resources: `kdx://playbook`
 has them. A command marked `danger` is a tool only for the admin role and is annotated
 `destructiveHint`; a command marked `remote=False` is never a tool.
 
+Every agent is capped at `modules.mcp.role` (default `operator`), over stdio and over HTTP: a
+token's role counts only up to that ceiling, so an agent connected with the shared admin token
+gets no `danger` tools. Set `modules.mcp.role: admin` to open them on purpose.
+
 ```bash
 kdx mcp tools                 # what an agent would see (--role admin to include danger)
 kdx mcp config --write        # .mcp.json (Claude Code), .cursor/mcp.json, .vscode/mcp.json
