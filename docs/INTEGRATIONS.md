@@ -174,7 +174,9 @@ One connection, small JSON messages both ways:
 
 Patterns: `a.b` exact, `a.*` one segment, `a.**` any depth, `*` everything; at most 16
 subscriptions per connection. Every message is checked against the connection's role, and
-every command is audited (`ws-rpc`). A browser connects with
+every command is audited (`ws-rpc`). The role is read from the user store again for every
+message and before every event: `kdx users role` applies to the next message, and `kdx users
+remove` or `rotate` closes the user's open sockets with 1008. A browser connects with
 `new WebSocket("ws://127.0.0.1:18123/api/v1/ws", ["kdx", "kdx.token." + token])`.
 
 ## Measurements (Prometheus, Grafana, Home Assistant, MQTT)

@@ -192,6 +192,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 55 | `v0.9.8`: hardening phase 4 - the session cookie holds a signed, expiring session instead of the token, is named per port and `Secure` over TLS (`kernel/ui_session.py`) | **delivered** |
 | 56 | `v0.9.9`: hardening phase 5 - `backup plan|run --source/--dest` over the control plane stay inside the project unless admin (S6) | **delivered** |
 | 57 | `v0.9.10`: hardening phase 6 - a command run inside an anonymous control-plane request (an `auth=False` module route) is refused | **delivered** |
+| 58 | `v0.9.11`: hardening phase 7 - an open WebSocket re-reads its caller for every message and event; a removed user or rotated token closes it | **delivered** |
 
 ## Next
 

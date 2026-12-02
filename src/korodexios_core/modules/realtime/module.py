@@ -13,7 +13,8 @@ and speaks small JSON messages on it:
 
 Every message is authorized as the connection's caller: subscribing needs a viewer,
 publishing a contributor, and a command the role the command declares - the same rules
-as the HTTP routes, and every command is audited.
+as the HTTP routes, and every command is audited. The role is looked up again for every
+message and event (live_caller.py): a removed user or a rotated token closes the socket.
 """
 
 from __future__ import annotations
@@ -32,6 +33,7 @@ from ...kernel.jobs import JobLimitError
 from ...kernel.users import Caller, acting_as
 from ...kernel.websocket import IpcWebSocket, WebSocket, WebSocketClosed
 from ...version import __version__
+from .live_caller import LiveCaller, Revoked
 
 WS_PATH = "/api/v1/ws"
 INBOUND_PREFIX = "inbound"
@@ -107,10 +109,10 @@ class RealtimeModule(Module):
         return data
 
     def _route(self, request: IpcRequest) -> IpcWebSocket:
-        caller = request.caller
+        live = LiveCaller(request.caller, getattr(self.require_context().chassis, "users", None))
 
         def session(socket_: WebSocket) -> None:
-            Session(self, socket_, caller).run()
+            Session(self, socket_, live).run()
 
         return IpcWebSocket(session=session)
 
@@ -127,13 +129,27 @@ class RealtimeModule(Module):
 class Session:
     """One connection: a reader on the handler thread, a writer thread for the outbox."""
 
-    def __init__(self, module: RealtimeModule, socket_: WebSocket, caller: Caller | None) -> None:
+    def __init__(self, module: RealtimeModule, socket_: WebSocket, live: LiveCaller) -> None:
         self.module = module
         self.socket = socket_
-        self.caller = caller
+        self.live = live
         self.outbox: queue.Queue[dict[str, Any] | None] = queue.Queue(maxsize=OUTBOX_SIZE)
         self.subscriptions: dict[str, Subscription] = {}
         self.dropped = 0
+
+    @property
+    def caller(self) -> Caller | None:
+        """The connection's caller as of the last check."""
+        return self.live.caller
+
+    def revoked(self) -> bool:
+        """Re-check the caller; close the socket with 1008 when the user is gone."""
+        try:
+            self.live.check()
+        except Revoked:
+            self.socket.close(1008, "the user was removed or their token changed")
+            return True
+        return False
 
     def run(self) -> None:
         """Serve the connection until the client leaves or the chassis stops."""
@@ -153,8 +169,7 @@ class Session:
             }
         )
         try:
-            with acting_as(self.caller):
-                self._read()
+            self._read()
         finally:
             for subscription in self.subscriptions.values():
                 subscription.unsubscribe(module.bus)
@@ -200,7 +215,10 @@ class Session:
             if not isinstance(message, Mapping):
                 self.send({"type": "error", "error": "messages are JSON objects"})
                 continue
-            self._handle(message)
+            if self.revoked():
+                return
+            with acting_as(self.caller):
+                self._handle(message)
 
     def _allowed(self, role: str, message: Mapping[str, Any]) -> bool:
         if self.caller is not None and self.caller.allows(role):
@@ -250,6 +268,8 @@ class Session:
                 return
 
             def deliver(event: Event) -> None:
+                if self.revoked():
+                    return
                 self.send(
                     {
                         "type": "event",
