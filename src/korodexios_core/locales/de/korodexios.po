@@ -118,6 +118,10 @@ msgstr "Ein Themenname oder eine .css/.json-Datei."
 msgid "AA is 4.5:1 [default], AAA is 7:1."
 msgstr "AA ist 4,5:1 [Standard], AAA ist 7:1."
 
+#: modules/mcp_server/kdx_module.toml
+msgid "AI agents"
+msgstr "KI-Agenten"
+
 #: modules/web_console/personal_commands.py
 msgid "Accent colour like #5b3fd1 ('none': the theme's own)."
 msgstr "Akzentfarbe wie #5b3fd1 ('none': die des Themas)."
@@ -278,6 +282,10 @@ msgstr "Wählt das aktive Theme ('system' folgt dem Betriebssystem)."
 msgid "Choose the language for this machine (writes kdx.local.yml)."
 msgstr "Wählt die Sprache für diesen Rechner (schreibt kdx.local.yml)."
 
+#: modules/mcp_server/kdx_module.toml
+msgid "Client"
+msgstr "Client"
+
 #: cli/entry.py
 msgid "Client timeout for control-plane reads [2.0]."
 msgstr "Client-Timeout für Lesezugriffe auf die Steuerebene [2.0]."
@@ -321,6 +329,14 @@ msgstr "Konfiguration"
 #: cli/remote.py
 msgid "Configuration key, for example core.locale."
 msgstr "Konfigurationsschlüssel, zum Beispiel core.locale."
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Configuration to paste"
+msgstr "Konfiguration zum Einfügen"
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Connect an AI agent (Claude Code, Cursor, VS Code, n8n) over MCP: what it may do and what to paste."
+msgstr "Einen KI-Agenten (Claude Code, Cursor, VS Code, n8n) über MCP verbinden: was er darf und was einzufügen ist."
 
 #: cli/entry.py
 msgid "Console log level (diagnostics go to stderr)."
@@ -682,6 +698,10 @@ msgstr "Wie viele Einträge angezeigt werden [50]."
 msgid "How many to show."
 msgstr "Wie viele angezeigt werden."
 
+#: modules/mcp_server/kdx_module.toml
+msgid "How to connect"
+msgstr "So verbinden Sie"
+
 #: cli/brief.py
 msgid "How will you know it works? Observable results, separated by ';'"
 msgstr "Woran erkennen Sie, dass es funktioniert? Beobachtbare Ergebnisse, getrennt durch „;“"
@@ -966,6 +986,10 @@ msgstr "Keine GUI-Dateien im Projekt; die eingebaute Konsole zeigt jedes Modul."
 msgid "One JSON object per line."
 msgstr "Ein JSON-Objekt pro Zeile."
 
+#: modules/mcp_server/kdx_module.toml
+msgid "One block per client. In a terminal, kdx mcp config --write writes .mcp.json, .cursor/mcp.json and .vscode/mcp.json for you."
+msgstr "Ein Block je Client. Im Terminal schreibt kdx mcp config --write .mcp.json, .cursor/mcp.json und .vscode/mcp.json für Sie."
+
 #: cli/db.py
 msgid "One statement, e.g. 'SELECT 1'."
 msgstr "Eine Anweisung, z. B. 'SELECT 1'."
@@ -1077,6 +1101,10 @@ msgstr "Seitentyp: page, source, entity, concept, synthesis, decision, guide ode
 #: modules/web_console/module.py
 msgid "Pair"
 msgstr "Paar"
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Paste this"
+msgstr "Dies einfügen"
 
 #: cli/reset.py
 msgid "Path"
@@ -1746,6 +1774,18 @@ msgstr "Themenname [das aktive Theme]."
 msgid "Theme name, see 'kdx ui theme list'."
 msgstr "Themenname, siehe 'kdx ui theme list'."
 
+#: modules/mcp_server/kdx_module.toml
+msgid "Tool"
+msgstr "Werkzeug"
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Tools"
+msgstr "Werkzeuge"
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Tools an AI agent sees"
+msgstr "Werkzeuge, die ein KI-Agent sieht"
+
 #: cli/txn.py
 msgid "Transaction id (see 'kdx txn list')."
 msgstr "Transaktions-ID (siehe 'kdx txn list')."
@@ -1786,6 +1826,10 @@ msgstr "Vite + React + TypeScript-App in web/, die das Modul-Manifest zeichnet."
 msgid "Vite + Vue 3 + TypeScript app in web/ that draws the module manifest."
 msgstr "Vite + Vue 3 + TypeScript-App in web/, die das Modul-Manifest zeichnet."
 
+#: modules/mcp_server/kdx_module.toml
+msgid "What an agent with this role can call. Every call is checked against the agent's own token and written to the audit log."
+msgstr "Was ein Agent mit dieser Rolle aufrufen kann. Jeder Aufruf wird gegen das eigene Token des Agenten geprüft und ins Prüfprotokoll geschrieben."
+
 #: cli/brief.py
 msgid "What could go wrong, or who could abuse it? (optional)"
 msgstr "Was könnte schiefgehen oder wer könnte es missbrauchen? (optional)"
@@ -1793,6 +1837,10 @@ msgstr "Was könnte schiefgehen oder wer könnte es missbrauchen? (optional)"
 #: modules/wiki/module.py
 msgid "What happened, in one line."
 msgstr "Was geschah, in einer Zeile."
+
+#: modules/mcp_server/kdx_module.toml
+msgid "What it does"
+msgstr "Was es tut"
 
 #: cli/brief.py
 msgid "What it will NOT do, separated by ';'"
@@ -3341,6 +3389,10 @@ msgstr "stderr-Kodierung"
 #: cli/commands.py
 msgid "stdin tty"
 msgstr "stdin ist Terminal"
+
+#: modules/mcp_server/kdx_module.toml
+msgid "stdio: the command a local agent starts. http: the address a remote agent or n8n posts to, with a token. role: the most an agent may do; its tools follow it (modules.mcp.role)."
+msgstr "stdio: der Befehl, den ein lokaler Agent startet. http: die Adresse, an die ein entfernter Agent oder n8n mit einem Token sendet. role: das Höchste, was ein Agent darf; seine Werkzeuge folgen ihr (modules.mcp.role)."
 
 #: cli/commands.py
 msgid "stdout encoding"

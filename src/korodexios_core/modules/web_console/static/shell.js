@@ -721,7 +721,7 @@
   }
 
   function setTabs(mode) {
-    saveLayout({ tabs: mode === "on" ? "on" : null });
+    saveLayout({ tabs: mode === "on" ? "on" : "off" });
     if (mode !== "on") {
       // keep the screen each area shows now (two in a split view); the rest close
       const keep = new Set([state.active, state.activeB, ...Object.values(state.lastTab)]);
@@ -1088,7 +1088,8 @@
       case "bytes": return el("td", { plain: fmtBytes(value) });
       case "duration": return el("td", { plain: fmtDuration(value) });
       case "time": return el("td", { plain: fmtTime(value) });
-      case "code": return el("td", {}, [el("code", { plain: text })]);
+      // several lines (a config to paste) keep their lines in a block; one line stays inline
+      case "code": return el("td", {}, [text.includes("\n") ? el("pre", { class: "block", plain: text }) : el("code", { plain: text })]);
       case "media": return el("td", {}, [mediaNode(value)]);
       case "link": {
         const href = safeHref(text);

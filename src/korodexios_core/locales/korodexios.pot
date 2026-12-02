@@ -116,6 +116,10 @@ msgstr ""
 msgid "AA is 4.5:1 [default], AAA is 7:1."
 msgstr ""
 
+#: modules/mcp_server/kdx_module.toml
+msgid "AI agents"
+msgstr ""
+
 #: modules/web_console/personal_commands.py
 msgid "Accent colour like #5b3fd1 ('none': the theme's own)."
 msgstr ""
@@ -276,6 +280,10 @@ msgstr ""
 msgid "Choose the language for this machine (writes kdx.local.yml)."
 msgstr ""
 
+#: modules/mcp_server/kdx_module.toml
+msgid "Client"
+msgstr ""
+
 #: cli/entry.py
 msgid "Client timeout for control-plane reads [2.0]."
 msgstr ""
@@ -318,6 +326,14 @@ msgstr ""
 
 #: cli/remote.py
 msgid "Configuration key, for example core.locale."
+msgstr ""
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Configuration to paste"
+msgstr ""
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Connect an AI agent (Claude Code, Cursor, VS Code, n8n) over MCP: what it may do and what to paste."
 msgstr ""
 
 #: cli/entry.py
@@ -680,6 +696,10 @@ msgstr ""
 msgid "How many to show."
 msgstr ""
 
+#: modules/mcp_server/kdx_module.toml
+msgid "How to connect"
+msgstr ""
+
 #: cli/brief.py
 msgid "How will you know it works? Observable results, separated by ';'"
 msgstr ""
@@ -964,6 +984,10 @@ msgstr ""
 msgid "One JSON object per line."
 msgstr ""
 
+#: modules/mcp_server/kdx_module.toml
+msgid "One block per client. In a terminal, kdx mcp config --write writes .mcp.json, .cursor/mcp.json and .vscode/mcp.json for you."
+msgstr ""
+
 #: cli/db.py
 msgid "One statement, e.g. 'SELECT 1'."
 msgstr ""
@@ -1074,6 +1098,10 @@ msgstr ""
 
 #: modules/web_console/module.py
 msgid "Pair"
+msgstr ""
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Paste this"
 msgstr ""
 
 #: cli/reset.py
@@ -1744,6 +1772,18 @@ msgstr ""
 msgid "Theme name, see 'kdx ui theme list'."
 msgstr ""
 
+#: modules/mcp_server/kdx_module.toml
+msgid "Tool"
+msgstr ""
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Tools"
+msgstr ""
+
+#: modules/mcp_server/kdx_module.toml
+msgid "Tools an AI agent sees"
+msgstr ""
+
 #: cli/txn.py
 msgid "Transaction id (see 'kdx txn list')."
 msgstr ""
@@ -1784,12 +1824,20 @@ msgstr ""
 msgid "Vite + Vue 3 + TypeScript app in web/ that draws the module manifest."
 msgstr ""
 
+#: modules/mcp_server/kdx_module.toml
+msgid "What an agent with this role can call. Every call is checked against the agent's own token and written to the audit log."
+msgstr ""
+
 #: cli/brief.py
 msgid "What could go wrong, or who could abuse it? (optional)"
 msgstr ""
 
 #: modules/wiki/module.py
 msgid "What happened, in one line."
+msgstr ""
+
+#: modules/mcp_server/kdx_module.toml
+msgid "What it does"
 msgstr ""
 
 #: cli/brief.py
@@ -3338,6 +3386,10 @@ msgstr ""
 
 #: cli/commands.py
 msgid "stdin tty"
+msgstr ""
+
+#: modules/mcp_server/kdx_module.toml
+msgid "stdio: the command a local agent starts. http: the address a remote agent or n8n posts to, with a token. role: the most an agent may do; its tools follow it (modules.mcp.role)."
 msgstr ""
 
 #: cli/commands.py

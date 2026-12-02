@@ -44,6 +44,7 @@ from ...kernel.rpc_output import _RoutedStream
 from ...kernel.users import ROLES, Caller, acting_as, current_caller
 from ...logging.engine import tail_lines
 from ...version import __version__
+from .agents_view import agents_route
 
 MCP_PATH = "/api/v1/mcp"
 COMMAND_NAME = "mcp"
@@ -102,19 +103,13 @@ class McpServerModule(Module):
         )
 
     def ipc_routes(self) -> tuple[IpcRoute, ...]:
-        """Serve MCP Streamable HTTP; a viewer may connect, tools follow the caller's role."""
+        """Serve MCP over HTTP (tools follow the caller's role) and the GUI's agents view."""
+        view = agents_route(self, CLIENTS, client_configs, MCP_PATH, DEFAULT_PORT)
         if not self.config.get_bool("http", True):
-            return ()
-        return (
-            IpcRoute(
-                path=MCP_PATH,
-                handler=self._http_route,
-                methods=("POST", "GET", "DELETE"),
-                module=self.name,
-                role="viewer",
-                summary="Model Context Protocol (Streamable HTTP): tools for AI agents",
-            ),
-        )
+            return (view,)
+        return (view, IpcRoute(path=MCP_PATH, handler=self._http_route, module=self.name,
+                               methods=("POST", "GET", "DELETE"), role="viewer",
+                               summary="MCP (Streamable HTTP): tools for AI agents"))
 
     def register_cli(self, surface: CliSurface) -> None:
         """Contribute 'kdx mcp serve|tools|config'."""
@@ -419,8 +414,13 @@ class McpServerModule(Module):
 
     # -- CLI -------------------------------------------------------------------------
 
+    def ceiling(self) -> str:
+        """Return the most an agent may do here (modules.mcp.role, default operator)."""
+        chosen = self.config.get_str("role", DEFAULT_ROLE)
+        return chosen if chosen in ROLES else DEFAULT_ROLE
+
     def _role(self, request: CliRequest) -> str:
-        chosen = str(request.option("role") or self.config.get_str("role", DEFAULT_ROLE))
+        chosen = str(request.option("role") or self.ceiling())
         return chosen if chosen in ROLES else DEFAULT_ROLE
 
     def _stdio_server(self, request: CliRequest) -> McpServer:
