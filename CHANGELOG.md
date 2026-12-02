@@ -5,6 +5,20 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.9.8] - 2026-12-02
+
+### Security
+
+- The console's session cookie (`core.ipc.ui_token_cookie: true`) no longer holds the token.
+  Browsers send a `localhost` cookie to every port, so every other local server (another
+  project's daemon, a dev server, any tool) received the admin token. The cookie now holds a
+  signed session - who signed in, until when, and an HMAC keyed by a hash of their token - and
+  the daemon checks the expiry itself (12 h for a cookie kept only until the browser closes).
+  Rotating a user's token, or a new shared token, ends the sessions it signed.
+- The cookie is named after the port the browser dialled (`kdx_session_<port>`), so two daemons
+  on one host no longer overwrite each other's session, and it is `Secure` with `core.ipc.tls`.
+- After the upgrade a cookie-mode console asks for the token once: the old cookie is not read.
+
 ## [0.9.7] - 2026-12-02
 
 ### Security

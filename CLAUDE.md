@@ -9,7 +9,7 @@ adds what AGENTS.md does not say: project state and working preferences.
 
 Headless microkernel chassis that seeds every Korodexios project. Python >= 3.11,
 runtime deps only PyYAML + rich. Console entry points: `kdx` (primary) and `korodexios`.
-Version lives in `src/korodexios_core/version.py` (single source of truth); current: 0.9.7.
+Version lives in `src/korodexios_core/version.py` (single source of truth); current: 0.9.8.
 
 ## Working preferences
 
@@ -60,6 +60,7 @@ Version lives in `src/korodexios_core/version.py` (single source of truth); curr
 
 ## Current state (2026-12-02)
 
+- v0.9.8 (hardening loop, phase 4): `kernel/ui_session.py` - the console cookie `kdx_session_<port>` holds `v1.<name>.<expires>.<nonce>.<hmac>` keyed by the token's SHA-256 (never the token), checked by `IpcServer.identify`; `Secure` with `core.ipc.tls`. Verified: tests failing before, `make check`, two real daemons with a curl cookie jar, headless Chromium signing in to the shell in cookie mode.
 - v0.9.7 (hardening loop, phase 3): `kernel/http_guard.py` - request line and headers within 10 s in total (`HeaderDeadline` mixin on the handler), at most 256 connections (`TrackedHTTPServer.process_request` answers 503). Verified: tests failing before, `make check`, a real daemon (300 slow-opened sockets: 256 served, the rest 503, recovered).
 - v0.9.6 (hardening loop, phase 2): static mounts stream files in 256 KiB chunks (`kernel/http_files.py` `plan_file`/`copy_file`), new public `IpcFile(path)` for large route answers; `IpcResponse.file` unchanged (reads into memory). Verified: tests that refuse a whole-file read, `make check`, a real daemon serving a 300 MB file.
 - v0.9.5 (hardening loop, phase 1 of `docs-dev/HARDENING.md`): `kdx ui` refuses rpc (it printed the shared admin token to any operator), `ui prefs|layout|look|menu --user` names only the caller unless admin. Verified: regression tests failing before the fix, `make check`, a real daemon with an operator token.

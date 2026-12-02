@@ -105,7 +105,7 @@ def test_the_cookie_session_replaces_the_token_without_script_access(project_roo
         status, _, response = call(chassis, "POST", SESSION_PATH, {TOKEN_HEADER: TOKEN}, {})
         assert status == 200
         cookie = response.getheader("Set-Cookie") or ""
-        assert cookie.startswith("kdx_session=") and "HttpOnly" in cookie
+        assert cookie.startswith("kdx_session_") and "HttpOnly" in cookie
         assert "SameSite=Lax" in cookie and "Max-Age=" in cookie
         pair = cookie.split(";", 1)[0]
         assert call(chassis, "GET", SESSION_PATH, {"Cookie": pair})[0] == 200

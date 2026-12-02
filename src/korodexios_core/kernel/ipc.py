@@ -58,6 +58,7 @@ from .ipc_hosts import (
 )
 from .jobs import JobLimitError
 from .request_tracker import TrackedHTTPServer
+from .ui_session import caller_for as session_caller
 from .users import OWNER_NAME, ROLES, Caller, UserStore, acting_as
 from .websocket import IpcWebSocket, WebSocket, accept_key, offered_protocols, protocol_token
 
@@ -1477,9 +1478,7 @@ class _ControlHandler(HeaderDeadline, BaseHTTPRequestHandler):
             ipc.logger.debug("ipc " + (format % args), path=getattr(self, "path", ""))
 
 
-def _with_security_headers(
-    headers: Iterable[tuple[str, str]],
-) -> list[tuple[str, str]]:
+def _with_security_headers(headers: Iterable[tuple[str, str]]) -> list[tuple[str, str]]:
     """Return *headers* plus every SECURITY_HEADERS entry the handler did not set."""
     merged = [(str(key), str(value)) for key, value in headers]
     present = {key.lower() for key, _ in merged}
@@ -1623,7 +1622,7 @@ class IpcServer:
                 user = None
             if user is not None:
                 return Caller(user.name, user.role, "user")
-        return None
+        return session_caller(presented, self.discovery_token, self.users)
 
     def required_role(self, route: str) -> str | None:
         """Return the role *route* needs, or None when anyone may call it.

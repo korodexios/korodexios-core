@@ -20,8 +20,8 @@ docs. `kdx --help` lists every command, including the ones modules contributed.
 | uv, in the chassis repository | `uv venv --python 3.13 && uv sync --extra dev && uv run kdx doctor` | uv (Astral) owns the environment; `make` resolves to `uv run` when uv is on `PATH` |
 | guided installer | `./install.sh` (Linux, macOS) or `.\install.ps1` (Windows) | four coloured steps - check, install, verify, first project; asks before installing uv; `--lang sk`, `--yes`, `--dry-run` (`-Language`, `-Yes`, `-DryRun` on Windows) |
 | uv tool | `uv tool install korodexios-core` | a global `kdx` on PATH, no project involved |
-| git pin, the consumer path | `uv pip install "korodexios-core @ git+https://github.com/korodexios/korodexios-core.git@v0.9.7"` | the documented pin before an index publish; needs network |
-| git bootstrap, ssh form | `pip install "korodexios-core @ git+ssh://git@github.com/korodexios/korodexios-core.git@v0.9.7"` | what `kdx init --chassis-source git` writes into the seed |
+| git pin, the consumer path | `uv pip install "korodexios-core @ git+https://github.com/korodexios/korodexios-core.git@v0.9.8"` | the documented pin before an index publish; needs network |
+| git bootstrap, ssh form | `pip install "korodexios-core @ git+ssh://git@github.com/korodexios/korodexios-core.git@v0.9.8"` | what `kdx init --chassis-source git` writes into the seed |
 | pipx, or venv + pip | `pipx install korodexios-core`; `python3 -m venv .venv && pip install -e ".[dev]"` | the fallback when uv is absent - and it fails as written on a PEP 668 `EXTERNALLY-MANAGED` interpreter with no `pip` and no `ensurepip` |
 | from an index | `uv pip install korodexios-core`, or `pip install korodexios-core` | once published; a consumer pins it with `uv lock` |
 
@@ -367,7 +367,7 @@ The seed ships `kdx.yml`, `.env.example`, `Makefile`, `README.md`, `AGENTS.md`,
 smoke tests. It passes `make check` on arrival.
 
 The chassis dependency is pinned to the repository by default
-(`korodexios-core @ git+https://github.com/korodexios/korodexios-core.git@v0.9.7`), so a fresh
+(`korodexios-core @ git+https://github.com/korodexios/korodexios-core.git@v0.9.8`), so a fresh
 venv can `pip install -e .` the seeded project before any index publish. Pass
 `--chassis-source index` once the package is on an index; an unknown choice is refused
 with a hint. A git pin needs network and uv at install time - `uv venv`,
@@ -492,8 +492,12 @@ inside it on the token gate (`GET /api/v1/ui/token-policy` tells the page what i
 | `none` | nowhere: the gate asks at every load |
 
 `ui_token_cookie: true` is the mode for a console reachable beyond a trusted network: after the
-first sign-in the daemon sets an `HttpOnly; SameSite=Lax` cookie (`kdx_session`), no script can
-read the token, and the browser does the remembering (`Max-Age` follows the lifetime above). The
+first sign-in the daemon sets an `HttpOnly; SameSite=Lax` cookie (`kdx_session_<port>`, plus
+`Secure` with `core.ipc.tls`), no script can read the token, and the browser does the remembering
+(`Max-Age` follows the lifetime above). The cookie never holds the token: browsers send a
+`localhost` cookie to every port, so it holds a signed session (who, until when, an HMAC keyed by
+a hash of the token) that the daemon checks itself, expiry included (12 h for a tab-only cookie).
+Rotating a user's token (`kdx users rotate`) or a new shared token ends the sessions it signed. The
 header `X-Kdx-Token`, `Authorization: Bearer`, `#token=` in the address, the CLI and `--remote`
 are unchanged in every mode. Both consoles share `static/token-store.js`, and a reload applies
 all three keys without a restart.

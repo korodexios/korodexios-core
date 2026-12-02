@@ -3,20 +3,27 @@
 The server sets the ceiling (``core.ipc.ui_token_store`` / ``_ttl`` / ``_cookie``); the console
 chooses inside it. ``GET /api/v1/ui/token-policy`` holds no secret, so the token gate can read it
 before anyone has signed in. With the cookie on, ``POST /api/v1/ui/session`` trades a valid
-token for an HttpOnly, SameSite=Lax cookie that no script can read; the header and ``Bearer``
+token for an HttpOnly, SameSite=Lax cookie that no script can read and that holds a signed,
+expiring session rather than the token (``kernel/ui_session.py``); the header and ``Bearer``
 forms keep working in every mode.
 """
 
 from __future__ import annotations
 
 import json
-import urllib.parse
 from collections.abc import Callable
 from typing import Any
 
 from ...config.layered import LayeredConfig
+from ...kernel.context import CoreContext
 from ...kernel.ipc import TOKEN_HEADER, IpcRequest, IpcResponse, IpcRoute
-from ...kernel.ipc_hosts import SESSION_COOKIE
+from ...kernel.ui_session import (
+    SESSION_SECONDS_DEFAULT,
+    cookie_line,
+    cookie_name,
+    mint,
+    signing_key,
+)
 from ...validate import parse_duration
 
 TOKEN_POLICY_PATH = "/api/v1/ui/token-policy"
@@ -32,19 +39,6 @@ def _int(value: Any) -> int:
         return max(0, int(value))
     except (TypeError, ValueError):
         return 0
-
-
-def _cookie(token: str, max_age: int, *, clear: bool = False) -> str:
-    """Return the Set-Cookie line for the session: HttpOnly, SameSite=Lax, path-wide."""
-    parts = [
-        f"{SESSION_COOKIE}={urllib.parse.quote(token, safe='')}",
-        "Path=/", "HttpOnly", "SameSite=Lax",
-    ]
-    if clear:
-        parts.append("Max-Age=0")
-    elif max_age > 0:
-        parts.append(f"Max-Age={max_age}")
-    return "; ".join(parts)
 
 
 def token_policy(config: LayeredConfig) -> dict[str, Any]:
@@ -70,15 +64,17 @@ def token_policy(config: LayeredConfig) -> dict[str, Any]:
     }
 
 
-def _session(request: IpcRequest, policy: dict[str, Any]) -> Any:
+def _session(request: IpcRequest, policy: dict[str, Any], context: CoreContext) -> Any:
     """Check, set or clear the session cookie that stands in for the token."""
     if not policy["cookie"]:
         return 403, {"error": "cookie sessions are off", "hint": "core.ipc.ui_token_cookie"}
+    name = cookie_name(request.headers or {})
+    secure = context.config.get_bool("core.ipc.tls", False)
     if request.method == "DELETE":
         return IpcResponse.text(
             json.dumps({"cleared": True}),
             content_type="application/json",
-            headers=(("Set-Cookie", _cookie("", 0, clear=True)),),
+            headers=(("Set-Cookie", cookie_line(name, "", 0, secure=secure, clear=True)),),
         )
     if request.caller is None:
         return 401, {"error": "a valid token is needed first"}
@@ -97,19 +93,23 @@ def _session(request: IpcRequest, policy: dict[str, Any]) -> Any:
         seconds = COOKIE_FOREVER
     if policy["token_store"] in ("tab", "none"):
         seconds = 0  # without Max-Age the browser drops the cookie when it closes
+    server = getattr(context.chassis, "ipc", None)
+    key = signing_key(request.caller.name, str(getattr(server, "discovery_token", "") or ""),
+                      getattr(server, "users", None))
+    value = mint(request.caller.name, key, seconds or SESSION_SECONDS_DEFAULT)
     return IpcResponse.text(
         json.dumps({"authenticated": True, "max_age": seconds}),
         content_type="application/json",
-        headers=(("Set-Cookie", _cookie(header, seconds)),),
+        headers=(("Set-Cookie", cookie_line(name, value, seconds, secure=secure)),),
     )
 
 
-def token_routes(module: str, config: Callable[[], LayeredConfig]) -> tuple[IpcRoute, ...]:
+def token_routes(module: str, context: Callable[[], CoreContext]) -> tuple[IpcRoute, ...]:
     """Return the two routes; neither needs a token to be reached, the session checks its own."""
     return (
         IpcRoute(
             path=TOKEN_POLICY_PATH,
-            handler=lambda request: token_policy(config()),
+            handler=lambda request: token_policy(context().config),
             auth=False,
             module=module,
             summary="how long the console may remember its token "
@@ -117,7 +117,7 @@ def token_routes(module: str, config: Callable[[], LayeredConfig]) -> tuple[IpcR
         ),
         IpcRoute(
             path=SESSION_PATH,
-            handler=lambda request: _session(request, token_policy(config())),
+            handler=lambda request: _session(request, token_policy(context().config), context()),
             methods=("GET", "POST", "DELETE"),
             auth=False,
             module=module,
