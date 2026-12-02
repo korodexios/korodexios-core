@@ -307,8 +307,8 @@ msgid "Comma list of areas (or AREA/PANEL) to show again."
 msgstr "Lista de áreas (o ÁREA/PANEL) separada por comas que se vuelven a mostrar."
 
 #: modules/web_console/personal_commands.py
-msgid "Comma list to show again (or 'all')."
-msgstr "Lista de paneles separada por comas que se vuelven a mostrar (o 'all')."
+msgid "Comma list to show (or 'all'); a shown bottom panel or inspector stays even when empty."
+msgstr "Lista separada por comas de lo que mostrar (o 'all'); un panel inferior o inspector mostrado permanece aunque esté vacío."
 
 #: modules/wiki/module.py
 msgid "Comma-separated names of the source pages used."
@@ -1126,6 +1126,10 @@ msgstr "Rutas"
 msgid "Pin a panel to Home."
 msgstr "Fija un panel en Inicio."
 
+#: modules/web_console/personal_commands.py
+msgid "Pin a screen to the bottom panel (repeatable), e.g. activity/logs."
+msgstr "Fija una pantalla en el panel inferior (repetible), p. ej. activity/logs."
+
 #: kernel/ui_tier_data.py
 msgid "Plain HTML, CSS and ES modules in web/; no build step, no Node packages."
 msgstr "HTML, CSS y módulos ES simples en web/; sin compilación ni paquetes de Node."
@@ -1693,6 +1697,10 @@ msgstr "Propone un cambio en el núcleo (los proyectos nunca lo editan)."
 #: modules/web_console/personal_commands.py
 msgid "Take a panel off Home."
 msgstr "Quita un panel de Inicio."
+
+#: modules/web_console/personal_commands.py
+msgid "Take a screen out of the bottom panel (repeatable)."
+msgstr "Quita una pantalla del panel inferior (repetible)."
 
 #: cli/txn.py
 msgid "Take back a finished transaction (refused if its files changed since)."
@@ -2955,8 +2963,8 @@ msgid "nothing found for {query}"
 msgstr "nada encontrado para {query}"
 
 #: modules/web_console/personal_commands.py
-msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split or --tabs"
-msgstr "nada que cambiar: indique --side, --bottom, --inspector, --hide, --show, --ribbon, --split o --tabs"
+msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split, --tabs, --dock or --undock"
+msgstr "nada que cambiar: indique --side, --bottom, --inspector, --hide, --show, --ribbon, --split, --tabs, --dock o --undock"
 
 #: cli/container_doctor.py
 msgid "nothing to fix: a rootless engine has the ids it needs"
@@ -4057,6 +4065,9 @@ msgstr "{verb}; este token solo se muestra ahora - entrégalo en privado"
 #~ msgid "An app tier (react, vue) reads the saved GUI choices (labels, hidden panels, order, last tab) and writes remembered form values and pinned defaults. Renaming, hiding, reordering and own shortcut buttons are edited in the built-in console ('kdx ui', Customize) or with 'kdx ui prefs patch'; the app then shows them."
 #~ msgstr "Un nivel de aplicación (react, vue) lee las elecciones guardadas de la GUI (etiquetas, paneles ocultos, orden, última pestaña) y escribe los valores recordados de formularios y los valores fijados. Renombrar, ocultar, reordenar y los botones de acceso propios se editan en la consola integrada ('kdx ui', Personalizar) o con 'kdx ui prefs patch'; la aplicación los muestra después."
 
+#~ msgid "Comma list to show again (or 'all')."
+#~ msgstr "Lista de paneles separada por comas que se vuelven a mostrar (o 'all')."
+
 #~ msgid "GUI tier: none | static | react [none]; see 'kdx ui guide'"
 #~ msgstr "nivel de GUI: none | static | react [none]; véase 'kdx ui guide'"
 
@@ -4068,6 +4079,9 @@ msgstr "{verb}; este token solo se muestra ahora - entrégalo en privado"
 
 #~ msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon or --split"
 #~ msgstr "nada que cambiar: indica --side, --bottom, --inspector, --hide, --show, --ribbon o --split"
+
+#~ msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split or --tabs"
+#~ msgstr "nada que cambiar: indique --side, --bottom, --inspector, --hide, --show, --ribbon, --split o --tabs"
 
 #~ msgid "package manager of the react tier: npm | bun | pnpm [npm]"
 #~ msgstr "gestor de paquetes del nivel react: npm | bun | pnpm [npm]"

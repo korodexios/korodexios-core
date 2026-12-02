@@ -61,7 +61,7 @@
     const off = K.hidden();
     const panes = K.PANES.map((pane) => {
       const box = el("input", { type: "checkbox", "data-pane": pane });
-      box.checked = !off.includes(pane);
+      box.checked = K.paneVisible(pane); // what is on screen, so an empty pane is not a ticked box that shows nothing
       box.addEventListener("change", () => K.togglePane(pane));
       return el("label", { class: "inline" }, [box, el("span", { text: PANE_NAMES[pane] })]);
     });

@@ -307,8 +307,8 @@ msgid "Comma list of areas (or AREA/PANEL) to show again."
 msgstr "Lista obszarów (lub OBSZAR/PANEL) do ponownego pokazania, rozdzielona przecinkami."
 
 #: modules/web_console/personal_commands.py
-msgid "Comma list to show again (or 'all')."
-msgstr "Lista paneli oddzielona przecinkami, które mają być znów pokazane (lub 'all')."
+msgid "Comma list to show (or 'all'); a shown bottom panel or inspector stays even when empty."
+msgstr "Lista rozdzielona przecinkami do pokazania (lub 'all'); pokazany dolny panel lub inspektor zostaje nawet pusty."
 
 #: modules/wiki/module.py
 msgid "Comma-separated names of the source pages used."
@@ -1126,6 +1126,10 @@ msgstr "Ścieżki"
 msgid "Pin a panel to Home."
 msgstr "Przypnij panel do strony głównej."
 
+#: modules/web_console/personal_commands.py
+msgid "Pin a screen to the bottom panel (repeatable), e.g. activity/logs."
+msgstr "Przypina ekran do dolnego panelu (można powtarzać), np. activity/logs."
+
 #: kernel/ui_tier_data.py
 msgid "Plain HTML, CSS and ES modules in web/; no build step, no Node packages."
 msgstr "Czysty HTML, CSS i moduły ES w web/; bez budowania, bez pakietów Node."
@@ -1693,6 +1697,10 @@ msgstr "Proponuje zmianę rdzenia (projekty nigdy go nie edytują)."
 #: modules/web_console/personal_commands.py
 msgid "Take a panel off Home."
 msgstr "Odepnij panel od strony głównej."
+
+#: modules/web_console/personal_commands.py
+msgid "Take a screen out of the bottom panel (repeatable)."
+msgstr "Usuwa ekran z dolnego panelu (można powtarzać)."
 
 #: cli/txn.py
 msgid "Take back a finished transaction (refused if its files changed since)."
@@ -2955,8 +2963,8 @@ msgid "nothing found for {query}"
 msgstr "nic nie znaleziono dla {query}"
 
 #: modules/web_console/personal_commands.py
-msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split or --tabs"
-msgstr "nic do zmiany: podaj --side, --bottom, --inspector, --hide, --show, --ribbon, --split lub --tabs"
+msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split, --tabs, --dock or --undock"
+msgstr "nic do zmiany: podaj --side, --bottom, --inspector, --hide, --show, --ribbon, --split, --tabs, --dock lub --undock"
 
 #: cli/container_doctor.py
 msgid "nothing to fix: a rootless engine has the ids it needs"
@@ -4057,6 +4065,9 @@ msgstr "{verb}; ten token jest pokazywany tylko teraz - przekaż go prywatnie"
 #~ msgid "An app tier (react, vue) reads the saved GUI choices (labels, hidden panels, order, last tab) and writes remembered form values and pinned defaults. Renaming, hiding, reordering and own shortcut buttons are edited in the built-in console ('kdx ui', Customize) or with 'kdx ui prefs patch'; the app then shows them."
 #~ msgstr "Poziom aplikacji (react, vue) odczytuje zapisane wybory GUI (etykiety, ukryte panele, kolejność, ostatnią kartę) i zapisuje zapamiętane wartości formularzy oraz przypięte domyślne. Zmiana nazw, ukrywanie, kolejność i własne przyciski skrótów edytuje się we wbudowanej konsoli ('kdx ui', Dostosuj) lub przez 'kdx ui prefs patch'; aplikacja je potem pokazuje."
 
+#~ msgid "Comma list to show again (or 'all')."
+#~ msgstr "Lista paneli oddzielona przecinkami, które mają być znów pokazane (lub 'all')."
+
 #~ msgid "GUI tier: none | static | react [none]; see 'kdx ui guide'"
 #~ msgstr "poziom GUI: none | static | react [none]; zob. 'kdx ui guide'"
 
@@ -4068,6 +4079,9 @@ msgstr "{verb}; ten token jest pokazywany tylko teraz - przekaż go prywatnie"
 
 #~ msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon or --split"
 #~ msgstr "nic do zmiany: podaj --side, --bottom, --inspector, --hide, --show, --ribbon lub --split"
+
+#~ msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split or --tabs"
+#~ msgstr "nic do zmiany: podaj --side, --bottom, --inspector, --hide, --show, --ribbon, --split lub --tabs"
 
 #~ msgid "package manager of the react tier: npm | bun | pnpm [npm]"
 #~ msgstr "menedżer pakietów poziomu react: npm | bun | pnpm [npm]"

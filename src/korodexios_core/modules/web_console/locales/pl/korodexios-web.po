@@ -578,9 +578,6 @@ msgstr "Wczytywanie…"
 msgid "Nothing here."
 msgstr "Nic tu nie ma."
 
-#: static/shell.js
-msgid "Select an item to see its properties."
-msgstr "Wybierz element, aby zobaczyć jego właściwości."
 
 #: static/shell.js
 msgid "Close {title}"
@@ -590,9 +587,6 @@ msgstr "Zamknij {title}"
 msgid "Pick something in the side list. Every panel a module declares in its [ui] table appears here, with no GUI code."
 msgstr "Wybierz coś na liście bocznej. Każdy panel zadeklarowany przez moduł w tabeli [ui] pojawia się tutaj, bez kodu GUI."
 
-#: static/shell.js
-msgid "Nothing is docked in this area. A module can dock a panel here with dock = \"bottom\"."
-msgstr "W tym obszarze nic nie jest zadokowane. Moduł może tu zadokować panel przez dock = \"bottom\"."
 
 #: static/shell.js
 msgid "Unknown panel type {type}."
@@ -1618,3 +1612,27 @@ msgstr "Zamknij wszystkie karty"
 #: static/shell-frame.js
 msgid "Turn tabs off"
 msgstr "Wyłącz karty"
+
+#: static/shell.js
+msgid "Click a row in a table or an item in the side list: its properties show here."
+msgstr "Kliknij wiersz w tabeli lub element na liście bocznej: tutaj zobaczysz jego właściwości."
+
+#: static/shell.js
+msgid "Pin to the bottom panel"
+msgstr "Przypnij do dolnego panelu"
+
+#: static/shell.js
+msgid "In the bottom panel"
+msgstr "W dolnym panelu"
+
+#: static/shell.js
+msgid "Unpin"
+msgstr "Odepnij"
+
+#: static/shell.js
+msgid "Take it out of the bottom panel"
+msgstr "Usuń z dolnego panelu"
+
+#: static/shell.js
+msgid "Nothing is pinned here yet. Open a screen and choose Pin to the bottom panel beside its title (or kdx ui layout set --dock AREA/PANEL)."
+msgstr "Nic tu jeszcze nie przypięto. Otwórz ekran i obok jego tytułu wybierz Przypnij do dolnego panelu (lub kdx ui layout set --dock AREA/PANEL)."

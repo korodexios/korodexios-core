@@ -22,9 +22,13 @@ RIBBON_MODES = ("icons", "labels")
 SPLIT_MODES = ("off", "vertical", "horizontal")
 TAB_MODES = ("off", "on")
 """Open screens as tabs: off (the default) shows one screen per area, picked in the side list."""
-LAYOUT_KEYS = ("sizes", "hidden", "ribbon", "split", "tabs", "open", "area", "favorites")
+LAYOUT_KEYS = ("sizes", "hidden", "shown", "ribbon", "split", "tabs", "open", "area", "favorites",
+               "docked")
+# panes that show only when they hold something; "shown" keeps them on screen while empty
+AUTO_PANES = ("bottom", "inspector")
 MAX_OPEN_NODES = 200
 MAX_FAVORITES = 50
+MAX_DOCKED = 12
 MAX_TEXT = 200
 DENSITIES = ("comfortable", "compact")
 FONT_SIZES = ("small", "normal", "large")
@@ -145,6 +149,11 @@ def validate_layout(value: Any) -> dict[str, Any]:
         if not isinstance(hidden, list | tuple) or any(item not in PANES for item in hidden):
             raise PrefsError(f"layout.hidden must be a list of: {', '.join(PANES)}")
         result["hidden"] = [pane for pane in PANES if pane in hidden]
+    shown = value.get("shown")
+    if shown not in (None, []):
+        if not isinstance(shown, list | tuple) or any(item not in AUTO_PANES for item in shown):
+            raise PrefsError(f"layout.shown must be a list of: {', '.join(AUTO_PANES)}")
+        result["shown"] = [pane for pane in AUTO_PANES if pane in shown]
     for name, modes in (("ribbon", RIBBON_MODES), ("split", SPLIT_MODES), ("tabs", TAB_MODES)):
         if value.get(name) not in (None, ""):
             result[name] = _mode(value[name], f"layout.{name}", modes)
@@ -153,6 +162,9 @@ def validate_layout(value: Any) -> dict[str, Any]:
     if value.get("favorites") not in (None, []):
         result["favorites"] = _ids(value["favorites"], "layout.favorites (AREA/PANEL)",
                                    _FAVORITE, MAX_FAVORITES)
+    if value.get("docked") not in (None, []):
+        result["docked"] = _ids(value["docked"], "layout.docked (AREA/PANEL)",
+                                _FAVORITE, MAX_DOCKED)
     if value.get("area") not in (None, ""):
         result["area"] = key(value["area"], "layout.area")
     return result

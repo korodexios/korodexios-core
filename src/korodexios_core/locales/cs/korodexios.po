@@ -307,8 +307,8 @@ msgid "Comma list of areas (or AREA/PANEL) to show again."
 msgstr "Seznam částí (nebo ČÁST/PANEL) oddělený čárkami k opětovnému zobrazení."
 
 #: modules/web_console/personal_commands.py
-msgid "Comma list to show again (or 'all')."
-msgstr "Seznam panelů oddělený čárkou, které se mají znovu zobrazit (nebo 'all')."
+msgid "Comma list to show (or 'all'); a shown bottom panel or inspector stays even when empty."
+msgstr "Seznam oddělený čárkami, co zobrazit (nebo 'all'); zobrazený spodní panel nebo inspektor zůstane i prázdný."
 
 #: modules/wiki/module.py
 msgid "Comma-separated names of the source pages used."
@@ -1126,6 +1126,10 @@ msgstr "Cesty"
 msgid "Pin a panel to Home."
 msgstr "Připni panel na Domů."
 
+#: modules/web_console/personal_commands.py
+msgid "Pin a screen to the bottom panel (repeatable), e.g. activity/logs."
+msgstr "Připne obrazovku do spodního panelu (lze opakovat), např. activity/logs."
+
 #: kernel/ui_tier_data.py
 msgid "Plain HTML, CSS and ES modules in web/; no build step, no Node packages."
 msgstr "Čisté HTML, CSS a ES moduly ve web/; žádný build, žádné balíčky Node."
@@ -1693,6 +1697,10 @@ msgstr "Navrhne změnu jádra (projekty jádro nikdy neupravují)."
 #: modules/web_console/personal_commands.py
 msgid "Take a panel off Home."
 msgstr "Odepne panel z Domů."
+
+#: modules/web_console/personal_commands.py
+msgid "Take a screen out of the bottom panel (repeatable)."
+msgstr "Vyjme obrazovku ze spodního panelu (lze opakovat)."
 
 #: cli/txn.py
 msgid "Take back a finished transaction (refused if its files changed since)."
@@ -2955,8 +2963,8 @@ msgid "nothing found for {query}"
 msgstr "pro {query} nic nenalezeno"
 
 #: modules/web_console/personal_commands.py
-msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split or --tabs"
-msgstr "není co měnit: zadejte --side, --bottom, --inspector, --hide, --show, --ribbon, --split nebo --tabs"
+msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split, --tabs, --dock or --undock"
+msgstr "není co měnit: zadejte --side, --bottom, --inspector, --hide, --show, --ribbon, --split, --tabs, --dock nebo --undock"
 
 #: cli/container_doctor.py
 msgid "nothing to fix: a rootless engine has the ids it needs"
@@ -4057,6 +4065,9 @@ msgstr "{verb}; tento token se zobrazí pouze teď - předej ho soukromě"
 #~ msgid "An app tier (react, vue) reads the saved GUI choices (labels, hidden panels, order, last tab) and writes remembered form values and pinned defaults. Renaming, hiding, reordering and own shortcut buttons are edited in the built-in console ('kdx ui', Customize) or with 'kdx ui prefs patch'; the app then shows them."
 #~ msgstr "Aplikační úroveň (react, vue) čte uložené volby GUI (názvy, skryté panely, pořadí, poslední kartu) a zapisuje zapamatované hodnoty formulářů a připnuté výchozí hodnoty. Přejmenování, skrývání, pořadí a vlastní zkratková tlačítka se upravují ve vestavěné konzoli ('kdx ui', Přizpůsobit) nebo přes 'kdx ui prefs patch'; aplikace je pak zobrazí."
 
+#~ msgid "Comma list to show again (or 'all')."
+#~ msgstr "Seznam panelů oddělený čárkou, které se mají znovu zobrazit (nebo 'all')."
+
 #~ msgid "GUI tier: none | static | react [none]; see 'kdx ui guide'"
 #~ msgstr "úroveň GUI: none | static | react [none]; viz 'kdx ui guide'"
 
@@ -4068,6 +4079,9 @@ msgstr "{verb}; tento token se zobrazí pouze teď - předej ho soukromě"
 
 #~ msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon or --split"
 #~ msgstr "není co měnit: zadej --side, --bottom, --inspector, --hide, --show, --ribbon nebo --split"
+
+#~ msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split or --tabs"
+#~ msgstr "není co měnit: zadejte --side, --bottom, --inspector, --hide, --show, --ribbon, --split nebo --tabs"
 
 #~ msgid "package manager of the react tier: npm | bun | pnpm [npm]"
 #~ msgstr "správce balíčků úrovně react: npm | bun | pnpm [npm]"
