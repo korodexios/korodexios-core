@@ -118,6 +118,10 @@ msgstr "Nazwa motywu lub plik .css/.json."
 msgid "AA is 4.5:1 [default], AAA is 7:1."
 msgstr "AA to 4,5:1 [domyślnie], AAA to 7:1."
 
+#: modules/web_console/personal_commands.py
+msgid "Accent colour like #5b3fd1 ('none': the theme's own)."
+msgstr "Kolor akcentu, np. #5b3fd1 ('none': kolor motywu)."
+
 #: cli/entry.py
 msgid "Accept defaults; never prompt (also auto-detected for non-TTY runs)."
 msgstr "Przyjmować wartości domyślne i nigdy nie pytać (wykrywane też poza terminalem)."
@@ -145,6 +149,10 @@ msgstr "Uruchom testy e2e także z widocznym oknem przeglądarki (wymaga wyświe
 #: kernel/ui_tier_data.py
 msgid "An app tier (react, vue) reads the saved GUI choices (labels, hidden panels, order, last tab) and writes remembered form values and pinned defaults. Renaming, hiding, reordering and own shortcut buttons are edited in the built-in console ('kdx ui', Customize) or with 'kdx ui prefs patch'; the app then shows them."
 msgstr "Poziom aplikacji (react, vue) odczytuje zapisane wybory GUI (etykiety, ukryte panele, kolejność, ostatnią kartę) i zapisuje zapamiętane wartości formularzy oraz przypięte domyślne. Zmiana nazw, ukrywanie, kolejność i własne przyciski skrótów edytuje się we wbudowanej konsoli ('kdx ui', Dostosuj) lub przez 'kdx ui prefs patch'; aplikacja je potem pokazuje."
+
+#: modules/web_console/personal_commands.py
+msgid "Area the shell opens on: home, an area id, or last."
+msgstr "Obszar, na którym otwiera się powłoka: home, id obszaru lub last."
 
 #: cli/jobs.py
 msgid "Ask a job to stop (its command decides when it can)."
@@ -226,7 +234,7 @@ msgstr "Niczego nie zmieniaj; zakończ kodem 3, gdy szablon jest nieaktualny."
 msgid "Change one setting on the daemon (admin)."
 msgstr "Zmienia jedno ustawienie demona (admin)."
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Change pane sizes, hide or show panes, pick the ribbon mode."
 msgstr "Zmienia rozmiary paneli, ukrywa lub pokazuje panele, wybiera tryb paska ikon."
 
@@ -274,7 +282,19 @@ msgstr "Limit czasu klienta na odczyt płaszczyzny sterowania [2.0]."
 msgid "Collect translatable strings into the template and update translations."
 msgstr "Zbierz tłumaczone teksty do szablonu i zaktualizuj tłumaczenia."
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
+msgid "Comma list of area ids in the order the ribbon shows them."
+msgstr "Lista id obszarów rozdzielona przecinkami, w kolejności paska."
+
+#: modules/web_console/personal_commands.py
+msgid "Comma list of areas (or AREA/PANEL) to hide."
+msgstr "Lista obszarów (lub OBSZAR/PANEL) do ukrycia, rozdzielona przecinkami."
+
+#: modules/web_console/personal_commands.py
+msgid "Comma list of areas (or AREA/PANEL) to show again."
+msgstr "Lista obszarów (lub OBSZAR/PANEL) do ponownego pokazania, rozdzielona przecinkami."
+
+#: modules/web_console/personal_commands.py
 msgid "Comma list to show again (or 'all')."
 msgstr "Lista paneli oddzielona przecinkami, które mają być znów pokazane (lub 'all')."
 
@@ -574,7 +594,7 @@ msgstr "Wymusić włączenie jednego modułu (można powtarzać)."
 msgid "Forget the remembered choices (defaults stay unless named)."
 msgstr "Zapomnij zapamiętane wybory (wartości domyślne zostają, chyba że je wskażesz)."
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Forget the stored window layout."
 msgstr "Zapomina zapisany układ okna."
 
@@ -589,6 +609,10 @@ msgstr "poziom GUI: none | static | react | vue [none]; zobacz 'kdx ui guide'"
 #: modules/web_console/tier_commands.py
 msgid "Generate TypeScript route types from a daemon's /api/v1/schema."
 msgstr "Wygeneruj typy tras TypeScript z /api/v1/schema demona."
+
+#: modules/web_console/personal_commands.py
+msgid "Give an area or AREA/PANEL your own name (empty label: the original)."
+msgstr "Nadaj obszarowi lub OBSZAR/PANEL własną nazwę (pusta: oryginalna)."
 
 #: modules/web_console/tier_commands.py
 msgid "Give an existing project a GUI tier (the files 'kdx init --ui' writes); never overwrites a file."
@@ -606,7 +630,7 @@ msgstr "Policz skrót każdego zadeklarowanego pliku i zgłoś odchylenia; zako�
 msgid "Heartbeat module utilities."
 msgstr "Narzędzia modułu heartbeat."
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Height of the bottom panel in pixels."
 msgstr "Wysokość dolnego panelu w pikselach."
 
@@ -842,7 +866,7 @@ msgstr "Logować tylko ostrzeżenia i błędy."
 msgid "Logging"
 msgstr "Logowanie"
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Main surface in one pane (off) or two panes side by side or stacked."
 msgstr "Obszar główny w jednym panelu (off) lub w dwóch, obok siebie albo jeden pod drugim."
 
@@ -1041,6 +1065,10 @@ msgstr "Ścieżka do kdx.yml lub korodexios.yml."
 #: cli/commands.py
 msgid "Paths"
 msgstr "Ścieżki"
+
+#: modules/web_console/personal_commands.py
+msgid "Pin a panel to Home."
+msgstr "Przypnij panel do strony głównej."
 
 #: kernel/ui_tier_data.py
 msgid "Plain HTML, CSS and ES modules in web/; no build step, no Node packages."
@@ -1274,9 +1302,13 @@ msgstr "Wymagać wspólnego tokenu przy odczycie płaszczyzny sterowania."
 msgid "Rewrite the conventions, the playbook and the spec template from the core."
 msgstr "Nadpisuje konwencje, playbook i szablon specyfikacji z rdzenia."
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Ribbon with icons only or with labels."
 msgstr "Pasek ikon tylko z ikonami lub z etykietami."
+
+#: modules/web_console/personal_commands.py
+msgid "Room between lines."
+msgstr "Odstęp między wierszami."
 
 #: modules/wiki/module.py
 msgid "Root of the wiki to merge into."
@@ -1426,7 +1458,15 @@ msgstr "Pokazuje jedno zadanie z danymi, wynikiem i błędem."
 msgid "Show one transaction and what each file hashed to."
 msgstr "Pokazuje jedną transakcję i hash każdego pliku."
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
+msgid "Show or change the look: accent colour, density, font size, start area."
+msgstr "Pokazuje lub zmienia wygląd: kolor akcentu, gęstość, rozmiar czcionki, obszar startowy."
+
+#: modules/web_console/personal_commands.py
+msgid "Show or change the menu: order, hidden or renamed areas and panels, favourites on Home."
+msgstr "Pokazuje lub zmienia menu: kolejność, ukryte lub przemianowane obszary i panele, ulubione na stronie głównej."
+
+#: modules/web_console/personal_commands.py
 msgid "Show or change the shape of the window: pane sizes, hidden panes, ribbon mode."
 msgstr "Pokazuje lub zmienia kształt okna: rozmiary paneli, ukryte panele, tryb paska ikon."
 
@@ -1450,7 +1490,7 @@ msgstr "Pokazuje plan; niczego nie zapisuje."
 msgid "Show the stored GUI preferences."
 msgstr "Pokaż zapisane ustawienia GUI."
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Show the stored window layout."
 msgstr "Pokazuje zapisany układ okna."
 
@@ -1485,6 +1525,10 @@ msgstr "Pokaż, udowodnij i sprawdź rozwiązaną konfigurację."
 #: cli/commands.py
 msgid "Signals"
 msgstr "Sygnały"
+
+#: modules/web_console/personal_commands.py
+msgid "Size of the text."
+msgstr "Rozmiar tekstu."
 
 #: cli/entry.py
 msgid "Skip destructive confirmations."
@@ -1565,6 +1609,10 @@ msgstr "Zgłasza propozycję jako issue na GitHubie po pokazaniu i pytaniu."
 #: cli/proposal.py
 msgid "Suggest a change to the core (projects never edit the core)."
 msgstr "Proponuje zmianę rdzenia (projekty nigdy go nie edytują)."
+
+#: modules/web_console/personal_commands.py
+msgid "Take a panel off Home."
+msgstr "Odepnij panel od strony głównej."
 
 #: cli/txn.py
 msgid "Take back a finished transaction (refused if its files changed since)."
@@ -1718,11 +1766,11 @@ msgstr "Czyje ustawienia (domyślnie zalogowany użytkownik, w przeciwnym razie 
 msgid "Why, shown in doctor."
 msgstr "Powód, widoczny w doctor."
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Width of the inspector in pixels."
 msgstr "Szerokość inspektora w pikselach."
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Width of the side list in pixels."
 msgstr "Szerokość listy bocznej w pikselach."
 
@@ -2466,7 +2514,7 @@ msgstr "języki"
 msgid "layer"
 msgstr "warstwa"
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "layout forgotten"
 msgstr "układ zapomniany"
 
@@ -2802,7 +2850,7 @@ msgstr "nic jeszcze nie skopiowano: to był tylko plan"
 msgid "nothing found for {query}"
 msgstr "nic nie znaleziono dla {query}"
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon or --split"
 msgstr "nic do zmiany: podaj --side, --bottom, --inspector, --hide, --show, --ribbon lub --split"
 
@@ -3790,7 +3838,7 @@ msgstr "{name} nie był zarejestrowany; nie ma czego usuwać"
 msgid "{name}: {count} keys, required={required} secrets={secrets}"
 msgstr "{name}: {count} kluczy, wymagane={required} poufne={secrets}"
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "{note} no layout stored; the shell uses its defaults."
 msgstr "{note} brak zapisanego układu; powłoka używa domyślnego."
 

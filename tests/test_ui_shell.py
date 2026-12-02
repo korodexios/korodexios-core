@@ -24,12 +24,12 @@ from korodexios_core.kernel.ui_theme import (
     parse_theme,
 )
 from korodexios_core.kernel.ui_tree import TreeError, node, nodes_payload, page_nodes
-from korodexios_core.modules.web_console.module import _pane_list
+from korodexios_core.modules.web_console.personal_commands import pane_list as _pane_list
 
 from .test_ipc import base_args, ipc_chassis
 from .test_web_console import console_of
 
-SHELL_SCRIPTS = ("shell.js", "shell-builtin.js", "shell-help.js")
+SHELL_SCRIPTS = ("shell.js", "shell-builtin.js", "shell-help.js", "shell-settings.js")
 
 # -- layout preferences ----------------------------------------------------------
 
@@ -572,3 +572,78 @@ def test_shell_no_longer_links_a_classic_console_and_a_picked_panel_takes_the_na
     assert "console.html" not in (STATIC_DIR / "shell.html").read_text(encoding="utf-8")
     opened = script[script.index("function openPanel"):script.index("function closeTab")]
     assert 'classList.add("hide-side")' in opened
+
+
+# -- personal: look, menu, favourites (phase 3 of the GUI overhaul) ---------------------
+
+
+def test_look_settings_are_checked_value_by_value() -> None:
+    clean = validate_prefs({"settings": {"accent": "#ABCDEF", "density": "compact",
+                                         "font_size": "large", "start_area": "last"}})
+    assert clean["settings"] == {"accent": "#abcdef", "density": "compact",
+                                 "font_size": "large", "start_area": "last"}
+    for bad in ({"accent": "red"}, {"density": "tight"}, {"font_size": "huge"},
+                {"start_area": "Not An Id"}, {"colour": "#000000"}):
+        with pytest.raises(PrefsError):
+            validate_prefs({"settings": bad})
+
+
+def test_favourites_are_area_slash_panel_and_unique() -> None:
+    layout = validate_prefs({"layout": {"favorites": ["system/daemon", "commands/backup.run",
+                                                      "system/daemon"]}})["layout"]
+    assert layout == {"favorites": ["system/daemon", "commands/backup.run"]}
+    for bad in (["no-slash"], ["Bad/x"], "system/daemon", ["a/b"] * 51):
+        with pytest.raises(PrefsError):
+            validate_prefs({"layout": {"favorites": bad}})
+
+
+def test_look_and_menu_commands_round_trip(project_root, capsys) -> None:
+    ui = [*base_args(project_root), "ui"]
+    assert main([*ui, "look", "--accent", "#0E7490", "--font-size", "large", "--user", "t"]) == 0
+    assert main([*ui, "look", "--accent", "teal", "--user", "t"]) == int(ExitCode.USAGE_ERROR)
+    capsys.readouterr()
+    assert main([*ui, "look", "--json", "--user", "t"]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "accent": "#0e7490", "density": "", "font_size": "large", "start_area": ""}
+    assert main([*ui, "look", "--accent", "none", "--user", "t"]) == 0
+    assert main([*ui, "menu", "--order", "home,commands", "--rename", "commands=Run",
+                 "--rename", "system/config=Settings file", "--hide", "activity/audit",
+                 "--favorite", "system/daemon", "--favorite", "home/overview", "--user", "t"]) == 0
+    assert main([*ui, "menu", "--unfavorite", "home/overview", "--show", "activity/audit",
+                 "--rename", "commands=", "--user", "t"]) == 0
+    capsys.readouterr()
+    assert main([*ui, "menu", "--json", "--user", "t"]) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "nav": {"home": {"order": 0}, "commands": {"order": 1}},
+        "panels": {"system.config": {"label": "Settings file"}},
+        "favorites": ["system/daemon"],
+    }
+    # a layout reset forgets the window shape, not the favourites of the menu
+    assert main([*ui, "layout", "set", "--side", "300", "--user", "t"]) == 0
+    assert main([*ui, "layout", "reset", "--user", "t"]) == 0
+    capsys.readouterr()
+    assert main([*ui, "layout", "show", "--json", "--user", "t"]) == 0
+    assert json.loads(capsys.readouterr().out) == {"favorites": ["system/daemon"]}
+
+
+def test_a_terminal_without_user_changes_what_the_owner_sees(project_root, capsys) -> None:
+    from korodexios_core.kernel.users import OWNER_NAME
+
+    assert main([*base_args(project_root), "ui", "look", "--density", "compact"]) == 0
+    store = PrefsStore(project_root / "data" / "ui")
+    assert store.load(OWNER_NAME)["settings"] == {"density": "compact"}
+
+
+def test_the_shell_draws_every_personal_choice() -> None:
+    from korodexios_core.modules.web_console.module import STATIC_DIR
+
+    page = (STATIC_DIR / "shell.html").read_text(encoding="utf-8")
+    assert page.index('src="shell-settings.js"') < page.index('src="shell.js"')
+    shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
+    for needle in ("function overlay(", "function applyLook(", "function pinButton(",
+                   "function askButton(", '"settings" || item.id === "help"'):
+        assert needle in shell, needle
+    settings = (STATIC_DIR / "shell-settings.js").read_text(encoding="utf-8")
+    for kind in ("appearance", "menu", '"home-items"', "layout"):
+        assert re.search(rf"{kind}: render\w+", settings), kind
+    assert "innerHTML" not in settings and "eval(" not in settings

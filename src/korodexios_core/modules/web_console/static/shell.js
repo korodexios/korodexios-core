@@ -42,6 +42,7 @@
     chevron: "M9 6l6 6-6 6",
     collapse: "M7 9l5-5 5 5M7 15l5 5 5-5",
     ribbon: "M9 6l6 6-6 6",
+    star: "M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z",
     help: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z|M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14|M12 17h.01",
   };
 
@@ -387,11 +388,30 @@
       payload = await api(`/api/v1/ui/theme?name=${encodeURIComponent(dark ? payload.system.dark : payload.system.light)}`);
     }
     applyTokens(payload.tokens);
+    applyLook();
     $("status-theme").textContent = tf("theme: {name}", { name: state.themes.active });
     const select = $("theme-select");
     select.replaceChildren(...state.themes.themes.map((theme) => el("option", { value: theme.name, plain: theme.name })));
     select.value = state.themes.active;
     (payload.problems || []).forEach((problem) => toast(problem, true));
+  }
+
+  // the person's look over the theme: accent colour, density and text size (kdx ui look)
+  function onColour(hex) {
+    const [r, g, b] = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255)
+      .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18 ? "#17161c" : "#ffffff";
+  }
+
+  function applyLook() {
+    const look = (state.prefs && state.prefs.settings) || {};
+    const root = document.documentElement;
+    if (/^#[0-9a-f]{6}$/i.test(look.accent || "")) {
+      root.style.setProperty("--kdx-accent", look.accent);
+      root.style.setProperty("--kdx-on-accent", onColour(look.accent));
+    }
+    root.classList.toggle("density-compact", look.density === "compact");
+    ["small", "large"].forEach((size) => root.classList.toggle(`font-${size}`, look.font_size === size));
   }
 
   async function chooseTheme(name) {
@@ -402,8 +422,24 @@
 
   // ---- areas and the ribbon -------------------------------------------------------
 
-  // Home first, then the modules' areas, then the built-in tools (shell-builtin.js) and Settings
+  // a person's own names, order and hidden entries (prefs nav / panels) over the declared list;
+  // Settings and Help never hide, so nobody can lock themself out of undoing it
+  function overlay(list, section, keyOf) {
+    const own = (state.prefs && state.prefs[section]) || {};
+    return list.map((item, index) => ({ item, index, own: own[keyOf(item)] || {} }))
+      .filter(({ item, own: mine }) => !mine.hidden || item.id === "settings" || item.id === "help")
+      .sort((a, b) => (a.own.order ?? 1000 + a.index) - (b.own.order ?? 1000 + b.index))
+      .map(({ item, own: mine }) => (mine.label ? Object.assign({}, item, { title: mine.label, plainTitle: true }) : item));
+  }
+
   function areas() {
+    const all = declaredAreas();
+    return [...overlay(all.filter((area) => area.position === "top"), "nav", (area) => area.id),
+      ...overlay(all.filter((area) => area.position !== "top"), "nav", (area) => area.id)];
+  }
+
+  // Home first, then the modules' areas, then the built-in tools (shell-builtin.js) and Settings
+  function declaredAreas() {
     const builtin = K.builtinAreas ? K.builtinAreas() : [];
     const taken = new Set([...builtin.map((area) => area.id), "settings"]);
     const fromModules = (state.manifest.modules || []).filter((entry) => !taken.has(entry.module)).map((entry) => ({
@@ -468,10 +504,15 @@
   // ---- panels of an area (module panels, System, Settings) ----------------------------
 
   function settingsPanels() {
-    return [{ id: "appearance", type: "appearance", title: t("Appearance") }, { id: "layout", type: "layout", title: t("Layout") }];
+    return [{ id: "appearance", type: "appearance", title: t("Appearance") }, { id: "menu", type: "menu", title: t("Menu") },
+      { id: "home", type: "home-items", title: t("Home: favourites and buttons") }, { id: "layout", type: "layout", title: t("Layout") }];
   }
 
   function panelsOf(area) {
+    return overlay(declaredPanels(area), "panels", (panel) => `${area.id}.${panel.id}`);
+  }
+
+  function declaredPanels(area) {
     if (area.builtin) return typeof area.panels === "function" ? area.panels() : (area.panels || []);
     return ((area.entry && area.entry.panels) || []).filter((panel) => panel.dock !== "bottom");
   }
@@ -706,8 +747,28 @@
     const tab = state.tabs.find((t) => t.key === key);
     if (!tab) { surface.append(el("p", { class: "empty", text: "Pick something in the side list. Every panel a module declares in its [ui] table appears here, with no GUI code." })); return; }
     const area = areas().find((a) => a.id === tab.area);
-    surface.append(el("h1", { [tab.panel.plainTitle ? "plain" : "text"]: tab.title })); // the card below carries the help
+    surface.append(el("div", { class: "title-row" }, [el("h1", { [tab.panel.plainTitle ? "plain" : "text"]: tab.title }), pinButton(tab)])); // the card carries the help
     surface.append(panelCard(tab.panel, area, timers));
+  }
+
+  // a star beside the title pins the panel to Home (layout.favorites, kdx ui menu --favorite)
+  function pinButton(tab) {
+    const id = `${tab.area}/${tab.panel.id}`;
+    const pinned = () => (layout().favorites || []).includes(id);
+    const button = el("button", { type: "button", class: "plain pin" });
+    const draw = () => {
+      const star = icon("star", 16);
+      if (pinned()) star.setAttribute("fill", "currentColor");
+      button.replaceChildren(star, el("span", { text: pinned() ? "Pinned to Home" : "Pin to Home" }));
+      button.setAttribute("aria-pressed", String(pinned()));
+    };
+    button.addEventListener("click", () => {
+      const list = (layout().favorites || []).filter((item) => item !== id);
+      saveLayout({ favorites: pinned() ? list : [...list, id] });
+      draw();
+    });
+    draw();
+    return button;
   }
 
   function setSplit(mode) {
@@ -845,8 +906,6 @@
   async function fill(content, panel, area) {
     switch (panel.type) {
       case "text": content.replaceChildren(el("p", { text: panel.text || "" })); return;
-      case "appearance": renderAppearance(content); return;
-      case "layout": renderLayoutSettings(content); return;
       case "keyvalue": {
         const data = dig(await api(withNode(panel.source)), panel.path) || {};
         content.replaceChildren(pairList(Object.entries(data)));
@@ -1263,6 +1322,7 @@
       run,
       el("button", { type: "button", class: "plain", text: "Save as default", onclick: () => savePrefs({ defaults: { [formKey]: forget((prefs().defaults || {})[formKey], collect()) } }).then(() => toast("Default saved")).catch((e) => toast(e.message, true)) }),
       el("button", { type: "button", class: "plain", text: "Restore defaults", onclick: () => apply(fresh()) }),
+      el("button", { type: "button", class: "plain", text: "Add to Home as a button", disabled: !allowed, onclick: () => askButton(form, command, collect()) }),
     ])]);
     form.addEventListener("input", showPreview);
     form.addEventListener("change", showPreview);
@@ -1276,6 +1336,23 @@
       runCommand(runs, panel.command, values);
     });
     content.replaceChildren(form, runs);
+  }
+
+  // a person's own button: this command with these values, one click away on Home (prefs.buttons)
+  function askButton(form, command, values) {
+    const old = form.querySelector(".ask-button");
+    if (old) old.remove();
+    const label = el("input", { type: "text", "aria-label": "Button label", maxlength: "60" });
+    label.value = command.path;
+    const save = async () => {
+      const entry = { id: `b-${Date.now().toString(36)}`, label: label.value.trim() || command.path, command: command.path, args: values, danger: Boolean(command.danger) };
+      try { await savePrefs({ buttons: [...(state.prefs.buttons || []), entry] }); toast(t("The button is on Home")); box.remove(); } catch (error) { toast(error.message, true); }
+    };
+    const box = el("div", { class: "row ask-button" }, [el("span", { text: "Label:" }), label,
+      el("button", { type: "button", text: "Save", onclick: save }), el("button", { type: "button", class: "plain", text: "Cancel", onclick: () => box.remove() })]);
+    form.append(box);
+    label.focus();
+    label.select();
   }
 
   // typed form of the declared config keys; one admin-only POST saves them to the local layer
@@ -1364,38 +1441,6 @@
     content.replaceChildren(...parts);
   }
 
-  // ---- settings: appearance and layout -------------------------------------------------
-
-  function renderAppearance(content) {
-    const select = el("select", { id: "appearance-theme", "aria-label": "Theme" }, state.themes.themes.map((theme) => el("option", { value: theme.name, text: `${theme.name} (${theme.source})` })));
-    select.value = state.themes.active;
-    select.addEventListener("change", () => chooseTheme(select.value).catch((e) => toast(e.message, true)));
-    // the language is also here, because the top bar of a phone has no room for it
-    const language = el("select", { id: "appearance-language", "aria-label": "Language" }, [...$("lang").options].map((o) => el("option", { value: o.value, plain: o.textContent })));
-    language.value = $("lang").value;
-    language.addEventListener("change", () => { $("lang").value = language.value; $("lang").dispatchEvent(new Event("change")); });
-    content.replaceChildren(
-      el("div", { class: "setting" }, [el("label", { for: "appearance-theme", text: "Theme" }), select]),
-      el("div", { class: "setting" }, [el("label", { for: "appearance-language", text: "Language" }), language]),
-      el("p", { class: "muted", text: "Themes are CSS token files: built in, <project>/themes/ and data/ui/themes/. In the terminal: kdx ui theme list | set | check." }));
-  }
-
-  function renderLayoutSettings(content) {
-    const rows = Object.keys(LIMITS).map((key) => {
-      const input = el("input", { id: `size-${key}`, type: "number", min: LIMITS[key][0], max: LIMITS[key][1], value: String(sizeOf(key)), "aria-label": tf("{pane} size", { pane: t(key) }) });
-      input.addEventListener("change", () => { input.value = String(setSize(key, Number(input.value) || LIMITS[key][2], true)); });
-      return el("div", { class: "setting" }, [el("label", { for: `size-${key}`, text: tf("{pane} (px)", { pane: t(key) }) }), input]);
-    });
-    const reset = el("button", { type: "button", class: "plain", text: "Reset layout", onclick: async () => {
-      await api("/api/v1/ui/prefs?section=layout", { method: "DELETE" }).catch((e) => toast(e.message, true));
-      state.prefs.layout = {};
-      applyLayout();
-      renderLayoutSettings(content);
-    } });
-    content.replaceChildren(...rows, reset,
-      el("p", { class: "muted", text: "Drag a splitter, or focus it and use the arrow keys. In the terminal: kdx ui layout show | set | reset." }));
-  }
-
   // ---- parts: the built-in areas live in their own file and get these helpers ---------------
 
   function go(areaId, panelId) {
@@ -1410,6 +1455,8 @@
     state, el, t, tf, api, call, toast, fmt, icon, can, armed, go, pairList, cellNode, renderTable, renderInspector,
     renderForm, runCommand, runCard, followJob, commandEntry, watchEvents, fmtDuration, fmtBytes, fmtTime, AuthError,
     areas, panelsOf, savePrefs, problem, narrow, openShortcuts, shortcuts: () => SHORTCUTS, afterBoot: [],
+    declaredAreas, declaredPanels, layout, saveLayout, applyLayout, setSize, sizeOf, LIMITS, loadTheme, chooseTheme,
+    applyLook, renderRibbon, renderSide, $,
   });
   (window.kdxShellParts || []).forEach((part) => part(K));
 

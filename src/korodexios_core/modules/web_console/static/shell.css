@@ -329,3 +329,30 @@ button.danger { color: var(--kdx-bad); border-color: var(--kdx-bad); }
 .tour p { margin: 0 0 10px; }
 .tour-lit { outline: 2px solid var(--kdx-accent); outline-offset: -2px; }
 @media (max-width: 699px) { .area-row { grid-template-columns: 24px 1fr; } .area-row span.muted { grid-column: 2; } }
+
+/* personal: pin to Home, favourites, the menu editor, density and text size */
+.title-row { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.title-row h1 { margin-right: auto; }
+button.pin { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; }
+button.pin[aria-pressed="true"] { color: var(--kdx-accent); }
+.favourites { margin-bottom: 8px; }
+button.fav { display: inline-flex; gap: 6px; align-items: center; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--kdx-line); background: var(--kdx-bg); }
+button.fav:hover { background: var(--kdx-sel); }
+.menu-areas { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 12px; max-width: 760px; }
+.menu-area { border: 1px solid var(--kdx-line); border-radius: 8px; padding: 6px 10px; background: var(--kdx-bg); }
+.menu-area input[type="text"], .menu-panel input[type="text"] { flex: 1; min-width: 120px; padding: 3px 6px; border: 1px solid var(--kdx-line); border-radius: 6px; background: var(--kdx-panel); }
+.menu-area summary { cursor: pointer; color: var(--kdx-muted); font-size: 13px; margin: 6px 0 2px; }
+.menu-panels { display: flex; flex-direction: column; gap: 4px; padding: 4px 0 4px 26px; }
+.menu-panel { display: flex; gap: 8px; align-items: center; }
+ul.plain-list { list-style: none; margin: 4px 0 12px; padding: 0; max-width: 760px; }
+ul.plain-list li { padding: 4px 0; border-bottom: 1px solid var(--kdx-line); }
+html.font-small body { font-size: 13px; }
+html.font-large body { font-size: 16px; }
+html.font-large code, html.font-large pre.log { font-size: 14px; }
+html.density-compact .tree-node { height: 26px; }
+html.density-compact .ribbon-item { height: 30px; }
+html.density-compact body { line-height: 1.3; }
+html.density-compact .card .content { padding: 4px 8px 8px; }
+html.density-compact td, html.density-compact th { padding-top: 2px; padding-bottom: 2px; }
+html.density-compact .field { margin-bottom: 6px; }
+html.density-compact .tile { padding: 6px 10px; }

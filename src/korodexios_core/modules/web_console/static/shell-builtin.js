@@ -99,7 +99,39 @@
       { key: "state", label: "State", kind: "chip" },
       { key: "description", label: "What it does", value: (m) => (m.error ? `${m.description} - ${m.error}` : m.description) },
     ], modulesOf(status), "No modules are loaded.");
-    content.replaceChildren(tiles, el("h2", { text: "Modules" }), list);
+    content.replaceChildren(...mine(), tiles, el("h2", { text: "Modules" }), list);
+  }
+
+  // what this person pinned (layout.favorites) and their own buttons (prefs.buttons), first
+  function mine() {
+    const parts = [];
+    const favourites = (K.layout().favorites || []).map((id) => {
+      const [areaId, panelId] = id.split("/");
+      const area = K.areas().find((item) => item.id === areaId);
+      const panel = area && K.panelsOf(area).find((item) => item.id === panelId);
+      return area && panel ? { area, panel } : null;
+    }).filter(Boolean);
+    if (favourites.length) {
+      parts.push(el("h2", { text: "Favourites" }), el("div", { class: "row favourites" }, favourites.map(({ area, panel }) => {
+        const button = el("button", { type: "button", class: "fav", onclick: () => K.go(area.id, panel.id) });
+        button.append(K.icon(area.icon, 16), el("span", { plain: `${area.title} · ${panel.title || panel.id}` }));
+        return button;
+      })));
+    }
+    const buttons = state.prefs.buttons || [];
+    if (buttons.length) {
+      const runs = el("div", { class: "runs" });
+      parts.push(el("h2", { text: "Your buttons" }), el("div", { class: "row" }, buttons.map((own) => {
+        const node = el("button", { type: "button", class: own.danger ? "danger" : "", plain: own.label, title: `kdx ${own.command}` });
+        node.addEventListener("click", () => {
+          if ((own.confirm || own.danger) && !K.armed(node, t("Click again to run"))) return;
+          K.runCommand(runs, own.command, own.args);
+        });
+        return node;
+      })), runs);
+    }
+    if (!parts.length) parts.push(el("p", { class: "muted", text: "Tip: the star beside a screen's title pins it here, and a command form can add itself here as a button." }));
+    return parts;
   }
 
   // ---- Commands ---------------------------------------------------------------------------

@@ -118,6 +118,10 @@ msgstr "Názov témy alebo súbor .css/.json."
 msgid "AA is 4.5:1 [default], AAA is 7:1."
 msgstr "AA je 4,5:1 [predvolené], AAA je 7:1."
 
+#: modules/web_console/personal_commands.py
+msgid "Accent colour like #5b3fd1 ('none': the theme's own)."
+msgstr "Farba zvýraznenia, napríklad #5b3fd1 ('none': farba témy)."
+
 #: cli/entry.py
 msgid "Accept defaults; never prompt (also auto-detected for non-TTY runs)."
 msgstr "Prijať predvolené hodnoty a nikdy sa nepýtať (zistí sa aj pri behu mimo terminálu)."
@@ -145,6 +149,10 @@ msgstr "Spustiť e2e testy aj s viditeľným oknom prehliadača (vyžaduje displ
 #: kernel/ui_tier_data.py
 msgid "An app tier (react, vue) reads the saved GUI choices (labels, hidden panels, order, last tab) and writes remembered form values and pinned defaults. Renaming, hiding, reordering and own shortcut buttons are edited in the built-in console ('kdx ui', Customize) or with 'kdx ui prefs patch'; the app then shows them."
 msgstr "Aplikačná úroveň (react, vue) číta uložené voľby GUI (názvy, skryté panely, poradie, poslednú kartu) a zapisuje zapamätané hodnoty formulárov a pripnuté predvoľby. Premenovanie, skrývanie, poradie a vlastné skratkové tlačidlá sa upravujú vo vstavanej konzole ('kdx ui', Prispôsobiť) alebo cez 'kdx ui prefs patch'; aplikácia ich potom zobrazí."
+
+#: modules/web_console/personal_commands.py
+msgid "Area the shell opens on: home, an area id, or last."
+msgstr "Časť, na ktorej sa shell otvorí: home, id časti alebo last."
 
 #: cli/jobs.py
 msgid "Ask a job to stop (its command decides when it can)."
@@ -226,7 +234,7 @@ msgstr "Nič nemení; skončí kódom 3, ak je šablóna zastaraná."
 msgid "Change one setting on the daemon (admin)."
 msgstr "Zmení jedno nastavenie na démonovi (admin)."
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Change pane sizes, hide or show panes, pick the ribbon mode."
 msgstr "Zmení veľkosti panelov, skryje alebo zobrazí panely, vyberie režim ikonového pruhu."
 
@@ -274,7 +282,19 @@ msgstr "Časový limit klienta pre čítanie riadiacej roviny [2.0]."
 msgid "Collect translatable strings into the template and update translations."
 msgstr "Zbiera preložiteľné texty do šablóny a dopĺňa preklady."
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
+msgid "Comma list of area ids in the order the ribbon shows them."
+msgstr "Zoznam id častí oddelený čiarkami v poradí, v akom ich ukáže pás."
+
+#: modules/web_console/personal_commands.py
+msgid "Comma list of areas (or AREA/PANEL) to hide."
+msgstr "Zoznam častí (alebo ČASŤ/PANEL) oddelený čiarkami, ktoré sa skryjú."
+
+#: modules/web_console/personal_commands.py
+msgid "Comma list of areas (or AREA/PANEL) to show again."
+msgstr "Zoznam častí (alebo ČASŤ/PANEL) oddelený čiarkami, ktoré sa znova ukážu."
+
+#: modules/web_console/personal_commands.py
 msgid "Comma list to show again (or 'all')."
 msgstr "Zoznam panelov oddelený čiarkou, ktoré sa majú znova zobraziť (alebo 'all')."
 
@@ -574,7 +594,7 @@ msgstr "Vynútene zapnúť jeden modul (opakovateľné)."
 msgid "Forget the remembered choices (defaults stay unless named)."
 msgstr "Zabudnúť zapamätané voľby (predvolené hodnoty ostanú, ak ich nepomenuješ)."
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Forget the stored window layout."
 msgstr "Zabudne uložené rozloženie okna."
 
@@ -589,6 +609,10 @@ msgstr "úroveň GUI: none | static | react | vue [none]; pozri 'kdx ui guide'"
 #: modules/web_console/tier_commands.py
 msgid "Generate TypeScript route types from a daemon's /api/v1/schema."
 msgstr "Vygenerovať typy trás v TypeScripte z /api/v1/schema daemona."
+
+#: modules/web_console/personal_commands.py
+msgid "Give an area or AREA/PANEL your own name (empty label: the original)."
+msgstr "Daj časti alebo ČASŤ/PANEL vlastný názov (prázdny názov: pôvodný)."
 
 #: modules/web_console/tier_commands.py
 msgid "Give an existing project a GUI tier (the files 'kdx init --ui' writes); never overwrites a file."
@@ -606,7 +630,7 @@ msgstr "Spočíta hash každého deklarovaného súboru a ohlási odchýlky; pri
 msgid "Heartbeat module utilities."
 msgstr "Nástroje modulu heartbeat."
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Height of the bottom panel in pixels."
 msgstr "Výška spodného panela v pixeloch."
 
@@ -842,7 +866,7 @@ msgstr "Logovať len varovania a chyby."
 msgid "Logging"
 msgstr "Logovanie"
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Main surface in one pane (off) or two panes side by side or stacked."
 msgstr "Hlavná plocha v jednom paneli (off) alebo v dvoch vedľa seba alebo pod sebou."
 
@@ -1041,6 +1065,10 @@ msgstr "Cesta k súboru kdx.yml alebo korodexios.yml."
 #: cli/commands.py
 msgid "Paths"
 msgstr "Cesty"
+
+#: modules/web_console/personal_commands.py
+msgid "Pin a panel to Home."
+msgstr "Pripni panel na Domov."
 
 #: kernel/ui_tier_data.py
 msgid "Plain HTML, CSS and ES modules in web/; no build step, no Node packages."
@@ -1274,9 +1302,13 @@ msgstr "Vyžadovať zdieľaný token pri čítaní riadiacej roviny."
 msgid "Rewrite the conventions, the playbook and the spec template from the core."
 msgstr "Prepíše konvencie, playbook a šablónu špecifikácie z jadra."
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Ribbon with icons only or with labels."
 msgstr "Ikonový pruh iba s ikonami alebo aj s popismi."
+
+#: modules/web_console/personal_commands.py
+msgid "Room between lines."
+msgstr "Medzery medzi riadkami."
 
 #: modules/wiki/module.py
 msgid "Root of the wiki to merge into."
@@ -1426,7 +1458,15 @@ msgstr "Zobrazí jednu úlohu s dátami, výsledkom a chybou."
 msgid "Show one transaction and what each file hashed to."
 msgstr "Ukáže jednu transakciu a hash každého súboru."
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
+msgid "Show or change the look: accent colour, density, font size, start area."
+msgstr "Ukáže alebo zmení vzhľad: farbu zvýraznenia, hustotu, veľkosť písma, úvodnú časť."
+
+#: modules/web_console/personal_commands.py
+msgid "Show or change the menu: order, hidden or renamed areas and panels, favourites on Home."
+msgstr "Ukáže alebo zmení menu: poradie, skryté alebo premenované časti a panely, obľúbené na Domove."
+
+#: modules/web_console/personal_commands.py
 msgid "Show or change the shape of the window: pane sizes, hidden panes, ribbon mode."
 msgstr "Zobrazí alebo zmení tvar okna: veľkosti panelov, skryté panely, režim ikonového pruhu."
 
@@ -1450,7 +1490,7 @@ msgstr "Zobrazí plán; nič nezapíše."
 msgid "Show the stored GUI preferences."
 msgstr "Zobraziť uložené nastavenia GUI."
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Show the stored window layout."
 msgstr "Zobrazí uložené rozloženie okna."
 
@@ -1485,6 +1525,10 @@ msgstr "Zobrazí, preukáže a overí vyriešenú konfiguráciu."
 #: cli/commands.py
 msgid "Signals"
 msgstr "Signály"
+
+#: modules/web_console/personal_commands.py
+msgid "Size of the text."
+msgstr "Veľkosť písma."
 
 #: cli/entry.py
 msgid "Skip destructive confirmations."
@@ -1565,6 +1609,10 @@ msgstr "Odošle návrh ako GitHub issue po zobrazení a otázke."
 #: cli/proposal.py
 msgid "Suggest a change to the core (projects never edit the core)."
 msgstr "Navrhne zmenu jadra (projekty jadro nikdy neupravujú)."
+
+#: modules/web_console/personal_commands.py
+msgid "Take a panel off Home."
+msgstr "Odopne panel z Domova."
 
 #: cli/txn.py
 msgid "Take back a finished transaction (refused if its files changed since)."
@@ -1718,11 +1766,11 @@ msgstr "Čie nastavenia (predvolene prihlásený používateľ, inak 'default').
 msgid "Why, shown in doctor."
 msgstr "Dôvod, zobrazí sa v doctor."
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Width of the inspector in pixels."
 msgstr "Šírka inspektora v pixeloch."
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Width of the side list in pixels."
 msgstr "Šírka bočného zoznamu v pixeloch."
 
@@ -2466,7 +2514,7 @@ msgstr "jazyky"
 msgid "layer"
 msgstr "vrstva"
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "layout forgotten"
 msgstr "rozloženie zabudnuté"
 
@@ -2802,7 +2850,7 @@ msgstr "zatiaľ sa nič neskopírovalo: išlo o plán"
 msgid "nothing found for {query}"
 msgstr "pre {query} sa nič nenašlo"
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon or --split"
 msgstr "nie je čo meniť: zadaj --side, --bottom, --inspector, --hide, --show, --ribbon alebo --split"
 
@@ -3790,7 +3838,7 @@ msgstr "{name} nebola registrovaná; nie je čo odstrániť"
 msgid "{name}: {count} keys, required={required} secrets={secrets}"
 msgstr "{name}: {count} kľúčov, povinné={required} tajné={secrets}"
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "{note} no layout stored; the shell uses its defaults."
 msgstr "{note} nie je uložené žiadne rozloženie; shell použije predvolené."
 
