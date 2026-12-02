@@ -1,0 +1,3 @@
+windows mypy exit 0 for 245c76b643512a528c01610c0eef3fbd701ed880
+
+Success: no issues found in 189 source files
