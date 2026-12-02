@@ -17,7 +17,7 @@ clients that talk to the same core and never reimplement it.
 - **Bootstrap:** uv (Astral) owns the environment - `uv venv`, `uv sync --extra dev`,
   `uv run kdx ...`, `uv tool install korodexios-core`, `uv lock` for a consumer's own pins
 - **Dependencies:** `pyyaml` (config files), `rich` (the wizard layer)
-- **Release:** `v0.8.3`, core API frozen at `v2`
+- **Release:** `v0.9.0`, core API frozen at `v2`
 
 **Install in one go:** `./install.sh` (Linux, macOS) or `.\install.ps1` (Windows) - a guided,
 coloured installer in English or Slovak (`--dry-run` shows the steps without running them).
@@ -39,7 +39,7 @@ with no HTML or JavaScript; it follows the system's light or dark theme.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/korodexios/korodexios-core/main/docs/images/console-dark.png">
-  <img src="https://raw.githubusercontent.com/korodexios/korodexios-core/main/docs/images/console-light.png" alt="Web console: the stock table of a demo inventory module, with a side list, a docked summary and an inspector" width="860">
+  <img src="https://raw.githubusercontent.com/korodexios/korodexios-core/main/docs/images/console-light.png" alt="The shell (kdx ui) on Home in a freshly seeded project: areas on the left, the project module and the queue as cards with their numbers, then the daemon at a glance" width="860">
 </picture>
 
 ---
@@ -101,7 +101,7 @@ Pin the chassis the way a consumer project does, entirely with uv:
 
 ```bash
 uv tool install korodexios-core   # a global kdx on PATH, no project involved
-uv pip install "korodexios-core @ git+https://github.com/korodexios/korodexios-core.git@v0.8.3"
+uv pip install "korodexios-core @ git+https://github.com/korodexios/korodexios-core.git@v0.9.0"
 uv lock                          # and 'uv add' for this project's own pinned dependencies
 ```
 
