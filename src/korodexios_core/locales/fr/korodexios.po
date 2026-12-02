@@ -978,10 +978,6 @@ msgstr "Seulement les enregistrements de cet utilisateur."
 msgid "Open the browser console (starts the daemon when none is running)."
 msgstr "Ouvre la console dans le navigateur (démarre le démon s'il n'y en a pas)."
 
-#: modules/web_console/module.py
-msgid "Open the classic console (commands, logs, config)."
-msgstr "Ouvre la console classique (commandes, journaux, configuration)."
-
 #: cli/commands.py
 msgid "Open the interactive command wizard."
 msgstr "Ouvre l'assistant interactif de commandes."
@@ -1345,6 +1341,10 @@ msgstr "Exécute les outils ici même quand un démon tourne."
 #: cli/commands.py
 msgid "Runtime"
 msgstr "Exécution"
+
+#: modules/web_console/module.py
+msgid "Same as --shell (one shell since 0.9.0)."
+msgstr "Comme --shell (un seul shell depuis la 0.9.0)."
 
 #: cli/service.py
 msgid "Say whether the service is registered and the daemon answers."
@@ -3896,6 +3896,9 @@ msgstr "{verb} ; ce jeton n'est affiché qu'une fois - transmettez-le en privé"
 
 #~ msgid "GUI tier: none | static | react [none]; see 'kdx ui guide'"
 #~ msgstr "niveau d'interface : none | static | react [none] ; voir 'kdx ui guide'"
+
+#~ msgid "Open the classic console (commands, logs, config)."
+#~ msgstr "Ouvre la console classique (commandes, journaux, configuration)."
 
 #~ msgid "Open the one-window shell (ribbon, side list, panels) instead of the classic console."
 #~ msgstr "Ouvre le shell à fenêtre unique (barre d'icônes, liste latérale, panneaux) au lieu de la console classique."

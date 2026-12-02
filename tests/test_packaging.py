@@ -31,9 +31,11 @@ REQUIRED_WHEEL_ENTRIES = (
     "korodexios_core/modules/system_info/kdx_module.toml",
     "korodexios_core/modules/backup_engine/kdx_module.toml",
     "korodexios_core/modules/web_console/kdx_module.toml",
+    "korodexios_core/modules/web_console/static/shell.html",
+    "korodexios_core/modules/web_console/static/shell.js",
+    "korodexios_core/modules/web_console/static/shell-builtin.js",
+    "korodexios_core/modules/web_console/static/shell.css",
     "korodexios_core/modules/web_console/static/console.html",
-    "korodexios_core/modules/web_console/static/app.js",
-    "korodexios_core/modules/web_console/static/app.css",
 )
 REQUIRED_SDIST_ENTRIES = (
     "AGENTS.md",

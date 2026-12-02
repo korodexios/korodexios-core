@@ -739,7 +739,7 @@ section 8.1), so a loaded module gets a tab with no GUI code. Everything the pag
 available in the terminal:
 
 ```bash
-kdx ui [--shell|--console] [--no-browser]   # open the web UI (--shell / --console pick a page by name)
+kdx ui [--no-browser]                     # open the web UI (one shell; --shell and --console are kept and open the same page)
 kdx ui manifest [--json]                     # the GUI every loaded module declares
 kdx ui prefs show [--user NAME] [--json]     # what a person changed in the interface
 kdx ui prefs patch '{"settings":{"theme":"dark"}}' [--user NAME]

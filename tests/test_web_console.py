@@ -46,13 +46,21 @@ def request_for(path: str, **query: str) -> IpcRequest:
 
 
 def test_static_files_ship_with_the_module() -> None:
-    for name in ("console.html", "shell.html", "app.js", "app.css"):
+    for name in ("shell.html", "shell.js", "shell-builtin.js", "shell.css", "console.html"):
         assert (STATIC_DIR / name).is_file(), name
+    for name in ("app.js", "modules.js", "app.css"):  # the classic console is part of the shell
+        assert not (STATIC_DIR / name).exists(), name
+    for name in ("shell.js", "shell-builtin.js"):
+        script = (STATIC_DIR / name).read_text(encoding="utf-8")
+        assert "innerHTML" not in script and "eval(" not in script, name
+
+
+def test_an_old_console_bookmark_lands_on_the_shell_with_its_token() -> None:
     page = (STATIC_DIR / "console.html").read_text(encoding="utf-8")
-    assert "Content-Security-Policy" in page
-    assert "script-src 'self'" in page
-    script = (STATIC_DIR / "app.js").read_text(encoding="utf-8")
-    assert "innerHTML" not in script  # daemon data is only ever written as text
+    assert "script-src 'self'" in page and "<script>" not in page
+    assert 'src="console-redirect.js"' in page and 'http-equiv="refresh"' in page
+    script = (STATIC_DIR / "console-redirect.js").read_text(encoding="utf-8")
+    assert "location.replace(`./${location.hash}`)" in script
 
 
 def test_describe_argument_maps_every_kind() -> None:
@@ -142,7 +150,7 @@ def test_daemon_serves_the_page_and_guards_its_data(project_root) -> None:
             assert response.headers["Content-Type"].startswith("text/html")
             assert b"Korodexios Shell" in response.read()
         with urllib.request.urlopen(base + "/ui/console.html", timeout=5) as response:
-            assert b"Korodexios Console" in response.read()
+            assert b"console-redirect.js" in response.read()  # an old bookmark is forwarded
         assert http_call(base, CATALOG_PATH)[0] == 401
         code, payload = http_call(base, CATALOG_PATH, token=discovery.token)
         assert code == 200
@@ -286,7 +294,7 @@ def test_every_static_text_of_the_page_has_a_message() -> None:
     from korodexios_core.modules.web_console.module import WEB_LOCALES_DIR
 
     known = {e.msgid for e in parse_po((WEB_LOCALES_DIR / "korodexios-web.pot").read_text("utf-8"))}
-    page = (STATIC_DIR / "console.html").read_text(encoding="utf-8")
+    page = (STATIC_DIR / "shell.html").read_text(encoding="utf-8")
     for match in re.finditer(r'(?:placeholder|aria-label)="([^"]+)"', page):
         assert match.group(1) in known, match.group(1)
     for locale in ("sk", "cs", "de", "es", "fr", "pl"):
@@ -318,7 +326,7 @@ def test_the_frontend_key_picks_the_page_served_at_ui(project_root) -> None:
     try:
         base = chassis.ipc.discovery.base_url()  # type: ignore[union-attr]
         with urllib.request.urlopen(base + "/ui/", timeout=5) as response:
-            assert b"Korodexios Console" in response.read()
+            assert b"Korodexios Shell" in response.read()  # 'console' is kept, serves the shell
         with urllib.request.urlopen(base + "/ui/shell.html", timeout=5) as response:
             assert b"Korodexios Shell" in response.read()
     finally:

@@ -978,10 +978,6 @@ msgstr "Pouze záznamy tohoto uživatele."
 msgid "Open the browser console (starts the daemon when none is running)."
 msgstr "Otevře konzoli v prohlížeči (pokud démon neběží, spustí ho)."
 
-#: modules/web_console/module.py
-msgid "Open the classic console (commands, logs, config)."
-msgstr "Otevře klasickou konzoli (příkazy, logy, konfigurace)."
-
 #: cli/commands.py
 msgid "Open the interactive command wizard."
 msgstr "Otevře interaktivního průvodce příkazy."
@@ -1345,6 +1341,10 @@ msgstr "Spouští nástroje zde, i když běží démon."
 #: cli/commands.py
 msgid "Runtime"
 msgstr "Běh"
+
+#: modules/web_console/module.py
+msgid "Same as --shell (one shell since 0.9.0)."
+msgstr "Totéž co --shell (od 0.9.0 je jeden shell)."
 
 #: cli/service.py
 msgid "Say whether the service is registered and the daemon answers."
@@ -3896,6 +3896,9 @@ msgstr "{verb}; tento token se zobrazí pouze teď - předej ho soukromě"
 
 #~ msgid "GUI tier: none | static | react [none]; see 'kdx ui guide'"
 #~ msgstr "úroveň GUI: none | static | react [none]; viz 'kdx ui guide'"
+
+#~ msgid "Open the classic console (commands, logs, config)."
+#~ msgstr "Otevře klasickou konzoli (příkazy, logy, konfigurace)."
 
 #~ msgid "Open the one-window shell (ribbon, side list, panels) instead of the classic console."
 #~ msgstr "Otevře jednookenní shell (ikonový pruh, boční seznam, panely) místo klasické konzole."

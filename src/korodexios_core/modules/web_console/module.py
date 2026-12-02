@@ -93,8 +93,8 @@ PREFS_PATH = "/api/v1/ui/prefs"
 THEME_PATH = "/api/v1/ui/theme"
 SYSTEM_THEME = "system"
 SHELL_PAGE = "shell.html"
-CONSOLE_PAGE = "console.html"
-FRONTENDS = {"shell": SHELL_PAGE, "console": CONSOLE_PAGE}
+# 0.9.0: the classic console is part of the shell; 'console' is kept for older configs
+FRONTENDS = {"shell": SHELL_PAGE, "console": SHELL_PAGE}
 WEB_DOMAIN = "korodexios-web"
 WEB_LOCALES_DIR = Path(__file__).resolve().parent / "locales"
 EVENT_QUEUE_SIZE = 500
@@ -169,8 +169,8 @@ class WebConsoleModule(Module):
                     kind=ConfigKind.STR,
                     default="shell",
                     choices=tuple(FRONTENDS),
-                    description="Which page /ui/ serves: the one-window shell or the classic "
-                    "console (both stay reachable by name).",
+                    description="Kept for older configs: since 0.9.0 both values serve the "
+                    "one shell, which holds everything the classic console did.",
                 ),
             ),
         )
@@ -283,7 +283,7 @@ class WebConsoleModule(Module):
                     CliArgument(("--shell",), dest="shell", action="store_true",
                                 help="Open the one-window shell, whatever frontend is set."),
                     CliArgument(("--console",), dest="console", action="store_true",
-                                help="Open the classic console (commands, logs, config)."),
+                                help="Same as --shell (one shell since 0.9.0)."),
                 ),
                 subcommands=(
                     CliCommand(
@@ -965,7 +965,7 @@ class WebConsoleModule(Module):
         if request.flag("shell"):
             page = SHELL_PAGE
         elif request.flag("console"):
-            page = CONSOLE_PAGE
+            page = SHELL_PAGE  # the classic console is part of the shell since 0.9.0
         discovery = IpcDiscovery.load(context.paths.state_dir / DISCOVERY_NAME)
         if discovery is not None and discovery.is_process_alive():
             self._announce(console_url(discovery, page), open_browser)

@@ -976,10 +976,6 @@ msgstr ""
 msgid "Open the browser console (starts the daemon when none is running)."
 msgstr ""
 
-#: modules/web_console/module.py
-msgid "Open the classic console (commands, logs, config)."
-msgstr ""
-
 #: cli/commands.py
 msgid "Open the interactive command wizard."
 msgstr ""
@@ -1342,6 +1338,10 @@ msgstr ""
 
 #: cli/commands.py
 msgid "Runtime"
+msgstr ""
+
+#: modules/web_console/module.py
+msgid "Same as --shell (one shell since 0.9.0)."
 msgstr ""
 
 #: cli/service.py

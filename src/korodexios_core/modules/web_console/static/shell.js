@@ -49,8 +49,9 @@
     catalog: [], me: null,
     area: "", tabs: [], active: "", activeB: "", focus: "a", selected: null,
     trees: {}, open: new Set(), badges: {}, timers: [], timersB: [], dockTimers: [],
-    live: new Set(), streaming: false, media: new Map(),
+    live: new Set(), streaming: false, media: new Map(), sideFilter: {},
   };
+  const K = {}; // what the parts (shell-builtin.js) may use; filled in below
   const $ = (id) => document.getElementById(id);
 
   // ---- language ----------------------------------------------------------------
@@ -400,13 +401,15 @@
 
   // ---- areas and the ribbon -------------------------------------------------------
 
+  // Home first, then the modules' areas, then the built-in tools (shell-builtin.js) and Settings
   function areas() {
-    const fromModules = (state.manifest.modules || []).map((entry) => ({
+    const builtin = K.builtinAreas ? K.builtinAreas() : [];
+    const taken = new Set([...builtin.map((area) => area.id), "settings"]);
+    const fromModules = (state.manifest.modules || []).filter((entry) => !taken.has(entry.module)).map((entry) => ({
       id: entry.module, title: entry.title || entry.module, icon: entry.icon, position: entry.position || "top", entry,
     }));
-    return [...fromModules,
-      { id: "system", title: t("System"), icon: "system", position: "bottom", builtin: true },
-      { id: "settings", title: t("Settings"), icon: "settings", position: "bottom", builtin: true }];
+    return [...builtin.filter((area) => area.position === "top"), ...fromModules, ...builtin.filter((area) => area.position !== "top"),
+      { id: "settings", title: t("Settings"), icon: "settings", position: "bottom", builtin: true, panels: settingsPanels }];
   }
 
   function currentArea() { return areas().find((area) => area.id === state.area) || areas()[0]; }
@@ -462,21 +465,12 @@
 
   // ---- panels of an area (module panels, System, Settings) ----------------------------
 
-  function systemPanels() {
-    return [
-      { id: "status", type: "data", title: t("Status"), source: "/api/v1/status", refresh: 5 },
-      { id: "config", type: "data", title: t("Config"), source: "/api/v1/ui/config", path: "entries" },
-      { id: "logs", type: "log", title: t("Logs"), source: "/api/v1/ui/logs?lines=200", path: "lines" },
-    ];
-  }
-
   function settingsPanels() {
     return [{ id: "appearance", type: "appearance", title: t("Appearance") }, { id: "layout", type: "layout", title: t("Layout") }];
   }
 
   function panelsOf(area) {
-    if (area.id === "system") return systemPanels();
-    if (area.id === "settings") return settingsPanels();
+    if (area.builtin) return typeof area.panels === "function" ? area.panels() : (area.panels || []);
     return ((area.entry && area.entry.panels) || []).filter((panel) => panel.dock !== "bottom");
   }
 
@@ -492,22 +486,32 @@
     const parts = [];
     if (sections.length) sections.forEach((section) => parts.push(...sectionRows(area, section)));
     const panels = panelsOf(area);
+    const needle = (state.sideFilter[area.id] || "").toLowerCase();
+    if (panels.length > SIDE_FILTER_AT) parts.push(sideFilter(area));
     if (panels.length) {
       if (sections.length) parts.push(el("div", { class: "tree-section-head", text: "Panels" }));
-      panels.forEach((panel) => {
+      let group = null;
+      panels.filter((panel) => !needle || `${panel.title || panel.id} ${panel.help || ""}`.toLowerCase().includes(needle)).forEach((panel) => {
+        if ((panel.group || null) !== group) { group = panel.group || null; if (group) parts.push(el("div", { class: "tree-group", plain: group })); }
         const key = `${area.id}:${panel.id}`;
-        const row = el("button", { type: "button", class: "tree-node", "data-panel": panel.id, "aria-selected": String(state.active === key), onclick: () => openPanel(area, panel) });
-        row.append(chevron(false, true), el("span", { class: "name", text: panel.title || panel.id }));
+        const row = el("button", { type: "button", class: "tree-node", "data-panel": panel.id, "aria-selected": String(state.active === key), title: panel.help || null, onclick: () => openPanel(area, panel) });
+        row.append(chevron(false, true), el("span", { class: "name", [panel.plainTitle ? "plain" : "text"]: panel.title || panel.id }));
         row.style.paddingLeft = "8px";
         parts.push(row);
       });
     }
-    if (area.id === "system") {
-      const link = el("a", { class: "tree-node link-row", href: "console.html" });
-      link.append(chevron(false, true), el("span", { class: "name", text: "Classic console (commands, events, audit)" }));
-      parts.push(link);
-    }
+    const keep = document.activeElement && document.activeElement.classList.contains("side-filter");
     body.replaceChildren(...(parts.length ? parts : [el("div", { class: "side-note", text: "This area declares nothing to list." })]));
+    if (keep) { const box = body.querySelector(".side-filter"); if (box) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); } }
+  }
+
+  // a long list (every command, say) gets a filter box on top; what was typed is kept per area
+  const SIDE_FILTER_AT = 10;
+  function sideFilter(area) {
+    const box = el("input", { type: "search", class: "side-filter", placeholder: "Filter", "aria-label": "Filter the list" });
+    box.value = state.sideFilter[area.id] || "";
+    box.addEventListener("input", () => { state.sideFilter[area.id] = box.value; renderSide(); });
+    return box;
   }
 
   function sectionKey(area, section) { return `sec:${area.id}/${section.id}`; }
@@ -700,8 +704,7 @@
     const tab = state.tabs.find((t) => t.key === key);
     if (!tab) { surface.append(el("p", { class: "empty", text: "Pick something in the side list. Every panel a module declares in its [ui] table appears here, with no GUI code." })); return; }
     const area = areas().find((a) => a.id === tab.area);
-    surface.append(el("h1", { text: tab.title }));
-    if (tab.panel.help) surface.append(el("p", { class: "muted", text: tab.panel.help }));
+    surface.append(el("h1", { [tab.panel.plainTitle ? "plain" : "text"]: tab.title })); // the card below carries the help
     surface.append(panelCard(tab.panel, area, timers));
   }
 
@@ -744,6 +747,12 @@
     setTimeout(streamLive, 0);
   }
 
+  // every event, as it arrives, for as long as node is on the page (the Events panel)
+  function watchEvents(node, each) {
+    state.live.add({ prefixes: ["*"], card: node, each });
+    setTimeout(streamLive, 0);
+  }
+
   function liveEntries() {
     state.live.forEach((entry) => { if (!entry.card.isConnected) state.live.delete(entry); });
     return state.live;
@@ -752,7 +761,8 @@
   function onLiveEvent(event) {
     const name = String((event && event.name) || "");
     liveEntries().forEach((entry) => {
-      if (entry.prefixes.some((prefix) => prefix === "*" || name.startsWith(prefix))) entry.fire();
+      if (entry.each) entry.each(event);
+      else if (entry.prefixes.some((prefix) => prefix === "*" || name.startsWith(prefix))) entry.fire();
     });
   }
 
@@ -841,7 +851,9 @@
       case "actions": renderActions(content, panel); return;
       case "embed": renderEmbed(content, panel); return;
       case "settings": await renderSettings(content, panel, area); return;
-      default: content.replaceChildren(el("p", { class: "muted", text: tf("Unknown panel type {type}.", { type: panel.type }) }));
+      default:
+        if (K.renderers && K.renderers[panel.type]) { await K.renderers[panel.type](content, panel, area); return; }
+        content.replaceChildren(el("p", { class: "muted", text: tf("Unknown panel type {type}.", { type: panel.type }) }));
     }
   }
 
@@ -1225,13 +1237,27 @@
     const forget = (stored, current) => { const wipe = {}; Object.keys(stored || {}).forEach((name) => { if (!(name in current)) wipe[name] = null; }); return Object.assign(wipe, current); };
     apply(remembered());
     const runs = el("div", { class: "runs" });
-    const form = el("form", {}, [...fields, el("div", { class: "row" }, [
-      el("button", { type: "submit", text: "Run" }),
+    const allowed = command.remote && can(command.role);
+    const notice = !command.remote ? t("This command runs only in a terminal on the daemon's machine. Copy the line below into a terminal there.")
+      : !can(command.role) ? tf("This command needs the {role} role; you are {mine}. An admin can change that: kdx users role NAME {role}", { role: command.role, mine: (state.me && state.me.role) || "-" })
+        : command.danger ? t("This command changes files or state, so Run asks for a second click.") : "";
+    const preview = el("code", { class: "preview" });
+    const showPreview = () => { preview.textContent = ["kdx", ...command.path.split(" "), ...argvFrom(command, collect())].map(shellQuote).join(" "); };
+    const run = el("button", { type: "submit", text: "Run", disabled: !allowed });
+    const form = el("form", {}, [...(notice ? [el("p", { class: `notice${allowed ? " warn" : ""}`, plain: notice })] : []), ...fields,
+      el("div", { class: "preview-row" }, [el("span", { class: "muted", text: "Same in a terminal:" }), preview]),
+      el("div", { class: "row" }, [
+      run,
       el("button", { type: "button", class: "plain", text: "Save as default", onclick: () => savePrefs({ defaults: { [formKey]: forget((prefs().defaults || {})[formKey], collect()) } }).then(() => toast("Default saved")).catch((e) => toast(e.message, true)) }),
       el("button", { type: "button", class: "plain", text: "Restore defaults", onclick: () => apply(fresh()) }),
     ])]);
+    form.addEventListener("input", showPreview);
+    form.addEventListener("change", showPreview);
+    showPreview();
     form.addEventListener("submit", (event) => {
       event.preventDefault();
+      if (!allowed) return;
+      if (command.danger && !armed(run, t("Click again to run"))) return;
       const values = collect();
       savePrefs({ values: { [formKey]: forget((prefs().values || {})[formKey], values) } }).catch(() => {});
       runCommand(runs, panel.command, values);
@@ -1357,6 +1383,22 @@
       el("p", { class: "muted", text: "Drag a splitter, or focus it and use the arrow keys. In the terminal: kdx ui layout show | set | reset." }));
   }
 
+  // ---- parts: the built-in areas live in their own file and get these helpers ---------------
+
+  function go(areaId, panelId) {
+    const area = areas().find((item) => item.id === areaId);
+    if (!area) return;
+    if (state.area !== area.id) selectArea(area.id);
+    const panel = panelsOf(area).find((item) => item.id === panelId);
+    if (panel) openPanel(area, panel);
+  }
+
+  Object.assign(K, {
+    state, el, t, tf, api, call, toast, fmt, icon, can, armed, go, pairList, cellNode, renderTable, renderInspector,
+    renderForm, runCommand, runCard, followJob, commandEntry, watchEvents, fmtDuration, fmtBytes, fmtTime, AuthError,
+  });
+  (window.kdxShellParts || []).forEach((part) => part(K));
+
   // ---- boot --------------------------------------------------------------------------
 
   function showGate(message) {
@@ -1371,11 +1413,12 @@
   async function refreshStatus() {
     try {
       state.status = await api("/api/v1/status");
-      const label = state.status.state || state.status.status || "online";
-      $("state-pill").textContent = String(label);
-      $("state-pill").className = "pill ok";
-      const name = [state.status.app, state.status.name].find((value) => typeof value === "string" && value);
-      if (name) $("app-name").textContent = name;
+      const app = state.status.app || {};
+      const label = app.state || "online";
+      $("state-pill").textContent = t(String(label));
+      $("state-pill").className = `pill ${label === "running" || label === "online" ? "ok" : "warn"}`;
+      const name = (state.status.project && state.status.project.name) || app.name;
+      if (name) { $("app-name").textContent = name; document.title = name; }
     } catch (error) {
       if (error instanceof AuthError) throw error;
       $("state-pill").textContent = "offline";
@@ -1438,7 +1481,7 @@
     items.push({ kind: "View", translated: true, label: "Focus: hide or show all panels", run: () => togglePane("focus") },
       { kind: "View", translated: true, label: "Split view: off, side by side, stacked", run: () => togglePane("split") });
     ((state.themes && state.themes.themes) || []).forEach((theme) => items.push({ kind: "Theme", label: tf("Theme: {name}", { name: theme.name }), run: () => chooseTheme(theme.name).catch((e) => toast(e.message, true)) }));
-    items.push({ kind: "Help", translated: true, label: "Keyboard shortcuts", run: openShortcuts }, { kind: "Help", translated: true, label: "Classic console", run: () => { location.href = "console.html"; } });
+    items.push({ kind: "Help", translated: true, label: "Keyboard shortcuts", run: openShortcuts });
     return items;
   }
 

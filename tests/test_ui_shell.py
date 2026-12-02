@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -27,6 +28,8 @@ from korodexios_core.modules.web_console.module import _pane_list
 
 from .test_ipc import base_args, ipc_chassis
 from .test_web_console import console_of
+
+SHELL_SCRIPTS = ("shell.js", "shell-builtin.js")
 
 # -- layout preferences ----------------------------------------------------------
 
@@ -341,12 +344,29 @@ def test_shell_page_ships_and_keeps_the_console_security_rules() -> None:
     page = (STATIC_DIR / "shell.html").read_text(encoding="utf-8")
     assert "script-src 'self'" in page and "style-src 'self'" in page
     assert "unsafe-inline" not in page and "<script>" not in page and "style=" not in page
-    script = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
+    script = "".join((STATIC_DIR / name).read_text(encoding="utf-8") for name in SHELL_SCRIPTS)
     assert "innerHTML" not in script  # daemon data is only ever written as text
     assert "eval(" not in script and "setAttribute(\"style\"" not in script
     for endpoint in ("/api/v1/ui/manifest", "/api/v1/ui/theme", "/api/v1/ui/prefs", "/api/v1/rpc",
-                     "/api/v1/jobs", "/api/v1/ui/config/edit", "/api/v1/ui/catalog"):
+                     "/api/v1/jobs", "/api/v1/ui/config/edit", "/api/v1/ui/catalog",
+                     "/api/v1/status", "/api/v1/ui/logs", "/api/v1/ui/config", "/api/v1/ui/audit",
+                     "/api/v1/reload", "/api/v1/shutdown"):
         assert endpoint in script
+
+
+def test_the_shell_holds_everything_the_classic_console_did() -> None:
+    from korodexios_core.modules.web_console.module import STATIC_DIR
+
+    builtin = (STATIC_DIR / "shell-builtin.js").read_text(encoding="utf-8")
+    for area in ('id: "home"', 'id: "commands"', 'id: "activity"', 'id: "system"'):
+        assert area in builtin, area
+    for kind in ("home", "command", "daemon", "modules", "diagnostics", "tasks", "config",
+                 "logs", "events", "jobs", "audit"):
+        assert re.search(rf"\b{kind}: render\w+", builtin), kind
+    shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
+    assert "window.kdxShellParts" in shell and "K.renderers[panel.type]" in shell
+    # a command form shows the line a terminal user would type
+    assert "Same in a terminal:" in shell
 
 
 def test_console_url_can_point_at_the_shell() -> None:
@@ -511,20 +531,22 @@ def test_shell_script_parses_when_node_is_installed() -> None:
     node_exe = shutil.which("node")
     if node_exe is None:
         pytest.skip("node is not installed")
-    result = subprocess.run(
-        [node_exe, "--check", str(STATIC_DIR / "shell.js")],
-        capture_output=True,
-        text=True,
-        timeout=60,
-    )
-    assert result.returncode == 0, result.stderr
+    for name in (*SHELL_SCRIPTS, "console-redirect.js", "token-store.js"):
+        result = subprocess.run(
+            [node_exe, "--check", str(STATIC_DIR / name)],
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        assert result.returncode == 0, (name, result.stderr)
 
 
-def test_shell_links_console_by_name_and_a_picked_panel_takes_the_narrow_page() -> None:
+def test_shell_no_longer_links_a_classic_console_and_a_picked_panel_takes_the_narrow_page() -> None:
     from korodexios_core.modules.web_console.module import STATIC_DIR
 
     script = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
     assert 'href: "./"' not in script and 'location.href = "./"' not in script
-    assert script.count('"console.html"') == 2
+    assert "console.html" not in script
+    assert "console.html" not in (STATIC_DIR / "shell.html").read_text(encoding="utf-8")
     opened = script[script.index("function openPanel"):script.index("function closeTab")]
     assert 'classList.add("hide-side")' in opened

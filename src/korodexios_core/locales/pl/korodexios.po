@@ -978,10 +978,6 @@ msgstr "Tylko rekordy tego użytkownika."
 msgid "Open the browser console (starts the daemon when none is running)."
 msgstr "Otwórz konsolę w przeglądarce (uruchamia demona, jeśli żaden nie działa)."
 
-#: modules/web_console/module.py
-msgid "Open the classic console (commands, logs, config)."
-msgstr "Otwiera klasyczną konsolę (polecenia, logi, konfiguracja)."
-
 #: cli/commands.py
 msgid "Open the interactive command wizard."
 msgstr "Otwórz interaktywnego kreatora poleceń."
@@ -1345,6 +1341,10 @@ msgstr "Uruchamia narzędzia tutaj, nawet gdy działa demon."
 #: cli/commands.py
 msgid "Runtime"
 msgstr "Środowisko uruchomieniowe"
+
+#: modules/web_console/module.py
+msgid "Same as --shell (one shell since 0.9.0)."
+msgstr "To samo co --shell (jedna powłoka od 0.9.0)."
 
 #: cli/service.py
 msgid "Say whether the service is registered and the daemon answers."
@@ -3896,6 +3896,9 @@ msgstr "{verb}; ten token jest pokazywany tylko teraz - przekaż go prywatnie"
 
 #~ msgid "GUI tier: none | static | react [none]; see 'kdx ui guide'"
 #~ msgstr "poziom GUI: none | static | react [none]; zob. 'kdx ui guide'"
+
+#~ msgid "Open the classic console (commands, logs, config)."
+#~ msgstr "Otwiera klasyczną konsolę (polecenia, logi, konfiguracja)."
 
 #~ msgid "Open the one-window shell (ribbon, side list, panels) instead of the classic console."
 #~ msgstr "Otwiera jednookienkową powłokę (pasek ikon, lista boczna, panele) zamiast klasycznej konsoli."
