@@ -1,0 +1,50 @@
+# Byte-compiled / caches
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+htmlcov.zip
+
+# Packaging / environments
+build/
+dist/
+*.egg-info/
+.venv/
+# Node packages of a GUI template tried in place (resources/app/*), never committed
+node_modules/
+venv/
+.python-version
+
+# Chassis runtime state (logs, module data)
+var/
+*.log
+
+# Local overrides
+.env
+.env.local
+kdx.local.*
+korodexios.local.*
+
+# Control-plane users and the audit log: per-host security state, never committed
+data/users.json
+data/users.json.tmp.*
+data/users.json.lock
+data/audit.jsonl
+data/audit.jsonl.1
+
+# Queue and limiter state: per-host runtime state, not source
+data/jobs/
+data/limiters/
+data/ui/
+data/db/
+
+# Internal notes (Slovak, owner only; never published)
+docs-dev/
+# the original dev checkout kept beside this one on the dev container; never committed
+reference/

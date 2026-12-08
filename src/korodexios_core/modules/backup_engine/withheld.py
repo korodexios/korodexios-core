@@ -1,0 +1,36 @@
+"""Files a backup never copies, whatever its include and exclude lists say.
+
+``data/session.key`` keys the console's session cookies. Next to ``users.json`` in a stolen
+backup it would mint a valid session, so it never leaves the machine: after a restore people
+simply sign in again (the daemon makes a new secret). ``users.json`` itself stays in the
+backup, so people and roles survive a restore.
+"""
+
+from __future__ import annotations
+
+import glob
+from collections.abc import Iterable
+from pathlib import Path
+from typing import Any
+
+from ...kernel.ui_session import SECRET_FILE
+
+
+def withheld_files(paths: Any) -> tuple[Path, ...]:
+    """Return the absolute paths no backup may carry, for the project *paths* describe."""
+    return (Path(paths.durable_dir) / SECRET_FILE,)
+
+
+def withhold(exclude: Iterable[str], source: Path, files: Iterable[Path]) -> tuple[str, ...]:
+    """Return *exclude* plus a literal pattern for every withheld file inside *source*."""
+    patterns = list(exclude)
+    root = Path(source).resolve()
+    for item in files:
+        try:
+            relative = Path(item).resolve().relative_to(root).as_posix()
+        except ValueError:
+            continue  # outside this backup's source: nothing to hold back
+        literal = glob.escape(relative)
+        if literal not in patterns:
+            patterns.append(literal)
+    return tuple(patterns)

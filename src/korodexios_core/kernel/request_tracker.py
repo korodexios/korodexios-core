@@ -1,0 +1,77 @@
+"""An HTTP server that knows how many requests it is answering, so a stop can wait for them.
+
+The control plane serves each request on a daemon thread, which the interpreter cuts off
+mid-write when the process exits. `wait_idle` lets the shutdown give the requests that are
+being answered (an RPC, a module route) a chance to finish inside the shutdown budget.
+Long-lived streams (server-sent events, WebSocket) are not waited for: they end on their own
+account when the daemon stops.
+"""
+
+from __future__ import annotations
+
+import threading
+import time
+from collections.abc import Callable
+from http.server import ThreadingHTTPServer
+from typing import Any
+
+from . import http_guard
+
+
+class TrackedHTTPServer(ThreadingHTTPServer):
+    """ThreadingHTTPServer that counts the requests being served."""
+
+    # socketserver listens with a queue of 5; a burst beyond it waits for a SYN retry (1 s)
+    request_queue_size = http_guard.MAX_CONNECTIONS
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        self._busy = 0
+        self.turned_away = 0
+        self._idle = threading.Condition()
+        super().__init__(*args, **kwargs)
+
+    def process_request(self, request: Any, client_address: Any) -> None:
+        """Serve the connection on a thread, or turn it away when MAX_CONNECTIONS are busy."""
+        with self._idle:
+            if self._busy >= http_guard.MAX_CONNECTIONS:
+                self.turned_away += 1
+                full = True
+            else:
+                self._busy += 1
+                full = False
+        if full:
+            http_guard.turn_away(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self._release()
+            raise
+
+    def process_request_thread(self, request: Any, client_address: Any) -> None:
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self._release()
+
+    def _release(self) -> None:
+        with self._idle:
+            self._busy -= 1
+            self._idle.notify_all()
+
+    @property
+    def busy(self) -> int:
+        """Return how many requests (streams included) are being served right now."""
+        with self._idle:
+            return self._busy
+
+    def wait_idle(self, streams: Callable[[], int], timeout: float) -> bool:
+        """Wait up to *timeout* seconds until only streams are left; return whether it did."""
+        deadline = time.monotonic() + max(0.0, float(timeout))
+        with self._idle:
+            while self._busy - streams() > 0:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    return False
+                self._idle.wait(min(remaining, 0.1))
+        return True

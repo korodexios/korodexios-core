@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Korodexios Shell</title>
+  <link rel="stylesheet" href="shell.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <button id="skip" type="button" class="skip">Skip to the content</button>
+    <header class="topbar">
+      <button id="btn-list" type="button" class="icon-button narrow-only" title="Show the side list" aria-label="Show the side list"></button>
+      <button id="brand" type="button" class="brand" title="Go to Home"><span id="brand-logo" aria-hidden="true"></span><span id="app-name">korodexios</span></button>
+      <span class="crumbs"><span id="crumb-area"></span><span id="crumb-item" class="muted"></span></span>
+      <span class="grow"></span>
+      <button id="btn-palette" type="button" class="palette-button" title="Command palette (Ctrl+K)" aria-label="Command palette"><span id="palette-icon"></span><span>Search</span><kbd>Ctrl+K</kbd></button>
+      <button id="btn-view" type="button" class="view-button" aria-haspopup="true" aria-expanded="false" aria-controls="view-menu" title="View: panes, theme, language" aria-label="View"><span id="view-icon"></span><span>View</span></button>
+      <button id="state-pill" type="button" class="pill" aria-haspopup="dialog" aria-expanded="false" aria-controls="conn" title="Connection details">offline</button>
+    </header>
+
+    <div id="banner" class="banner" role="alert" hidden><span id="banner-text"></span><button id="banner-retry" type="button">Try again</button></div>
+
+    <div class="body">
+      <nav id="ribbon" class="ribbon" aria-label="Areas"></nav>
+
+      <aside id="side" class="side" aria-label="Side list">
+        <div class="pane-head"><button id="side-back" type="button" class="plain narrow-only">Back</button><span id="side-title" class="pane-title"></span>
+          <span class="grow"></span>
+          <button id="btn-collapse" type="button" class="icon-button" title="Collapse all" aria-label="Collapse all"></button>
+        </div>
+        <div id="side-body" class="pane-body"></div>
+      </aside>
+      <button id="split-side" type="button" class="splitter vertical" aria-label="Resize side list. Arrow keys change the width, double click resets"></button>
+
+      <div class="center">
+        <main class="main" aria-label="Main surface">
+          <div id="tabbar" class="tabbar" hidden>
+            <div id="tabs" class="tabs" role="tablist" aria-label="Open screens"></div>
+            <button id="tab-more" type="button" class="tab-more" aria-haspopup="true" aria-expanded="false" aria-controls="tab-menu" title="Close several tabs" aria-label="Tab menu"></button>
+          </div>
+          <div id="surfaces" class="surfaces">
+            <div id="surface" class="surface" data-surface="a" role="tabpanel" tabindex="-1" aria-label="Content"></div>
+            <div id="surface-b" class="surface" data-surface="b" role="tabpanel" tabindex="-1" aria-label="Second pane" hidden></div>
+          </div>
+        </main>
+        <button id="split-bottom" type="button" class="splitter horizontal" aria-label="Resize bottom panel. Arrow keys change the height, double click resets"></button>
+        <section id="bottom" class="bottom" aria-label="Bottom panel">
+          <div class="pane-head"><span class="pane-title">Docked</span></div>
+          <div id="bottom-body" class="pane-body"></div>
+        </section>
+      </div>
+
+      <button id="split-inspector" type="button" class="splitter vertical" aria-label="Resize inspector. Arrow keys change the width, double click resets"></button>
+      <aside id="inspector" class="inspector" aria-label="Inspector">
+        <div class="pane-head"><span class="pane-title">Inspector</span></div>
+        <div id="inspector-body" class="pane-body"></div>
+      </aside>
+    </div>
+
+    <footer class="statusbar" aria-label="Status"><span id="status-state"></span><span id="status-uptime"></span><span id="status-version"></span><span class="grow"></span><span id="status-save" aria-live="polite"></span><span id="status-user"></span></footer>
+    <div id="view-menu" class="popover" role="group" aria-label="View" hidden></div>
+    <div id="conn" class="popover" role="dialog" aria-label="Connection" hidden></div>
+    <div id="tab-menu" class="popover" role="group" aria-label="Tab menu" hidden></div>
+  </div>
+
+  <section id="token-gate" class="gate" hidden>
+    <h2>Sign in to this daemon</h2>
+    <p>The easy way: in a terminal on the daemon's machine, run kdx ui. It opens this page already signed in.</p>
+    <p class="muted">Or paste a session token below (kdx users add NAME prints one for a new user).</p>
+    <form id="token-form" class="row">
+      <input id="token-input" type="password" autocomplete="off" placeholder="token" aria-label="token">
+      <label class="keep"><span>Remember</span> <select id="token-keep"></select></label>
+      <button type="submit">Connect</button>
+      <button id="token-forget" type="button" class="plain">Forget</button>
+    </form>
+    <p id="token-error" class="error" hidden></p>
+  </section>
+
+  <div id="palette" class="overlay" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-label="Command palette">
+      <input id="palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" autocomplete="off" placeholder="Type to find an area, a panel or an action" aria-label="Command palette">
+      <ul id="palette-list" class="palette-list" role="listbox"></ul>
+    </div>
+  </div>
+
+  <div id="shortcuts" class="overlay" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+      <div class="row"><h2 id="shortcuts-title">Keyboard shortcuts</h2><span class="grow"></span>
+        <button id="shortcuts-close" type="button" class="plain">Close</button></div>
+      <dl id="shortcuts-list" class="kv"></dl>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="token-store.js"></script>
+  <script src="shell-builtin.js"></script>
+  <script src="shell-help.js"></script>
+  <script src="shell-settings.js"></script>
+  <script src="shell-frame.js"></script>
+  <script src="device-indicator.js"></script>
+  <script src="shell.js"></script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+"""Audit log: who asked the control plane to act, what they asked for, and how it ended.
+
+Every action that crosses the control plane - a command (in the foreground or as a job),
+a reload, a stop, and every refusal of one (a wrong token, a role too weak, a command
+kept to the terminal) - becomes one JSON line in '<durable_dir>/audit.jsonl'. Reads are
+not recorded: the log answers "who changed something", and polling dashboards would
+bury that answer.
+
+The file is append-only from the daemon's side and rotates at ``max_bytes`` into
+'audit.jsonl.1' (one generation kept), so it can never fill a disk. Commands an operator
+runs directly in a terminal on the host do not pass through here - they need shell
+access to the machine, which is a stronger right than any role.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+import threading
+import time
+from collections import deque
+from collections.abc import Iterable, Mapping
+from pathlib import Path
+from typing import Any, Final
+
+from .. import jsonio
+from ..config.layered import is_secret_key, mask_url_credentials, redact_value
+from ..paths import restrict_to_owner
+from .users import Caller
+
+AUDIT_FILE_NAME: Final[str] = "audit.jsonl"
+DEFAULT_MAX_BYTES: Final[int] = 5 * 1024 * 1024
+_LOG = logging.getLogger("kdx.audit")
+
+
+class AuditLog:
+    """Appends audit records as JSON lines; safe to call from any thread."""
+
+    def __init__(self, path: Path, *, max_bytes: int = DEFAULT_MAX_BYTES) -> None:
+        self.path = Path(path)
+        self.max_bytes = max(1024, int(max_bytes))
+        self._lock = threading.Lock()
+        self.records = 0
+        self.failures = 0
+        self._lost = 0  # records lost in the outage going on now
+
+    def record(
+        self,
+        action: str,
+        *,
+        caller: Caller | None,
+        outcome: str,
+        command: str = "",
+        detail: Any = None,
+        address: str = "",
+    ) -> None:
+        """Append one record; a disk problem is counted, never raised into the request."""
+        entry: dict[str, Any] = {
+            "at": round(time.time(), 3),
+            "action": action,
+            "outcome": mask_command(outcome),  # an error may quote the arguments back
+            "user": caller.name if caller is not None else None,
+            "role": caller.role if caller is not None else None,
+        }
+        if command:
+            entry["command"] = mask_command(command)
+        if detail is not None:
+            entry["detail"] = redact_detail(detail)
+        if address:
+            entry["address"] = address
+        line = json.dumps(entry, default=str, sort_keys=True) + "\n"
+        with self._lock:
+            try:
+                self._rotate_if_full(len(line))
+                fresh = not self.path.exists()
+                self.path.parent.mkdir(parents=True, exist_ok=True)
+                if fresh:  # owner-only before the first record, not after it
+                    self.path.touch(mode=0o600)
+                    restrict_to_owner(self.path)
+                with self.path.open("a", encoding="utf-8", newline="\n") as handle:
+                    handle.write(line)
+                self._written()
+            except OSError as exc:
+                self._failed(exc)
+
+    def _written(self) -> None:
+        self.records += 1
+        if self._lost:
+            _LOG.warning("audit log is written again; %d record(s) were lost", self._lost)
+            self._lost = 0
+
+    def _failed(self, exc: OSError) -> None:
+        # Counted, never raised into the request; said once per outage, not once per record.
+        self.failures += 1
+        self._lost += 1
+        if self._lost == 1:
+            _LOG.error("audit log %s cannot be written (%s); control-plane actions go "
+                       "unrecorded until it can", self.path, exc.strerror or exc)
+
+    def _rotate_if_full(self, incoming: int) -> None:
+        try:
+            size = self.path.stat().st_size
+        except OSError:
+            return
+        if size + incoming <= self.max_bytes:
+            return
+        os.replace(str(self.path), str(self.path.with_name(self.path.name + ".1")))
+
+    def as_dict(self) -> dict[str, Any]:
+        return {"path": str(self.path), "records": self.records, "failures": self.failures}
+
+
+def mask_command(command: str) -> str:
+    """Return a command string with secret flags and URL passwords masked, word by word.
+
+    A command may carry its arguments inline ('deploy push --token VALUE'), not only in
+    'args', so the recorded string gets the same masking as an argv list.
+    """
+    return " ".join(mask_argv(str(command).split()))
+
+
+def mask_argv(argv: Iterable[str]) -> list[str]:
+    """Return *argv* with the values of secret flags and the passwords in URLs masked."""
+    return [str(mask_url_credentials(word)) for word in redact_detail(list(argv))]
+
+
+def redact_detail(detail: Any) -> Any:
+    """Return *detail* with every value under a secret-looking key masked.
+
+    The audit records the arguments a command was sent with; a '--password' or
+    'api_token' among them must not land in a log any admin can read. Keys are judged by
+    the same rule that masks the configuration ('password', 'token', 'secret', ...). In an
+    argv list the value of a secret-looking flag ('--token VALUE', '--token=VALUE') is
+    masked as well.
+    """
+    if isinstance(detail, Mapping):
+        return {
+            key: redact_value(value) if is_secret_key(str(key)) else redact_detail(value)
+            for key, value in detail.items()
+        }
+    if isinstance(detail, list | tuple):
+        masked: list[Any] = []
+        hide_next = False
+        for item in detail:
+            if hide_next:
+                masked.append(redact_value(item))
+                hide_next = False
+                continue
+            text = item if isinstance(item, str) else ""
+            flag, equals, _value = text.partition("=")
+            if text.startswith("-") and is_secret_key(flag.lstrip("-").replace("-", "_")):
+                if equals:
+                    masked.append(f"{flag}={redact_value(_value)}")
+                    continue
+                hide_next = True
+            masked.append(redact_detail(item))
+        return masked
+    return detail
+
+
+def shown_to(caller: Any, detail: Any) -> Any:
+    """Return *detail* whole for an operator or above; anyone less sees secret values masked.
+
+    A viewer reads the queue and the live events; what a task or an event carries under a
+    secret-looking key ('password', 'token', ...) is masked for it, as in the audit. An
+    unknown caller (None) is treated as the lowest role.
+    """
+    return detail if caller is not None and caller.allows("operator") else redact_detail(detail)
+
+
+def read_audit(
+    path: Path, *, limit: int = 50, user: str = "", action: str = ""
+) -> list[dict[str, Any]]:
+    """Return the newest *limit* records of the log at *path*, oldest first, filtered.
+
+    The rotated generation is read first, so a filter that matches little still reaches
+    back across one rotation. A line that does not parse is skipped, not fatal.
+    """
+    wanted: deque[dict[str, Any]] = deque(maxlen=max(1, int(limit)))
+    for candidate in (path.with_name(path.name + ".1"), path):
+        for entry in _entries(candidate):
+            if user and entry.get("user") != user:
+                continue
+            if action and entry.get("action") != action:
+                continue
+            wanted.append(entry)
+    return list(wanted)
+
+
+def _entries(path: Path) -> Iterable[dict[str, Any]]:
+    try:
+        handle = path.open(encoding="utf-8")
+    except OSError:
+        return
+    with handle:
+        for line in handle:
+            try:
+                entry = jsonio.loads(line)
+            except ValueError:
+                continue
+            if isinstance(entry, dict):
+                yield entry

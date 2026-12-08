@@ -1,0 +1,1662 @@
+# Translation of the korodexios-web domain into fr.
+msgid ""
+msgstr ""
+"Language: fr
+"
+"Content-Type: text/plain; charset=UTF-8
+"
+
+#: static/index.html
+msgid "Audit"
+msgstr "Audit"
+
+#: static/index.html
+msgid "Cancel"
+msgstr "Annuler"
+
+#: static/index.html
+msgid "Commands"
+msgstr "Commandes"
+
+#: static/index.html
+msgid "Config"
+msgstr "Configuration"
+
+#: static/index.html
+msgid "Connect"
+msgstr "Connecter"
+
+#: static/index.html
+msgid "Diagnostics"
+msgstr "Diagnostic"
+
+#: static/index.html
+msgid "Events"
+msgstr "Événements"
+
+#: static/index.html
+msgid "Language"
+msgstr "Langue"
+
+#: static/index.html
+msgid "Logs"
+msgstr "Journaux"
+
+#: static/index.html
+msgid "Modules"
+msgstr "Modules"
+
+#: static/index.html
+msgid "No records yet."
+msgstr "Aucun enregistrement pour l'instant."
+
+#: static/index.html
+msgid "Overview"
+msgstr "Aperçu"
+
+#: static/index.html
+msgid "Pick a command on the left. Every module command appears here automatically, with a form built from its declared arguments."
+msgstr "Choisissez une commande à gauche. Chaque commande de module apparaît ici automatiquement, avec un formulaire construit à partir de ses arguments."
+
+#: static/index.html
+msgid "Re-read configuration (kdx reload)"
+msgstr "Relire la configuration (kdx reload)"
+
+#: static/index.html
+msgid "Refresh"
+msgstr "Actualiser"
+
+#: static/index.html
+msgid "Refresh everything"
+msgstr "Tout actualiser"
+
+#: static/index.html
+msgid "Reload config"
+msgstr "Recharger la config"
+
+#: static/index.html
+msgid "Run"
+msgstr "Exécuter"
+
+#: static/index.html
+msgid "Scheduled tasks"
+msgstr "Tâches planifiées"
+
+#: static/index.html
+msgid "Session token needed"
+msgstr "Jeton de session requis"
+
+#: static/index.html
+msgid "Stop daemon"
+msgstr "Arrêter le démon"
+
+#: static/index.html
+msgid "Stop the daemon (exit 0)"
+msgstr "Arrêter le démon (exit 0)"
+
+#: static/index.html
+msgid "action"
+msgstr "action"
+
+#: static/index.html
+msgid "changes"
+msgstr "modifie"
+
+#: static/index.html
+msgid "command"
+msgstr "commande"
+
+#: static/index.html
+msgid "commands"
+msgstr "commandes"
+
+#: static/index.html
+msgid "connecting…"
+msgstr "connexion…"
+
+#: static/index.html
+msgid "daemon is stopping"
+msgstr "le démon s'arrête"
+
+#: static/index.html
+msgid "description"
+msgstr "description"
+
+#: static/index.html
+msgid "event"
+msgstr "événement"
+
+#: static/index.html
+msgid "failures"
+msgstr "échecs"
+
+#: static/index.html
+msgid "filter"
+msgstr "filtre"
+
+#: static/index.html
+msgid "filter audit"
+msgstr "filtrer l'audit"
+
+#: static/index.html
+msgid "filter by user, action, command"
+msgstr "filtrer par utilisateur, action, commande"
+
+#: static/index.html
+msgid "filter commands"
+msgstr "filtrer les commandes"
+
+#: static/index.html
+msgid "filter events"
+msgstr "filtrer les événements"
+
+#: static/index.html
+msgid "filter keys"
+msgstr "filtrer les clés"
+
+#: static/index.html
+msgid "filter keys, e.g. core.ipc."
+msgstr "filtrer les clés, p. ex. core.ipc."
+
+#: static/index.html
+msgid "filter log lines"
+msgstr "filtrer les lignes du journal"
+
+#: static/index.html
+msgid "follow"
+msgstr "suivre"
+
+#: static/index.html
+msgid "from"
+msgstr "depuis"
+
+#: static/index.html
+msgid "interval"
+msgstr "intervalle"
+
+#: static/index.html
+msgid "key"
+msgstr "clé"
+
+#: static/index.html
+msgid "last error"
+msgstr "dernière erreur"
+
+#: static/index.html
+msgid "lines"
+msgstr "lignes"
+
+#: static/index.html
+msgid "module"
+msgstr "module"
+
+#: static/index.html
+msgid "name"
+msgstr "nom"
+
+#: static/index.html
+msgid "no module commands"
+msgstr "aucune commande de module"
+
+#: static/index.html
+msgid "offline"
+msgstr "hors ligne"
+
+#: static/index.html
+msgid "origin"
+msgstr "origine"
+
+#: static/index.html
+msgid "outcome"
+msgstr "résultat"
+
+#: static/index.html
+msgid "pause"
+msgstr "pause"
+
+#: static/index.html
+msgid "payload"
+msgstr "charge utile"
+
+#: static/index.html
+msgid "precedence: CLI > environment > kdx.local.yml > kdx.yml > defaults; secrets are masked"
+msgstr "priorité : CLI > environnement > kdx.local.yml > kdx.yml > défauts ; les secrets sont masqués"
+
+#: static/index.html
+msgid "reloaded: nothing changed"
+msgstr "rechargé : rien n'a changé"
+
+#: static/index.html
+msgid "running"
+msgstr "en cours"
+
+#: static/index.html
+msgid "runs"
+msgstr "exécutions"
+
+#: static/index.html
+msgid "show routine (tick, heartbeat, tasks)"
+msgstr "afficher la routine (tick, heartbeat, tâches)"
+
+#: static/index.html
+msgid "source"
+msgstr "source"
+
+#: static/index.html
+msgid "starting…"
+msgstr "démarrage…"
+
+#: static/index.html
+msgid "state"
+msgstr "état"
+
+#: static/index.html
+msgid "task"
+msgstr "tâche"
+
+#: static/index.html
+msgid "terminal"
+msgstr "terminal"
+
+#: static/index.html
+msgid "time"
+msgstr "heure"
+
+#: static/index.html
+msgid "token"
+msgstr "jeton"
+
+#: static/index.html
+msgid "user"
+msgstr "utilisateur"
+
+#: static/index.html
+msgid "value"
+msgstr "valeur"
+
+#: static/index.html
+msgid "version"
+msgstr "version"
+
+#: static/index.html
+msgid "who this token belongs to"
+msgstr "à qui appartient ce jeton"
+
+#: static/modules.js static/index.html
+msgid "Customize"
+msgstr "Personnaliser"
+
+#: static/modules.js static/index.html
+msgid "Rename, hide and reorder tabs and panels; add your own buttons"
+msgstr "Renommer, masquer et réordonner onglets et panneaux ; ajouter vos propres boutons"
+
+#: static/modules.js static/index.html
+msgid "Shortcuts"
+msgstr "Raccourcis"
+
+#: static/modules.js static/index.html
+msgid "Your shortcuts"
+msgstr "Vos raccourcis"
+
+#: static/modules.js static/index.html
+msgid "Add a shortcut"
+msgstr "Ajouter un raccourci"
+
+#: static/modules.js static/index.html
+msgid "button label"
+msgstr "libellé du bouton"
+
+#: static/modules.js static/index.html
+msgid "arguments, e.g. days=30, dry_run=true"
+msgstr "arguments, p. ex. days=30, dry_run=true"
+
+#: static/modules.js static/index.html
+msgid "Ask before running"
+msgstr "Demander avant d'exécuter"
+
+#: static/modules.js static/index.html
+msgid "Add"
+msgstr "Ajouter"
+
+#: static/modules.js static/index.html
+msgid "Pinned defaults"
+msgstr "Valeurs par défaut épinglées"
+
+#: static/modules.js static/index.html
+msgid "Reset layout"
+msgstr "Réinitialiser la disposition"
+
+#: static/modules.js static/index.html
+msgid "Forget the remembered layout, labels, shortcuts and form values (pinned defaults stay)"
+msgstr "Oublier la disposition, les libellés, les raccourcis et les valeurs de formulaire mémorisés (les valeurs épinglées restent)"
+
+#: static/modules.js static/index.html
+msgid "Up"
+msgstr "Monter"
+
+#: static/modules.js static/index.html
+msgid "Down"
+msgstr "Descendre"
+
+#: static/modules.js static/index.html
+msgid "Show"
+msgstr "Afficher"
+
+#: static/modules.js static/index.html
+msgid "Hide"
+msgstr "Masquer"
+
+#: static/modules.js static/index.html
+msgid "Remove"
+msgstr "Retirer"
+
+#: static/modules.js static/index.html
+msgid "Save as default"
+msgstr "Enregistrer par défaut"
+
+#: static/modules.js static/index.html
+msgid "Restore defaults"
+msgstr "Rétablir les valeurs par défaut"
+
+#: static/modules.js static/index.html
+msgid "Clear default"
+msgstr "Effacer la valeur par défaut"
+
+#: static/modules.js static/index.html
+msgid "Nothing to show."
+msgstr "Rien à afficher."
+
+#: static/modules.js static/index.html
+msgid "No shortcuts yet. Use Customize, then add one below."
+msgstr "Pas encore de raccourci. Utilisez Personnaliser, puis ajoutez-en un ci-dessous."
+
+#: static/modules.js static/index.html
+msgid "No pinned defaults."
+msgstr "Aucune valeur par défaut épinglée."
+
+#: static/modules.js static/index.html
+msgid "Default saved"
+msgstr "Valeur par défaut enregistrée"
+
+#: static/modules.js static/index.html
+msgid "Layout reset"
+msgstr "Disposition réinitialisée"
+
+#: static/modules.js static/index.html
+msgid "Click again to run"
+msgstr "Cliquez à nouveau pour exécuter"
+
+#: static/modules.js static/index.html
+msgid "Click again to reset"
+msgstr "Cliquez à nouveau pour réinitialiser"
+
+#: static/modules.js static/index.html
+msgid "this command is not available to you here"
+msgstr "cette commande n'est pas disponible ici pour vous"
+
+#: static/modules.js static/index.html
+msgid "unknown command"
+msgstr "commande inconnue"
+
+#: static/modules.js
+msgid "Details"
+msgstr "Détails"
+
+#: static/modules.js
+msgid "Close"
+msgstr "Fermer"
+
+#: static/modules.js
+msgid "Reset"
+msgstr "Réinitialiser"
+
+#: static/modules.js
+msgid "Save changes"
+msgstr "Enregistrer les modifications"
+
+#: static/modules.js
+msgid "Nothing changed"
+msgstr "Rien n'a changé"
+
+#: static/modules.js
+msgid "Settings saved"
+msgstr "Réglages enregistrés"
+
+#: static/modules.js
+msgid "applies live"
+msgstr "effet immédiat"
+
+#: static/modules.js
+msgid "needs restart"
+msgstr "nécessite un redémarrage"
+
+#: static/modules.js
+msgid "overridden by environment or CLI"
+msgstr "remplacé par l'environnement ou la CLI"
+
+#: static/modules.js
+msgid "secret: set it in .env"
+msgstr "secret : à définir dans .env"
+
+#: static/modules.js
+msgid "applied now"
+msgstr "appliqué maintenant"
+
+#: static/modules.js
+msgid "saved; needs a restart"
+msgstr "enregistré ; redémarrage requis"
+
+#: static/modules.js
+msgid "saved, but a higher layer still wins"
+msgstr "enregistré, mais une couche supérieure l'emporte encore"
+
+#: static/modules.js
+msgid "saved"
+msgstr "enregistré"
+
+#: static/modules.js
+msgid "No declared settings."
+msgstr "Aucun réglage déclaré."
+
+#: static/modules.js
+msgid "Saving needs the admin role."
+msgstr "L'enregistrement nécessite le rôle admin."
+
+#: static/shell.js
+msgid "Search"
+msgstr "Rechercher"
+
+#: static/shell.js
+msgid "Command palette"
+msgstr "Palette de commandes"
+
+#: static/shell.js
+msgid "Command palette (Ctrl+K)"
+msgstr "Palette de commandes (Ctrl+K)"
+
+#: static/shell.js
+msgid "Show or hide panels"
+msgstr "Afficher ou masquer les panneaux"
+
+#: static/shell.js
+msgid "Theme"
+msgstr "Thème"
+
+#: static/shell.js
+msgid "Classic console"
+msgstr "Console classique"
+
+#: static/shell.js
+msgid "The classic console: commands, logs, config, events"
+msgstr "La console classique : commandes, journaux, configuration, événements"
+
+#: static/shell.js
+msgid "Areas"
+msgstr "Zones"
+
+#: static/shell.js
+msgid "Side list"
+msgstr "Liste latérale"
+
+#: static/shell.js
+msgid "Collapse all"
+msgstr "Tout replier"
+
+#: static/shell.js
+msgid "Resize side list. Arrow keys change the width, double click resets"
+msgstr "Redimensionner la liste latérale. Les flèches changent la largeur, le double-clic réinitialise"
+
+#: static/shell.js
+msgid "Main surface"
+msgstr "Zone principale"
+
+#: static/shell.js
+msgid "Resize bottom panel. Arrow keys change the height, double click resets"
+msgstr "Redimensionner le panneau du bas. Les flèches changent la hauteur, le double-clic réinitialise"
+
+#: static/shell.js
+msgid "Bottom panel"
+msgstr "Panneau du bas"
+
+#: static/shell.js
+msgid "Docked"
+msgstr "Ancré"
+
+#: static/shell.js
+msgid "Resize inspector. Arrow keys change the width, double click resets"
+msgstr "Redimensionner l'inspecteur. Les flèches changent la largeur, le double-clic réinitialise"
+
+#: static/shell.js
+msgid "Inspector"
+msgstr "Inspecteur"
+
+#: static/shell.js
+msgid "Open the shell with \"kdx ui --shell\", or paste a token."
+msgstr "Ouvrez le shell avec \"kdx ui --shell\" ou collez un jeton."
+
+#: static/shell.js
+msgid "Type to find an area, a panel or an action"
+msgstr "Tapez pour trouver une zone, un panneau ou une action"
+
+#: static/shell.js
+msgid "Keyboard shortcuts"
+msgstr "Raccourcis clavier"
+
+#: static/shell.js
+msgid "Ribbon"
+msgstr "Barre d'icônes"
+
+#: static/shell.js
+msgid "Split view (Ctrl+\\)"
+msgstr "Vue partagée (Ctrl+\\)"
+
+#: static/shell.js
+msgid "Focus: hide or show all panels"
+msgstr "Focus : masquer ou afficher tous les panneaux"
+
+#: static/shell.js
+msgid "Expand or shrink the ribbon"
+msgstr "Développer ou réduire la barre d'icônes"
+
+#: static/shell.js
+msgid "Panels"
+msgstr "Panneaux"
+
+#: static/shell.js
+msgid "Classic console (commands, events, audit)"
+msgstr "Console classique (commandes, événements, audit)"
+
+#: static/shell.js
+msgid "This area declares nothing to list."
+msgstr "Cette zone ne déclare rien à lister."
+
+#: static/shell.js
+msgid "Loading…"
+msgstr "Chargement…"
+
+#: static/shell.js
+msgid "Nothing here."
+msgstr "Rien ici."
+
+
+#: static/shell.js
+msgid "Close {title}"
+msgstr "Fermer {title}"
+
+#: static/shell.js
+msgid "Pick something in the side list. Every panel a module declares in its [ui] table appears here, with no GUI code."
+msgstr "Choisissez un élément dans la liste latérale. Chaque panneau qu'un module déclare dans sa table [ui] apparaît ici, sans code d'interface."
+
+
+#: static/shell.js
+msgid "Unknown panel type {type}."
+msgstr "Type de panneau inconnu {type}."
+
+#: static/shell.js
+msgid "Click again to cancel"
+msgstr "Cliquez à nouveau pour annuler"
+
+#: static/shell.js
+msgid "unknown command: {command}"
+msgstr "commande inconnue : {command}"
+
+#: static/shell.js
+msgid "(default)"
+msgstr "(par défaut)"
+
+#: static/shell.js
+msgid "default: {value}"
+msgstr "par défaut : {value}"
+
+#: static/shell.js
+msgid "Themes are CSS token files: built in, <project>/themes/ and data/ui/themes/. In the terminal: kdx ui theme list | set | check."
+msgstr "Les thèmes sont des fichiers de jetons CSS : intégrés, <project>/themes/ et data/ui/themes/. Dans le terminal : kdx ui theme list | set | check."
+
+#: static/shell.js
+msgid "Drag a splitter, or focus it and use the arrow keys. In the terminal: kdx ui layout show | set | reset."
+msgstr "Faites glisser un séparateur, ou donnez-lui le focus et utilisez les flèches. Dans le terminal : kdx ui layout show | set | reset."
+
+#: static/shell.js
+msgid "{pane} (px)"
+msgstr "{pane} (px)"
+
+#: static/shell.js
+msgid "{pane} size"
+msgstr "taille : {pane}"
+
+#: static/shell.js
+msgid "side"
+msgstr "liste latérale"
+
+#: static/shell.js
+msgid "bottom"
+msgstr "panneau du bas"
+
+#: static/shell.js
+msgid "inspector"
+msgstr "inspecteur"
+
+#: static/shell.js
+msgid "Area"
+msgstr "Zone"
+
+#: static/shell.js
+msgid "Panel"
+msgstr "Panneau"
+
+#: static/shell.js
+msgid "View"
+msgstr "Vue"
+
+#: static/shell.js
+msgid "Help"
+msgstr "Aide"
+
+#: static/shell.js
+msgid "Show or hide the ribbon"
+msgstr "Afficher ou masquer la barre d'icônes"
+
+#: static/shell.js
+msgid "Show or hide the side list"
+msgstr "Afficher ou masquer la liste latérale"
+
+#: static/shell.js
+msgid "Show or hide the bottom panel"
+msgstr "Afficher ou masquer le panneau du bas"
+
+#: static/shell.js
+msgid "Show or hide the inspector"
+msgstr "Afficher ou masquer l'inspecteur"
+
+#: static/shell.js
+msgid "Split view: off, side by side, stacked"
+msgstr "Vue partagée : désactivée, côte à côte, empilée"
+
+#: static/shell.js
+msgid "Theme: {name}"
+msgstr "Thème : {name}"
+
+#: static/shell.js
+msgid "Nothing matches."
+msgstr "Aucun résultat."
+
+#: static/shell.js
+msgid "Split the main surface: off, side by side, stacked"
+msgstr "Partager la zone principale : désactivé, côte à côte, empilé"
+
+#: static/shell.js
+msgid "This list"
+msgstr "Cette liste"
+
+#: static/shell.js
+msgid "Close the palette or this list"
+msgstr "Fermer la palette ou cette liste"
+
+#: static/shell.js
+msgid "Resize a focused splitter by 12 px"
+msgstr "Redimensionner un séparateur ciblé de 12 px"
+
+#: static/shell.js
+msgid "Arrow keys"
+msgstr "Touches fléchées"
+
+#: static/shell.js
+msgid "layout not saved: {reason}"
+msgstr "disposition non enregistrée : {reason}"
+
+#: static/shell.js
+msgid "layout saved"
+msgstr "disposition enregistrée"
+
+#: static/shell.js
+msgid "theme: {name}"
+msgstr "thème : {name}"
+
+#: static/shell.js
+msgid "anonymous"
+msgstr "anonyme"
+
+#: static/shell.js
+msgid "System"
+msgstr "Système"
+
+#: static/shell.js
+msgid "Settings"
+msgstr "Paramètres"
+
+#: static/shell.js
+msgid "Status"
+msgstr "État"
+
+#: static/shell.js
+msgid "Appearance"
+msgstr "Apparence"
+
+#: static/shell.js
+msgid "Layout"
+msgstr "Disposition"
+
+#: static/shell.js
+msgid "{count} items"
+msgstr "{count} éléments"
+
+#: static/shell.js
+msgid "{count} keys"
+msgstr "{count} clés"
+
+#: static/shell.html
+msgid "Show the side list"
+msgstr "Afficher la liste latérale"
+
+#: static/shell.html
+msgid "Back"
+msgstr "Retour"
+
+#: static/token-store.js
+msgid "Remember"
+msgstr "Mémoriser"
+
+#: static/token-store.js
+msgid "Forget"
+msgstr "Oublier"
+
+#: static/token-store.js
+msgid "Token forgotten."
+msgstr "Jeton oublié."
+
+#: static/token-store.js
+msgid "until I forget it"
+msgstr "jusqu'à ce que je l'oublie"
+
+#: static/token-store.js
+msgid "7 days"
+msgstr "7 jours"
+
+#: static/token-store.js
+msgid "12 hours"
+msgstr "12 heures"
+
+#: static/token-store.js
+msgid "this tab only"
+msgstr "cet onglet seulement"
+
+#: static/token-store.js
+msgid "do not remember"
+msgstr "ne pas mémoriser"
+
+#: app tiers (web/src)
+msgid "Sign in"
+msgstr "Se connecter"
+
+#: app tiers (web/src)
+msgid "Paste the token from 'kdx ui --no-browser' or var/chassis.ipc."
+msgstr "Collez le jeton de 'kdx ui --no-browser' ou de var/chassis.ipc."
+
+#: app tiers (web/src)
+msgid "Settings are edited in the built-in console or in the terminal:"
+msgstr "Les réglages se modifient dans la console intégrée ou dans le terminal :"
+
+msgid "Connection"
+msgstr "Connexion"
+
+msgid "Go to Home"
+msgstr "Aller à l'accueil"
+
+msgid "View: panes, theme, language"
+msgstr "Affichage : panneaux, thème, langue"
+
+msgid "Connection details"
+msgstr "Détails de la connexion"
+
+msgid "Content"
+msgstr "Contenu"
+
+msgid "Second pane"
+msgstr "Second panneau"
+
+msgid "Open screens"
+msgstr "Écrans ouverts"
+
+#: static/shell-builtin.js
+msgid "Home"
+msgstr "Accueil"
+
+#: static/shell-builtin.js
+msgid "Activity"
+msgstr "Activité"
+
+#: static/shell-builtin.js
+msgid "Jobs"
+msgstr "Travaux"
+
+#: static/shell-builtin.js
+msgid "Daemon"
+msgstr "Démon"
+
+#: static/shell-builtin.js
+msgid "{errors} errors · {warnings} warnings"
+msgstr "{errors} erreurs · {warnings} avertissements"
+
+#: static/shell-builtin.js
+msgid "{count} tasks · {failures} failures"
+msgstr "{count} tâches · {failures} échecs"
+
+#: static/shell-builtin.js
+msgid "{served} served · {errors} errors"
+msgstr "{served} servies · {errors} erreurs"
+
+#: static/shell-builtin.js
+msgid "Name"
+msgstr "Nom"
+
+#: static/shell-builtin.js
+msgid "Version"
+msgstr "Version"
+
+#: static/shell-builtin.js
+msgid "State"
+msgstr "État"
+
+#: static/shell-builtin.js
+msgid "Up for"
+msgstr "En marche depuis"
+
+#: static/shell-builtin.js
+msgid "Control plane"
+msgstr "Plan de contrôle"
+
+#: static/shell-builtin.js
+msgid "Memory"
+msgstr "Mémoire"
+
+#: static/shell-builtin.js
+msgid "Requests"
+msgstr "Requêtes"
+
+#: static/shell-builtin.js
+msgid "Reloaded: {keys}"
+msgstr "Rechargé : {keys}"
+
+#: static/shell-builtin.js
+msgid "Reloaded: nothing changed"
+msgstr "Rechargé : rien n'a changé"
+
+#: static/shell-builtin.js
+msgid "Click again to stop the daemon"
+msgstr "Cliquez de nouveau pour arrêter le démon"
+
+#: static/shell-builtin.js
+msgid "The daemon is stopping"
+msgstr "Le démon s'arrête"
+
+#: static/shell-builtin.js
+msgid "Filter keys"
+msgstr "Filtrer les clés"
+
+#: static/shell-builtin.js
+msgid "(empty)"
+msgstr "(vide)"
+
+#: static/shell-builtin.js
+msgid "Filter lines"
+msgstr "Filtrer les lignes"
+
+#: static/shell-builtin.js
+msgid "{count} received"
+msgstr "{count} reçus"
+
+#: static/shell-builtin.js
+msgid "{count} routine hidden"
+msgstr "{count} routiniers masqués"
+
+#: static/shell-builtin.js
+msgid "Filter events"
+msgstr "Filtrer les événements"
+
+#: static/shell-builtin.js
+msgid "Filter records"
+msgstr "Filtrer les enregistrements"
+
+#: static/shell-builtin.js
+msgid "Your modules"
+msgstr "Vos modules"
+
+#: static/shell-builtin.js
+msgid "Favourites"
+msgstr "Favoris"
+
+#: static/shell-builtin.js
+msgid "Your buttons"
+msgstr "Vos boutons"
+
+#: static/shell-builtin.js
+msgid "Tip: the star beside a screen's title pins it here, and a command form can add itself here as a button."
+msgstr "Astuce : l'étoile à côté du titre d'un écran l'épingle ici, et un formulaire de commande peut s'y ajouter comme bouton."
+
+#: static/shell-builtin.js
+msgid "Same in a terminal: kdx status, kdx reload, kdx stop."
+msgstr "La même chose dans un terminal : kdx status, kdx reload, kdx stop."
+
+#: static/shell-builtin.js
+msgid "Reload"
+msgstr "Recharger"
+
+#: static/shell-builtin.js
+msgid "No errors and no warnings."
+msgstr "Aucune erreur ni avertissement."
+
+#: static/shell-builtin.js
+msgid "Show notes too"
+msgstr "Afficher aussi les notes"
+
+#: static/shell-builtin.js
+msgid "Same in a terminal: kdx doctor."
+msgstr "La même chose dans un terminal : kdx doctor."
+
+#: static/shell-builtin.js
+msgid "Secrets are never shown. Change a value in a module's Settings panel, or in a terminal: kdx config set KEY VALUE."
+msgstr "Les secrets ne sont jamais affichés. Modifiez une valeur dans le panneau Réglages d'un module, ou dans un terminal : kdx config set KEY VALUE."
+
+#: static/shell-builtin.js
+msgid "Lines"
+msgstr "Lignes"
+
+#: static/shell-builtin.js
+msgid "Follow"
+msgstr "Suivre"
+
+#: static/shell-builtin.js
+msgid "Same in a terminal: kdx logs -n 200 (add -f to follow)."
+msgstr "La même chose dans un terminal : kdx logs -n 200 (ajoutez -f pour suivre)."
+
+#: static/shell-builtin.js
+msgid "Show routine"
+msgstr "Afficher la routine"
+
+#: static/shell-builtin.js
+msgid "Pause"
+msgstr "Pause"
+
+#: static/shell-builtin.js
+msgid "Clear"
+msgstr "Effacer"
+
+#: static/shell-builtin.js
+msgid "Same in a terminal: kdx events."
+msgstr "La même chose dans un terminal : kdx events."
+
+#: static/shell-builtin.js
+msgid "Output"
+msgstr "Sortie"
+
+#: static/shell-builtin.js
+msgid "Same in a terminal: kdx jobs."
+msgstr "La même chose dans un terminal : kdx jobs."
+
+#: static/shell-builtin.js
+msgid "The audit log needs the admin role."
+msgstr "Le journal d'audit nécessite le rôle admin."
+
+#: static/shell-builtin.js
+msgid "Same in a terminal: kdx audit."
+msgstr "La même chose dans un terminal : kdx audit."
+
+#: static/shell-frame.js
+msgid "Split view"
+msgstr "Vue partagée"
+
+#: static/shell-frame.js
+msgid "Off"
+msgstr "Désactivé"
+
+#: static/shell-frame.js
+msgid "Side by side"
+msgstr "Côte à côte"
+
+#: static/shell-frame.js
+msgid "Stacked"
+msgstr "Empilé"
+
+#: static/shell-frame.js
+msgid "Density"
+msgstr "Densité"
+
+#: static/shell-frame.js
+msgid "Comfortable"
+msgstr "Confortable"
+
+#: static/shell-frame.js
+msgid "Compact"
+msgstr "Compacte"
+
+#: static/shell-frame.js
+msgid "{m} min"
+msgstr "{m} min"
+
+#: static/shell-frame.js
+msgid "{h} h {m} min"
+msgstr "{h} h {m} min"
+
+#: static/shell-frame.js
+msgid "Address"
+msgstr "Adresse"
+
+#: static/shell-frame.js
+msgid "Signed in as"
+msgstr "Connecté en tant que"
+
+#: static/shell-frame.js
+msgid "Same in a terminal:"
+msgstr "La même chose dans un terminal :"
+
+#: static/shell-frame.js
+msgid "Signed out."
+msgstr "Déconnecté."
+
+#: static/shell-frame.js
+msgid "Daemon {state}"
+msgstr "Démon : {state}"
+
+#: static/shell-frame.js
+msgid "Daemon offline"
+msgstr "Démon hors ligne"
+
+#: static/shell-frame.js
+msgid "up {time}"
+msgstr "actif depuis {time}"
+
+#: static/shell-frame.js
+msgid "All settings"
+msgstr "Tous les réglages"
+
+#: static/shell-frame.js
+msgid "Check now"
+msgstr "Vérifier maintenant"
+
+#: static/shell-frame.js
+msgid "Sign out"
+msgstr "Se déconnecter"
+
+#: static/shell-help.js
+msgid "Getting started"
+msgstr "Premiers pas"
+
+#: static/shell-help.js
+msgid "Same in a terminal"
+msgstr "La même chose dans un terminal"
+
+#: static/shell-help.js
+msgid "Panels of the {name} module."
+msgstr "Panneaux du module {name}."
+
+#: static/shell-help.js
+msgid "The strip on the left lists the areas. Pick one, then pick a screen in the list next to it. Every screen also works from a terminal."
+msgstr "La bande de gauche liste les zones. Choisissez-en une, puis un écran dans la liste voisine. Chaque écran fonctionne aussi depuis un terminal."
+
+#: static/shell-help.js
+msgid "Show the tour again"
+msgstr "Revoir la visite"
+
+#: static/shell-help.js
+msgid "Nothing here needs the browser. The same things from a terminal:"
+msgstr "Rien ici n'exige le navigateur. La même chose depuis un terminal :"
+
+#: static/shell-help.js
+msgid "These are the areas. Home first, then your modules, then the tools: Commands, Activity, System, Settings and Help."
+msgstr "Voici les zones. D'abord Accueil, puis vos modules, puis les outils : Commandes, Activité, Système, Réglages et Aide."
+
+#: static/shell-help.js
+msgid "This list shows what is inside the chosen area. Pick a line to open it in the middle."
+msgstr "Cette liste montre le contenu de la zone choisie. Choisissez une ligne pour l'ouvrir au centre."
+
+#: static/shell-help.js
+msgid "Search finds any screen or action. Press Ctrl+K anywhere."
+msgstr "La recherche trouve n'importe quel écran ou action. Appuyez sur Ctrl+K partout."
+
+#: static/shell-help.js
+msgid "Settings change the look, the language and the layout. Everything is remembered on the daemon."
+msgstr "Les réglages changent l'apparence, la langue et la disposition. Le démon retient tout."
+
+#: static/shell-help.js
+msgid "Help explains each area and shows the same commands for a terminal. That is all; enjoy."
+msgstr "L'aide explique chaque zone et montre les mêmes commandes pour un terminal. C'est tout ; bon travail."
+
+#: static/shell-help.js
+msgid "Skip"
+msgstr "Passer"
+
+#: static/shell-settings.js
+msgid "This colour is hard to see on this theme: contrast {ratio}:1, at least 3:1 is needed."
+msgstr "Cette couleur se voit mal avec ce thème : contraste {ratio}:1, il faut au moins 3:1."
+
+#: static/shell-settings.js
+msgid "Small"
+msgstr "Petit"
+
+#: static/shell-settings.js
+msgid "Normal"
+msgstr "Normal"
+
+#: static/shell-settings.js
+msgid "Large"
+msgstr "Grand"
+
+#: static/shell-settings.js
+msgid "Name for {name}"
+msgstr "Nom pour {name}"
+
+#: static/shell-settings.js
+msgid "Move {name} up"
+msgstr "Monter {name}"
+
+#: static/shell-settings.js
+msgid "Move {name} down"
+msgstr "Descendre {name}"
+
+#: static/shell-settings.js
+msgid "Screens ({count})"
+msgstr "Écrans ({count})"
+
+#: static/shell-settings.js
+msgid "Where I left off"
+msgstr "Là où je me suis arrêté"
+
+#: static/shell-settings.js
+msgid "Use the theme's colour"
+msgstr "Utiliser la couleur du thème"
+
+#: static/shell-settings.js
+msgid "Themes are CSS token files: built in, <project>/themes/ and data/ui/themes/."
+msgstr "Les thèmes sont des fichiers de jetons CSS : intégrés, <project>/themes/ et data/ui/themes/."
+
+#: static/shell-settings.js
+msgid "Shown"
+msgstr "Affiché"
+
+#: static/shell-settings.js
+msgid "Reset the menu"
+msgstr "Réinitialiser le menu"
+
+#: static/shell-settings.js
+msgid "Names beside the icons"
+msgstr "Noms à côté des icônes"
+
+#: static/shell-settings.js
+msgid "Rename, hide or move an area; open it to rename or hide its screens. An empty name brings back the original."
+msgstr "Renommez, masquez ou déplacez une zone ; ouvrez-la pour renommer ou masquer ses écrans. Un nom vide rétablit l'original."
+
+#: static/shell-settings.js
+msgid "Drag a splitter, or focus it and use the arrow keys."
+msgstr "Faites glisser un séparateur, ou donnez-lui le focus et utilisez les flèches."
+
+#: static/shell.js
+msgid "Menu"
+msgstr "Menu"
+
+#: static/shell.js
+msgid "Home: favourites and buttons"
+msgstr "Accueil : favoris et boutons"
+
+#: static/shell.js
+msgid "The daemon does not answer. Check that it runs (kdx status in a terminal), then try again."
+msgstr "Le démon ne répond pas. Vérifiez qu'il tourne (kdx status dans un terminal), puis réessayez."
+
+#: static/shell.js
+msgid "This command runs only in a terminal on the daemon's machine. Copy the line below into a terminal there."
+msgstr "Cette commande ne s'exécute que dans un terminal sur la machine du démon. Copiez la ligne ci-dessous dans un terminal là-bas."
+
+#: static/shell.js
+msgid "This command needs the {role} role; you are {mine}. An admin can change that: kdx users role NAME {role}"
+msgstr "Cette commande nécessite le rôle {role} ; vous avez {mine}. Un admin peut le changer : kdx users role NAME {role}"
+
+#: static/shell.js
+msgid "This command changes files or state, so Run asks for a second click."
+msgstr "Cette commande modifie des fichiers ou l'état, donc Exécuter demande un second clic."
+
+#: static/shell.js
+msgid "The button is on Home"
+msgstr "Le bouton est sur l'Accueil"
+
+#: static/shell.js
+msgid "locked"
+msgstr "verrouillé"
+
+#: static/shell.js
+msgid "The daemon does not answer. The page tries again every {seconds} seconds; in a terminal, kdx status tells whether it runs."
+msgstr "Le démon ne répond pas. La page réessaie toutes les {seconds} secondes ; dans un terminal, kdx status indique s'il tourne."
+
+#: static/shell.js
+msgid "Filter"
+msgstr "Filtrer"
+
+#: static/shell.js
+msgid "Try again"
+msgstr "Réessayer"
+
+#: static/shell.js
+msgid "Add to Home as a button"
+msgstr "Ajouter à l'Accueil comme bouton"
+
+#: static/shell.js
+msgid "Label:"
+msgstr "Libellé :"
+
+#: static/shell.js
+msgid "Save"
+msgstr "Enregistrer"
+
+#: static/shell.html
+msgid "The easy way: in a terminal on the daemon's machine, run kdx ui. It opens this page already signed in."
+msgstr "Le plus simple : dans un terminal sur la machine du démon, lancez kdx ui. Cela ouvre cette page déjà connectée."
+
+#: static/shell.html
+msgid "Korodexios Shell"
+msgstr "Korodexios Shell"
+
+#: static/shell.html
+msgid "Skip to the content"
+msgstr "Aller au contenu"
+
+#: static/shell.html
+msgid "Sign in to this daemon"
+msgstr "Connectez-vous à ce démon"
+
+#: static/shell.html
+msgid "Or paste a session token below (kdx users add NAME prints one for a new user)."
+msgstr "Ou collez un jeton de session ci-dessous (kdx users add NAME en affiche un pour un nouvel utilisateur)."
+
+#: app/react/src/App.tsx
+msgid "The daemon does not answer. The page tries again every 15 seconds; in a terminal, kdx status tells whether it runs."
+msgstr "Le démon ne répond pas. La page réessaie toutes les 15 secondes ; dans un terminal, kdx status indique s'il tourne."
+
+#: app/react/src/App.tsx
+msgid "No module declares a [ui] table yet. Add one to a kdx_module.toml."
+msgstr "Aucun module ne déclare encore de table [ui]. Ajoutez-en une à un kdx_module.toml."
+
+#: app/react/src/App.tsx
+msgid "up"
+msgstr "actif"
+
+#: app/react/src/builtin.tsx
+msgid "Modules running"
+msgstr "Modules actifs"
+
+#: app/react/src/builtin.tsx
+msgid "Accent colour"
+msgstr "Couleur d'accent"
+
+#: app/react/src/builtin.tsx
+msgid "This colour is hard to see on this theme: at least 3:1 is needed."
+msgstr "Cette couleur se voit mal avec ce thème : il faut au moins 3:1."
+
+#: app/react/src/builtin.tsx
+msgid "Text size"
+msgstr "Taille du texte"
+
+#: app/react/src/builtin.tsx
+msgid "auto"
+msgstr "automatique"
+
+#: app/react/src/builtin.tsx
+msgid "Open on"
+msgstr "Ouvrir sur"
+
+#: app/react/src/builtin.tsx
+msgid "Name for"
+msgstr "Nom pour"
+
+#: app/react/src/builtin.tsx
+msgid "Show again"
+msgstr "Afficher de nouveau"
+
+#: static/shell.js
+msgid "Problems"
+msgstr "Problèmes"
+
+#: static/shell.js
+msgid "Module"
+msgstr "Module"
+
+#: static/shell.js
+msgid "What it does"
+msgstr "Ce qu'il fait"
+
+#: static/shell.js
+msgid "No modules are loaded."
+msgstr "Aucun module n'est chargé."
+
+#: static/shell.js
+msgid "Origin"
+msgstr "Origine"
+
+#: static/shell.js
+msgid "Errors"
+msgstr "Erreurs"
+
+#: static/shell.js
+msgid "Warnings"
+msgstr "Avertissements"
+
+#: static/shell.js
+msgid "Notes"
+msgstr "Notes"
+
+#: static/shell.js
+msgid "Task"
+msgstr "Tâche"
+
+#: static/shell.js
+msgid "Every"
+msgstr "Toutes les"
+
+#: static/shell.js
+msgid "Runs"
+msgstr "Exécutions"
+
+#: static/shell.js
+msgid "Failures"
+msgstr "Échecs"
+
+#: static/shell.js
+msgid "Last error"
+msgstr "Dernière erreur"
+
+#: static/shell.js
+msgid "Nothing is scheduled."
+msgstr "Rien n'est planifié."
+
+#: static/shell.js
+msgid "Key"
+msgstr "Clé"
+
+#: static/shell.js
+msgid "Value"
+msgstr "Valeur"
+
+#: static/shell.js
+msgid "From"
+msgstr "Source"
+
+#: static/shell.js
+msgid "No key matches."
+msgstr "Aucune clé ne correspond."
+
+#: static/shell.js
+msgid "Time"
+msgstr "Heure"
+
+#: static/shell.js
+msgid "Event"
+msgstr "Événement"
+
+#: static/shell.js
+msgid "Payload"
+msgstr "Contenu"
+
+#: static/shell.js
+msgid "Only routine ticks so far. Run a command, or tick 'Show routine'."
+msgstr "Pour l'instant seulement des tics de routine. Lancez une commande ou cochez 'Afficher la routine'."
+
+#: static/shell.js
+msgid "Waiting for the first event…"
+msgstr "En attente du premier événement…"
+
+#: static/shell.js
+msgid "Job"
+msgstr "Travail"
+
+#: static/shell.js
+msgid "Command"
+msgstr "Commande"
+
+#: static/shell.js
+msgid "By"
+msgstr "Par"
+
+#: static/shell.js
+msgid "Took"
+msgstr "Durée"
+
+#: static/shell.js
+msgid "No commands ran lately. Start one in Commands; it shows up here."
+msgstr "Aucune commande récente. Lancez-en une dans Commandes ; elle apparaîtra ici."
+
+#: static/shell.js
+msgid "Who"
+msgstr "Qui"
+
+#: static/shell.js
+msgid "Action"
+msgstr "Action"
+
+#: static/shell.js
+msgid "Outcome"
+msgstr "Résultat"
+
+#: static/shell.js
+msgid "Areas strip"
+msgstr "Bande des zones"
+
+#: static/shell.js
+msgid "Show all panes"
+msgstr "Afficher tous les panneaux"
+
+#: static/shell.js
+msgid "Focus: hide all panes"
+msgstr "Concentration : masquer tous les panneaux"
+
+#: static/shell.js
+msgid "A summary of the daemon: what runs, what needs attention. Start here."
+msgstr "Un résumé du démon : ce qui tourne, ce qui demande de l'attention. Commencez ici."
+
+#: static/shell.js
+msgid "Every command the modules offer, as a form. Each form shows the same line for a terminal."
+msgstr "Chaque commande des modules, sous forme de formulaire. Chaque formulaire montre la même ligne pour un terminal."
+
+#: static/shell.js
+msgid "What happens right now and lately: the log, live events, commands that ran, and who did what."
+msgstr "Ce qui se passe maintenant et récemment : le journal, les événements en direct, les commandes lancées et qui a fait quoi."
+
+#: static/shell.js
+msgid "The daemon itself: reload or stop it, its modules, health checks, scheduled tasks and configuration."
+msgstr "Le démon lui-même : le recharger ou l'arrêter, ses modules, les vérifications, les tâches planifiées et la configuration."
+
+#: static/shell.js
+msgid "Make the window yours: theme, language, layout."
+msgstr "Faites de la fenêtre la vôtre : thème, langue, disposition."
+
+#: static/shell.js
+msgid "This page: what each area is for, the terminal commands, keyboard shortcuts and the tour."
+msgstr "Cette page : à quoi sert chaque zone, les commandes du terminal, les raccourcis clavier et la visite."
+
+#: static/shell.js
+msgid "Theme and layout"
+msgstr "Thème et disposition"
+
+#: static/shell.js
+msgid "Everything you changed here"
+msgstr "Tout ce que vous avez changé ici"
+
+#: static/shell.js
+msgid "Done"
+msgstr "Terminé"
+
+#: static/shell.js
+msgid "Next"
+msgstr "Suivant"
+
+#: static/shell.js
+msgid "Tour"
+msgstr "Visite"
+
+#: static/shell.js
+msgid "Nothing pinned yet. The star beside a screen's title pins it to Home."
+msgstr "Rien d'épinglé pour l'instant. L'étoile à côté du titre d'un écran l'épingle à l'Accueil."
+
+#: static/shell.js
+msgid "No buttons yet. A command form can add itself to Home as a button, with the values you typed."
+msgstr "Pas encore de boutons. Un formulaire de commande peut s'ajouter à l'Accueil comme bouton, avec les valeurs saisies."
+
+#: static/shell.js
+msgid "Saving..."
+msgstr "Enregistrement..."
+
+#: static/shell.js
+msgid "Saved"
+msgstr "Enregistré"
+
+#: static/shell.js
+msgid "Not saved"
+msgstr "Non enregistré"
+
+#: static/shell.js
+msgid "Filter the list"
+msgstr "Filtrer la liste"
+
+#: static/shell.js
+msgid "Pinned to Home"
+msgstr "Épinglé à l'Accueil"
+
+#: static/shell.js
+msgid "Pin to Home"
+msgstr "Épingler à l'Accueil"
+
+#: static/shell.js
+msgid "Button label"
+msgstr "Libellé du bouton"
+
+#: static/shell.js (state words)
+msgid "new"
+msgstr "nouveau"
+
+#: static/shell.js (state words)
+msgid "initialized"
+msgstr "initialisé"
+
+#: static/shell.js (state words)
+msgid "prepared"
+msgstr "préparé"
+
+#: static/shell.js (state words)
+msgid "stopped"
+msgstr "arrêté"
+
+#: static/shell.js (state words)
+msgid "failed"
+msgstr "en échec"
+
+#: static/shell.js (state words)
+msgid "disabled"
+msgstr "désactivé"
+
+#: static/shell.js (state words)
+msgid "queued"
+msgstr "en file"
+
+#: static/shell.js (state words)
+msgid "done"
+msgstr "terminé"
+
+#: static/shell.js (state words)
+msgid "cancelled"
+msgstr "annulé"
+
+#: static/shell.js (state words)
+msgid "error"
+msgstr "erreur"
+
+#: static/shell.js (state words)
+msgid "warning"
+msgstr "avertissement"
+
+#: static/shell.js (state words)
+msgid "info"
+msgstr "info"
+
+#: static/shell.js (state words)
+msgid "online"
+msgstr "en ligne"
+
+#: static/shell-frame.js
+msgid "Close several tabs"
+msgstr "Fermer plusieurs onglets"
+
+#: static/shell-frame.js
+msgid "Tab menu"
+msgstr "Menu des onglets"
+
+#: static/shell-frame.js
+msgid "Tabs"
+msgstr "Onglets"
+
+#: static/shell-frame.js
+msgid "Keep each opened screen as a tab; off: one screen at a time"
+msgstr "Garder chaque écran ouvert en onglet ; désactivé : un écran à la fois"
+
+#: static/shell-frame.js
+msgid "Close this tab"
+msgstr "Fermer cet onglet"
+
+#: static/shell-frame.js
+msgid "Close the other tabs"
+msgstr "Fermer les autres onglets"
+
+#: static/shell-frame.js
+msgid "Close the tabs to the right"
+msgstr "Fermer les onglets à droite"
+
+#: static/shell-frame.js
+msgid "Close all tabs"
+msgstr "Fermer tous les onglets"
+
+#: static/shell-frame.js
+msgid "Turn tabs off"
+msgstr "Désactiver les onglets"
+
+#: static/shell.js
+msgid "Click a row in a table or an item in the side list: its properties show here."
+msgstr "Cliquez sur une ligne d'un tableau ou un élément de la liste latérale : ses propriétés s'affichent ici."
+
+#: static/shell.js
+msgid "Pin to the bottom panel"
+msgstr "Épingler dans le panneau du bas"
+
+#: static/shell.js
+msgid "In the bottom panel"
+msgstr "Dans le panneau du bas"
+
+#: static/shell.js
+msgid "Unpin"
+msgstr "Désépingler"
+
+#: static/shell.js
+msgid "Take it out of the bottom panel"
+msgstr "Retirer du panneau du bas"
+
+#: static/shell.js
+msgid "Nothing is pinned here yet. Open a screen and choose Pin to the bottom panel beside its title (or kdx ui layout set --dock AREA/PANEL)."
+msgstr "Rien n'est encore épinglé ici. Ouvrez un écran et choisissez Épingler dans le panneau du bas à côté de son titre (ou kdx ui layout set --dock AREA/PANEL)."
+
+msgid "sealed: type a new value to replace it"
+msgstr "scellé : saisissez une nouvelle valeur pour le remplacer"
+
+msgid "secret: kept encrypted"
+msgstr "secret : conservé chiffré"
+
+msgid "microphone"
+msgstr "microphone"
+
+msgid "camera"
+msgstr "caméra"
+
+msgid "screen"
+msgstr "écran"
+
+msgid "location"
+msgstr "position"
+
+msgid "in use"
+msgstr "en cours d'utilisation"
+
+msgid "Click to stop"
+msgstr "Cliquez pour arrêter"

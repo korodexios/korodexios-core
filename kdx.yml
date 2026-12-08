@@ -1,0 +1,81 @@
+# korodexios-core project configuration (layer 4 of 5)
+# Precedence: CLI arguments > environment variables (.env) > kdx.local.yml > this file > built-in defaults.
+# Every key below is optional; the shipped defaults live in
+# src/korodexios_core/config/defaults.py.
+core:
+  name: korodexios
+  log:
+    level: INFO
+    dir: var/log
+    file: kdx.log
+    file_enabled: true
+    json: false
+    color: true
+    utc: false
+    max_bytes: 1048576
+    backup_count: 5
+  modules:
+    autodiscover: true
+    enabled: []
+    disabled: []
+    extra_paths: []
+  lifecycle:
+    tick_interval: 1.0
+    stop_timeout: 5.0
+  ipc:
+    enabled: true              # 'kdx run' opens a control plane
+    host: 127.0.0.1            # 0.0.0.0 or an interface IP exposes it to the LAN
+    port: 18123                 # 0 takes an ephemeral port; a busy port falls back
+    timeout: 2.0               # client timeout used by 'kdx status'
+    token: ""                  # static shared secret; empty means a fresh one per boot
+    auth: true                 # false lets anyone on the network read /api/v1/status
+    allow_anonymous_shutdown: false  # keep POST /api/v1/shutdown authenticated
+    allowed_hosts: []          # LAN bind: Host names clients may dial (DNS rebinding guard)
+    static: true               # serve module static_dirs() on this port too
+  logs:
+    poll_interval: 0.5         # seconds between reads for 'kdx logs --follow'
+  cli:
+    color: true
+    interactive: true
+    confirmations: true
+    width: 100
+  paths:
+    state_dir: var                 # logs, chassis.ipc, chassis.lock
+    data_dir: var/lib              # module-owned writable data
+  instance:
+    lock: true                     # one daemon per root; a second one exits 1
+  async:
+    enabled: false                 # --asyncio starts the managed event loop
+    shutdown_timeout: 2.0          # budget for cancelling pending coroutines
+  supervision:
+    enabled: true                  # watch the worker threads modules declare
+  reload:
+    sighup: true                   # SIGHUP reloads configuration without exiting
+  env:
+    prefix: KDX
+    aliases: {}                    # a mapping default: its subkeys are chassis paths,
+                                   # each one LEGACY_VARIABLE: core.dotted.key
+
+# Per-module configuration. Each module receives a scoped view of "modules.<name>".
+modules:
+  heartbeat:
+    enabled: true
+    interval: 2.0
+  system_info:
+    enabled: true
+    disk_path: .              # filesystem reported by 'kdx system info/disk'
+    include_cpu_model: true
+  backup_engine:
+    enabled: true
+    source: .                 # what to copy; 'kdx backup plan' shows the result
+    dest: var/lib/backups     # each run lands in dest/<timestamp>/
+    include: ["*"]
+    exclude: [".git", ".venv", "__pycache__", "var", "node_modules", "*.pyc", "*.log"]
+    max_size: 500MB           # polite [!] failure when the copy would exceed this
+    dry_run: false
+    follow_symlinks: false
+    # Three clock knobs, all opt-in, all reported by 'kdx doctor' and 'kdx status':
+    #   schedule_interval: 0.0   > 0 copies on the chassis clock (task 'auto_sweep')
+    #   auto_prune_days: 0       > 0 ages stamped copies out; 0 keeps every copy
+    #   prune_interval: 0.0      > 0 with auto_prune_days > 0 sweeps retention on its
+    #                            own beat (task 'auto_prune'), under the same lock

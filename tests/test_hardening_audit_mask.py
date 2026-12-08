@@ -1,0 +1,60 @@
+"""Hardening phase 8: a secret typed into the command string never reaches the audit log."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from korodexios_core.kernel.audit import AuditLog, mask_command
+from korodexios_core.kernel.users import Caller
+
+from .test_realtime_webhooks import Client, live, upgrade_headers
+
+__all__ = ["live"]  # the fixture, imported for pytest
+
+SECRET = "s3cr3t-value-123"
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        f"deploy push --token {SECRET}",
+        f"deploy push --api-key={SECRET}",
+        f"mirror add https://bob:{SECRET}@example.org/repo",
+    ],
+)
+def test_the_recorded_command_is_masked(tmp_path: Path, command: str) -> None:
+    audit = AuditLog(tmp_path / "audit.jsonl")
+    audit.record("rpc", caller=Caller("bob", "operator", "user"), outcome="ok", command=command)
+    line = (tmp_path / "audit.jsonl").read_text(encoding="utf-8")
+    assert SECRET not in line
+    assert json.loads(line)["command"].split()[0] == command.split()[0]
+
+
+def test_an_outcome_that_quotes_the_arguments_is_masked(tmp_path: Path) -> None:
+    audit = AuditLog(tmp_path / "audit.jsonl")
+    outcome = f"refused 404: unrecognized arguments: --password={SECRET}"
+    audit.record("rpc", caller=None, outcome=outcome, command="hello")
+    entry = json.loads((tmp_path / "audit.jsonl").read_text(encoding="utf-8"))
+    assert SECRET not in entry["outcome"] and entry["outcome"].startswith("refused 404:")
+
+
+def test_mask_command_keeps_plain_words() -> None:
+    assert mask_command("heartbeat status --json") == "heartbeat status --json"
+    assert mask_command("") == ""
+
+
+def test_a_websocket_command_is_masked_in_the_audit(live: object) -> None:
+    chassis = live
+    port = chassis.ipc.discovery.port  # type: ignore[attr-defined]
+    client = Client(port, upgrade_headers(chassis.ipc.discovery_token))  # type: ignore[attr-defined]
+    try:
+        client.until("hello")
+        client.send({"type": "rpc", "id": 1, "command": f"nosuch --password {SECRET}"})
+        client.until("result")
+    finally:
+        client.close()
+    text = chassis.audit.path.read_text(encoding="utf-8")  # type: ignore[attr-defined]
+    assert "ws-rpc" in text and SECRET not in text

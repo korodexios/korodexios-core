@@ -1,0 +1,100 @@
+{
+  "name": "kdx events -> n8n (signed webhook)",
+  "nodes": [
+    {
+      "id": "3b7a1c52-0001-4c1e-9d10-000000000001",
+      "name": "kdx webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "kdx-events-example",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "kdx-events",
+        "responseMode": "onReceived",
+        "options": {
+          "rawBody": true
+        }
+      }
+    },
+    {
+      "id": "3b7a1c52-0001-4c1e-9d10-000000000002",
+      "name": "Verify signature",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Accept only a genuine, fresh, first-time delivery from the kdx daemon.\n// SECRET must equal modules.webhooks.secret in the project's kdx.local.yml.\nconst crypto = require('crypto');\nconst SECRET = 'CHANGE-ME-to-modules.webhooks.secret';\nconst item = $input.first();\nconst headers = item.json.headers;\nconst stamp = Number(headers['x-kdx-timestamp']);\nconst raw = item.binary && item.binary.data\n  ? Buffer.from(item.binary.data.data, 'base64').toString('utf8')\n  : JSON.stringify(item.json.body);\nconst expected = 'sha256=' + crypto.createHmac('sha256', SECRET).update(`${stamp}.${raw}`).digest('hex');\nconst given = String(headers['x-kdx-signature'] || '');\nconst same = given.length === expected.length &&\n  crypto.timingSafeEqual(Buffer.from(given), Buffer.from(expected));\nif (!same || Math.abs(Date.now() / 1000 - stamp) > 300) {\n  throw new Error('not a genuine kdx delivery (signature or time)');\n}\nconst event = JSON.parse(raw);\nconst seen = $getWorkflowStaticData('global');\nconst now = Date.now() / 1000;\nfor (const key of Object.keys(seen)) if (seen[key] < now) delete seen[key];\nif (!event.delivery || seen[event.delivery]) throw new Error('replayed kdx delivery');\nseen[event.delivery] = now + 300;\nreturn [{ json: event }];\n"
+      }
+    },
+    {
+      "id": "3b7a1c52-0001-4c1e-9d10-000000000003",
+      "name": "Summary",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "event",
+              "value": "={{ $json.event }}",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "source",
+              "value": "={{ $json.source }}",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "payload",
+              "value": "={{ $json.payload }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "kdx webhook": {
+      "main": [
+        [
+          {
+            "node": "Verify signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify signature": {
+      "main": [
+        [
+          {
+            "node": "Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

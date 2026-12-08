@@ -1,0 +1,242 @@
+"""The web console's session cookie: a signed, expiring stand-in for a token.
+
+Browsers do not keep cookies apart by port, so a cookie set by the daemon on ``localhost``
+travels to every other server on that host - another project's daemon, a dev server, any
+local tool. The cookie therefore never holds the token itself. It holds who signed in, until
+when, and an HMAC over both, keyed by the token that signed in (see below):
+
+    v2.<name>.<started>.<expires>.<span>.<nonce>.<hex signature>
+
+The daemon checks the signature and the expiry itself (Max-Age is only the browser's side).
+A session slides: each use, at most once a day, moves its end to now + the idle window
+(``core.security.level``: 30 days, strict 7; *span*, the Max-Age the person chose, when
+shorter; 0 is a browser-session cookie whose server side lives 12 hours). It never passes
+``core.ipc.ui_token_ttl`` counted from *started*, the sign-in.
+rotating a user's token, or a new shared token, ends every session it signed. The name carries
+the port the browser dialled (``kdx_session_<port>``), so two daemons on one host keep their
+sessions apart. Stdlib only; nothing here opens a socket.
+
+The signing key mixes the daemon's own random secret (``data/session.key``, owner-only, a key
+ring replaced on its own: ``session_keys.py``) with that token hash. ``users.json`` alone - a
+backup, a copied data directory - mints nothing; a restart keeps every session; deleting the
+file (then restarting) signs all out.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import secrets
+import time
+import urllib.parse
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+
+from ..security.level import policy_for
+from ..validate import parse_duration
+from .ipc_wire import presented_token
+from .session_keys import ring
+from .users import OWNER_NAME, Caller, UserStore, hash_token
+
+COOKIE_PREFIX = "kdx_session"
+VERSION = "v2"
+SESSION_SECONDS_DEFAULT = 12 * 3600
+"""How long a session lives on the server when the browser keeps it only until it closes."""
+DAY = 86_400
+SECRET_FILE = "session.key"
+_PROCESS_SECRET = secrets.token_bytes(32)
+"""Used only without a user store: such sessions end with the process."""
+Limits = tuple[int, int, int]
+"""(idle window, ceiling or 0, days before the signing key is replaced), see session_limits."""
+
+
+def daemon_secrets(users: UserStore | None, limits: Limits | None = None) -> tuple[bytes, ...]:
+    """Return the session keys kept next to users.json, newest first (session_keys.py).
+
+    With *limits* a key past its days is replaced and one past its overlap is dropped.
+    """
+    if users is None:
+        return (_PROCESS_SECRET,)
+    idle, _, days = limits or (0, 0, 0)
+    path = Path(users.path).with_name(SECRET_FILE)
+    return ring(path, rotate_days=days, keep_seconds=idle + DAY if days else 0)
+
+
+def cookie_name(headers: Mapping[str, str] | Any) -> str:
+    """Return the cookie name for the port in the request's 'Host' header."""
+    host = str(headers.get("Host") or "").strip()
+    if host.startswith("["):
+        port = host.split("]:", 1)[1] if "]:" in host else ""
+    else:
+        port = host.rsplit(":", 1)[1] if host.count(":") == 1 else ""
+    return f"{COOKIE_PREFIX}_{port}" if port.isdigit() else COOKIE_PREFIX
+
+
+def presented(headers: Mapping[str, str] | Any) -> str:
+    """Return the session value this daemon's cookie carries, or an empty string."""
+    wanted = cookie_name(headers)
+    for part in str(headers.get("Cookie") or "").split(";"):
+        name, _, value = part.strip().partition("=")
+        if name == wanted:
+            value = urllib.parse.unquote(value.strip())
+            # only a signed session counts: a raw token in a cookie (the 0.9.7 form) is not read
+            return value if value.startswith(f"{VERSION}.") else ""
+    return ""
+
+
+def credentials(headers: Mapping[str, str] | Any, cookie: bool) -> tuple[str, str]:
+    """Return (token, session): a presented token, else this daemon's cookie while *cookie* is on.
+
+    A session value counts only as the HttpOnly cookie. Sent as a token it is refused, so
+    nobody holding one can mint a fresh session from it and outlive the server's ceiling.
+    """
+    token = presented_token(headers)
+    return token, ("" if token or not cookie else presented(headers))
+
+
+def _signature(key: str, fields: str) -> str:
+    return hmac.new(key.encode("utf-8"), f"{VERSION}.{fields}".encode(), hashlib.sha256).hexdigest()
+
+
+def _life(span: int, idle: int) -> int:
+    """Return how long a session lives past its last use: the span, within the idle window."""
+    return min(span or SESSION_SECONDS_DEFAULT, idle or span or SESSION_SECONDS_DEFAULT)
+
+
+def _value(key: str, name: str, started: int, expires: int, span: int) -> str:
+    fields = f"{name}.{started}.{expires}.{span}.{secrets.token_hex(8)}"
+    return f"{VERSION}.{fields}.{_signature(key, fields)}"
+
+
+def mint(name: str, key: str, span: int, *, idle: int = 0, cap: int = 0) -> str:
+    """Return a session value for *name*, signed with *key*.
+
+    *span* is the cookie's Max-Age (0: until the browser closes); *idle* the level's window
+    without use; *cap* the ceiling from the sign-in (0: none).
+    """
+    now = int(time.time())
+    expires = now + max(60, _life(int(span), int(idle)))
+    if cap:
+        expires = min(expires, now + max(60, int(cap)))
+    return _value(key, name, now, expires, max(0, int(span)))
+
+
+def _fields(value: str | None) -> tuple[str, int, int, int] | None:
+    """Return (name, started, expires, span) of a well-formed value; the signature unchecked."""
+    head, _, rest = str(value or "").partition(".")
+    name, *tail = rest.rsplit(".", 5)  # a user name may hold dots: fixed fields from the end
+    if head != VERSION or len(tail) != 5 or not name or not all(x.isdigit() for x in tail[:3]):
+        return None
+    return name, int(tail[0]), int(tail[1]), int(tail[2])
+
+
+def signing_keys(name: str, shared_token: str, users: UserStore | None,
+                 limits: Limits | None = None) -> list[str]:
+    """Return the keys that verify *name*'s sessions, the signing one first.
+
+    Each is a daemon secret over the token's hash, so a new token ends every session it
+    signed, and users.json alone (a backup) mints nothing.
+    """
+    if name == OWNER_NAME:
+        base = hash_token(shared_token) if shared_token else ""
+    else:
+        user = users.get(name) if users is not None else None
+        base = user.token_hash if user is not None else ""
+    if not base:
+        return []
+    return [hmac.new(secret, base.encode("utf-8"), hashlib.sha256).hexdigest()
+            for secret in daemon_secrets(users, limits)]
+
+
+def signing_key(name: str, shared_token: str, users: UserStore | None,
+                limits: Limits | None = None) -> str:
+    """Return the key that signs *name*'s new sessions now; '' for nobody."""
+    keys = signing_keys(name, shared_token, users, limits)
+    return keys[0] if keys else ""
+
+
+def caller_for(value: str | None, shared_token: str, users: UserStore | None) -> Caller | None:
+    """Return who a session value belongs to, or None when it is forged, altered or expired."""
+    fields = _fields(value)
+    if fields is None:
+        return None
+    name, _, expires, _ = fields
+    signed, _, signature = str(value).partition(".")[2].rpartition(".")
+    if expires < time.time():
+        return None
+    keys = signing_keys(name, shared_token, users)
+    matches = [hmac.compare_digest(signature, _signature(key, signed)) for key in keys]
+    if not any(matches):  # every key is tried: the answer takes as long either way
+        return None
+    if name == OWNER_NAME:
+        return Caller(OWNER_NAME, "admin", "shared")
+    user = users.get(name) if users is not None else None
+    return Caller(user.name, user.role, "user") if user is not None else None
+
+
+def renewed(value: str, shared_token: str, users: UserStore | None,
+            limits: Limits) -> tuple[str, int] | None:
+    """Return (new value, Max-Age) extending a valid session in use, or None when not yet due.
+
+    *limits* is (idle window, ceiling) as session_limits returns it. A renewal is due once a
+    day at most (sooner for a short window), so most answers carry no new cookie.
+    """
+    fields = _fields(value)
+    if fields is None or caller_for(value, shared_token, users) is None:
+        return None
+    name, started, expires, span = fields
+    idle, cap, _ = limits
+    life, now = _life(span, idle), int(time.time())
+    if now - (expires - life) < min(DAY, max(60, life // 7)):
+        return None
+    ending = min(now + life, started + cap) if cap else now + life
+    key = signing_key(name, shared_token, users, limits)  # the newest key, replaced when due
+    if ending <= expires or not key:
+        return None
+    return _value(key, name, started, ending, span), (ending - now if span else 0)
+
+
+def with_renewal(headers: Any, renewal: tuple[tuple[str, str], ...]) -> list[tuple[str, str]]:
+    """Return *headers* plus *renewal*, unless the answer sets a cookie itself (a sign-out)."""
+    merged = [(str(key), str(value)) for key, value in headers]
+    if any(key.lower() == "set-cookie" for key, _ in merged):
+        return merged
+    return merged + list(renewal)
+
+
+def session_limits(config: Any) -> Limits:
+    """Return (idle window, ceiling or 0, key days) for console sessions, from *config*."""
+    text = config.get_str("core.ipc.ui_token_ttl", "").strip() if config is not None else ""
+    try:
+        cap = max(0, int(parse_duration(text))) if text else 0
+    except ValueError:
+        cap = 0
+    store = config.get_str("core.ipc.ui_token_store", "always") if config is not None else ""
+    if not cap and str(store).strip().lower() == "ttl":
+        cap = SESSION_SECONDS_DEFAULT  # 'ttl' without a duration: the console's 12 hours
+    policy = policy_for(config)
+    return policy.session_idle, cap, policy.session_key_days
+
+
+def renewal_header(server: Any, session: str, headers: Mapping[str, str] | Any
+                   ) -> tuple[tuple[str, str], ...]:
+    """Return the Set-Cookie that extends *session* on this answer; nothing when not due."""
+    found = renewed(session, str(getattr(server, "discovery_token", "") or ""),
+                    getattr(server, "users", None), server.session_limits)
+    if found is None:
+        return ()
+    line = cookie_line(cookie_name(headers), found[0], found[1], secure=bool(server.tls))
+    return (("Set-Cookie", line),)
+
+
+def cookie_line(name: str, value: str, max_age: int, *, secure: bool, clear: bool = False) -> str:
+    """Return the Set-Cookie value: HttpOnly, SameSite=Lax, path-wide, Secure over TLS."""
+    parts = [f"{name}={urllib.parse.quote(value, safe='')}", "Path=/", "HttpOnly", "SameSite=Lax"]
+    if secure:
+        parts.append("Secure")
+    if clear:
+        parts.append("Max-Age=0")
+    elif max_age > 0:
+        parts.append(f"Max-Age={max_age}")
+    return "; ".join(parts)

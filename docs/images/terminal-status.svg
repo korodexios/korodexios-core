@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 670 1048" width="670" height="1048" role="img" aria-label="Terminal: kdx status and a command run inside the daemon with kdx rpc">
+<rect x=".5" y=".5" width="669" height="1047" rx="10" fill="#18171c" stroke="#4a4756"/>
+<g fill="#4a4756"><circle cx="22" cy="20" r="6"/><circle cx="42" cy="20" r="6"/><circle cx="62" cy="20" r="6"/></g>
+<text x="335.0" y="25" fill="#a6a2b4" text-anchor="middle" font-family="sans-serif" font-size="13">ask the running daemon</text>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="14" fill="#e6e4ee">
+<text x="20.0" y="56" textLength="8.4" fill="#6fe3a5">$</text>
+<text x="36.8" y="56" textLength="84.0" font-weight="700">kdx status</text>
+<text x="20.0" y="76" textLength="58.8">Chassis</text>
+<text x="20.0" y="96" textLength="58.8">-------</text>
+<text x="36.8" y="116" textLength="42.0">state</text>
+<text x="263.6" y="116" textLength="58.8">running</text>
+<text x="36.8" y="136" textLength="50.4">uptime</text>
+<text x="263.6" y="136" textLength="50.4">19.5 s</text>
+<text x="36.8" y="156" textLength="25.2">pid</text>
+<text x="263.6" y="156" textLength="42.0">31102</text>
+<text x="36.8" y="176" textLength="67.2">endpoint</text>
+<text x="263.6" y="176" textLength="184.8">http://127.0.0.1:18123</text>
+<text x="36.8" y="196" textLength="33.6">auth</text>
+<text x="263.6" y="196" textLength="117.6">token required</text>
+<text x="36.8" y="216" textLength="67.2">shutdown</text>
+<text x="263.6" y="216" textLength="117.6">token required</text>
+<text x="36.8" y="236" textLength="50.4">source</text>
+<text x="263.6" y="236" textLength="386.4">discovery file /srv/my_service/var/chassis.ipc</text>
+<text x="20.0" y="256" textLength="58.8">Modules</text>
+<text x="20.0" y="276" textLength="58.8">-------</text>
+<text x="36.8" y="296" textLength="42.0">total</text>
+<text x="263.6" y="296" textLength="16.8">13</text>
+<text x="36.8" y="316" textLength="50.4">failed</text>
+<text x="263.6" y="316" textLength="50.4">(none)</text>
+<text x="36.8" y="336" textLength="33.6">name</text>
+<text x="162.8" y="336" textLength="42.0">state</text>
+<text x="238.4" y="336" textLength="67.2">commands</text>
+<text x="36.8" y="356" textLength="109.2">-------------</text>
+<text x="162.8" y="356" textLength="58.8">-------</text>
+<text x="238.4" y="356" textLength="109.2">-------------</text>
+<text x="36.8" y="376" textLength="92.4">system_info</text>
+<text x="162.8" y="376" textLength="58.8">running</text>
+<text x="238.4" y="376" textLength="50.4">system</text>
+<text x="36.8" y="396" textLength="75.6">job_queue</text>
+<text x="162.8" y="396" textLength="58.8">running</text>
+<text x="238.4" y="396" textLength="42.0">queue</text>
+<text x="36.8" y="416" textLength="75.6">heartbeat</text>
+<text x="162.8" y="416" textLength="58.8">running</text>
+<text x="238.4" y="416" textLength="75.6">heartbeat</text>
+<text x="36.8" y="436" textLength="109.2">backup_engine</text>
+<text x="162.8" y="436" textLength="58.8">running</text>
+<text x="238.4" y="436" textLength="50.4">backup</text>
+<text x="36.8" y="456" textLength="92.4">web_console</text>
+<text x="162.8" y="456" textLength="58.8">running</text>
+<text x="238.4" y="456" textLength="16.8">ui</text>
+<text x="36.8" y="476" textLength="58.8">metrics</text>
+<text x="162.8" y="476" textLength="58.8">running</text>
+<text x="238.4" y="476" textLength="58.8">metrics</text>
+<text x="36.8" y="496" textLength="25.2">mcp</text>
+<text x="162.8" y="496" textLength="58.8">running</text>
+<text x="238.4" y="496" textLength="25.2">mcp</text>
+<text x="36.8" y="516" textLength="67.2">realtime</text>
+<text x="162.8" y="516" textLength="58.8">running</text>
+<text x="238.4" y="516" textLength="8.4">-</text>
+<text x="36.8" y="536" textLength="67.2">webhooks</text>
+<text x="162.8" y="536" textLength="58.8">running</text>
+<text x="238.4" y="536" textLength="67.2">webhooks</text>
+<text x="36.8" y="556" textLength="33.6">wiki</text>
+<text x="162.8" y="556" textLength="58.8">running</text>
+<text x="238.4" y="556" textLength="33.6">wiki</text>
+<text x="36.8" y="576" textLength="100.8">module_admin</text>
+<text x="162.8" y="576" textLength="58.8">running</text>
+<text x="238.4" y="576" textLength="109.2">module-reload</text>
+<text x="36.8" y="596" textLength="25.2">app</text>
+<text x="162.8" y="596" textLength="58.8">running</text>
+<text x="238.4" y="596" textLength="42.0">hello</text>
+<text x="36.8" y="616" textLength="75.6">inventory</text>
+<text x="162.8" y="616" textLength="58.8">running</text>
+<text x="238.4" y="616" textLength="75.6">inventory</text>
+<text x="20.0" y="636" textLength="75.6">Event bus</text>
+<text x="20.0" y="656" textLength="75.6">---------</text>
+<text x="36.8" y="676" textLength="75.6">published</text>
+<text x="263.6" y="676" textLength="16.8">87</text>
+<text x="36.8" y="696" textLength="75.6">delivered</text>
+<text x="263.6" y="696" textLength="8.4">0</text>
+<text x="36.8" y="716" textLength="117.6">handler errors</text>
+<text x="263.6" y="716" textLength="8.4">0</text>
+<text x="36.8" y="736" textLength="109.2">slow handlers</text>
+<text x="263.6" y="736" textLength="8.4">0</text>
+<text x="36.8" y="756" textLength="109.2">subscriptions</text>
+<text x="263.6" y="756" textLength="8.4">3</text>
+<text x="20.0" y="776" textLength="50.4">Memory</text>
+<text x="20.0" y="796" textLength="50.4">------</text>
+<text x="36.8" y="816" textLength="67.2">resident</text>
+<text x="263.6" y="816" textLength="58.8">43.4 MB</text>
+<text x="36.8" y="836" textLength="50.4">source</text>
+<text x="263.6" y="836" textLength="84.0">proc/statm</text>
+<text x="20.0" y="876" textLength="8.4" fill="#6fe3a5">$</text>
+<text x="36.8" y="876" textLength="260.4" font-weight="700">kdx rpc inventory restock B-201</text>
+<path d="M29.4 891l2.3 3.6 4.4-8" fill="none" stroke="#6fe3a5" stroke-width="1.8"/>
+<text x="20.0" y="896" textLength="8.4">[</text>
+<text x="36.8" y="896" textLength="252.0">] Timing belt GT2: 50 in stock</text>
+<text x="36.8" y="916" textLength="58.8">command</text>
+<text x="263.6" y="916" textLength="142.8">inventory restock</text>
+<text x="36.8" y="936" textLength="75.6">exit code</text>
+<text x="263.6" y="936" textLength="8.4">0</text>
+<text x="36.8" y="956" textLength="50.4">module</text>
+<text x="263.6" y="956" textLength="75.6">inventory</text>
+<text x="36.8" y="976" textLength="42.0">state</text>
+<text x="263.6" y="976" textLength="58.8">running</text>
+<text x="36.8" y="996" textLength="58.8">version</text>
+<text x="263.6" y="996" textLength="42.0">0.1.0</text>
+<text x="36.8" y="1016" textLength="42.0">error</text>
+<text x="263.6" y="1016" textLength="50.4">(none)</text>
+</g></svg>

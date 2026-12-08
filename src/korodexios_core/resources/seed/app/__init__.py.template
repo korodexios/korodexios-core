@@ -1,0 +1,7 @@
+"""The app module: a plugin root entry discovered by the chassis."""
+
+from __future__ import annotations
+
+from .module import MODULE, AppModule
+
+__all__ = ["MODULE", "AppModule"]

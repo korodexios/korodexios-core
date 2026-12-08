@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 938 428" width="938" height="428" role="img" aria-label="Terminal: kdx init seeds a project and its first command answers">
+<rect x=".5" y=".5" width="937" height="427" rx="10" fill="#18171c" stroke="#4a4756"/>
+<g fill="#4a4756"><circle cx="22" cy="20" r="6"/><circle cx="42" cy="20" r="6"/><circle cx="62" cy="20" r="6"/></g>
+<text x="469.0" y="25" fill="#a6a2b4" text-anchor="middle" font-family="sans-serif" font-size="13">seed a project</text>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="14" fill="#e6e4ee">
+<text x="20.0" y="56" textLength="8.4" fill="#6fe3a5">$</text>
+<text x="36.8" y="56" textLength="210.0" font-weight="700">kdx init my_service --yes</text>
+<path d="M29.4 71l2.3 3.6 4.4-8" fill="none" stroke="#6fe3a5" stroke-width="1.8"/>
+<text x="20.0" y="76" textLength="8.4">[</text>
+<text x="36.8" y="76" textLength="235.2">] project my_service created</text>
+<text x="36.8" y="96" textLength="33.6">root</text>
+<text x="263.6" y="96" textLength="126.0">/srv/my_service</text>
+<text x="36.8" y="116" textLength="58.8">package</text>
+<text x="263.6" y="116" textLength="84.0">my_service</text>
+<text x="36.8" y="136" textLength="75.6">ecosystem</text>
+<text x="263.6" y="136" textLength="159.6">Python (uv-managed)</text>
+<text x="36.8" y="156" textLength="16.8">ui</text>
+<text x="263.6" y="156" textLength="33.6">none</text>
+<text x="36.8" y="176" textLength="75.6">container</text>
+<text x="263.6" y="176" textLength="16.8">no</text>
+<text x="36.8" y="196" textLength="58.8">modules</text>
+<text x="263.6" y="196" textLength="25.2">app</text>
+<text x="36.8" y="216" textLength="109.2">files written</text>
+<text x="263.6" y="216" textLength="16.8">35</text>
+<text x="36.8" y="236" textLength="58.8">chassis</text>
+<text x="263.6" y="236" textLength="176.4">korodexios-core 0.8.2</text>
+<text x="36.8" y="256" textLength="151.2">chassis dependency</text>
+<text x="263.6" y="256" textLength="655.2">korodexios-core @ git+https://github.com/korodexios/korodexios-core.git@v0.8.2</text>
+<text x="20.0" y="276" textLength="638.4">[i] next: cd /srv/my_service &amp;&amp; uv sync --extra dev &amp;&amp; uv run my-service run</text>
+<text x="20.0" y="296" textLength="478.8">[i] without uv: pip install -e &#x27;.[dev]&#x27; &amp;&amp; my-service run</text>
+<text x="20.0" y="336" textLength="8.4" fill="#6fe3a5">$</text>
+<text x="36.8" y="336" textLength="109.2" font-weight="700">cd my_service</text>
+<text x="20.0" y="376" textLength="8.4" fill="#6fe3a5">$</text>
+<text x="36.8" y="376" textLength="75.6" font-weight="700">kdx hello</text>
+<path d="M29.4 391l2.3 3.6 4.4-8" fill="none" stroke="#6fe3a5" stroke-width="1.8"/>
+<text x="20.0" y="396" textLength="8.4">[</text>
+<text x="36.8" y="396" textLength="193.2">] Hello from My Service</text>
+<text x="246.8" y="396" textLength="109.2">(greetings=1)</text>
+</g></svg>
