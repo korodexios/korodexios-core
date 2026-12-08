@@ -5,6 +5,13 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.9.24] - 2026-12-08
+
+### Fixed
+
+- The control plane refuses a response header that holds a line break (CR or LF), so no
+  value can start a header of its own (CodeQL py/http-response-splitting).
+
 ## [0.9.23] - 2026-12-08
 
 ### Added

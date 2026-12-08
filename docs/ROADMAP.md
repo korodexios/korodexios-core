@@ -206,6 +206,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 69 | `v0.9.21`: `kernel/ipc.py` split by job; `run_forever(duration=0)` ends at once | done |
 | 70 | `v0.9.22`: faster start - lazy `asyncio` and `rich`, argparse headings translated once | done |
 | 71 | `v0.9.23`: security level, encryption at rest (vault, sealed queue, age backups), browser safety headers, device permissions for modules | done |
+| 72 | `v0.9.24`: no response header may hold a line break (CodeQL finding) | done |
 
 ## Next
 
