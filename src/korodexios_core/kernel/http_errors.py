@@ -3,9 +3,11 @@
 ``BaseHTTPRequestHandler`` answers those itself, with an HTML page and none of the
 security headers, as HTTP/0.9 (no status line, no headers at all) when the request line
 has no version, and with 501 for a method it has no ``do_<METHOD>`` for (TRACE, CONNECT,
-a made-up verb). Here every such answer gets a status line, the security headers, a small
-JSON body that echoes nothing of the request, and 405 with ``Allow`` instead of 501. The
-``Server`` header names the product only, never the Python version behind it.
+a made-up verb), and it sends a header with a line break in it as is. Here every such
+answer gets a status line, the security headers, a small JSON body that echoes nothing of
+the request, and 405 with ``Allow`` instead of 501. The
+``Server`` header names the product only, never the Python version behind it, and no header
+carries a line break.
 """
 
 from __future__ import annotations
@@ -26,6 +28,12 @@ class PlainErrors:
     command: Any
     wfile: Any
     close_connection: bool
+
+    def send_header(self, keyword: str, value: str) -> None:
+        """Send one header; refuse a line break, which would start a header of its own."""
+        if any(mark in f"{keyword}{value}" for mark in ("\r", "\n")):
+            raise ValueError(f"header {keyword!r} holds a line break")
+        super().send_header(keyword, value)  # type: ignore[misc]
 
     def version_string(self) -> str:
         """Return the Server header: the product name, no Python version (nuclei tech-detect)."""
