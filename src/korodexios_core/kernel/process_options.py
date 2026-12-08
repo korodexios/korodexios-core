@@ -69,7 +69,9 @@ class RunPlan:
 
 
 def child_environment(
-    extra: Mapping[str, str] | None, *, inherit_secrets: bool = False,
+    extra: Mapping[str, str] | None,
+    *,
+    inherit_secrets: bool = False,
     environ: Mapping[str, str] | None = None,
 ) -> dict[str, str]:
     """Return the environment a child starts with: the daemon's, minus its secrets, plus *extra*.
@@ -81,7 +83,8 @@ def child_environment(
     """
     source = os.environ if environ is None else environ
     kept = {
-        name: value for name, value in source.items()
+        name: value
+        for name, value in source.items()
         if inherit_secrets or not _is_secret_variable(name)
     }
     kept.update({name: str(value) for name, value in (extra or {}).items()})

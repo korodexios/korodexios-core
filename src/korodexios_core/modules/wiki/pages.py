@@ -201,8 +201,9 @@ def parse_page(path: Path, root: Path, scope: str, default_language: str) -> Pag
     header, body, problems = _header(text)
     title = str(header.get("title") or "").strip()
     if not title:
-        heading = next((line[2:].strip() for line in body.splitlines()
-                        if line.startswith("# ")), "")
+        heading = next(
+            (line[2:].strip() for line in body.splitlines() if line.startswith("# ")), ""
+        )
         title = heading or name
         problems.append("no 'title' in the header")
     return Page(
@@ -295,8 +296,12 @@ def render_page(
 def dump_header(header: Mapping[str, Any]) -> str:
     """Return a page header as YAML with inline lists ('tags: [a, b]'), as LLM-wiki reads it."""
     return yaml.dump(
-        dict(header), Dumper=_PlainDumper, sort_keys=False, allow_unicode=True,
-        default_flow_style=None, width=1000,
+        dict(header),
+        Dumper=_PlainDumper,
+        sort_keys=False,
+        allow_unicode=True,
+        default_flow_style=None,
+        width=1000,
     )
 
 
@@ -320,12 +325,15 @@ def search(pages: Iterable[Page], query: str) -> list[tuple[Page, int, list[str]
     found: list[tuple[Page, int, list[str]]] = []
     for page in pages:
         title, tags = page.title.lower(), " ".join(page.tags).lower()
-        haystack = " ".join([title, tags, page.summary.lower(), page.slug, page.type,
-                             page.body.lower()])
+        haystack = " ".join(
+            [title, tags, page.summary.lower(), page.slug, page.type, page.body.lower()]
+        )
         if not all(word in haystack for word in words):
             continue
         score = sum(
-            5 * (word in title) + 3 * (word in tags) + 2 * (word in page.summary.lower())
+            5 * (word in title)
+            + 3 * (word in tags)
+            + 2 * (word in page.summary.lower())
             + page.body.lower().count(word)
             for word in words
         )
@@ -375,22 +383,30 @@ def render_index(pages: Sequence[Page], scope: str, languages: Sequence[str]) ->
         f"{len(grouped)} pages; languages: {', '.join(languages)}. Read this first, then the "
         "pages it points to. Conventions: SCHEMA.md; history: log.md.",
     ]
-    for heading in sorted(sections, key=lambda item: (order.index(item)
-                                                       if item in order else len(order), item)):
+    for heading in sorted(
+        sections, key=lambda item: (order.index(item) if item in order else len(order), item)
+    ):
         lines += ["", f"## {heading}", "", *sections[heading]]
     return "\n".join(lines) + "\n"
 
 
-def append_log(directory: Path, operation: str, description: str, *,
-               today: str | None = None) -> str:
+def append_log(
+    directory: Path, operation: str, description: str, *, today: str | None = None
+) -> str:
     """Append one '## [date] op | description' entry to log.md (created on first use)."""
     path = directory / LOG_NAME
-    entry = (f"## [{today or date.today().isoformat()}] {operation.strip() or 'note'} | "
-             f"{' '.join(description.split())}")
-    existing = path.read_text(encoding="utf-8") if path.is_file() else (
-        "# Wiki Log\n\nAppend-only chronological record of operations on this wiki. Each "
-        "entry begins with `## [YYYY-MM-DD] <op> | <description>` so it is parseable with "
-        "`grep \"^## \\[\" log.md | tail -N`.\n\n---\n"
+    entry = (
+        f"## [{today or date.today().isoformat()}] {operation.strip() or 'note'} | "
+        f"{' '.join(description.split())}"
+    )
+    existing = (
+        path.read_text(encoding="utf-8")
+        if path.is_file()
+        else (
+            "# Wiki Log\n\nAppend-only chronological record of operations on this wiki. Each "
+            "entry begins with `## [YYYY-MM-DD] <op> | <description>` so it is parseable with "
+            '`grep "^## \\[" log.md | tail -N`.\n\n---\n'
+        )
     )
     joined = existing if existing.endswith("\n") else existing + "\n"
     directory.mkdir(parents=True, exist_ok=True)
@@ -409,7 +425,7 @@ def read_log(directory: Path, limit: int = 20) -> list[dict[str, str]]:
         match = LOG_ENTRY.match(line)
         if match:
             entries.append({"date": match[1], "operation": match[2], "description": match[3]})
-    return entries[-max(1, limit):]
+    return entries[-max(1, limit) :]
 
 
 def schema_text(scope: str, languages: Sequence[str], default_language: str) -> str:
@@ -531,8 +547,13 @@ def check_pages(
         seen_names.setdefault(name.casefold(), []).append(slug)
     for name, slugs in sorted(seen_names.items()):
         if len(slugs) > 1:
-            issues.append(Issue("warning", ", ".join(sorted(slugs)),
-                                f"two pages are named [[{name}]]; link them by path"))
+            issues.append(
+                Issue(
+                    "warning",
+                    ", ".join(sorted(slugs)),
+                    f"two pages are named [[{name}]]; link them by path",
+                )
+            )
     for slug, present in sorted(by_slug.items()):
         if not inbound.get(slug) and first_name[slug].casefold() not in ENTRY_NAMES:
             issues.append(Issue("warning", slug, "orphan: no page links here"))

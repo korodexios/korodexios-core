@@ -214,9 +214,7 @@ def test_the_load_watcher_reports_its_thread_to_supervision(project_root: Path) 
     try:
         assert module.health()["watch_load"] is True
         events: list[object] = []
-        chassis.context.bus.subscribe(
-            LOAD_EVENT, lambda event: events.append(event.payload)
-        )
+        chassis.context.bus.subscribe(LOAD_EVENT, lambda event: events.append(event.payload))
         assert wait_for_reads(module, 2), "the watcher reads the load average on its own"
         assert events, "each reading is announced on the event bus"
         assert "load_average" in events[-1]  # type: ignore[operator]

@@ -232,6 +232,7 @@ def test_a_failing_task_becomes_a_doctor_warning(project_root: Path) -> None:
     chassis = make_chassis(project_root)
     chassis.start(ipc=False)
     try:
+
         def boom() -> None:
             raise RuntimeError("task exploded")
 

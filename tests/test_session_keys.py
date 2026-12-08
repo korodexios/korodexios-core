@@ -41,13 +41,13 @@ def test_the_ring_replaces_a_key_and_drops_it_after_the_overlap(tmp_path: Path) 
     assert len(json.loads(path.read_text(encoding="utf-8"))["keys"]) == 1
     same = session_keys.ring(path, rotate_days=30, keep_seconds=31 * DAY, clock=lambda: 29 * DAY)
     assert same == first, "not due yet"
-    turned = session_keys.ring(path, rotate_days=30, keep_seconds=31 * DAY,
-                               clock=lambda: 30.0 * DAY)
+    turned = session_keys.ring(
+        path, rotate_days=30, keep_seconds=31 * DAY, clock=lambda: 30.0 * DAY
+    )
     assert len(turned) == 2 and turned[1] == first[0] and turned[0] != first[0]
     session_keys.forget()  # another process reads the same ring
     assert session_keys.ring(path) == turned
-    later = session_keys.ring(path, rotate_days=30, keep_seconds=31 * DAY,
-                              clock=lambda: 61.0 * DAY)
+    later = session_keys.ring(path, rotate_days=30, keep_seconds=31 * DAY, clock=lambda: 61.0 * DAY)
     assert first[0] not in later, "a key past its overlap is dropped"
 
 

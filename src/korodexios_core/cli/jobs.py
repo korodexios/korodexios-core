@@ -29,11 +29,15 @@ FINISHED_STATES = ("done", "failed", "cancelled")
 
 TARGET_ARGS = (
     CliArgument(
-        ("--target",), dest="target", metavar="URL",
+        ("--target",),
+        dest="target",
+        metavar="URL",
         help="talk to http(s)://host:port instead of the local daemon",
     ),
     CliArgument(
-        ("--token",), dest="target_token", metavar="TOKEN",
+        ("--token",),
+        dest="target_token",
+        metavar="TOKEN",
         help="your token for that daemon (core.ipc.token or one from 'kdx users add')",
     ),
 )
@@ -49,16 +53,23 @@ def jobs_command() -> CliCommand:
         group="core",
         subcommands=(
             CliCommand(
-                name="list", help="List background jobs, newest first.",
-                handler=_list, group="core", args=(JSON_ARG, *TARGET_ARGS),
+                name="list",
+                help="List background jobs, newest first.",
+                handler=_list,
+                group="core",
+                args=(JSON_ARG, *TARGET_ARGS),
             ),
             CliCommand(
-                name="show", help="Show one job's state and output.",
-                handler=_show, group="core",
+                name="show",
+                help="Show one job's state and output.",
+                handler=_show,
+                group="core",
                 args=(
                     JOB_ID,
                     CliArgument(
-                        ("-f", "--follow"), dest="follow", action="store_true",
+                        ("-f", "--follow"),
+                        dest="follow",
+                        action="store_true",
                         help="Print new output as it arrives, until the job ends.",
                     ),
                     JSON_ARG,
@@ -66,8 +77,11 @@ def jobs_command() -> CliCommand:
                 ),
             ),
             CliCommand(
-                name="cancel", help="Ask a job to stop (its command decides when it can).",
-                handler=_cancel, group="core", args=(JOB_ID, JSON_ARG, *TARGET_ARGS),
+                name="cancel",
+                help="Ask a job to stop (its command decides when it can).",
+                handler=_cancel,
+                group="core",
+                args=(JOB_ID, JSON_ARG, *TARGET_ARGS),
             ),
         ),
     )
@@ -82,19 +96,27 @@ def events_command() -> CliCommand:
         group="core",
         args=(
             CliArgument(
-                ("pattern",), nargs="?", default="*", metavar="PATTERN",
+                ("pattern",),
+                nargs="?",
+                default="*",
+                metavar="PATTERN",
                 help="Event pattern: 'backup.*', 'core.job.**', '*' for all [*].",
             ),
             CliArgument(
-                ("--all",), dest="show_all", action="store_true",
+                ("--all",),
+                dest="show_all",
+                action="store_true",
                 help="Include routine ticks, heartbeats, and scheduler runs.",
             ),
             CliArgument(
-                ("-n", "--count"), dest="count", type="int",
+                ("-n", "--count"),
+                dest="count",
+                type="int",
                 help="Stop after this many events (scripts, tests).",
             ),
-            CliArgument(("--json",), dest="as_json", action="store_true",
-                        help="One JSON object per line."),
+            CliArgument(
+                ("--json",), dest="as_json", action="store_true", help="One JSON object per line."
+            ),
             *TARGET_ARGS,
         ),
     )
@@ -170,8 +192,14 @@ def _list(request: CliRequest) -> int:
         return 0
     print_table(
         [
-            [job["id"], job["state"], job.get("user") or "-", job["command"],
-             "-" if job.get("exit_code") is None else str(job["exit_code"]), f"{job['seconds']}s"]
+            [
+                job["id"],
+                job["state"],
+                job.get("user") or "-",
+                job["command"],
+                "-" if job.get("exit_code") is None else str(job["exit_code"]),
+                f"{job['seconds']}s",
+            ]
             for job in jobs
         ],
         headers=("id", "state", "user", "command", "exit", "time"),
@@ -201,8 +229,12 @@ def follow_job(
         if job["state"] in FINISHED_STATES:
             if job.get("error"):
                 write_line(f"{TAG_ERROR} {job['error']}")
-            summary = tr("{job_id} {state} after {seconds}s", job_id=job_id,
-                         state=job["state"], seconds=job["seconds"])
+            summary = tr(
+                "{job_id} {state} after {seconds}s",
+                job_id=job_id,
+                state=job["state"],
+                seconds=job["seconds"],
+            )
             write_line(f"{TAG_OK if job['state'] == 'done' else TAG_NOTE} {summary}")
             if job["state"] == "cancelled":
                 return int(ExitCode.ABORTED)
@@ -230,11 +262,11 @@ def _show(request: CliRequest) -> int:
     write_line(
         tr(
             "{id}  {state}  {command}  (by {value}, {seconds}s)",
-            id=job['id'],
-            state=job['state'],
-            command=job['command'],
-            value=job.get('user') or 'the daemon',
-            seconds=job['seconds'],
+            id=job["id"],
+            state=job["state"],
+            command=job["command"],
+            value=job.get("user") or "the daemon",
+            seconds=job["seconds"],
         )
     )
     output = str(job.get("output") or "").rstrip("\n")
@@ -251,8 +283,10 @@ def _show(request: CliRequest) -> int:
 def _cancel(request: CliRequest) -> int:
     discovery = connect(request)
     job_id = str(request.option("job_id"))
-    reply = None if discovery is None else _call(
-        discovery, JOBS_PATH, method="POST", payload={"cancel": job_id}
+    reply = (
+        None
+        if discovery is None
+        else _call(discovery, JOBS_PATH, method="POST", payload={"cancel": job_id})
     )
     if reply is None:
         return int(ExitCode.ERROR)
@@ -268,13 +302,12 @@ def _cancel(request: CliRequest) -> int:
             + tr("asked {job_id} to stop; it ends at its next safe point", job_id=job_id)
         )
         write_line(
-            f"{TAG_NOTE} "
-            + tr("watch it with: kdx jobs show {job_id} --follow", job_id=job_id)
+            f"{TAG_NOTE} " + tr("watch it with: kdx jobs show {job_id} --follow", job_id=job_id)
         )
     else:
         write_line(
             f"{TAG_NOTE} "
-            + tr("{job_id} is already {state}; nothing to stop", job_id=job_id, state=job['state'])
+            + tr("{job_id} is already {state}; nothing to stop", job_id=job_id, state=job["state"])
         )
     return 0
 
@@ -302,8 +335,10 @@ def _events(request: CliRequest) -> int:
                 dump_json(event)
             else:
                 stamp = time.strftime("%H:%M:%S", time.localtime(float(event.get("at", 0))))
-                write_line(f"{stamp}  {name:<28} {event.get('source') or '-':<14} "
-                           f"{_compact(event.get('payload'))}")
+                write_line(
+                    f"{stamp}  {name:<28} {event.get('source') or '-':<14} "
+                    f"{_compact(event.get('payload'))}"
+                )
             if remaining is not None:
                 remaining -= 1
                 if remaining <= 0:
@@ -312,8 +347,7 @@ def _events(request: CliRequest) -> int:
         code = getattr(exc, "code", None)
         if code in (401, 403):
             write_line(
-                f"{TAG_ERROR} "
-                + tr("the daemon refused the event feed (HTTP {code})", code=code)
+                f"{TAG_ERROR} " + tr("the daemon refused the event feed (HTTP {code})", code=code)
             )
         else:
             write_line(f"{TAG_ERROR} " + tr("the event feed ended: {exc}", exc=exc))
@@ -340,8 +374,7 @@ def _stop(request: CliRequest) -> int:
     if code != 200:
         return _failed(code, payload)
     write_line(
-        f"{TAG_OK} "
-        + tr("the daemon at {base_url} is stopping", base_url=discovery.base_url())
+        f"{TAG_OK} " + tr("the daemon at {base_url} is stopping", base_url=discovery.base_url())
     )
     return 0
 
@@ -351,6 +384,8 @@ def submit_background(
 ) -> tuple[int, Any] | None:
     """Start *command* as a job; return the raw (status, body) reply."""
     return _call(
-        discovery, "/api/v1/rpc", method="POST",
+        discovery,
+        "/api/v1/rpc",
+        method="POST",
         payload={"command": command, "args": dict(args), "background": True},
     )

@@ -37,8 +37,9 @@ def test_a_cancelled_copy_keeps_the_marker_and_is_not_counted(tmp_path: Path) ->
     settings = BackupSettings(source=_source(tmp_path), dest=tmp_path / "dest")
     good = execute_plan(build_plan(settings, stamp="2026-12-08T10-00-00"))
     asked = iter([False, False, True])
-    cut = execute_plan(build_plan(settings, stamp="2026-12-08T11-00-00"),
-                       should_stop=lambda: next(asked, True))
+    cut = execute_plan(
+        build_plan(settings, stamp="2026-12-08T11-00-00"), should_stop=lambda: next(asked, True)
+    )
     assert cut.cancelled and cut.copied == 2
     assert is_incomplete(cut.plan.target) and not is_incomplete(good.plan.target)
     note = json.loads((cut.plan.target / INCOMPLETE_MARKER).read_text(encoding="utf-8"))

@@ -27,7 +27,7 @@ def is_unloaded_module_key(key: str) -> bool:
     lowered = str(key).strip().lower()
     if not lowered.startswith(_PREFIX):
         return False
-    name, dot, _setting = lowered[len(_PREFIX):].partition(".")
+    name, dot, _setting = lowered[len(_PREFIX) :].partition(".")
     if not dot:
         return False
     with _LOCK:

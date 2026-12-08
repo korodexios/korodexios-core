@@ -27,8 +27,10 @@ from ..owner_only import private_dir, private_file
 KEY_BYTES = 32
 STORES = ("systemd-creds", "dpapi", "keychain", "file")
 SUFFIXES = {"systemd-creds": ".cred", "dpapi": ".dpapi", "keychain": ".keychain", "file": ".key"}
-RECOVERY = ("restore the key file from your own copy into {folder}, or start the vault over: "
-            "'kdx secrets reset' and set the secrets again")
+RECOVERY = (
+    "restore the key file from your own copy into {folder}, or start the vault over: "
+    "'kdx secrets reset' and set the secrets again"
+)
 _TIMEOUT = 20
 _LOCK = threading.Lock()
 _CACHE: dict[Path, bytes] = {}
@@ -85,8 +87,13 @@ def choose(wanted: str = "auto") -> str:
     return "file"
 
 
-def master_key(name: str, *, wanted: str = "auto", create: bool = True,
-               environ: Mapping[str, str] | None = None) -> MasterKey | None:
+def master_key(
+    name: str,
+    *,
+    wanted: str = "auto",
+    create: bool = True,
+    environ: Mapping[str, str] | None = None,
+) -> MasterKey | None:
     """Return the master key *name*; make it in the best store when missing and *create*."""
     with _LOCK:
         found = locate(name, environ)
@@ -119,16 +126,20 @@ def forget() -> None:
 
 def _creds(args: list[str], data: bytes) -> bytes | None:
     try:
-        done = subprocess.run(["systemd-creds", "--user", *args], input=data,
-                              capture_output=True, check=False, timeout=_TIMEOUT)
+        done = subprocess.run(
+            ["systemd-creds", "--user", *args],
+            input=data,
+            capture_output=True,
+            check=False,
+            timeout=_TIMEOUT,
+        )
     except (OSError, subprocess.SubprocessError):
         return None
     return done.stdout if done.returncode == 0 else None
 
 
 def _keychain(*args: str) -> bytes:
-    done = subprocess.run(["security", *args], capture_output=True, check=False,
-                          timeout=_TIMEOUT)
+    done = subprocess.run(["security", *args], capture_output=True, check=False, timeout=_TIMEOUT)
     if done.returncode != 0:
         raise KeyStoreError(f"the Keychain refused: {done.stderr.decode(errors='replace')}")
     return bytes(done.stdout)
@@ -141,8 +152,9 @@ def _write(store: str, path: Path, name: str, key: bytes) -> None:
             raise KeyStoreError("systemd-creds could not seal the key")
         private_file(path)
     elif store == "keychain":
-        _keychain("add-generic-password", "-U", "-a", "kdx", "-s", f"kdx-{name}", "-w",
-                  text.decode())
+        _keychain(
+            "add-generic-password", "-U", "-a", "kdx", "-s", f"kdx-{name}", "-w", text.decode()
+        )
         private_file(path).write_text(f"kdx-{name}\n", encoding="utf-8")
     elif store == "dpapi":  # pragma: no cover - Windows
         from .dpapi import protect
@@ -169,6 +181,8 @@ def _read(found: MasterKey, name: str) -> bytes:
     except ValueError:
         key = b""
     if len(key) != KEY_BYTES:
-        raise KeyStoreError(f"the master key {found.path} ({found.store}) cannot be read",
-                            hint=RECOVERY.format(folder=found.path.parent))
+        raise KeyStoreError(
+            f"the master key {found.path} ({found.store}) cannot be read",
+            hint=RECOVERY.format(folder=found.path.parent),
+        )
     return key

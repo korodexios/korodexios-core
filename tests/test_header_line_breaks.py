@@ -13,11 +13,14 @@ def handler() -> _ControlHandler:
     return made
 
 
-@pytest.mark.parametrize(("key", "value"), [
-    ("Location", "/app/\r\nSet-Cookie: kdx=evil"),
-    ("Location", "/app/\nX-Evil: 1"),
-    ("X-Evil\r\nSet-Cookie", "x"),
-])
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("Location", "/app/\r\nSet-Cookie: kdx=evil"),
+        ("Location", "/app/\nX-Evil: 1"),
+        ("X-Evil\r\nSet-Cookie", "x"),
+    ],
+)
 def test_a_line_break_in_a_header_is_refused(key: str, value: str) -> None:
     sent = handler()
     with pytest.raises(ValueError, match="line break"):

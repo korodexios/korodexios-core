@@ -21,8 +21,9 @@ APP = "https://app.example.test"
 
 
 def _call(port: int, path: str, method: str = "GET", **headers: str) -> tuple[int, dict[str, str]]:
-    request = urllib.request.Request(f"http://127.0.0.1:{port}{path}", method=method,
-                                     headers=headers)
+    request = urllib.request.Request(
+        f"http://127.0.0.1:{port}{path}", method=method, headers=headers
+    )
     try:
         with urllib.request.urlopen(request, timeout=5) as response:
             return response.status, dict(response.headers)
@@ -47,8 +48,13 @@ def test_a_listed_origin_gets_preflight_and_answers_but_needs_its_token(tmp_path
     server.set_cors_origins([APP + "/", "*", "null", "ftp://x", "https://a.test/path"])
     try:
         port = server.discovery.port  # type: ignore[union-attr]
-        status, headers = _call(port, "/api/v1/status", "OPTIONS", Origin=APP,
-                                **{"Access-Control-Request-Method": "GET"})
+        status, headers = _call(
+            port,
+            "/api/v1/status",
+            "OPTIONS",
+            Origin=APP,
+            **{"Access-Control-Request-Method": "GET"},
+        )
         assert status == 204 and headers["Access-Control-Allow-Origin"] == APP
         assert "X-Kdx-Token" in headers["Access-Control-Allow-Headers"]
         assert "Access-Control-Allow-Credentials" not in headers  # no cookies cross-origin
@@ -69,7 +75,18 @@ def test_a_listed_origin_gets_preflight_and_answers_but_needs_its_token(tmp_path
 
 
 def test_only_exact_web_origins_are_kept() -> None:
-    kept = clean_origins([" HTTPS://App.Example.test/ ", "*", "null", "ftp://x", "http://a:8080",
-                          "https://a.test/path", "https://u:p@a.test", "", "http://a:8080"])
+    kept = clean_origins(
+        [
+            " HTTPS://App.Example.test/ ",
+            "*",
+            "null",
+            "ftp://x",
+            "http://a:8080",
+            "https://a.test/path",
+            "https://u:p@a.test",
+            "",
+            "http://a:8080",
+        ]
+    )
     assert kept == ("https://app.example.test", "http://a:8080")
     assert json.dumps(kept)  # plain strings, shown as they are

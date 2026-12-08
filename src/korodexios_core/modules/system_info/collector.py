@@ -279,8 +279,15 @@ def host_samples(root: str | Path = ".") -> list[Sample]:
     load = load_reading()
     if load:
         for window, value in zip(("1m", "5m", "15m"), load, strict=False):
-            rows.append(Sample("kdx_host_load_average", float(value), {"window": window},
-                               "gauge", "System load average."))
+            rows.append(
+                Sample(
+                    "kdx_host_load_average",
+                    float(value),
+                    {"window": window},
+                    "gauge",
+                    "System load average.",
+                )
+            )
     memory = memory_snapshot()
     for key, name, help_text in (
         ("total_bytes", "kdx_host_memory_total_bytes", "Physical memory."),

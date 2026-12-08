@@ -26,18 +26,18 @@ def parsed() -> dict[str, Any]:
 def triggers(data: dict[str, Any]) -> dict[str, Any]:
     """Return the trigger block; YAML reads the bare `on:` key as boolean True."""
     block = data.get("on", data.get(True))
-    assert isinstance(block, dict), 'ci.yml has no triggers'
+    assert isinstance(block, dict), "ci.yml has no triggers"
     return block
 
 
 def jobs(data: dict[str, Any]) -> dict[str, Any]:
     """Return the job mapping."""
-    assert isinstance(data['jobs'], dict)
-    return data['jobs']
+    assert isinstance(data["jobs"], dict)
+    return data["jobs"]
 
 
 def test_workflow_is_valid_yaml_and_named() -> None:
-    assert parsed()['name'] == 'CI'
+    assert parsed()["name"] == "CI"
 
 
 def test_no_escaped_expression_survives_in_the_source() -> None:
@@ -47,30 +47,30 @@ def test_no_escaped_expression_survives_in_the_source() -> None:
 
 def test_triggers_cover_branch_pull_and_tag_release() -> None:
     block = triggers(parsed())
-    push = block['push']
-    assert push['branches'] == ['main']
-    assert push['tags'] == ['v*']
-    assert 'pull_request' in block
-    assert 'workflow_dispatch' in block
+    push = block["push"]
+    assert push["branches"] == ["main"]
+    assert push["tags"] == ["v*"]
+    assert "pull_request" in block
+    assert "workflow_dispatch" in block
 
 
 def test_concurrency_cancels_stale_runs() -> None:
-    concurrency = parsed()['concurrency']
-    assert concurrency['cancel-in-progress'] is True
+    concurrency = parsed()["concurrency"]
+    assert concurrency["cancel-in-progress"] is True
 
 
 def test_matrix_is_planned_by_the_prepare_job() -> None:
     data = parsed()
-    portability = jobs(data)['portability']
-    assert portability['needs'] == ['prepare']
-    matrix = portability['strategy']['matrix']
-    assert isinstance(matrix, str) and 'fromJson(needs.prepare.outputs.matrix)' in matrix
-    assert portability['strategy']['fail-fast'] is False
-    prepare = jobs(data)['prepare']
-    assert 'matrix' in prepare['outputs']
+    portability = jobs(data)["portability"]
+    assert portability["needs"] == ["prepare"]
+    matrix = portability["strategy"]["matrix"]
+    assert isinstance(matrix, str) and "fromJson(needs.prepare.outputs.matrix)" in matrix
+    assert portability["strategy"]["fail-fast"] is False
+    prepare = jobs(data)["prepare"]
+    assert "matrix" in prepare["outputs"]
     body = str(prepare)
-    assert 'full_matrix=' in body and 'trimmed_matrix=' in body
-    assert 'refs/tags/v*' in body  # a tag runs the full matrix, a branch push the trimmed one
+    assert "full_matrix=" in body and "trimmed_matrix=" in body
+    assert "refs/tags/v*" in body  # a tag runs the full matrix, a branch push the trimmed one
 
 
 def test_portability_legs_report_without_blocking_the_release() -> None:
@@ -88,45 +88,44 @@ def test_portability_legs_report_without_blocking_the_release() -> None:
     assert portability["continue-on-error"] is True
     assert portability["steps"] == check["steps"], "every platform runs the same checks"
     plan = str(data["prepare"])
-    assert "macos-latest" in plan and "windows-latest" in plan and "ubuntu-latest\"," not in plan
+    assert "macos-latest" in plan and "windows-latest" in plan and 'ubuntu-latest",' not in plan
 
 
 def test_no_job_condition_reads_the_matrix() -> None:
     """A job-level `if` cannot see `matrix`; only a step-level one can."""
     for name, job in jobs(parsed()).items():
-        condition = str(job.get('if', ''))
-        assert 'matrix' not in condition, f'{name} reads matrix in a job-level if'
+        condition = str(job.get("if", ""))
+        assert "matrix" not in condition, f"{name} reads matrix in a job-level if"
 
 
 def test_release_waits_for_checks_and_only_runs_on_tags() -> None:
-    release = jobs(parsed())['release']
-    assert set(release['needs']) == {'check', 'package'}
-    assert "startsWith(github.ref, 'refs/tags/v')" in str(release['if'])
-    body = str(release['steps'])
-    assert 'uv build' in body
-    assert 'gh release create' in body and 'gh release upload' in body
-    assert 'actions/upload-artifact' in body, "a failed publish must not lose the build"
-    assert '--verify-tag' in body
+    release = jobs(parsed())["release"]
+    assert set(release["needs"]) == {"check", "package"}
+    assert "startsWith(github.ref, 'refs/tags/v')" in str(release["if"])
+    body = str(release["steps"])
+    assert "uv build" in body
+    assert "gh release create" in body and "gh release upload" in body
+    assert "actions/upload-artifact" in body, "a failed publish must not lose the build"
+    assert "--verify-tag" in body
 
 
 def test_package_audit_runs_before_release() -> None:
     data = parsed()
-    assert 'package' in jobs(data)
-    assert 'package' in jobs(data)['release']['needs']
-    body = str(jobs(data)['package'])
-    assert 'uv build' in body and 'tar' in body
-    assert 'pip-audit' in body, "the shipped dependency tree must be audited before release"
+    assert "package" in jobs(data)
+    assert "package" in jobs(data)["release"]["needs"]
+    body = str(jobs(data)["package"])
+    assert "uv build" in body and "tar" in body
+    assert "pip-audit" in body, "the shipped dependency tree must be audited before release"
 
 
 def test_jobs_that_need_the_tree_check_it_out() -> None:
     """Only the matrix planner runs without a checkout; the rest read the tree."""
     data = parsed()
     for name in ("check", "package", "release"):
-        body = str(jobs(data)[name].get('steps', ''))
-        assert 'actions/checkout@' in body, name
-    prepare = str(jobs(data)['prepare'].get('steps', ''))
-    assert 'actions/checkout@' not in prepare
-
+        body = str(jobs(data)[name].get("steps", ""))
+        assert "actions/checkout@" in body, name
+    prepare = str(jobs(data)["prepare"].get("steps", ""))
+    assert "actions/checkout@" not in prepare
 
 
 def test_distribution_legs_run_the_shared_script_without_gating_the_release() -> None:

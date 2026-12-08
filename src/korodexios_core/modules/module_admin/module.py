@@ -115,26 +115,40 @@ class ModuleAdminModule(Module):
             )
         except OSError as exc:
             return {"module": name, "reloaded": False, "error": f"the daemon did not answer: {exc}"}
-        return dict(body) if isinstance(body, dict) else {
-            "module": name, "reloaded": False, "error": "the daemon sent an unreadable answer"}
+        return (
+            dict(body)
+            if isinstance(body, dict)
+            else {
+                "module": name,
+                "reloaded": False,
+                "error": "the daemon sent an unreadable answer",
+            }
+        )
 
 
 def _print(view: dict[str, Any]) -> None:
     name = str(view.get("module"))
     if view.get("reloaded"):
         write_status(
-            tr("module {name} reloaded ({before} -> {after})", name=name,
-               before=view.get("version_before"), after=view.get("version_after")),
+            tr(
+                "module {name} reloaded ({before} -> {after})",
+                name=name,
+                before=view.get("version_before"),
+                after=view.get("version_after"),
+            ),
             tag=TAG_OK,
         )
         if view.get("restarted"):
             write_line(tr("restarted with it: {names}", names=", ".join(view["restarted"])))
         if view.get("failed"):
-            write_status(tr("did not restart: {names}", names=", ".join(view["failed"])),
-                         tag=TAG_ERROR)
+            write_status(
+                tr("did not restart: {names}", names=", ".join(view["failed"])), tag=TAG_ERROR
+            )
         return
-    write_status(tr("module {name} was not reloaded: {error}", name=name,
-                    error=view.get("error", "")), tag=TAG_ERROR)
+    write_status(
+        tr("module {name} was not reloaded: {error}", name=name, error=view.get("error", "")),
+        tag=TAG_ERROR,
+    )
     if view.get("rolled_back"):
         write_line(tr("The previous version is running again."))
     if view.get("hint"):

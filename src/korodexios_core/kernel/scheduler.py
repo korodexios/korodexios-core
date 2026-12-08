@@ -420,11 +420,7 @@ class TaskScheduler:
 
     def next_due_in(self, *, now: float | None = None) -> float | None:
         """Return seconds until the soonest due task, or None when nothing is due."""
-        moments = [
-            task.next_due
-            for task in self.tasks()
-            if task.enabled and not task.done
-        ]
+        moments = [task.next_due for task in self.tasks() if task.enabled and not task.done]
         if not moments:
             return None
         moment = float(self._clock() if now is None else now)
@@ -512,11 +508,18 @@ class TaskScheduler:
             task.done = True
             task.enabled = False
         if self._logger is not None and not ok:
-            self._logger.warning(f"scheduled task {task.name!r} failed: {task.last_error}",
-                                 name=task.name, failures=task.failures)
+            self._logger.warning(
+                f"scheduled task {task.name!r} failed: {task.last_error}",
+                name=task.name,
+                failures=task.failures,
+            )
         elif self._logger is not None:
-            self._logger.debug("task ran", name=task.name, runs=task.runs,
-                               duration_ms=round(task.last_duration_ms, 3))
+            self._logger.debug(
+                "task ran",
+                name=task.name,
+                runs=task.runs,
+                duration_ms=round(task.last_duration_ms, 3),
+            )
         self._publish(TASK_RUN_EVENT if ok else TASK_FAILED_EVENT, task)
         return ok
 
@@ -533,9 +536,7 @@ class TaskScheduler:
         self._started_at = time.monotonic()
         self._stop.clear()
         if threaded:
-            self._thread = threading.Thread(
-                target=self._loop, name="kdx-scheduler", daemon=True
-            )
+            self._thread = threading.Thread(target=self._loop, name="kdx-scheduler", daemon=True)
             self._thread.start()
         if self._logger is not None:
             self._logger.debug(

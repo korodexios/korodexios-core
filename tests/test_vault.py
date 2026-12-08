@@ -65,8 +65,9 @@ def test_config_set_seals_a_secret(project_root: Path, capsys: pytest.CaptureFix
 def test_basic_keeps_the_old_refusal(
     project_root: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    (project_root / "kdx.local.yml").write_text("core:\n  security:\n    level: basic\n",
-                                                encoding="utf-8")
+    (project_root / "kdx.local.yml").write_text(
+        "core:\n  security:\n    level: basic\n", encoding="utf-8"
+    )
     code, out = _kdx(project_root, capsys, "config", "set", "core.ipc.token", SECRET)
     assert code != 0 and "secret" in out
     assert not (project_root / VAULT_NAME).exists()
@@ -76,8 +77,9 @@ def test_doctor_finds_clear_text_and_seal_moves_it(
     project_root: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     local = project_root / "kdx.local.yml"
-    local.write_text(f"core:\n  ipc:\n    token: {SECRET}\n  log:\n    level: INFO\n",
-                     encoding="utf-8")
+    local.write_text(
+        f"core:\n  ipc:\n    token: {SECRET}\n  log:\n    level: INFO\n", encoding="utf-8"
+    )
     _, report = _kdx(project_root, capsys, "doctor")
     assert "kdx secrets seal" in report and "core.ipc.token" in report
     assert SECRET not in report

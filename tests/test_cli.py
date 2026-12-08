@@ -26,11 +26,30 @@ def test_global_flags_reach_every_core_setting() -> None:
     """Every core setting is overridable: the parser maps flags to dotted keys."""
     namespace, _ = build_bootstrap_parser().parse_known_args(
         [
-            "--tick-interval", "0.5", "--stop-timeout", "9", "--ipc-timeout", "3",
-            "--no-ipc", "--allow-anonymous-shutdown", "--logs-poll-interval", "0.25",
-            "--log-max-bytes", "2048", "--log-backup-count", "3", "--cli-width", "88",
-            "--no-confirmations", "--no-autodiscover", "--disable-module", "heartbeat",
-            "--enable-module", "backup_engine", "--name", "acme",
+            "--tick-interval",
+            "0.5",
+            "--stop-timeout",
+            "9",
+            "--ipc-timeout",
+            "3",
+            "--no-ipc",
+            "--allow-anonymous-shutdown",
+            "--logs-poll-interval",
+            "0.25",
+            "--log-max-bytes",
+            "2048",
+            "--log-backup-count",
+            "3",
+            "--cli-width",
+            "88",
+            "--no-confirmations",
+            "--no-autodiscover",
+            "--disable-module",
+            "heartbeat",
+            "--enable-module",
+            "backup_engine",
+            "--name",
+            "acme",
         ]
     )
     overrides = _cli_overrides(namespace)

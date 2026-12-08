@@ -78,9 +78,7 @@ class WorkerSupervisor:
     ) -> WorkerRecord:
         """Register *thread* as a worker of *module* and return its record."""
         if not isinstance(thread, threading.Thread):
-            raise TypeError(
-                f"module {module!r} registered {thread!r}, which is not a thread"
-            )
+            raise TypeError(f"module {module!r} registered {thread!r}, which is not a thread")
         label = str(name).strip() or thread.name
         record = WorkerRecord(
             module=str(module), name=label, thread=thread, expected=bool(expected)
@@ -134,9 +132,7 @@ class WorkerSupervisor:
         """Return counters describing supervision activity."""
         with self._lock:
             alive = sum(1 for record in self._records if record.alive)
-            dead = sum(
-                1 for record in self._records if record.expected and not record.alive
-            )
+            dead = sum(1 for record in self._records if record.expected and not record.alive)
             return {
                 "enabled": self._enabled,
                 "watched": len(self._records),

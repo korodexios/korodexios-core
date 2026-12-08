@@ -91,11 +91,19 @@ def _session(request: IpcRequest, policy: dict[str, Any], context: CoreContext) 
         return 400, {"error": f"send the token in the {TOKEN_HEADER} header"}
     limits = session_limits(context.config)
     idle, cap, _ = limits
-    seconds = cookie_seconds(policy, _int(request.argument("seconds", 0)), idle=idle,
-                             persistent=bool(request.argument("persistent", True)))
+    seconds = cookie_seconds(
+        policy,
+        _int(request.argument("seconds", 0)),
+        idle=idle,
+        persistent=bool(request.argument("persistent", True)),
+    )
     server = getattr(context.chassis, "ipc", None)
-    key = signing_key(request.caller.name, str(getattr(server, "discovery_token", "") or ""),
-                      getattr(server, "users", None), limits)
+    key = signing_key(
+        request.caller.name,
+        str(getattr(server, "discovery_token", "") or ""),
+        getattr(server, "users", None),
+        limits,
+    )
     value = mint(request.caller.name, key, seconds, idle=idle, cap=cap)
     return IpcResponse.text(
         json.dumps({"authenticated": True, "max_age": seconds}),

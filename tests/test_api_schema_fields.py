@@ -28,5 +28,11 @@ def test_declared_fields_match_the_live_answers(tmp_path: Path) -> None:
             checked.append(route["path"])
     finally:
         chassis.shutdown()
-    assert {"/health", "/api/v1/schema", "/api/v1/status", "/api/v1/jobs",
-            "/api/v1/whoami", "/api/v1/reload"} <= set(checked)
+    assert {
+        "/health",
+        "/api/v1/schema",
+        "/api/v1/status",
+        "/api/v1/jobs",
+        "/api/v1/whoami",
+        "/api/v1/reload",
+    } <= set(checked)

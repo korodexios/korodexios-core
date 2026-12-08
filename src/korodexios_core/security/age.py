@@ -90,9 +90,9 @@ def bech32_encode(hrp: str, data: bytes) -> str:
 def bech32_decode(text: str, hrp: str) -> bytes:
     """Return the bytes of a bech32 string whose prefix is *hrp* (any case)."""
     lowered = text.strip().lower()
-    if not lowered.startswith(hrp + "1") or any(c not in _CHARSET for c in lowered[len(hrp) + 1:]):
+    if not lowered.startswith(hrp + "1") or any(c not in _CHARSET for c in lowered[len(hrp) + 1 :]):
         raise AgeError(f"not an {hrp} key")
-    words = [_CHARSET.index(c) for c in lowered[len(hrp) + 1:]]
+    words = [_CHARSET.index(c) for c in lowered[len(hrp) + 1 :]]
     if _polymod([*_expand(hrp), *words]) != 1:
         raise AgeError(f"the {hrp} key has a typo (checksum)")
     return bytes(_convert(words[:-6], 5, 8, False))
@@ -131,7 +131,7 @@ def phrase_of(secret: bytes) -> str:
     chars = "".join(_CROCKFORD[(number >> 5 * (51 - i)) & 31] for i in range(52))
     check = hashlib.sha256(secret).digest()
     chars += "".join(_CROCKFORD[b & 31] for b in check[:4])
-    return "-".join(chars[i:i + 4] for i in range(0, 56, 4))
+    return "-".join(chars[i : i + 4] for i in range(0, 56, 4))
 
 
 def secret_from_phrase(phrase: str) -> bytes:
@@ -215,8 +215,11 @@ def decrypt_file(source: Path, target: Path, secret: bytes) -> None:
         for args, body in stanzas:
             if args[:1] == ["X25519"] and len(args) == 2:
                 share = _unb64(args[1])
-                wrap = _hkdf(mine.exchange(X25519PublicKey.from_public_bytes(share)),
-                             share + _public(mine), b"age-encryption.org/v1/X25519")
+                wrap = _hkdf(
+                    mine.exchange(X25519PublicKey.from_public_bytes(share)),
+                    share + _public(mine),
+                    b"age-encryption.org/v1/X25519",
+                )
                 try:
                     file_key = ChaCha20Poly1305(wrap).decrypt(b"\0" * 12, body, None)
                     break

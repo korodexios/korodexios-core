@@ -50,5 +50,6 @@ def test_a_failing_audit_log_warns_once_and_says_when_it_recovers(
     path.rmdir()
     log.record("rpc", caller=OWNER, outcome="exit 0", command="status")
     assert log.records == 1
-    assert any("3" in item.getMessage() and item.levelno == logging.WARNING
-               for item in heard.records), "the recovery names how many records were lost"
+    assert any(
+        "3" in item.getMessage() and item.levelno == logging.WARNING for item in heard.records
+    ), "the recovery names how many records were lost"

@@ -100,7 +100,9 @@ class MetricsModule(Module):
         interval = self.config.get_float("snapshot_interval", 0.0)
         if interval > 0:
             self._task = context.scope(self.name).schedule(
-                max(1.0, interval), self.publish_snapshot, name="metrics-snapshot",
+                max(1.0, interval),
+                self.publish_snapshot,
+                name="metrics-snapshot",
                 module=self.name,
             )
 
@@ -117,52 +119,117 @@ class MetricsModule(Module):
     def health(self) -> dict[str, Any]:
         """Report scrapes and snapshots beside the lifecycle block."""
         data = super().health()
-        data.update(scrapes=self.scrapes, snapshots=self.snapshots,
-                    snapshot_scheduled=self._task is not None)
+        data.update(
+            scrapes=self.scrapes,
+            snapshots=self.snapshots,
+            snapshot_scheduled=self._task is not None,
+        )
         return data
 
     def chassis_samples(self) -> list[Sample]:
         """Return the chassis' own measurements, read at scrape time."""
         context = self.require_context()
         rows = [
-            Sample("kdx_info", 1.0, {"version": __version__, "core_api": CORE_API_VERSION,
-                                     "app": context.app_name}, "gauge", "Chassis build info."),
-            Sample("kdx_uptime_seconds", round(context.uptime(), 3), {}, "gauge",
-                   "Seconds since the chassis was created."),
-            Sample("kdx_threads", float(threading.active_count()), {}, "gauge",
-                   "Live threads in the process."),
+            Sample(
+                "kdx_info",
+                1.0,
+                {"version": __version__, "core_api": CORE_API_VERSION, "app": context.app_name},
+                "gauge",
+                "Chassis build info.",
+            ),
+            Sample(
+                "kdx_uptime_seconds",
+                round(context.uptime(), 3),
+                {},
+                "gauge",
+                "Seconds since the chassis was created.",
+            ),
+            Sample(
+                "kdx_threads",
+                float(threading.active_count()),
+                {},
+                "gauge",
+                "Live threads in the process.",
+            ),
         ]
         memory = process_memory().get("rss_bytes")
         if memory is not None:
-            rows.append(Sample("kdx_process_resident_memory_bytes", float(memory), {}, "gauge",
-                               "Resident memory of the chassis process."))
+            rows.append(
+                Sample(
+                    "kdx_process_resident_memory_bytes",
+                    float(memory),
+                    {},
+                    "gauge",
+                    "Resident memory of the chassis process.",
+                )
+            )
         registry = context.registry
         if registry is not None:
             states: dict[str, int] = {}
             for record in registry.ordered():
                 states[record.state.value] = states.get(record.state.value, 0) + 1
             for state, count in sorted(states.items()):
-                rows.append(Sample("kdx_modules", float(count), {"state": state}, "gauge",
-                                   "Modules by lifecycle state."))
+                rows.append(
+                    Sample(
+                        "kdx_modules",
+                        float(count),
+                        {"state": state},
+                        "gauge",
+                        "Modules by lifecycle state.",
+                    )
+                )
         bus = context.bus.stats()
-        for key, help_text in (("published", "Events published on the bus."),
-                               ("errors", "Event handlers that raised.")):
-            rows.append(Sample(f"kdx_bus_events_{key}_total", float(bus.get(key, 0)), {},
-                               "counter", help_text))
+        for key, help_text in (
+            ("published", "Events published on the bus."),
+            ("errors", "Event handlers that raised."),
+        ):
+            rows.append(
+                Sample(
+                    f"kdx_bus_events_{key}_total", float(bus.get(key, 0)), {}, "counter", help_text
+                )
+            )
         chassis = context.chassis
         ipc = getattr(chassis, "ipc", None)
         if ipc is not None and getattr(ipc, "running", False):
             view = ipc.as_dict()
-            rows.append(Sample("kdx_ipc_requests_total", float(view.get("requests", 0)), {},
-                               "counter", "Control-plane requests served."))
-            rows.append(Sample("kdx_ipc_errors_total", float(view.get("errors", 0)), {},
-                               "counter", "Control-plane handlers that raised."))
-            rows.append(Sample("kdx_ipc_open_streams", float(ipc.open_streams), {}, "gauge",
-                               "Open event streams and WebSockets."))
+            rows.append(
+                Sample(
+                    "kdx_ipc_requests_total",
+                    float(view.get("requests", 0)),
+                    {},
+                    "counter",
+                    "Control-plane requests served.",
+                )
+            )
+            rows.append(
+                Sample(
+                    "kdx_ipc_errors_total",
+                    float(view.get("errors", 0)),
+                    {},
+                    "counter",
+                    "Control-plane handlers that raised.",
+                )
+            )
+            rows.append(
+                Sample(
+                    "kdx_ipc_open_streams",
+                    float(ipc.open_streams),
+                    {},
+                    "gauge",
+                    "Open event streams and WebSockets.",
+                )
+            )
         jobs = getattr(chassis, "jobs", None)
         if jobs is not None:
-            rows.append(Sample("kdx_jobs_running", float(jobs.running()), {}, "gauge",
-                               "Background jobs running now."))
+            rows.append(
+                Sample(
+                    "kdx_jobs_running",
+                    float(jobs.running()),
+                    {},
+                    "gauge",
+                    "Background jobs running now.",
+                )
+            )
         return rows
 
     def publish_snapshot(self) -> None:
@@ -191,12 +258,21 @@ class MetricsModule(Module):
                 module_name=self.name,
                 handler=self._command,
                 args=(
-                    CliArgument(("--json",), dest="as_json", action="store_true",
-                                help="Emit JSON."),
-                    CliArgument(("--prometheus",), dest="prometheus", action="store_true",
-                                help="Emit the Prometheus text format."),
-                    CliArgument(("--filter",), dest="needle", metavar="TEXT",
-                                help="Only metrics whose name contains TEXT."),
+                    CliArgument(
+                        ("--json",), dest="as_json", action="store_true", help="Emit JSON."
+                    ),
+                    CliArgument(
+                        ("--prometheus",),
+                        dest="prometheus",
+                        action="store_true",
+                        help="Emit the Prometheus text format.",
+                    ),
+                    CliArgument(
+                        ("--filter",),
+                        dest="needle",
+                        metavar="TEXT",
+                        help="Only metrics whose name contains TEXT.",
+                    ),
                 ),
             )
         )
@@ -233,23 +309,30 @@ class MetricsModule(Module):
             return int(ExitCode.SUCCESS)
         print_table(
             [
-                [row["name"], json.dumps(row.get("labels") or {}, sort_keys=True)
-                 if row.get("labels") else "", _short(float(row["value"]))]
+                [
+                    row["name"],
+                    json.dumps(row.get("labels") or {}, sort_keys=True)
+                    if row.get("labels")
+                    else "",
+                    _short(float(row["value"])),
+                ]
                 for row in samples
             ],
             headers=("metric", "labels", "value"),
         )
-        source = tr("the running daemon") if origin == "daemon" else tr(
-            "this process (no daemon is running; start one with 'kdx run')"
+        source = (
+            tr("the running daemon")
+            if origin == "daemon"
+            else tr("this process (no daemon is running; start one with 'kdx run')")
         )
-        write_line(f"{TAG_NOTE} " + tr("{count} samples from {source}", count=len(samples),
-                                       source=source))
+        write_line(
+            f"{TAG_NOTE} " + tr("{count} samples from {source}", count=len(samples), source=source)
+        )
         return int(ExitCode.SUCCESS)
 
 
 def _short(value: float) -> str:
     return str(int(value)) if value.is_integer() else f"{value:.3f}"
-
 
 
 MODULE = MetricsModule()

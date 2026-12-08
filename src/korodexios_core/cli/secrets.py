@@ -31,16 +31,40 @@ def secrets_command() -> CliCommand:
         help="See and move the config secrets kept encrypted in kdx.local.vault.",
         group="core",
         subcommands=(
-            CliCommand(name="list", help="List sealed and clear-text secret keys (no values).",
-                       handler=_list, group="core", args=(_JSON,)),
-            CliCommand(name="seal", help="Move clear-text secrets from kdx.local.yml into the "
-                       "vault.", handler=_seal, group="core"),
-            CliCommand(name="unseal", help="Move sealed secrets back into kdx.local.yml in "
-                       "clear text.", handler=_unseal, group="core"),
-            CliCommand(name="reset", help="Delete the vault when its master key is lost; set "
-                       "the secrets again afterwards.", handler=_reset, group="core",
-                       args=(CliArgument(("--confirm",), dest="confirm", action="store_true",
-                                         help="Really delete it."),)),
+            CliCommand(
+                name="list",
+                help="List sealed and clear-text secret keys (no values).",
+                handler=_list,
+                group="core",
+                args=(_JSON,),
+            ),
+            CliCommand(
+                name="seal",
+                help="Move clear-text secrets from kdx.local.yml into the vault.",
+                handler=_seal,
+                group="core",
+            ),
+            CliCommand(
+                name="unseal",
+                help="Move sealed secrets back into kdx.local.yml in clear text.",
+                handler=_unseal,
+                group="core",
+            ),
+            CliCommand(
+                name="reset",
+                help="Delete the vault when its master key is lost; set "
+                "the secrets again afterwards.",
+                handler=_reset,
+                group="core",
+                args=(
+                    CliArgument(
+                        ("--confirm",),
+                        dest="confirm",
+                        action="store_true",
+                        help="Really delete it.",
+                    ),
+                ),
+            ),
         ),
     )
 
@@ -70,13 +94,24 @@ def _list(request: CliRequest) -> int:
         rows = [[key, "sealed"] for key in vault.sealed_keys()]
         rows += [[key, "clear text"] for key in sorted(clear_secrets(path))]
         if request.flag("as_json"):
-            dump_json({"vault": str(vault.path), "store": found.store if found else None,
-                       "keys": [{"key": key, "state": state} for key, state in rows]})
+            dump_json(
+                {
+                    "vault": str(vault.path),
+                    "store": found.store if found else None,
+                    "keys": [{"key": key, "state": state} for key, state in rows],
+                }
+            )
             return 0
         if rows:
             print_table(rows, headers=("key", "state"))
-        write_line(f"{TAG_NOTE} " + tr("vault {path}, master key {store}", path=vault.path,
-                                       store=found.store if found else "-"))
+        write_line(
+            f"{TAG_NOTE} "
+            + tr(
+                "vault {path}, master key {store}",
+                path=vault.path,
+                store=found.store if found else "-",
+            )
+        )
         return 0
 
     return _run(request, act)
@@ -108,8 +143,7 @@ def _reset(request: CliRequest) -> int:
             return int(ExitCode.USAGE_ERROR)
         vault.unlink(missing_ok=True)
         keystore.forget()
-        write_line(f"{TAG_OK} " + tr("vault deleted; set the secrets again with 'kdx config "
-                                     "set'"))
+        write_line(f"{TAG_OK} " + tr("vault deleted; set the secrets again with 'kdx config set'"))
         return 0
 
     return _run(request, act)

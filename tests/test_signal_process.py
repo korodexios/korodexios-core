@@ -32,9 +32,22 @@ def start_daemon(root: Path) -> subprocess.Popen[str]:
     (root / "kdx.yml").write_text(enabled, encoding="utf-8")
     flags = subprocess.CREATE_NEW_PROCESS_GROUP if WINDOWS else 0  # type: ignore[attr-defined]
     process = subprocess.Popen(
-        [sys.executable, "-m", "korodexios_core", "--home", str(root), "--no-log-file",
-         "--no-color", "--ipc-port", "0", "run"],
-        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, creationflags=flags,
+        [
+            sys.executable,
+            "-m",
+            "korodexios_core",
+            "--home",
+            str(root),
+            "--no-log-file",
+            "--no-color",
+            "--ipc-port",
+            "0",
+            "run",
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        creationflags=flags,
     )
     discovery = root / "var" / "chassis.ipc"
     deadline = time.monotonic() + 60

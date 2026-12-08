@@ -65,7 +65,7 @@ def refresh_on(raw: Any, build: Any, ident: str) -> list[str]:
     if raw is None:
         return []
     if isinstance(raw, str) or not isinstance(raw, list | tuple):
-        build.issue("refresh_on must be a list of event name prefixes, e.g. [\"queue.\"]", ident)
+        build.issue('refresh_on must be a list of event name prefixes, e.g. ["queue."]', ident)
         return []
     topics: list[str] = []
     for item in raw:

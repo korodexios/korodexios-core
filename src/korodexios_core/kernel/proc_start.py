@@ -30,8 +30,11 @@ def _windows_created_at(pid: int) -> float | None:
             try:
                 created, exited, kernel_time, user_time = (wintypes.FILETIME() for _ in range(4))
                 ok = kernel.GetProcessTimes(
-                    handle, ctypes.byref(created), ctypes.byref(exited),
-                    ctypes.byref(kernel_time), ctypes.byref(user_time),
+                    handle,
+                    ctypes.byref(created),
+                    ctypes.byref(exited),
+                    ctypes.byref(kernel_time),
+                    ctypes.byref(user_time),
                 )
                 if ok:
                     ticks = (created.dwHighDateTime << 32) | created.dwLowDateTime

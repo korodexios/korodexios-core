@@ -27,8 +27,7 @@ class HeartbeatModule(Module):
 
     name = "heartbeat"
     description = (
-        "Publishes a periodic heartbeat event, proving the chassis clock and clean "
-        "shutdown."
+        "Publishes a periodic heartbeat event, proving the chassis clock and clean shutdown."
     )
     version = "0.1.0"
 

@@ -64,8 +64,9 @@ def asleep(users: UserStore, user: UserRecord, days: int, now: float | None = No
     return (time.time() if now is None else now) - last > days * DAY
 
 
-def identify(server: Any, presented: str | None, session: str = "",
-             address: str = "") -> Caller | None:
+def identify(
+    server: Any, presented: str | None, session: str = "", address: str = ""
+) -> Caller | None:
     """Return who *presented* (a token) or *session* (a cookie's value) is, or None."""
     if server.token_matches(presented):
         return Caller(OWNER_NAME, "admin", "shared")

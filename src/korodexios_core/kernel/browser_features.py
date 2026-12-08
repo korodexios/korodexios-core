@@ -19,8 +19,16 @@ from collections.abc import Iterable, Mapping
 from typing import Any
 
 FEATURES: tuple[str, ...] = (
-    "camera", "microphone", "geolocation", "display-capture", "midi", "payment", "usb",
-    "serial", "bluetooth", "hid",
+    "camera",
+    "microphone",
+    "geolocation",
+    "display-capture",
+    "midi",
+    "payment",
+    "usb",
+    "serial",
+    "bluetooth",
+    "hid",
 )
 
 
@@ -32,10 +40,15 @@ def policy(allowed: Iterable[str] = ()) -> str:
 
 def declared(raw: Any) -> tuple[list[str], list[str]]:
     """Return the known features a ``[ui] permissions`` value names, and the unknown ones."""
-    items = [str(item).strip().lower() for item in (raw if isinstance(raw, list) else [raw])
-             if str(item or "").strip()]
-    return ([item for item in items if item in FEATURES],
-            [item for item in items if item not in FEATURES])
+    items = [
+        str(item).strip().lower()
+        for item in (raw if isinstance(raw, list) else [raw])
+        if str(item or "").strip()
+    ]
+    return (
+        [item for item in items if item in FEATURES],
+        [item for item in items if item not in FEATURES],
+    )
 
 
 def requested(registry: Any) -> tuple[tuple[str, tuple[str, ...]], ...]:

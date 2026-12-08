@@ -161,8 +161,10 @@ def rpc_refusal(caller: Caller | None, required: str, command: str) -> str:
     """
     if caller is None:
         if _REMOTE.get():
-            return (f"'kdx {command}' needs a signed-in caller; this control-plane request "
-                    "presented no token")
+            return (
+                f"'kdx {command}' needs a signed-in caller; this control-plane request "
+                "presented no token"
+            )
         return ""
     if not caller.allows(required):
         return f"'kdx {command}' needs the {required} role; {caller.name} is {caller.role}"
@@ -258,8 +260,11 @@ class UserStore:
             token = secrets.token_urlsafe(TOKEN_BYTES)
             kept = grace > 0
             self._users[user.name] = replace(
-                user, token_hash=hash_token(token), old_hash=user.token_hash if kept else "",
-                old_until=time.time() + grace if kept else 0.0)
+                user,
+                token_hash=hash_token(token),
+                old_hash=user.token_hash if kept else "",
+                old_until=time.time() + grace if kept else 0.0,
+            )
             self._write()
         return token
 

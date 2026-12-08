@@ -25,9 +25,13 @@ def _port(request: IpcRequest, fallback: int) -> int:
     return int(port) if port.isdigit() else fallback
 
 
-def agents_route(module: Any, clients: tuple[str, ...],
-                 client_configs: Callable[[Path, int], dict[str, Any]],
-                 mcp_path: str, default_port: int) -> IpcRoute:
+def agents_route(
+    module: Any,
+    clients: tuple[str, ...],
+    client_configs: Callable[[Path, int], dict[str, Any]],
+    mcp_path: str,
+    default_port: int,
+) -> IpcRoute:
     """Return the route; *module* is the MCP module (its config, role and tool set)."""
 
     def answer(request: IpcRequest) -> dict[str, Any]:

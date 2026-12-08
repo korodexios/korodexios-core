@@ -40,8 +40,12 @@ TOKEN_MESSAGE = "kdx-embed-token"
 PROTOCOL: dict[str, Any] = {
     "version": PROTOCOL_VERSION,
     "ask": {"type": READY_MESSAGE},
-    "answer": {"type": TOKEN_MESSAGE, "version": PROTOCOL_VERSION, "token": "string",
-               "cookie": "bool"},
+    "answer": {
+        "type": TOKEN_MESSAGE,
+        "version": PROTOCOL_VERSION,
+        "token": "string",
+        "cookie": "bool",
+    },
     "rules": [
         N_("the frame posts the ask to window.parent with targetOrigin location.origin"),
         N_("the host answers only its own iframe (event.source) on its own origin"),

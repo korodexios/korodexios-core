@@ -660,8 +660,7 @@ def _doctor_command(request: CliRequest) -> int:
             ("discovery file", report.get("ipc_file", "-")),
             (
                 "module routes",
-                ", ".join(str(route.get("path")) for route in ipc.get("routes") or [])
-                or "(none)",
+                ", ".join(str(route.get("path")) for route in ipc.get("routes") or []) or "(none)",
             ),
             ("process memory", memory.get("rss", "-")),
         ]
@@ -828,14 +827,14 @@ def _modules_list_command(request: CliRequest) -> int:
     for failure in chassis.discovery.failures:
         write_line(f"  {TAG_ERROR} {failure.describe()}")
     for item in skipped:
-        write_line(tr("  [skipped] {name}: {reason}", name=item['name'], reason=item['reason']))
+        write_line(tr("  [skipped] {name}: {reason}", name=item["name"], reason=item["reason"]))
     for item in optional:
         write_line(
             tr(
                 "  [optional] {name}: needs {module} - {hint}",
-                name=item['name'],
-                module=item['module'],
-                hint=item['hint'],
+                name=item["name"],
+                module=item["module"],
+                hint=item["hint"],
             )
         )
     return int(ExitCode.ERROR) if health["failed"] else int(ExitCode.SUCCESS)
@@ -1054,8 +1053,7 @@ def _status_command(request: CliRequest) -> int:
         else:
             write_line(f"{TAG_NOTE} chassis daemon is not running")
             write_line(
-                f"{TAG_NOTE} "
-                + tr("looked for {discovery_path}", discovery_path=discovery_path)
+                f"{TAG_NOTE} " + tr("looked for {discovery_path}", discovery_path=discovery_path)
             )
         return int(ExitCode.SUCCESS)
     endpoint = discovery.base_url()
@@ -1063,8 +1061,7 @@ def _status_command(request: CliRequest) -> int:
         code, payload = discovery.request(STATUS_PATH, timeout=timeout)
     except OSError as exc:
         write_line(
-            f"{TAG_ERROR} "
-            + tr("no control plane answering at {endpoint}", endpoint=endpoint)
+            f"{TAG_ERROR} " + tr("no control plane answering at {endpoint}", endpoint=endpoint)
         )
         write_line(f"{TAG_NOTE} {exc}")
         return int(ExitCode.ERROR)
@@ -1105,8 +1102,12 @@ def _status_command(request: CliRequest) -> int:
             ("pid", ipc.get("pid", "-")),
             ("endpoint", endpoint),
             ("auth", "token required" if ipc.get("auth") else "anonymous reads"),
-            ("shutdown", "anonymous" if ipc.get("allow_anonymous_shutdown")
-             and not ipc.get("auth") else "token required"),
+            (
+                "shutdown",
+                "anonymous"
+                if ipc.get("allow_anonymous_shutdown") and not ipc.get("auth")
+                else "token required",
+            ),
             ("security", "-" if remote else security_summary(chassis.config, chassis.paths.root)),
             ("browser", browser_summary(ipc.get("browser_features"))),
             ("source", f"target {endpoint}" if remote else f"discovery file {discovery_path}"),
@@ -1173,8 +1174,7 @@ def _modules_create_command(request: CliRequest) -> int:
     if exists and not force:
         if not ux.interactive:
             write_line(
-                f"{TAG_ERROR} "
-                + tr("{directory} already holds a module", directory=directory)
+                f"{TAG_ERROR} " + tr("{directory} already holds a module", directory=directory)
             )
             write_line(f"{TAG_NOTE} pass --force to replace its files")
             return int(ExitCode.ERROR)
@@ -1344,6 +1344,7 @@ def _contracts_check_command(request: CliRequest) -> int:
         )
     return int(ExitCode.SUCCESS)
 
+
 def _config_show_command(request: CliRequest) -> int:
     """Print resolved configuration keys with provenance, secrets masked."""
     chassis = _chassis(request)
@@ -1367,14 +1368,11 @@ def _config_show_command(request: CliRequest) -> int:
     write_line()
     write_line(f"{TAG_NOTE} precedence: CLI > environment > config file > built-in defaults")
     if not reveal:
-        write_line(
-            f"{TAG_NOTE} sensitive values are masked; pass --reveal to print them in clear"
-        )
+        write_line(f"{TAG_NOTE} sensitive values are masked; pass --reveal to print them in clear")
     sentinels = chassis.config.sentinel_tokens()
     if sentinels:
         write_line(
-            f"{TAG_NOTE} sentinel values fall through to the layer below: "
-            + ", ".join(sentinels)
+            f"{TAG_NOTE} sentinel values fall through to the layer below: " + ", ".join(sentinels)
         )
     return int(ExitCode.SUCCESS)
 
@@ -1403,9 +1401,7 @@ def _config_check_command(request: CliRequest) -> int:
     project_keys = list(chassis.config.project_keys())
     issues = chassis.registry.validate_schemas(chassis.config)
     report = {
-        "config_file": (
-            str(chassis.config.config_file) if chassis.config.config_file else None
-        ),
+        "config_file": (str(chassis.config.config_file) if chassis.config.config_file else None),
         "checked": len(chassis.config.keys()),
         "unknown": [
             {
@@ -1452,8 +1448,11 @@ def _config_check_command(request: CliRequest) -> int:
             )
         )
     for key, hint in unknown:
-        known = tr("unknown configuration key {key} [{origin}]",
-                   key=key, origin=chassis.config.origin_of(key))
+        known = tr(
+            "unknown configuration key {key} [{origin}]",
+            key=key,
+            origin=chassis.config.origin_of(key),
+        )
         write_status(known + _advice_for(hint), tag=TAG_ERROR)
     for issue in issues:
         origin = issue.source or chassis.config.origin_of(issue.key)
@@ -1513,6 +1512,7 @@ def _client_discovery(request: CliRequest, chassis: Chassis) -> tuple[IpcDiscove
             write_line(f"{TAG_NOTE} {exc.hint}")
         return None, discovery_path
 
+
 def _reload_command(request: CliRequest) -> int:
     """Ask a running daemon to re-read its configuration over the control plane."""
     chassis = _chassis(request)
@@ -1521,8 +1521,7 @@ def _reload_command(request: CliRequest) -> int:
     if discovery is None or not discovery.is_process_alive():
         write_line(f"{TAG_NOTE} chassis daemon is not running")
         write_line(
-            f"{TAG_NOTE} "
-            + tr("looked for {discovery_path}", discovery_path=discovery_path)
+            f"{TAG_NOTE} " + tr("looked for {discovery_path}", discovery_path=discovery_path)
         )
         write_line(f"{TAG_NOTE} a SIGHUP to the daemon does the same thing")
         return int(ExitCode.SUCCESS)
@@ -1555,6 +1554,7 @@ def _reload_command(request: CliRequest) -> int:
     )
     write_status("configuration reloaded; the daemon kept running", tag=TAG_OK)
     return int(ExitCode.SUCCESS)
+
 
 def _rpc_command(request: CliRequest) -> int:
     """Delegate one module command to the live daemon over the control plane."""
@@ -1604,6 +1604,8 @@ def _rpc_command(request: CliRequest) -> int:
         return int(ExitCode.ERROR)
     render_rpc_reply(payload, command, as_json=bool(request.flag("as_json")))
     return rpc_exit_code(code, payload)
+
+
 def _rpc_as_job(
     request: CliRequest, discovery: IpcDiscovery, command: str, args: Mapping[str, Any]
 ) -> int:
@@ -1623,18 +1625,15 @@ def _rpc_as_job(
             dump_json(payload)
         else:
             write_line(
-                f"{TAG_OK} "
-                + tr("started {job_id}: {command}", job_id=job_id, command=command)
+                f"{TAG_OK} " + tr("started {job_id}: {command}", job_id=job_id, command=command)
             )
             write_line(
-                f"{TAG_NOTE} "
-                + tr("follow it: kdx jobs show {job_id} --follow", job_id=job_id)
+                f"{TAG_NOTE} " + tr("follow it: kdx jobs show {job_id} --follow", job_id=job_id)
             )
             write_line(f"{TAG_NOTE} " + tr("stop it:   kdx jobs cancel {job_id}", job_id=job_id))
         return int(ExitCode.SUCCESS)
     write_line(
-        f"{TAG_NOTE} "
-        + tr("{job_id} started; Ctrl+C stops watching, not the job", job_id=job_id)
+        f"{TAG_NOTE} " + tr("{job_id} started; Ctrl+C stops watching, not the job", job_id=job_id)
     )
     return follow_job(discovery, job_id)
 

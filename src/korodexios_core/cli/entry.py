@@ -532,13 +532,9 @@ def _remote_command_path(tokens: Sequence[str]) -> tuple[str, list[str]]:
     to the daemon, which parses it against the command's own declared arguments.
     A leading 'rpc' is the explicit delegation verb, not part of the path.
     """
-    path: list[str] = []
-    stop = len(tokens)
-    for position, token in enumerate(tokens):
-        if str(token).startswith("-"):
-            stop = position
-            break
-        path.append(str(token))
+    flags = (position for position, token in enumerate(tokens) if str(token).startswith("-"))
+    stop = next(flags, len(tokens))
+    path = [str(token) for token in tokens[:stop]]
     rest = [str(token) for token in tokens[stop:]]
     if path and path[0] == "rpc":
         path = path[1:]
@@ -553,8 +549,11 @@ def _remote_client(pre_args: argparse.Namespace) -> tuple[AppPaths, LayeredConfi
         env_file=str(pre_args.env_file) if getattr(pre_args, "env_file", None) else None,
     )
     config = LayeredConfig.load(
-        config_file=paths.config_file, local_config_file=paths.local_config_file,
-        env_file=paths.env_file, environ=os.environ, cli_overrides=_cli_overrides(pre_args),
+        config_file=paths.config_file,
+        local_config_file=paths.local_config_file,
+        env_file=paths.env_file,
+        environ=os.environ,
+        cli_overrides=_cli_overrides(pre_args),
         runtime_defaults={"core.home": str(paths.root)},
     )
     return paths.with_state_dir(config.get_str("core.paths.state_dir")), config

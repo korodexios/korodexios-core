@@ -298,14 +298,13 @@ class CoreContext:
         enabled. Never call this from inside a running event loop.
         """
         import asyncio
+
         runtime = self.async_runtime
         if runtime is not None and runtime.running:
             return runtime.run(coro, timeout=timeout)
         loop = asyncio.new_event_loop()
         try:
-            return loop.run_until_complete(
-                asyncio.wait_for(coro, timeout) if timeout else coro
-            )
+            return loop.run_until_complete(asyncio.wait_for(coro, timeout) if timeout else coro)
         finally:
             loop.close()
 

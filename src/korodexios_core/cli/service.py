@@ -64,7 +64,9 @@ class ServicePlan:
 def service_command() -> CliCommand:
     """Return the 'kdx service' group."""
     name_arg = CliArgument(
-        ("--service",), dest="service_name", metavar="NAME",
+        ("--service",),
+        dest="service_name",
+        metavar="NAME",
         help="Service name [korodexios-<project>].",
     )
     return CliCommand(
@@ -80,7 +82,9 @@ def service_command() -> CliCommand:
                 args=(
                     name_arg,
                     CliArgument(
-                        ("--print",), dest="print_only", action="store_true",
+                        ("--print",),
+                        dest="print_only",
+                        action="store_true",
                         help="Show the definition and commands; change nothing.",
                     ),
                 ),
@@ -344,8 +348,13 @@ def _shown(command: Sequence[str]) -> str:
 def _install(request: CliRequest) -> int:
     plan = _plan(request)
     if request.flag("print_only"):
-        print_key_values([("platform", plan.platform), ("service", plan.name),
-                          ("definition", plan.definition_path)])
+        print_key_values(
+            [
+                ("platform", plan.platform),
+                ("service", plan.name),
+                ("definition", plan.definition_path),
+            ]
+        )
         write_line(plan.definition.rstrip("\n"))
         for command in plan.install:
             write_line(f"$ {_shown(command)}")
@@ -359,8 +368,7 @@ def _install(request: CliRequest) -> int:
             completed = run(command)
         except (OSError, subprocess.SubprocessError) as exc:
             write_line(
-                f"{TAG_ERROR} "
-                + tr("{program} could not run: {exc}", program=command[0], exc=exc)
+                f"{TAG_ERROR} " + tr("{program} could not run: {exc}", program=command[0], exc=exc)
             )
             return int(ExitCode.ERROR)
         if completed.returncode != 0:
@@ -404,8 +412,7 @@ def _uninstall(request: CliRequest) -> int:
             completed = run(command)
         except (OSError, subprocess.SubprocessError) as exc:
             write_line(
-                f"{TAG_ERROR} "
-                + tr("{program} could not run: {exc}", program=command[0], exc=exc)
+                f"{TAG_ERROR} " + tr("{program} could not run: {exc}", program=command[0], exc=exc)
             )
             return int(ExitCode.ERROR)
         if completed.returncode != 0:
@@ -416,13 +423,11 @@ def _uninstall(request: CliRequest) -> int:
         plan.definition_path.unlink()
     if failures == len(plan.uninstall):
         write_line(
-            f"{TAG_NOTE} "
-            + tr("{name} was not registered; nothing to remove", name=plan.name)
+            f"{TAG_NOTE} " + tr("{name} was not registered; nothing to remove", name=plan.name)
         )
         return int(ExitCode.SUCCESS)
     write_line(
-        f"{TAG_OK} "
-        + tr("{name} removed; the daemon no longer starts at logon", name=plan.name)
+        f"{TAG_OK} " + tr("{name} removed; the daemon no longer starts at logon", name=plan.name)
     )
     return int(ExitCode.SUCCESS)
 

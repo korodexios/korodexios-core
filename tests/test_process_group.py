@@ -49,8 +49,9 @@ def test_a_child_that_ignores_sigterm_ends_with_its_grandchild_after_the_grace()
 
 @pytest.mark.posix
 def test_a_polite_child_ends_on_the_first_request() -> None:
-    process = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"],
-                               **group_flags())
+    process = subprocess.Popen(
+        [sys.executable, "-c", "import time; time.sleep(60)"], **group_flags()
+    )
     started = time.monotonic()
     end_group(process, grace=5)
     assert reap(process, timeout=2) == -15 and time.monotonic() - started < 4

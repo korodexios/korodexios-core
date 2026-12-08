@@ -309,9 +309,7 @@ class NestModule:
                                 help="Rebuild the index.",
                                 module_name=self.name,
                                 args=(
-                                    CliArgument(
-                                        ("--lines",), dest="lines", type="int", default=3
-                                    ),
+                                    CliArgument(("--lines",), dest="lines", type="int", default=3),
                                 ),
                                 handler=self.handle,
                             ),
@@ -329,9 +327,7 @@ class NestModule:
 
 def test_rpc_dispatch_walks_a_three_level_path(project_root: Path) -> None:
     write_root(project_root)
-    chassis = Chassis.create(
-        ChassisOptions(home=project_root, environ={}, install_signals=False)
-    )
+    chassis = Chassis.create(ChassisOptions(home=project_root, environ={}, install_signals=False))
     module = NestModule()
     chassis.registry.register(
         module,

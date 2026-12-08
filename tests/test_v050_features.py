@@ -550,9 +550,7 @@ def test_kdx_queue_cli_round_trip(tmp_path: Path, capsys: pytest.CaptureFixture[
     assert main([*base, "queue", "list"]) == 0
     assert main([*base, "queue", "submit", "render", "--payload", '{"id": 7}', "--json"]) == 0
     assert '"kind": "render"' in capsys.readouterr().out
-    assert main([*base, "queue", "submit", "x", "--payload", "{nope"]) == int(
-        ExitCode.USAGE_ERROR
-    )
+    assert main([*base, "queue", "submit", "x", "--payload", "{nope"]) == int(ExitCode.USAGE_ERROR)
     assert main([*base, "queue", "show", "1", "--json"]) == 0
     assert main([*base, "queue", "show", "99"]) == int(ExitCode.ERROR)
     assert main([*base, "queue", "cancel", "1"]) == 0

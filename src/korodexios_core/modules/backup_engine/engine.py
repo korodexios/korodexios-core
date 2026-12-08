@@ -195,8 +195,10 @@ def build_plan(settings: BackupSettings, *, stamp: str | None = None) -> BackupP
     """Walk the source tree and decide what a backup would copy."""
     source = Path(settings.source)
     if not source.exists():
-        raise BackupError(f"backup source {source} does not exist", hint="Point --source "
-                          "(or modules.backup_engine.source) at a real directory.")
+        raise BackupError(
+            f"backup source {source} does not exist",
+            hint="Point --source (or modules.backup_engine.source) at a real directory.",
+        )
     if not source.is_dir():
         raise BackupError(f"backup source {source} is not a directory", hint="Backups copy trees.")
     label = stamp or settings.stamp or default_stamp()
@@ -323,8 +325,12 @@ def describe_result(result: BackupResult) -> list[tuple[str, Any]]:
     return [
         ("target", str(result.plan.target)),
         ("mode", "dry run" if result.dry_run else "copy"),
-        ("files copied", f"{result.copied} (cancelled; the rest was not copied)"
-         if result.cancelled else result.copied),
+        (
+            "files copied",
+            f"{result.copied} (cancelled; the rest was not copied)"
+            if result.cancelled
+            else result.copied,
+        ),
         ("bytes copied", _human(result.bytes_copied)),
         ("elapsed", f"{result.elapsed:.3f} s"),
         ("errors", ", ".join(result.errors) if result.errors else "none"),

@@ -30,7 +30,10 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 
 JSON_ARG = CliArgument(("--json",), dest="as_json", action="store_true", help="Emit JSON.")
 NAME_ARG = CliArgument(
-    ("name",), nargs="?", default=DEFAULT_DATABASE, metavar="NAME",
+    ("name",),
+    nargs="?",
+    default=DEFAULT_DATABASE,
+    metavar="NAME",
     help="Database name (see 'kdx db list') [main].",
 )
 DEFAULT_LIMIT = 100
@@ -43,12 +46,20 @@ def db_command() -> CliCommand:
         help="Inspect the project's SQLite databases (they exist only when a module asks).",
         subcommands=(
             CliCommand(
-                name="list", help="List the databases with size and schema version.",
-                handler=_list, args=(JSON_ARG,), group="core", remote=False,
+                name="list",
+                help="List the databases with size and schema version.",
+                handler=_list,
+                args=(JSON_ARG,),
+                group="core",
+                remote=False,
             ),
             CliCommand(
-                name="show", help="Show a database's tables, columns and row counts.",
-                handler=_show, args=(NAME_ARG, JSON_ARG), group="core", remote=False,
+                name="show",
+                help="Show a database's tables, columns and row counts.",
+                handler=_show,
+                args=(NAME_ARG, JSON_ARG),
+                group="core",
+                remote=False,
             ),
             CliCommand(
                 name="query",
@@ -57,11 +68,16 @@ def db_command() -> CliCommand:
                 args=(
                     NAME_ARG,
                     CliArgument(("sql",), metavar="SQL", help="One statement, e.g. 'SELECT 1'."),
-                    CliArgument(("--limit",), type="int", default=DEFAULT_LIMIT,
-                                help="Most rows to print [100]."),
+                    CliArgument(
+                        ("--limit",),
+                        type="int",
+                        default=DEFAULT_LIMIT,
+                        help="Most rows to print [100].",
+                    ),
                     JSON_ARG,
                 ),
-                group="core", remote=False,
+                group="core",
+                remote=False,
             ),
             CliCommand(
                 name="backup",
@@ -69,14 +85,20 @@ def db_command() -> CliCommand:
                 handler=_backup,
                 args=(
                     NAME_ARG,
-                    CliArgument(("--to",), dest="target", metavar="FILE",
-                                help="Target file (default: data/db/backups/NAME-<time>.sqlite3)."),
+                    CliArgument(
+                        ("--to",),
+                        dest="target",
+                        metavar="FILE",
+                        help="Target file (default: data/db/backups/NAME-<time>.sqlite3).",
+                    ),
                     JSON_ARG,
                 ),
-                group="core", remote=False,
+                group="core",
+                remote=False,
             ),
         ),
-        group="core", remote=False,
+        group="core",
+        remote=False,
     )
 
 
@@ -131,13 +153,19 @@ def _show(request: CliRequest) -> int:
         write_line(f"{TAG_NOTE} " + tr("database {name} does not exist yet", name=view["name"]))
         return int(ExitCode.SUCCESS)
     print_key_values(
-        [("path", view["path"]), ("bytes", view["size_bytes"]),
-         ("schema version", view["schema_version"])]
+        [
+            ("path", view["path"]),
+            ("bytes", view["size_bytes"]),
+            ("schema version", view["schema_version"]),
+        ]
     )
     print_table(
         [
-            [t["name"], str(t["rows"]), ", ".join(
-                f"{c['name']} {c['type']}".strip() for c in t["columns"])]
+            [
+                t["name"],
+                str(t["rows"]),
+                ", ".join(f"{c['name']} {c['type']}".strip() for c in t["columns"]),
+            ]
             for t in view["tables"]
         ],
         headers=("table", "rows", "columns"),
@@ -185,8 +213,9 @@ def _backup(request: CliRequest) -> int:
     if request.flag("as_json"):
         dump_json({"name": database.name, "backup": str(written)})
     else:
-        write_line(f"{TAG_OK} " + tr("{name} backed up to {path}", name=database.name,
-                                     path=written))
+        write_line(
+            f"{TAG_OK} " + tr("{name} backed up to {path}", name=database.name, path=written)
+        )
     return int(ExitCode.SUCCESS)
 
 

@@ -27,9 +27,19 @@ def write(root: Path, name: str, relative: str, text: str) -> None:
 
 def run_rules(root: Path) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
-         str(root / "tests" / "test_rules.py")],
-        cwd=root, capture_output=True, text=True, check=False,
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+            str(root / "tests" / "test_rules.py"),
+        ],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
     )
 
 
@@ -44,8 +54,9 @@ def test_a_clean_project_passes_the_rules(tmp_path: Path) -> None:
 def test_a_module_importing_a_sibling_module_fails(tmp_path: Path) -> None:
     root = seeded(tmp_path, "cross_one")
     write(root, "cross_one", "modules/beta/module.py", "VALUE = 1\n")
-    write(root, "cross_one", "modules/alpha/module.py",
-          "from cross_one.modules.beta import module\n")
+    write(
+        root, "cross_one", "modules/alpha/module.py", "from cross_one.modules.beta import module\n"
+    )
     write(root, "cross_one", "modules/alpha/other.py", "from ..beta import module\n")
     write(root, "cross_one", "modules/alpha/third.py", "from .. import beta\n")
     result = run_rules(root)
@@ -58,10 +69,18 @@ def test_a_module_importing_a_sibling_module_fails(tmp_path: Path) -> None:
 def test_a_dynamic_import_of_a_sibling_module_fails_too(tmp_path: Path) -> None:
     root = seeded(tmp_path, "dyn_one")
     write(root, "dyn_one", "modules/beta/module.py", "VALUE = 1\n")
-    write(root, "dyn_one", "modules/alpha/module.py",
-          "import importlib\n\nOTHER = importlib.import_module('dyn_one.modules.beta.module')\n")
-    write(root, "dyn_one", "modules/alpha/own.py",
-          "import importlib\n\nMINE = importlib.import_module('dyn_one.modules.alpha.module')\n")
+    write(
+        root,
+        "dyn_one",
+        "modules/alpha/module.py",
+        "import importlib\n\nOTHER = importlib.import_module('dyn_one.modules.beta.module')\n",
+    )
+    write(
+        root,
+        "dyn_one",
+        "modules/alpha/own.py",
+        "import importlib\n\nMINE = importlib.import_module('dyn_one.modules.alpha.module')\n",
+    )
     result = run_rules(root)
     assert result.returncode != 0
     assert "alpha/module.py imports dyn_one.modules.beta.module" in result.stdout
@@ -70,7 +89,11 @@ def test_a_dynamic_import_of_a_sibling_module_fails_too(tmp_path: Path) -> None:
 
 def test_stubs_and_todo_comments_fail_but_documented_no_ops_do_not(tmp_path: Path) -> None:
     root = seeded(tmp_path, "stub_one")
-    write(root, "stub_one", "logic.py", '''\
+    write(
+        root,
+        "stub_one",
+        "logic.py",
+        '''\
 from typing import Protocol, overload
 
 
@@ -104,11 +127,16 @@ def pick(value: int | str) -> int | str:
 
 def noted() -> str:
     return "a TODO inside a string is only text"  # TODO: but this comment is a marker
-''')
+''',
+    )
     result = run_rules(root)
     assert result.returncode != 0
-    for expected in ("later() is a placeholder", "never() is a placeholder",
-                     "dots() is a placeholder", "TODO marker"):
+    for expected in (
+        "later() is a placeholder",
+        "never() is a placeholder",
+        "dots() is a placeholder",
+        "TODO marker",
+    ):
         assert expected in result.stdout, expected
     for allowed in ("fine()", "area()", "pick()"):
         assert allowed not in result.stdout, allowed

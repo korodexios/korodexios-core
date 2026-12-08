@@ -222,10 +222,28 @@ class ProcessSupervisor:
         """
         process = running.process
         jobs: list[tuple[str, Callable[[], None]]] = [
-            ("stdout", partial(self._pump, running.name, "stdout", process.stdout,
-                               tail=streams.stdout, level=plan.level)),
-            ("stderr", partial(self._pump, running.name, "stderr", process.stderr,
-                               tail=streams.stderr, level=plan.level)),
+            (
+                "stdout",
+                partial(
+                    self._pump,
+                    running.name,
+                    "stdout",
+                    process.stdout,
+                    tail=streams.stdout,
+                    level=plan.level,
+                ),
+            ),
+            (
+                "stderr",
+                partial(
+                    self._pump,
+                    running.name,
+                    "stderr",
+                    process.stderr,
+                    tail=streams.stderr,
+                    level=plan.level,
+                ),
+            ),
         ]
         if plan.stdin is not None and process.stdin is not None:
             jobs.append(("stdin", partial(_feed_stdin, process.stdin, plan.stdin)))
@@ -256,21 +274,25 @@ class ProcessSupervisor:
         last = result.stderr.strip().splitlines()[-1] if result.stderr.strip() else None
         if not result.ok:
             reason = (
-                f"timed out after {timeout}s" if result.timed_out
-                else "was cancelled" if result.cancelled
+                f"timed out after {timeout}s"
+                if result.timed_out
+                else "was cancelled"
+                if result.cancelled
                 else f"exited {result.returncode}"
             )
             raise ProcessError(
                 f"process {result.name!r} {reason}: {argv}"
                 + (f" (stderr: {last})" if last else ""),
-                result=result, hint=last,
+                result=result,
+                hint=last,
             )
         try:
             payload = json.loads(result.stdout)
         except ValueError as exc:
             raise ProcessError(
                 f"process {result.name!r} printed no valid JSON: {argv} ({exc})",
-                result=result, hint="the command must print one JSON object on stdout",
+                result=result,
+                hint="the command must print one JSON object on stdout",
             ) from exc
         if not isinstance(payload, dict):
             raise ProcessError(

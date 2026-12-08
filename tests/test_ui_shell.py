@@ -30,7 +30,11 @@ from .test_ipc import base_args, ipc_chassis
 from .test_web_console import console_of
 
 SHELL_SCRIPTS = (
-    "shell.js", "shell-builtin.js", "shell-help.js", "shell-settings.js", "shell-frame.js",
+    "shell.js",
+    "shell-builtin.js",
+    "shell-help.js",
+    "shell-settings.js",
+    "shell-frame.js",
 )
 
 # -- layout preferences ----------------------------------------------------------
@@ -107,8 +111,13 @@ def test_manifest_carries_position_badge_sections_and_dock() -> None:
                         {"id": "labels", "tree": "/api/v1/x/labels", "empty": "None"},
                     ],
                     "panels": [
-                        {"id": "player", "type": "text", "text": "x", "dock": "bottom",
-                         "locked": True},
+                        {
+                            "id": "player",
+                            "type": "text",
+                            "text": "x",
+                            "dock": "bottom",
+                            "locked": True,
+                        },
                         {"id": "plain", "type": "text", "text": "y"},
                     ],
                 },
@@ -156,9 +165,7 @@ def test_manifest_drops_bad_shell_declarations_and_says_why() -> None:
 
 
 def test_an_area_with_only_sections_is_still_an_entry() -> None:
-    manifest = build_manifest(
-        [("m", {"sections": [{"id": "a", "tree": "/api/v1/t"}]})]
-    )
+    manifest = build_manifest([("m", {"sections": [{"id": "a", "tree": "/api/v1/t"}]})])
     assert manifest["modules"][0]["panels"] == []
 
 
@@ -176,14 +183,24 @@ def test_bad_dock_is_reported_and_ignored() -> None:
 def test_tree_nodes_are_checked_and_unique() -> None:
     payload = nodes_payload(
         [
-            {"id": "c1", "label": "Item 1", "meta": "pending", "tone": "warn",
-             "has_children": True, "opens": "item-detail"},
+            {
+                "id": "c1",
+                "label": "Item 1",
+                "meta": "pending",
+                "tone": "warn",
+                "has_children": True,
+                "opens": "item-detail",
+            },
             {"id": "c2", "label": "Item 2"},
         ]
     )
     assert payload["nodes"][0] == {
-        "id": "c1", "label": "Item 1", "meta": "pending", "tone": "warn",
-        "has_children": True, "opens": "item-detail",
+        "id": "c1",
+        "label": "Item 1",
+        "meta": "pending",
+        "tone": "warn",
+        "has_children": True,
+        "opens": "item-detail",
     }
     assert payload["nodes"][1] == {"id": "c2", "label": "Item 2"}
     for bad in (
@@ -300,8 +317,12 @@ def test_layout_commands_round_trip(project_root, capsys) -> None:
     capsys.readouterr()
     assert main([*base, "show", "--user", "t", "--json"]) == 0
     layout = json.loads(capsys.readouterr().out)
-    assert layout == {"sizes": {"side": 300}, "hidden": ["bottom"], "shown": ["inspector"],
-                      "ribbon": "labels"}
+    assert layout == {
+        "sizes": {"side": 300},
+        "hidden": ["bottom"],
+        "shown": ["inspector"],
+        "ribbon": "labels",
+    }
     assert main([*base, "set", "--hide", "all", "--show", "side", "--user", "t"]) == 0
     capsys.readouterr()
     assert main([*base, "show", "--user", "t", "--json"]) == 0
@@ -349,11 +370,22 @@ def test_shell_page_ships_and_keeps_the_console_security_rules() -> None:
     assert "unsafe-inline" not in page and "<script>" not in page and "style=" not in page
     script = "".join((STATIC_DIR / name).read_text(encoding="utf-8") for name in SHELL_SCRIPTS)
     assert "innerHTML" not in script  # daemon data is only ever written as text
-    assert "eval(" not in script and "setAttribute(\"style\"" not in script
-    for endpoint in ("/api/v1/ui/manifest", "/api/v1/ui/theme", "/api/v1/ui/prefs", "/api/v1/rpc",
-                     "/api/v1/jobs", "/api/v1/ui/config/edit", "/api/v1/ui/catalog",
-                     "/api/v1/status", "/api/v1/ui/logs", "/api/v1/ui/config", "/api/v1/ui/audit",
-                     "/api/v1/reload", "/api/v1/shutdown"):
+    assert "eval(" not in script and 'setAttribute("style"' not in script
+    for endpoint in (
+        "/api/v1/ui/manifest",
+        "/api/v1/ui/theme",
+        "/api/v1/ui/prefs",
+        "/api/v1/rpc",
+        "/api/v1/jobs",
+        "/api/v1/ui/config/edit",
+        "/api/v1/ui/catalog",
+        "/api/v1/status",
+        "/api/v1/ui/logs",
+        "/api/v1/ui/config",
+        "/api/v1/ui/audit",
+        "/api/v1/reload",
+        "/api/v1/shutdown",
+    ):
         assert endpoint in script
 
 
@@ -363,8 +395,19 @@ def test_the_shell_holds_everything_the_classic_console_did() -> None:
     builtin = (STATIC_DIR / "shell-builtin.js").read_text(encoding="utf-8")
     for area in ('id: "home"', 'id: "commands"', 'id: "activity"', 'id: "system"'):
         assert area in builtin, area
-    for kind in ("home", "command", "daemon", "modules", "diagnostics", "tasks", "config",
-                 "logs", "events", "jobs", "audit"):
+    for kind in (
+        "home",
+        "command",
+        "daemon",
+        "modules",
+        "diagnostics",
+        "tasks",
+        "config",
+        "logs",
+        "events",
+        "jobs",
+        "audit",
+    ):
         assert re.search(rf"\b{kind}: render\w+", builtin), kind
     shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
     assert "window.kdxShellParts" in shell and "K.renderers[panel.type]" in shell
@@ -399,9 +442,7 @@ def test_console_url_can_point_at_the_shell() -> None:
     from korodexios_core.modules.web_console.login_cli import console_url
     from korodexios_core.modules.web_console.module import SHELL_PAGE
 
-    discovery = IpcDiscovery(
-        pid=1, host="127.0.0.1", port=1234, token="tok", started_at=0.0
-    )
+    discovery = IpcDiscovery(pid=1, host="127.0.0.1", port=1234, token="tok", started_at=0.0)
     assert console_url(discovery).endswith("/ui/")
     assert console_url(discovery, SHELL_PAGE).endswith("/ui/shell.html")
 
@@ -442,20 +483,41 @@ def test_tabs_are_off_unless_chosen_and_can_be_closed_in_groups(project_root, ca
 def test_empty_panes_can_be_kept_and_any_screen_docked_at_the_bottom(project_root, capsys) -> None:
     layout = {"shown": ["inspector", "bottom"], "docked": ["activity/logs"]}
     assert validate_prefs({"layout": layout})["layout"] == {
-        "shown": ["bottom", "inspector"], "docked": ["activity/logs"]}
+        "shown": ["bottom", "inspector"],
+        "docked": ["activity/logs"],
+    }
     for wrong in ({"shown": ["side"]}, {"docked": ["no slash"]}):
         with pytest.raises(PrefsError):
             validate_prefs({"layout": wrong})
     base = [*base_args(project_root), "ui", "layout"]
     assert main([*base, "set", "--hide", "bottom", "--user", "d"]) == 0
-    assert main([*base, "set", "--show", "bottom,inspector", "--dock", "activity/logs",
-                 "--dock", "system/modules", "--user", "d"]) == 0
-    assert main([*base, "set", "--undock", "activity/logs", "--hide", "inspector",
-                 "--user", "d"]) == 0
+    assert (
+        main(
+            [
+                *base,
+                "set",
+                "--show",
+                "bottom,inspector",
+                "--dock",
+                "activity/logs",
+                "--dock",
+                "system/modules",
+                "--user",
+                "d",
+            ]
+        )
+        == 0
+    )
+    assert (
+        main([*base, "set", "--undock", "activity/logs", "--hide", "inspector", "--user", "d"]) == 0
+    )
     capsys.readouterr()
     assert main([*base, "show", "--user", "d", "--json"]) == 0
     assert json.loads(capsys.readouterr().out) == {
-        "hidden": ["inspector"], "shown": ["bottom"], "docked": ["system/modules"]}
+        "hidden": ["inspector"],
+        "shown": ["bottom"],
+        "docked": ["system/modules"],
+    }
     static = Path(__file__).resolve().parents[1] / "src/korodexios_core/modules/web_console/static"
     shell = (static / "shell.js").read_text(encoding="utf-8")
     assert "function dockButton(tab)" in shell and "keep-${pane}" in shell
@@ -521,8 +583,11 @@ def test_panel_source_refuses_other_placeholders(source: str) -> None:
 
 
 def test_detail_kinds_are_kept_and_checked() -> None:
-    detail = {"source": "/api/v1/kb/read?path={path}", "path": "data",
-              "kinds": {"body": "text", "title": "line", "x": "html"}}
+    detail = {
+        "source": "/api/v1/kb/read?path={path}",
+        "path": "data",
+        "kinds": {"body": "text", "title": "line", "x": "html"},
+    }
     panel = _panel(source="/api/v1/kb/list", path="r", detail=detail)
     manifest = build_manifest([("m", {"panels": [panel]})])
     kept = manifest["modules"][0]["panels"][0]["detail"]["kinds"]
@@ -618,7 +683,7 @@ def test_shell_no_longer_links_a_classic_console_and_a_picked_panel_takes_the_na
     assert 'href: "./"' not in script and 'location.href = "./"' not in script
     assert "console.html" not in script
     assert "console.html" not in (STATIC_DIR / "shell.html").read_text(encoding="utf-8")
-    opened = script[script.index("function openPanel"):script.index("function closeTab")]
+    opened = script[script.index("function openPanel") : script.index("function closeTab")]
     assert 'classList.add("hide-side")' in opened
 
 
@@ -626,19 +691,37 @@ def test_shell_no_longer_links_a_classic_console_and_a_picked_panel_takes_the_na
 
 
 def test_look_settings_are_checked_value_by_value() -> None:
-    clean = validate_prefs({"settings": {"accent": "#ABCDEF", "density": "compact",
-                                         "font_size": "large", "start_area": "last"}})
-    assert clean["settings"] == {"accent": "#abcdef", "density": "compact",
-                                 "font_size": "large", "start_area": "last"}
-    for bad in ({"accent": "red"}, {"density": "tight"}, {"font_size": "huge"},
-                {"start_area": "Not An Id"}, {"colour": "#000000"}):
+    clean = validate_prefs(
+        {
+            "settings": {
+                "accent": "#ABCDEF",
+                "density": "compact",
+                "font_size": "large",
+                "start_area": "last",
+            }
+        }
+    )
+    assert clean["settings"] == {
+        "accent": "#abcdef",
+        "density": "compact",
+        "font_size": "large",
+        "start_area": "last",
+    }
+    for bad in (
+        {"accent": "red"},
+        {"density": "tight"},
+        {"font_size": "huge"},
+        {"start_area": "Not An Id"},
+        {"colour": "#000000"},
+    ):
         with pytest.raises(PrefsError):
             validate_prefs({"settings": bad})
 
 
 def test_favourites_are_area_slash_panel_and_unique() -> None:
-    layout = validate_prefs({"layout": {"favorites": ["system/daemon", "commands/backup.run",
-                                                      "system/daemon"]}})["layout"]
+    layout = validate_prefs(
+        {"layout": {"favorites": ["system/daemon", "commands/backup.run", "system/daemon"]}}
+    )["layout"]
     assert layout == {"favorites": ["system/daemon", "commands/backup.run"]}
     for bad in (["no-slash"], ["Bad/x"], "system/daemon", ["a/b"] * 51):
         with pytest.raises(PrefsError):
@@ -652,13 +735,52 @@ def test_look_and_menu_commands_round_trip(project_root, capsys) -> None:
     capsys.readouterr()
     assert main([*ui, "look", "--json", "--user", "t"]) == 0
     assert json.loads(capsys.readouterr().out) == {
-        "accent": "#0e7490", "density": "", "font_size": "large", "start_area": ""}
+        "accent": "#0e7490",
+        "density": "",
+        "font_size": "large",
+        "start_area": "",
+    }
     assert main([*ui, "look", "--accent", "none", "--user", "t"]) == 0
-    assert main([*ui, "menu", "--order", "home,commands", "--rename", "commands=Run",
-                 "--rename", "system/config=Settings file", "--hide", "activity/audit",
-                 "--favorite", "system/daemon", "--favorite", "home/overview", "--user", "t"]) == 0
-    assert main([*ui, "menu", "--unfavorite", "home/overview", "--show", "activity/audit",
-                 "--rename", "commands=", "--user", "t"]) == 0
+    assert (
+        main(
+            [
+                *ui,
+                "menu",
+                "--order",
+                "home,commands",
+                "--rename",
+                "commands=Run",
+                "--rename",
+                "system/config=Settings file",
+                "--hide",
+                "activity/audit",
+                "--favorite",
+                "system/daemon",
+                "--favorite",
+                "home/overview",
+                "--user",
+                "t",
+            ]
+        )
+        == 0
+    )
+    assert (
+        main(
+            [
+                *ui,
+                "menu",
+                "--unfavorite",
+                "home/overview",
+                "--show",
+                "activity/audit",
+                "--rename",
+                "commands=",
+                "--user",
+                "t",
+            ]
+        )
+        == 0
+    )
     capsys.readouterr()
     assert main([*ui, "menu", "--json", "--user", "t"]) == 0
     assert json.loads(capsys.readouterr().out) == {
@@ -688,8 +810,13 @@ def test_the_shell_draws_every_personal_choice() -> None:
     page = (STATIC_DIR / "shell.html").read_text(encoding="utf-8")
     assert page.index('src="shell-settings.js"') < page.index('src="shell.js"')
     shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
-    for needle in ("function overlay(", "function applyLook(", "function pinButton(",
-                   "function askButton(", '"settings" || item.id === "help"'):
+    for needle in (
+        "function overlay(",
+        "function applyLook(",
+        "function pinButton(",
+        "function askButton(",
+        '"settings" || item.id === "help"',
+    ):
         assert needle in shell, needle
     settings = (STATIC_DIR / "shell-settings.js").read_text(encoding="utf-8")
     for kind in ("appearance", "menu", '"home-items"', "layout"):
@@ -705,18 +832,39 @@ def test_the_frame_has_a_view_menu_connection_details_and_a_useful_status_bar() 
     # no loose pane toggles or selects in the top bar: one View button and the state pill
     for gone in ('id="pane-toggles"', 'id="theme-select"', '<select id="lang"', "status-theme"):
         assert gone not in page, gone
-    for needle in ('aria-controls="view-menu"', 'aria-controls="conn"', 'id="status-uptime"',
-                   'id="status-save"', 'id="status-user"', 'id="brand"'):
+    for needle in (
+        'aria-controls="view-menu"',
+        'aria-controls="conn"',
+        'id="status-uptime"',
+        'id="status-save"',
+        'id="status-user"',
+        'id="brand"',
+    ):
         assert needle in page, needle
     frame = (STATIC_DIR / "shell-frame.js").read_text(encoding="utf-8")
-    for needle in ('"data-pane": pane', "K.togglePane", "K.setSplit", "K.chooseTheme",
-                   "K.setLocale", "density", "KdxToken.forget", "uptime_seconds",
-                   "K.onStatus.push", "Escape"):
+    for needle in (
+        '"data-pane": pane',
+        "K.togglePane",
+        "K.setSplit",
+        "K.chooseTheme",
+        "K.setLocale",
+        "density",
+        "KdxToken.forget",
+        "uptime_seconds",
+        "K.onStatus.push",
+        "Escape",
+    ):
         assert needle in frame, needle
     shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
     # tabs per area, a single card without a second title, panes that show only when useful
-    for needle in ("state.lastTab[tab.area] = key", 'card.classList.add("solo")', '"no-dock"',
-                   '"no-inspect"', 'saved("saving")', "buildToggles"):
+    for needle in (
+        "state.lastTab[tab.area] = key",
+        'card.classList.add("solo")',
+        '"no-dock"',
+        '"no-inspect"',
+        'saved("saving")',
+        "buildToggles",
+    ):
         assert (needle in shell) is (needle != "buildToggles"), needle
 
 
@@ -740,10 +888,15 @@ def test_the_shell_can_be_used_with_a_keyboard_and_a_screen_reader() -> None:
         assert needle in page, needle
     shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
     # tabs and the areas strip move with arrow keys; a tab closes with its own button
-    for needle in ("function tabKeys(", "function ribbonKeys(", '"tab-close"', "ArrowRight",
-                   '"aria-current": state.active === key ? "page" : null'):
+    for needle in (
+        "function tabKeys(",
+        "function ribbonKeys(",
+        '"tab-close"',
+        "ArrowRight",
+        '"aria-current": state.active === key ? "page" : null',
+    ):
         assert needle in shell, needle
     # buttons in the side list are not listbox options
-    assert "tree-node\", \"aria-selected\"" not in shell
+    assert 'tree-node", "aria-selected"' not in shell
     settings = (STATIC_DIR / "shell-settings.js").read_text(encoding="utf-8")
     assert "K.contrast(" in settings and "3:1" in settings

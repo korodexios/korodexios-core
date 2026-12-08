@@ -135,8 +135,7 @@ def _init_command(request: CliRequest) -> int:
     cert, key = tls_dir / TLS_CERT_NAME, tls_dir / TLS_KEY_NAME
     if cert.exists() and not request.flag("force"):
         write_line(
-            f"{TAG_NOTE} "
-            + tr("{cert} already exists; pass --force to replace it", cert=cert)
+            f"{TAG_NOTE} " + tr("{cert} already exists; pass --force to replace it", cert=cert)
         )
         return int(ExitCode.SUCCESS)
     names = certificate_names(request.option("hosts") or ())

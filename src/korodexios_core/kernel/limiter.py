@@ -422,9 +422,7 @@ class LimiterRegistry:
                 )
                 self._limiters[key] = limiter
             elif is_declared:
-                limiter.declare(
-                    min_interval=min_interval, jitter=jitter, daily_budget=daily_budget
-                )
+                limiter.declare(min_interval=min_interval, jitter=jitter, daily_budget=daily_budget)
             return limiter
 
     def names(self) -> tuple[str, ...]:

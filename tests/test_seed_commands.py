@@ -51,8 +51,20 @@ def test_every_command_a_seed_runs_exists(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], flags: tuple[str, ...]
 ) -> None:
     target = tmp_path / "seeded"
-    code = main(["--home", str(tmp_path), "--no-log-file", "--no-color", "--yes", "init",
-                 "seeded", "--path", str(target), *flags])
+    code = main(
+        [
+            "--home",
+            str(tmp_path),
+            "--no-log-file",
+            "--no-color",
+            "--yes",
+            "init",
+            "seeded",
+            "--path",
+            str(target),
+            *flags,
+        ]
+    )
     capsys.readouterr()
     assert code == 0
     calls = seeded_calls(target)

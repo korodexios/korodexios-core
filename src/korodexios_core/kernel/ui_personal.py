@@ -22,8 +22,18 @@ RIBBON_MODES = ("icons", "labels")
 SPLIT_MODES = ("off", "vertical", "horizontal")
 TAB_MODES = ("off", "on")
 """Open screens as tabs: off (the default) shows one screen per area, picked in the side list."""
-LAYOUT_KEYS = ("sizes", "hidden", "shown", "ribbon", "split", "tabs", "open", "area", "favorites",
-               "docked")
+LAYOUT_KEYS = (
+    "sizes",
+    "hidden",
+    "shown",
+    "ribbon",
+    "split",
+    "tabs",
+    "open",
+    "area",
+    "favorites",
+    "docked",
+)
 # panes that show only when they hold something; "shown" keeps them on screen while empty
 AUTO_PANES = ("bottom", "inspector")
 MAX_OPEN_NODES = 200
@@ -32,8 +42,16 @@ MAX_DOCKED = 12
 MAX_TEXT = 200
 DENSITIES = ("comfortable", "compact")
 FONT_SIZES = ("small", "normal", "large")
-SETTING_KEYS = ("locale", "theme", "last_tab", "density", "start_area", "tour", "accent",
-                "font_size")
+SETTING_KEYS = (
+    "locale",
+    "theme",
+    "last_tab",
+    "density",
+    "start_area",
+    "tour",
+    "accent",
+    "font_size",
+)
 _KEY = re.compile(r"^[a-z][a-z0-9_.\-]{0,95}$")
 _NODE_ID = re.compile(r"^[A-Za-z0-9_.:/\-]{1,96}$")
 _COLOUR = re.compile(r"^#[0-9a-fA-F]{6}$")
@@ -87,8 +105,11 @@ def validate_settings(value: Any) -> dict[str, str]:
         return {}
     if not isinstance(value, Mapping):
         raise PrefsError("'settings' must be an object")
-    return {str(name): setting(str(name), item) for name, item in value.items()
-            if item not in (None, "")}
+    return {
+        str(name): setting(str(name), item)
+        for name, item in value.items()
+        if item not in (None, "")
+    }
 
 
 # -- window shape ----------------------------------------------------------------------
@@ -160,11 +181,13 @@ def validate_layout(value: Any) -> dict[str, Any]:
     if value.get("open") not in (None, []):
         result["open"] = _ids(value["open"], "layout.open", _NODE_ID, MAX_OPEN_NODES)
     if value.get("favorites") not in (None, []):
-        result["favorites"] = _ids(value["favorites"], "layout.favorites (AREA/PANEL)",
-                                   _FAVORITE, MAX_FAVORITES)
+        result["favorites"] = _ids(
+            value["favorites"], "layout.favorites (AREA/PANEL)", _FAVORITE, MAX_FAVORITES
+        )
     if value.get("docked") not in (None, []):
-        result["docked"] = _ids(value["docked"], "layout.docked (AREA/PANEL)",
-                                _FAVORITE, MAX_DOCKED)
+        result["docked"] = _ids(
+            value["docked"], "layout.docked (AREA/PANEL)", _FAVORITE, MAX_DOCKED
+        )
     if value.get("area") not in (None, ""):
         result["area"] = key(value["area"], "layout.area")
     return result

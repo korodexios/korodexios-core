@@ -70,11 +70,15 @@ def test_a_redirected_webhook_is_not_followed_and_not_called_delivered(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     settings = {"retries": 1, "timeout": 2.0, "secret": "k"}
-    config = type("C", (), {
-        "get_int": lambda self, key, default=0: settings.get(key, default),
-        "get_float": lambda self, key, default=0.0: settings.get(key, default),
-        "get_str": lambda self, key, default="": settings.get(key, default),
-    })()
+    config = type(
+        "C",
+        (),
+        {
+            "get_int": lambda self, key, default=0: settings.get(key, default),
+            "get_float": lambda self, key, default=0.0: settings.get(key, default),
+            "get_str": lambda self, key, default="": settings.get(key, default),
+        },
+    )()
     quiet = type("L", (), {"warning": lambda *a, **k: None})()
     monkeypatch.setattr(WebhooksModule, "config", config, raising=False)
     monkeypatch.setattr(WebhooksModule, "logger", quiet, raising=False)

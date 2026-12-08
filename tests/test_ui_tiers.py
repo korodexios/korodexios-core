@@ -44,8 +44,11 @@ def test_probe_on_a_bare_linux_host_reports_no_browser_and_no_display() -> None:
     assert report["browsers"] == [] and report["playwright_browsers"] is False
     assert report["display"] == {"available": False, "reason": "no DISPLAY or WAYLAND_DISPLAY"}
     assert report["testing"] == {
-        "api_and_html": True, "headless_browser": False, "headed_browser": False,
-        "recommended": {"install": "npx playwright install chromium"}}
+        "api_and_html": True,
+        "headless_browser": False,
+        "headed_browser": False,
+        "recommended": {"install": "npx playwright install chromium"},
+    }
     assert report["tiers"]["none"]["ready"] and report["tiers"]["static"]["ready"]  # Python only
 
 
@@ -79,8 +82,12 @@ def test_probe_knows_playwright_caches_ssh_and_windows_paths(tmp_path: Path) -> 
 
     configured = tmp_path / "pw"
     (configured / "chromium-1").mkdir(parents=True)
-    assert _probe(environ={"PLAYWRIGHT_BROWSERS_PATH": str(configured)}, exists=Path.exists)[
-        "playwright_browsers"] is True
+    assert (
+        _probe(environ={"PLAYWRIGHT_BROWSERS_PATH": str(configured)}, exists=Path.exists)[
+            "playwright_browsers"
+        ]
+        is True
+    )
 
 
 def test_init_ui_option_and_the_ecosystem_alias_agree() -> None:
@@ -113,8 +120,9 @@ def test_init_seeds_web_only_for_a_gui_tier_and_documents_the_choice(tmp_path, c
     assert (web / "web" / "index.html").is_file()
     assert "GUI tier: `static`" in (web / "README.md").read_text(encoding="utf-8")
     capsys.readouterr()
-    assert main([*args, "init", "bad_app", "--path", str(tmp_path / "bad"), "--yes",
-                 "--ui", "angular"]) == int(ExitCode.ERROR)
+    assert main(
+        [*args, "init", "bad_app", "--path", str(tmp_path / "bad"), "--yes", "--ui", "angular"]
+    ) == int(ExitCode.ERROR)
     assert "unknown ui tier" in capsys.readouterr().out
 
 
@@ -122,12 +130,12 @@ def test_terminal_prints_the_guide_and_the_doctor_report(capsys) -> None:
     args = base_args(Path("."))
     assert main([*args, "ui", "guide", "--json"]) == 0
     out = capsys.readouterr().out
-    assert json.loads(out[out.index("{"):out.rindex("}") + 1])["default"] == "none"
+    assert json.loads(out[out.index("{") : out.rindex("}") + 1])["default"] == "none"
     assert main([*args, "ui", "guide"]) == 0
     assert "how to decide" in capsys.readouterr().out
     assert main([*args, "ui", "doctor", "--json"]) == 0
     out = capsys.readouterr().out
-    assert "headless_browser" in json.loads(out[out.index("{"):out.rindex("}") + 1])["testing"]
+    assert "headless_browser" in json.loads(out[out.index("{") : out.rindex("}") + 1])["testing"]
     assert main([*args, "ui", "doctor"]) == 0
     assert "tier static" in capsys.readouterr().out
 
@@ -148,10 +156,18 @@ def test_react_tier_seeds_the_app_the_module_and_the_chosen_package_manager(tmp_
     assert (project.ecosystem, project.ui, project.pm) == ("fullstack", "react", "bun")
     files = build_files(project)
     for name in (
-        "web/package.json", "web/tsconfig.json", "web/vite.config.ts", "web/playwright.config.ts",
-        "web/src/App.tsx", "web/src/panels.tsx", "web/src/overrides.tsx", "web/src/App.test.tsx",
-        "web/e2e/smoke.spec.ts", "web/README.md",
-        "src/demo_app/modules/web_app/module.py", "src/demo_app/modules/web_app/kdx_module.toml",
+        "web/package.json",
+        "web/tsconfig.json",
+        "web/vite.config.ts",
+        "web/playwright.config.ts",
+        "web/src/App.tsx",
+        "web/src/panels.tsx",
+        "web/src/overrides.tsx",
+        "web/src/App.test.tsx",
+        "web/e2e/smoke.spec.ts",
+        "web/README.md",
+        "src/demo_app/modules/web_app/module.py",
+        "src/demo_app/modules/web_app/kdx_module.toml",
         ".agents/skills/web-ui.md",
     ):
         assert name in files, name
@@ -201,8 +217,23 @@ def test_the_seeded_web_app_module_serves_dist_only_once_it_is_built(tmp_path) -
 def test_init_pm_flag_reaches_the_react_seed(tmp_path) -> None:
     args = base_args(tmp_path)
     target = tmp_path / "pm_app"
-    assert main([*args, "init", "pm_app", "--path", str(target), "--yes", "--ui", "react",
-                 "--pm", "pnpm"]) == 0
+    assert (
+        main(
+            [
+                *args,
+                "init",
+                "pm_app",
+                "--path",
+                str(target),
+                "--yes",
+                "--ui",
+                "react",
+                "--pm",
+                "pnpm",
+            ]
+        )
+        == 0
+    )
     assert "pnpm run e2e" in (target / "web" / "README.md").read_text(encoding="utf-8")
     assert (target / "web" / "src" / "App.tsx").is_file()
 

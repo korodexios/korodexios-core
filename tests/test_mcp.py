@@ -85,9 +85,10 @@ def test_protocol_errors_have_their_codes() -> None:
     assert server.handle(rpc("nope"))["error"]["code"] == METHOD_NOT_FOUND
     assert server.handle({"id": 1, "method": "ping"})["error"]["code"] == -32600
     assert server.handle({"jsonrpc": "2.0", "id": 1})["error"]["code"] == -32600
-    assert server.handle({"jsonrpc": "2.0", "id": 1, "params": [], "method": "ping"})[
-        "error"
-    ]["code"] == INVALID_PARAMS
+    assert (
+        server.handle({"jsonrpc": "2.0", "id": 1, "params": [], "method": "ping"})["error"]["code"]
+        == INVALID_PARAMS
+    )
     assert server.handle({"jsonrpc": "2.0", "id": 4, "result": {}}) is None  # a stray reply
     assert server.handle({"jsonrpc": "2.0", "method": "nope"}) is None  # notification: silent
     parsed = json.loads(server.handle_text("{not json") or "{}")
@@ -111,9 +112,7 @@ def test_tools_are_filtered_by_role_and_checked_before_they_run() -> None:
     assert listed[0]["annotations"]["readOnlyHint"] is False
 
     def call(arguments: Any) -> dict[str, Any]:
-        return server.handle(rpc("tools/call", {"name": "echo", "arguments": arguments}))[
-            "result"
-        ]
+        return server.handle(rpc("tools/call", {"name": "echo", "arguments": arguments}))["result"]
 
     ok = call({"word": "hi", "count": 2, "mode": "a"})
     assert ok["isError"] is False and ok["structuredContent"]["count"] == 2
@@ -130,8 +129,14 @@ def test_a_failing_tool_is_an_answer_not_a_protocol_error() -> None:
     def boom(_values: Any) -> Any:
         raise RuntimeError("disk full")
 
-    tool = McpTool(name="t", description="t", input_schema={"type": "object"}, call=boom,
-                   role="viewer", title="T")
+    tool = McpTool(
+        name="t",
+        description="t",
+        input_schema={"type": "object"},
+        call=boom,
+        role="viewer",
+        title="T",
+    )
     server = McpServer(tools=lambda: [tool], role=lambda: "viewer")
     result = server.handle(rpc("tools/call", {"name": "t"}))["result"]
     assert result["isError"] is True and "disk full" in result["content"][0]["text"]
@@ -191,8 +196,19 @@ def test_input_schema_and_argv_follow_the_declared_arguments() -> None:
         },
     )
     assert tokens == [
-        "here", "a", "1", "--lines", "3", "--json", "--no-color",
-        "--tag", "x", "--tag", "y", "--level", "high",
+        "here",
+        "a",
+        "1",
+        "--lines",
+        "3",
+        "--json",
+        "--no-color",
+        "--tag",
+        "x",
+        "--tag",
+        "y",
+        "--level",
+        "high",
     ]
     assert argv_for(arguments, {"as_json": False, "color": True}) == []
     assert argv_for((CliArgument(("--on",)),), {"on": True}) == ["--on", "true"]
@@ -209,7 +225,10 @@ def test_argv_for_an_empty_list_emits_no_flag_without_a_value() -> None:
     # absent, so its default applies.
     assert argv_for(arguments, {"tag": [], "path": [], "lines": []}) == []
     assert argv_for(arguments, {"tag": ["x"], "path": "/tmp"}) == [
-        "--tag", "x", "--path", "/tmp",
+        "--tag",
+        "x",
+        "--path",
+        "/tmp",
     ]
     assert argv_for(arguments, {"lines": 3}) == ["--lines", "3"]
 
@@ -254,7 +273,13 @@ def test_command_tools_respect_remote_danger_role_and_visibility() -> None:
 
     tools = {tool.name: tool for tool in command_tools(commands, run, skip=("mcp",))}
     assert set(tools) == {
-        "backup_run", "backup_plan", "drop", "kb_note", "kb_find", "kb_decide", "wiki_read"
+        "backup_run",
+        "backup_plan",
+        "drop",
+        "kb_note",
+        "kb_find",
+        "kb_decide",
+        "wiki_read",
     }
     assert tools["backup_run"].role == "admin" and tools["backup_run"].destructive
     assert "changes state" in tools["backup_run"].description
@@ -328,8 +353,10 @@ def test_http_mcp_lists_and_calls_tools_with_a_bearer_token(live: Chassis) -> No
     code, reply = post(base, rpc("tools/call", {"name": "kdx_health"}), token)
     assert "modules" in reply["result"]["structuredContent"]
     code, reply = post(base, rpc("tools/call", {"name": "kdx_config"}), token)
-    assert any(row["key"] == "core.ipc.token" and row["value"] != token
-               for row in reply["result"]["structuredContent"]["entries"])
+    assert any(
+        row["key"] == "core.ipc.token" and row["value"] != token
+        for row in reply["result"]["structuredContent"]["entries"]
+    )
     code, reply = post(base, rpc("tools/call", {"name": "kdx_logs", "arguments": {}}), token)
     assert "disabled" in reply["result"]["content"][0]["text"]
     code, reply = post(base, rpc("resources/list"), token)
@@ -387,7 +414,9 @@ def test_http_mcp_refuses_get_and_a_body_that_is_not_json(live: Chassis) -> None
         urllib.request.urlopen(request, timeout=5)
     assert caught.value.code == 405
     raw = urllib.request.Request(
-        base + MCP_PATH, data=b"not json", method="POST",
+        base + MCP_PATH,
+        data=b"not json",
+        method="POST",
         headers={"X-Kdx-Token": token, "Content-Type": "application/json"},
     )
     with pytest.raises(urllib.error.HTTPError) as caught:
@@ -406,8 +435,13 @@ def test_a_refused_tool_reports_why(live: Chassis) -> None:
 # -- stdio transport --------------------------------------------------------------------
 
 
-def serve(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], root: Path,
-          messages: list[dict[str, Any]], *extra: str) -> list[dict[str, Any]]:
+def serve(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    root: Path,
+    messages: list[dict[str, Any]],
+    *extra: str,
+) -> list[dict[str, Any]]:
     data = "".join(json.dumps(message) + "\n" for message in messages) + "\n"
     monkeypatch.setattr(sys, "stdin", io.TextIOWrapper(io.BytesIO(data.encode("utf-8"))))
     code = main([*base_args(root), "mcp", "serve", *extra])
@@ -417,7 +451,9 @@ def serve(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], r
 
 def test_stdio_serves_tools_in_process(monkeypatch, capsys, project_root: Path) -> None:
     replies = serve(
-        monkeypatch, capsys, project_root,
+        monkeypatch,
+        capsys,
+        project_root,
         [
             rpc("initialize", {"protocolVersion": "2024-11-05"}, 1),
             {"jsonrpc": "2.0", "method": "notifications/initialized"},
@@ -442,11 +478,16 @@ def test_stdio_role_admin_opens_danger_tools(monkeypatch, capsys, project_root: 
 
 def test_stdio_delegates_to_a_live_daemon(monkeypatch, capsys, live: Chassis) -> None:
     root = Path(live.paths.root)
-    replies = serve(monkeypatch, capsys, root, [
-        rpc("tools/call", {"name": "heartbeat_status"}, 1),
-        rpc("tools/call", {"name": "kdx_health"}, 2),
-        rpc("tools/call", {"name": "system_info", "arguments": {"as_json": "yes"}}, 3),
-    ])
+    replies = serve(
+        monkeypatch,
+        capsys,
+        root,
+        [
+            rpc("tools/call", {"name": "heartbeat_status"}, 1),
+            rpc("tools/call", {"name": "kdx_health"}, 2),
+            rpc("tools/call", {"name": "system_info", "arguments": {"as_json": "yes"}}, 3),
+        ],
+    )
     assert replies[0]["result"]["isError"] is False
     assert "ipc" in replies[1]["result"]["structuredContent"]
     assert replies[2]["result"]["isError"] is True
@@ -509,8 +550,7 @@ def test_agents_view_shows_how_to_connect_the_tools_and_the_configs(live: Chassi
 def test_stdio_calls_through_a_daemon_are_audited_as_the_agent(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], live: Chassis
 ) -> None:
-    serve(monkeypatch, capsys, live.paths.root,
-          [rpc("tools/call", {"name": "heartbeat_status"})])
+    serve(monkeypatch, capsys, live.paths.root, [rpc("tools/call", {"name": "heartbeat_status"})])
     text = live.audit.path.read_text(encoding="utf-8")  # type: ignore[union-attr]
     entries = [json.loads(line) for line in text.splitlines()]
     users = {entry["user"] for entry in entries if entry.get("command") == "heartbeat status"}

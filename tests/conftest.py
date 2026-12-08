@@ -16,8 +16,9 @@ _IS_POSIX = os.name != "nt"
 
 
 @pytest.fixture(autouse=True)
-def _private_key_home(tmp_path_factory: pytest.TempPathFactory,
-                      monkeypatch: pytest.MonkeyPatch) -> None:
+def _private_key_home(
+    tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """Keep master keys (security/keystore.py) out of the real ~/.config/kdx."""
     from korodexios_core.security import keystore
 
@@ -39,6 +40,7 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     for item in items:
         if "posix" in item.keywords and not _IS_POSIX:
             item.add_marker(skip_posix)
+
 
 PROJECT_CONFIG = """
 core:

@@ -15,11 +15,17 @@ SECRET = "queue-secret-789"
 
 
 def _chassis(root: Path, level: str) -> Chassis:
-    (root / "kdx.local.yml").write_text(f"core:\n  security:\n    level: {level}\n",
-                                        encoding="utf-8")
-    chassis = Chassis.create(ChassisOptions(
-        home=root, environ={}, install_signals=False,
-        cli_overrides={"core.log.file_enabled": False}))
+    (root / "kdx.local.yml").write_text(
+        f"core:\n  security:\n    level: {level}\n", encoding="utf-8"
+    )
+    chassis = Chassis.create(
+        ChassisOptions(
+            home=root,
+            environ={},
+            install_signals=False,
+            cli_overrides={"core.log.file_enabled": False},
+        )
+    )
     chassis.initialize()
     return chassis
 

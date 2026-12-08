@@ -199,4 +199,3 @@ __all__ = [
     "sha256_file",
     "verify_contracts",
 ]
-

@@ -323,9 +323,7 @@ class Module:
         here undoes the reload for every module. The default records the event in the log.
         """
         if self._context is not None:
-            self.logger.debug(
-                "module notified of configuration reload", version=self.version
-            )
+            self.logger.debug("module notified of configuration reload", version=self.version)
 
     def watch_worker(
         self,

@@ -182,8 +182,11 @@ def _route_or_issue(value: Any, what: str, build: _Build, ident: str) -> str:
     route = str(value or "")
     if not route:
         return ""
-    if not route.startswith(ROUTE_PREFIX) or ".." in route or "//" in route or not _ROUTE.match(
-        route
+    if (
+        not route.startswith(ROUTE_PREFIX)
+        or ".." in route
+        or "//" in route
+        or not _ROUTE.match(route)
     ):
         build.issue(f"{what} must be a control-plane route under {ROUTE_PREFIX}", ident)
         return ""
@@ -225,9 +228,7 @@ def _sections(raw: Any, build: _Build) -> list[dict[str, Any]]:
     return sections
 
 
-def _panel(
-    raw: Any, index: int, build: _Build, seen: set[str]
-) -> dict[str, Any] | None:
+def _panel(raw: Any, index: int, build: _Build, seen: set[str]) -> dict[str, Any] | None:
     if not isinstance(raw, Mapping):
         build.issue(f"panel #{index + 1} must be a table")
         return None
@@ -449,7 +450,7 @@ def _fields(raw: Any, build: _Build, ident: str) -> dict[str, dict[str, Any]]:
             continue
         kind = str(spec.get("kind") or "")
         if kind and kind not in FIELD_KINDS:
-            known = ', '.join(FIELD_KINDS)
+            known = ", ".join(FIELD_KINDS)
             build.issue(f"field {name!r}: kind {kind!r} is not one of {known}", ident)
             continue
         field: dict[str, Any] = {}
@@ -480,8 +481,10 @@ def _fields(raw: Any, build: _Build, ident: str) -> dict[str, dict[str, Any]]:
 def _settings(raw: Mapping[str, Any], panel: dict[str, Any], build: _Build, ident: str) -> bool:
     module = str(raw.get("module") or "")
     group = str(raw.get("group") or "")
-    if (not module and not group) or (module and not _IDENT.match(module.lower())) or (
-        group and not _PATH.match(group)
+    if (
+        (not module and not group)
+        or (module and not _IDENT.match(module.lower()))
+        or (group and not _PATH.match(group))
     ):
         build.issue("a settings panel needs 'module' (a module name) or 'group' (a prefix)", ident)
         return False

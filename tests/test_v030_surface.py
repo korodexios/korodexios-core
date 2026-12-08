@@ -44,7 +44,7 @@ core:
       - '<unset>'
 """
 
-PROBE_SOURCE = '''
+PROBE_SOURCE = """
 from korodexios_core.kernel.contract import Module
 
 
@@ -61,7 +61,7 @@ class Prober(Module):
 
 
 MODULE = Prober()
-'''
+"""
 
 PROBE_MANIFEST = """
 [module]
@@ -227,20 +227,20 @@ def test_a_module_schema_can_declare_its_own_sentinel() -> None:
 
 def test_verification_hashes_files_and_never_writes_one(tmp_path: Path) -> None:
     """A matching set verifies; a byte changed by the project reports drift."""
-    (tmp_path / "kit.json").write_text("{\"a\": 1}", encoding="utf-8")
-    rows = (ContractRow(path="kit.json", sha256=digest("{\"a\": 1}"), classification="kit_owned"),)
+    (tmp_path / "kit.json").write_text('{"a": 1}', encoding="utf-8")
+    rows = (ContractRow(path="kit.json", sha256=digest('{"a": 1}'), classification="kit_owned"),)
     before = (tmp_path / "kit.json").read_bytes()
     report = verify_contracts(rows, tmp_path)
     assert report.ok and report.verified == ("kit.json",)
     assert (tmp_path / "kit.json").read_bytes() == before
-    (tmp_path / "kit.json").write_text("{\"a\": 2}", encoding="utf-8")
+    (tmp_path / "kit.json").write_text('{"a": 2}', encoding="utf-8")
     drifted = verify_contracts(rows, tmp_path)
     assert not drifted.ok and len(drifted.drifted) == 1
     finding = drifted.drifted[0]
     assert isinstance(finding, ContractDrift)
     assert finding.path == "kit.json"
-    assert finding.declared == digest("{\"a\": 1}")
-    assert finding.actual == digest("{\"a\": 2}")
+    assert finding.declared == digest('{"a": 1}')
+    assert finding.actual == digest('{"a": 2}')
     assert drifted.missing == ()
 
 
@@ -292,7 +292,7 @@ core:
     )
     contracts_dir = tmp_path / "contracts"
     contracts_dir.mkdir()
-    (contracts_dir / "prober.json").write_text("{\"kept\": true}", encoding="utf-8")
+    (contracts_dir / "prober.json").write_text('{"kept": true}', encoding="utf-8")
     plugins = write_probe(tmp_path)
     args = [*base_args(tmp_path), "--modules-dir", str(plugins)]
     assert main([*args, "contracts", "check"]) == int(ExitCode.CONFIG_ERROR)
@@ -304,14 +304,12 @@ core:
     payload = load_json(capsys.readouterr().out)
     assert payload["declared"] == 1
     assert payload["declared_by"]["prober"][0]["path"] == "prober.json"
-    assert payload["drifted"][0]["actual"] == digest("{\"kept\": true}")
+    assert payload["drifted"][0]["actual"] == digest('{"kept": true}')
     assert main([*args, "doctor"]) == int(ExitCode.SUCCESS)
     capsys.readouterr()
     assert main([*args, "doctor", "--json"]) == int(ExitCode.SUCCESS)
     report = load_json(capsys.readouterr().out)
-    checks = [
-        check for check in report["diagnostics"]["checks"] if check["name"] == "contracts"
-    ]
+    checks = [check for check in report["diagnostics"]["checks"] if check["name"] == "contracts"]
     assert checks and checks[0]["severity"] == "warning"
 
 
@@ -384,4 +382,3 @@ def test_the_new_names_are_exported_from_the_package_root() -> None:
     ):
         assert name in korodexios_core.__all__, name + " is not exported"
         assert getattr(korodexios_core, name) is not None
-

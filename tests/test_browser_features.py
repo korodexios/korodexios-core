@@ -19,8 +19,10 @@ PANELS = [{"id": "talk", "type": "embed", "src": "/stt/"}]
 
 
 def registry(**manifests: Any) -> Any:
-    records = [SimpleNamespace(spec=SimpleNamespace(name=name, metadata={"ui": ui}))
-               for name, ui in manifests.items()]
+    records = [
+        SimpleNamespace(spec=SimpleNamespace(name=name, metadata={"ui": ui}))
+        for name, ui in manifests.items()
+    ]
     return SimpleNamespace(active=lambda: records)
 
 
@@ -45,8 +47,13 @@ def test_the_manifest_carries_known_features_and_names_unknown_ones() -> None:
 
 
 def test_the_daemon_opens_what_active_modules_asked_for() -> None:
-    asked = requested(registry(stt={"permissions": ["microphone"]},
-                               cam={"permissions": ["camera", "microphone"]}, plain={}))
+    asked = requested(
+        registry(
+            stt={"permissions": ["microphone"]},
+            cam={"permissions": ["camera", "microphone"]},
+            plain={},
+        )
+    )
     assert asked == (("camera", ("cam",)), ("microphone", ("stt", "cam")))
     server = SimpleNamespace(kdx_ipc=SimpleNamespace(browser_features=asked))
     headers = dict(page_headers(server))

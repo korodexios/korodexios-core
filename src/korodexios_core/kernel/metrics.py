@@ -232,8 +232,15 @@ class MetricsRegistry:
                 rows.extend(read())
             except Exception:
                 self.collector_errors += 1
-        rows.append(Sample("kdx_metrics_collector_errors", float(self.collector_errors),
-                           {}, "counter", "Collector reads that raised."))
+        rows.append(
+            Sample(
+                "kdx_metrics_collector_errors",
+                float(self.collector_errors),
+                {},
+                "counter",
+                "Collector reads that raised.",
+            )
+        )
         return rows
 
     def render_prometheus(self) -> str:

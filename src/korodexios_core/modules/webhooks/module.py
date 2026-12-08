@@ -96,8 +96,15 @@ def sign(secret: str, timestamp: str, body: bytes) -> str:
     return f"sha256={digest}"
 
 
-def verify(secret: str, timestamp: str, body: bytes, signature: str, *,
-           tolerance: float = 300.0, now: float | None = None) -> bool:
+def verify(
+    secret: str,
+    timestamp: str,
+    body: bytes,
+    signature: str,
+    *,
+    tolerance: float = 300.0,
+    now: float | None = None,
+) -> bool:
     """Return True when *signature* is valid for *body* and *timestamp* is fresh.
 
     The receiving side of a chassis-to-chassis hook uses this; the docs show the same
@@ -279,29 +286,44 @@ class WebhooksModule(Module):
         checks: list[DiagnosticCheck] = []
         targets = self.targets()
         for problem in self._invalid:
-            checks.append(DiagnosticCheck(
-                name="target", message=problem, severity=DiagnosticSeverity.ERROR,
-                hint="write 'URL' or 'PATTERN URL'", module=self.name,
-            ))
+            checks.append(
+                DiagnosticCheck(
+                    name="target",
+                    message=problem,
+                    severity=DiagnosticSeverity.ERROR,
+                    hint="write 'URL' or 'PATTERN URL'",
+                    module=self.name,
+                )
+            )
         for target in targets:
             if target.url.lower().startswith("http://") and not is_loopback_host(target.host):
-                checks.append(DiagnosticCheck(
-                    name="plain-http",
-                    message=f"events to {target.masked()} travel unencrypted",
-                    severity=DiagnosticSeverity.WARNING,
-                    hint="use https:// for a target off this machine", module=self.name,
-                ))
+                checks.append(
+                    DiagnosticCheck(
+                        name="plain-http",
+                        message=f"events to {target.masked()} travel unencrypted",
+                        severity=DiagnosticSeverity.WARNING,
+                        hint="use https:// for a target off this machine",
+                        module=self.name,
+                    )
+                )
         if targets and not self.config.get_str("secret", ""):
-            checks.append(DiagnosticCheck(
-                name="unsigned",
-                message="deliveries are not signed (modules.webhooks.secret is empty)",
-                severity=DiagnosticSeverity.WARNING,
-                hint="set a secret so receivers can verify X-Kdx-Signature", module=self.name,
-            ))
+            checks.append(
+                DiagnosticCheck(
+                    name="unsigned",
+                    message="deliveries are not signed (modules.webhooks.secret is empty)",
+                    severity=DiagnosticSeverity.WARNING,
+                    hint="set a secret so receivers can verify X-Kdx-Signature",
+                    module=self.name,
+                )
+            )
         if not checks:
-            checks.append(DiagnosticCheck(
-                name="targets", message=f"{len(targets)} webhook target(s)", module=self.name,
-            ))
+            checks.append(
+                DiagnosticCheck(
+                    name="targets",
+                    message=f"{len(targets)} webhook target(s)",
+                    module=self.name,
+                )
+            )
         return tuple(checks)
 
     # -- delivery -----------------------------------------------------------------
@@ -372,12 +394,17 @@ class WebhooksModule(Module):
                 return (True, status, "")
             if 400 <= status < 500 and status not in (408, 429):
                 break  # the receiver refused the request itself; retrying cannot help
-            if attempt + 1 < attempts and stop.wait(min(MAX_BACKOFF, 2.0 ** attempt)):
+            if attempt + 1 < attempts and stop.wait(min(MAX_BACKOFF, 2.0**attempt)):
                 break
         self.failed += 1
         self.last_error = f"{target.masked()}: {error or status}"
-        self.logger.warning("webhook delivery failed", target=target.masked(),
-                            event=event.name, status=status, error=error)
+        self.logger.warning(
+            "webhook delivery failed",
+            target=target.masked(),
+            event=event.name,
+            status=status,
+            error=error,
+        )
         return (False, status, error or f"HTTP {status}")
 
     # -- control plane ------------------------------------------------------------
@@ -405,12 +432,18 @@ class WebhooksModule(Module):
             name = str(body.get("event") or "").strip().lower()
             payload = body.get("payload")
         if not EVENT_NAME.match(name):
-            return (400, {"error": "name the event: ?event=NAME or {\"event\": NAME, "
-                                   "\"payload\": ...}; 1-64 characters a-z, 0-9, '.', '_', '-'"})
+            return (
+                400,
+                {
+                    "error": 'name the event: ?event=NAME or {"event": NAME, '
+                    "\"payload\": ...}; 1-64 characters a-z, 0-9, '.', '_', '-'"
+                },
+            )
         full = f"{INBOUND_PREFIX}.{name}"
         caller = request.caller
         handlers = self.bus.publish(
-            full, {"payload": payload, "by": caller.name if caller else None},
+            full,
+            {"payload": payload, "by": caller.name if caller else None},
             source="webhooks",
         )
         self.received += 1
@@ -431,8 +464,11 @@ class WebhooksModule(Module):
                         help="List the configured targets (URLs masked).",
                         module_name=self.name,
                         handler=self._list_command,
-                        args=(CliArgument(("--json",), dest="as_json", action="store_true",
-                                          help="Emit JSON."),),
+                        args=(
+                            CliArgument(
+                                ("--json",), dest="as_json", action="store_true", help="Emit JSON."
+                            ),
+                        ),
                     ),
                     CliCommand(
                         name="test",
@@ -440,10 +476,14 @@ class WebhooksModule(Module):
                         module_name=self.name,
                         handler=self._test_command,
                         args=(
-                            CliArgument(("--event",), default="webhooks.test",
-                                        help="Event name to send [webhooks.test]."),
-                            CliArgument(("--json",), dest="as_json", action="store_true",
-                                        help="Emit JSON."),
+                            CliArgument(
+                                ("--event",),
+                                default="webhooks.test",
+                                help="Event name to send [webhooks.test].",
+                            ),
+                            CliArgument(
+                                ("--json",), dest="as_json", action="store_true", help="Emit JSON."
+                            ),
                         ),
                     ),
                 ),
@@ -455,27 +495,36 @@ class WebhooksModule(Module):
         rows = [{"pattern": target.pattern, "url": target.masked()} for target in targets]
         verdict = int(ExitCode.SUCCESS if not self._invalid else ExitCode.CONFIG_ERROR)
         if request.flag("as_json"):
-            dump_json({"targets": rows, "invalid": list(self._invalid),
-                       "signed": bool(self.config.get_str("secret", ""))})
+            dump_json(
+                {
+                    "targets": rows,
+                    "invalid": list(self._invalid),
+                    "signed": bool(self.config.get_str("secret", "")),
+                }
+            )
             return verdict
         if not rows:
             write_line(f"{TAG_NOTE} " + tr("no webhook targets; set modules.webhooks.targets"))
         else:
-            print_table([[row["pattern"], row["url"]] for row in rows],
-                        headers=("pattern", "url"))
+            print_table([[row["pattern"], row["url"]] for row in rows], headers=("pattern", "url"))
         for problem in self._invalid:
             write_line(f"{TAG_ERROR} {problem}")
         return verdict
 
     def _test_command(self, request: CliRequest) -> int:
         targets = self.targets()
-        event = Event(name=str(request.option("event") or "webhooks.test"),
-                      payload={"test": True}, source="webhooks", at=time.time())
+        event = Event(
+            name=str(request.option("event") or "webhooks.test"),
+            payload={"test": True},
+            source="webhooks",
+            at=time.time(),
+        )
         results = []
         for target in targets:
             ok, status, error = self.deliver(target, event)
-            results.append({"url": target.masked(), "ok": ok, "status": status,
-                            "error": error or None})
+            results.append(
+                {"url": target.masked(), "ok": ok, "status": status, "error": error or None}
+            )
         if request.flag("as_json"):
             dump_json({"event": event.name, "results": results})
         elif not results:

@@ -55,21 +55,29 @@ def guide() -> dict[str, Any]:
         "embed": dict(ui_embed.PROTOCOL),
         "decide": [
             N_("Start from 'none': give each module a [ui] table and look at 'kdx ui'."),
-            N_("Move to 'static' for one small page of your own, or to 'react' or 'vue' for many "
-            "screens with shared state; an existing project adopts one with 'kdx ui add'."),
-            N_("Run 'kdx ui doctor --json' first: a tier whose tools are missing here is not "
-               "ready."),
+            N_(
+                "Move to 'static' for one small page of your own, or to 'react' or 'vue' for many "
+                "screens with shared state; an existing project adopts one with 'kdx ui add'."
+            ),
+            N_(
+                "Run 'kdx ui doctor --json' first: a tier whose tools are missing here is not "
+                "ready."
+            ),
             N_("Test headless first; run headed checks only when doctor reports a display."),
             N_("Keep the choice in docs/BRIEF.md so the next agent does not have to guess."),
         ],
         "rules": [
             N_("The GUI is a client of the control plane (/api/v1/*); it never holds core logic."),
             N_("Everything the GUI can do must also work from the kdx CLI (terminal first)."),
-            N_("A person's GUI choices (labels, hidden panels, form values) live in "
-            "'kdx ui prefs', not in the project's code."),
+            N_(
+                "A person's GUI choices (labels, hidden panels, form values) live in "
+                "'kdx ui prefs', not in the project's code."
+            ),
             N_("UI texts go through the language service; machine output stays English."),
-            N_("Give each module an icon, a one-line help, Home cards ([[ui.cards]]) and a "
-            "'terminal' line per panel; 'kdx ui manifest' names every mistake with its fix."),
+            N_(
+                "Give each module an icon, a one-line help, Home cards ([[ui.cards]]) and a "
+                "'terminal' line per panel; 'kdx ui manifest' names every mistake with its fix."
+            ),
         ],
     }
 
@@ -188,9 +196,7 @@ def _readiness(name: str, *, tool_found: Mapping[str, bool]) -> dict[str, Any]:
 
 def _version_of(command: list[str]) -> str | None:
     try:
-        done = subprocess.run(
-            command, capture_output=True, text=True, timeout=5, check=False
-        )
+        done = subprocess.run(command, capture_output=True, text=True, timeout=5, check=False)
     except (OSError, subprocess.SubprocessError):
         return None
     text = (done.stdout or done.stderr).strip()

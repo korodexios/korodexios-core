@@ -264,8 +264,13 @@ class Session:
         pattern = str(message.get("pattern") or "*").strip() or "*"
         if pattern not in self.subscriptions:
             if len(self.subscriptions) >= MAX_SUBSCRIPTIONS:
-                self.send({"type": "error", "id": message.get("id"),
-                           "error": f"at most {MAX_SUBSCRIPTIONS} subscriptions"})
+                self.send(
+                    {
+                        "type": "error",
+                        "id": message.get("id"),
+                        "error": f"at most {MAX_SUBSCRIPTIONS} subscriptions",
+                    }
+                )
                 return
 
             def deliver(event: Event) -> None:
@@ -315,23 +320,37 @@ class Session:
         audit = getattr(chassis, "audit", None)
         if audit is not None:
             audit.record(
-                "ws-rpc", caller=self.caller, outcome=f"status {status}", command=command,
+                "ws-rpc",
+                caller=self.caller,
+                outcome=f"status {status}",
+                command=command,
                 detail=args,
             )
-        self.send({"type": "result", "id": request_id, "status": status,
-                   "ok": status < 400, **body})
+        self.send(
+            {"type": "result", "id": request_id, "status": status, "ok": status < 400, **body}
+        )
 
     def _publish(self, message: Mapping[str, Any]) -> None:
         if not self._allowed("contributor", message):
             return
         if not self.module.config.get_bool("publish", True):
-            self.send({"type": "error", "id": message.get("id"),
-                       "error": "publishing is off (modules.realtime.publish: false)"})
+            self.send(
+                {
+                    "type": "error",
+                    "id": message.get("id"),
+                    "error": "publishing is off (modules.realtime.publish: false)",
+                }
+            )
             return
         name = str(message.get("event") or "").strip().lower()
         if not EVENT_NAME.match(name):
-            self.send({"type": "error", "id": message.get("id"),
-                       "error": "event must be 1-64 characters: a-z, 0-9, '.', '_', '-'"})
+            self.send(
+                {
+                    "type": "error",
+                    "id": message.get("id"),
+                    "error": "event must be 1-64 characters: a-z, 0-9, '.', '_', '-'",
+                }
+            )
             return
         full = f"{INBOUND_PREFIX}.{name}"
         handlers = self.module.bus.publish(
@@ -339,8 +358,9 @@ class Session:
             {"payload": message.get("payload"), "by": self.caller.name if self.caller else None},
             source="realtime",
         )
-        self.send({"type": "published", "event": full, "handlers": handlers,
-                   "id": message.get("id")})
+        self.send(
+            {"type": "published", "event": full, "handlers": handlers, "id": message.get("id")}
+        )
 
 
 MODULE = RealtimeModule()

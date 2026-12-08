@@ -179,7 +179,7 @@ def _drop_bytecode(source: Path, package: Path | None) -> None:
     The cache is keyed on the source's mtime (whole seconds) and size, so a file rewritten
     within the same second to the same length would otherwise import as the old code.
     """
-    for path in (package.rglob("*.py") if package else [source]):
+    for path in package.rglob("*.py") if package else [source]:
         with contextlib.suppress(OSError, NotImplementedError):
             Path(importlib.util.cache_from_source(str(path))).unlink(missing_ok=True)
 
@@ -347,8 +347,11 @@ def _swap(chassis: Chassis, plan: _Plan) -> ReloadReport:
     report.reloaded = True
     chassis.bus.publish(RELOADED_EVENT, report.as_dict(), source="chassis")
     chassis.logger.info(
-        f"module {old.spec.name} reloaded", before=report.version_before,
-        after=report.version_after, restarted=report.restarted, failed=report.failed,
+        f"module {old.spec.name} reloaded",
+        before=report.version_before,
+        after=report.version_after,
+        restarted=report.restarted,
+        failed=report.failed,
     )
     return report
 
@@ -377,9 +380,7 @@ def _roll_back(
     )
 
 
-def _publish_declarations(
-    chassis: Chassis, old: RegisteredModule, new: RegisteredModule
-) -> None:
+def _publish_declarations(chassis: Chassis, old: RegisteredModule, new: RegisteredModule) -> None:
     """Move the control plane from the old module's routes and mounts to the new one's."""
     for route in new.routes:
         chassis.register_ipc_route(route)

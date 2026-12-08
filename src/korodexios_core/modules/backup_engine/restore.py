@@ -27,17 +27,36 @@ class RestoreError(KorodexiosError):
 def encryption_commands(module_name: str) -> tuple[CliCommand, ...]:
     """Return the 'key' and 'restore' subcommands of 'kdx backup'."""
     return (
-        CliCommand(name="key", help="Show the backup key file and its recovery phrase (write "
-                   "it down).", module_name=module_name, handler=_key_command, remote=False),
-        CliCommand(name="restore", help="Restore a backup copy into an empty folder, "
-                   "decrypting it when it was encrypted.", module_name=module_name,
-                   handler=_restore_command, remote=False, args=(
-                       CliArgument(("copy",), metavar="COPY", help="The backup copy folder."),
-                       CliArgument(("target",), metavar="TARGET", help="An empty folder."),
-                       CliArgument(("--key",), dest="key_file", metavar="FILE",
-                                   help="The identity file (AGE-SECRET-KEY-1...)."),
-                       CliArgument(("--phrase",), dest="phrase", metavar="PHRASE",
-                                   help="The recovery phrase 'kdx backup key' showed."))),
+        CliCommand(
+            name="key",
+            help="Show the backup key file and its recovery phrase (write it down).",
+            module_name=module_name,
+            handler=_key_command,
+            remote=False,
+        ),
+        CliCommand(
+            name="restore",
+            help="Restore a backup copy into an empty folder, decrypting it when it was encrypted.",
+            module_name=module_name,
+            handler=_restore_command,
+            remote=False,
+            args=(
+                CliArgument(("copy",), metavar="COPY", help="The backup copy folder."),
+                CliArgument(("target",), metavar="TARGET", help="An empty folder."),
+                CliArgument(
+                    ("--key",),
+                    dest="key_file",
+                    metavar="FILE",
+                    help="The identity file (AGE-SECRET-KEY-1...).",
+                ),
+                CliArgument(
+                    ("--phrase",),
+                    dest="phrase",
+                    metavar="PHRASE",
+                    help="The recovery phrase 'kdx backup key' showed.",
+                ),
+            ),
+        ),
     )
 
 
@@ -48,8 +67,9 @@ def restore_tree(copy: Path, target: Path, secret: bytes | None) -> int:
     if not copy.is_dir():
         raise RestoreError(f"{copy} is not a backup copy folder")
     if is_incomplete(copy):
-        raise RestoreError(f"{copy} did not finish ({INCOMPLETE_MARKER})",
-                           hint="restore an older copy")
+        raise RestoreError(
+            f"{copy} did not finish ({INCOMPLETE_MARKER})", hint="restore an older copy"
+        )
     if target.exists() and any(target.iterdir()):
         raise RestoreError(f"{target} is not empty", hint="name a new or empty folder")
     written = 0
@@ -60,8 +80,10 @@ def restore_tree(copy: Path, target: Path, secret: bytes | None) -> int:
         folder = private_dir(target / relative.parent)
         if path.name.endswith(SUFFIX):
             if secret is None:
-                raise RestoreError("this copy is encrypted",
-                                   hint="pass --key FILE or --phrase \"...\" (kdx backup key)")
+                raise RestoreError(
+                    "this copy is encrypted",
+                    hint='pass --key FILE or --phrase "..." (kdx backup key)',
+                )
             decrypt_file(path, folder / path.name[: -len(SUFFIX)], secret)
         else:
             shutil.copy2(path, folder / path.name)
@@ -76,28 +98,37 @@ def _root(request: CliRequest) -> Path:
 def _key_command(request: CliRequest) -> int:
     shown = show_key(_root(request))
     if shown is None:
-        write_line(f"{TAG_NOTE} " + tr("no backup key yet: the first backup at level strict "
-                                       "makes it"))
+        write_line(
+            f"{TAG_NOTE} " + tr("no backup key yet: the first backup at level strict makes it")
+        )
         return int(ExitCode.SUCCESS)
     write_line(f"{TAG_OK} key file  {shown['identity']}")
     write_line(f"{TAG_OK} recipient {shown['recipient']}")
     write_line(f"{TAG_OK} recovery phrase {shown['phrase']}")
-    write_line(f"{TAG_NOTE} " + tr("write the phrase down away from this machine; it restores "
-                                   "every encrypted backup"))
+    write_line(
+        f"{TAG_NOTE} "
+        + tr("write the phrase down away from this machine; it restores every encrypted backup")
+    )
     return int(ExitCode.SUCCESS)
 
 
 def _restore_command(request: CliRequest) -> int:
     try:
-        secret = restore_secret(_root(request), str(request.option("key_file") or ""),
-                                str(request.option("phrase") or ""))
-        count = restore_tree(Path(str(request.option("copy"))),
-                             Path(str(request.option("target"))), secret)
+        secret = restore_secret(
+            _root(request),
+            str(request.option("key_file") or ""),
+            str(request.option("phrase") or ""),
+        )
+        count = restore_tree(
+            Path(str(request.option("copy"))), Path(str(request.option("target"))), secret
+        )
     except KorodexiosError as exc:
         write_line(f"{TAG_ERROR} {exc.message}")
         if exc.hint:
             write_line(f"{TAG_NOTE} {exc.hint}")
         return int(ExitCode.ERROR)
-    write_line(f"{TAG_OK} " + tr("{count} file(s) restored into {target}", count=count,
-                                 target=request.option("target")))
+    write_line(
+        f"{TAG_OK} "
+        + tr("{count} file(s) restored into {target}", count=count, target=request.option("target"))
+    )
     return int(ExitCode.SUCCESS)

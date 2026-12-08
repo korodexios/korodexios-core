@@ -18,10 +18,7 @@ def test_a_plural_entry_does_not_swallow_its_continuation_lines() -> None:
 
 
 def test_a_context_never_replaces_the_plain_entry() -> None:
-    text = (
-        'msgid "Open"\nmsgstr "Otvorit"\n\n'
-        'msgctxt "state"\nmsgid "Open"\nmsgstr "Otvoreny"\n'
-    )
+    text = 'msgid "Open"\nmsgstr "Otvorit"\n\nmsgctxt "state"\nmsgid "Open"\nmsgstr "Otvoreny"\n'
     assert pairs(text) == [("Open", "Otvorit")]
 
 
@@ -37,7 +34,8 @@ def test_a_byte_order_mark_keeps_the_first_entry() -> None:
 
 def test_line_endings_and_continuations_still_work() -> None:
     assert pairs('msgid "a"\r\nmsgstr "A"\r\n\r\nmsgid "b"\r\nmsgstr "B"\r\n') == [
-        ("a", "A"), ("b", "B"),
+        ("a", "A"),
+        ("b", "B"),
     ]
     text = 'msgid ""\n"Say \\"hi\\" "\n"to {name}"\nmsgstr ""\n"Povedz "\n"{name}"\n'
     assert pairs(text) == [('Say "hi" to {name}', "Povedz {name}")]

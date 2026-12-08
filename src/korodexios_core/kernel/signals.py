@@ -17,6 +17,7 @@ from .win_console import install_console_handler
 
 Handler = Callable[[int], None]
 
+
 # Windows delivers SIGBREAK for the Ctrl+Break that POSIX never sends, and the documented
 # gate says that abort exits 130 like SIGINT. Recording the raw number would make
 # '128 + signum' answer 149, so the coordinator canonicalises it at the one place a
@@ -39,6 +40,7 @@ def _canonical_signal(signum: int) -> int:
     if _SIGBREAK_NUMBER is not None and int(signum) == _SIGBREAK_NUMBER:
         return int(signal.SIGINT)
     return int(signum)
+
 
 FORCE_AFTER_SECONDS: Final[float] = 1.5
 """A second stop signal this long after the first ends the process at once; sooner it is a
@@ -164,9 +166,7 @@ class SignalCoordinator:
         logging.shutdown()
         self._force_exit(128 + _canonical_signal(int(signum)))
 
-    def _build_reload_handler(
-        self, signum: int
-    ) -> Callable[[int, FrameType | None], None]:
+    def _build_reload_handler(self, signum: int) -> Callable[[int, FrameType | None], None]:
         def _handler(number: int, _frame: FrameType | None) -> None:
             self.record_reload(int(number) or signum)
 

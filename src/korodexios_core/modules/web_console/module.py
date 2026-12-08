@@ -183,8 +183,12 @@ class WebConsoleModule(Module):
     def ipc_routes(self) -> tuple[IpcRoute, ...]:
         """Answer the page's reads: the command catalog, the log tail, the config."""
         return (
-            IpcRoute(path=CATALOG_PATH, handler=self._catalog_route, module=self.name,
-                     summary="every module command with its declared arguments"),
+            IpcRoute(
+                path=CATALOG_PATH,
+                handler=self._catalog_route,
+                module=self.name,
+                summary="every module command with its declared arguments",
+            ),
             IpcRoute(
                 path=LOGS_PATH,
                 handler=self._logs_route,
@@ -214,7 +218,8 @@ class WebConsoleModule(Module):
             IpcRoute(
                 path=I18N_PATH,
                 handler=self._i18n_route,
-                module=self.name, auth=False,  # the sign-in page needs its words too
+                module=self.name,
+                auth=False,  # the sign-in page needs its words too
                 summary="the page's messages ('?locale=de'; else core.locale or the browser's)",
             ),
             IpcRoute(
@@ -273,10 +278,18 @@ class WebConsoleModule(Module):
                         action="store_true",
                         help="Print the console URL instead of opening a browser.",
                     ),
-                    CliArgument(("--shell",), dest="shell", action="store_true",
-                                help="Open the one-window shell, whatever frontend is set."),
-                    CliArgument(("--console",), dest="console", action="store_true",
-                                help="Same as --shell (one shell since 0.9.0)."),
+                    CliArgument(
+                        ("--shell",),
+                        dest="shell",
+                        action="store_true",
+                        help="Open the one-window shell, whatever frontend is set.",
+                    ),
+                    CliArgument(
+                        ("--console",),
+                        dest="console",
+                        action="store_true",
+                        help="Same as --shell (one shell since 0.9.0).",
+                    ),
                 ),
                 subcommands=(
                     CliCommand(
@@ -286,11 +299,13 @@ class WebConsoleModule(Module):
                         handler=self._manifest_command,
                         show_in_wizard=False,
                         args=(
-                            CliArgument(("--json",), dest="as_json", action="store_true",
-                                        help="Emit JSON."),
+                            CliArgument(
+                                ("--json",), dest="as_json", action="store_true", help="Emit JSON."
+                            ),
                         ),
                     ),
-                    *tier_commands(self.name, self._test_command), link_command(self.name),
+                    *tier_commands(self.name, self._test_command),
+                    link_command(self.name),
                     CliCommand(
                         name="prefs",
                         help="Show, change or reset the remembered GUI choices.",
@@ -313,24 +328,30 @@ class WebConsoleModule(Module):
                                 handler=self._prefs_patch,
                                 show_in_wizard=False,
                                 args=(
-                                    CliArgument(("changes",), metavar="JSON",
-                                                help="e.g. '{\"defaults\": {\"job_queue.submit\":"
-                                                "{\"kind\": \"demo\"}}}'."),
+                                    CliArgument(
+                                        ("changes",),
+                                        metavar="JSON",
+                                        help='e.g. \'{"defaults": {"job_queue.submit":'
+                                        '{"kind": "demo"}}}\'.',
+                                    ),
                                     *_PREFS_ARGS,
                                 ),
                             ),
                             CliCommand(
                                 name="reset",
-                                help="Forget the remembered choices (defaults stay unless "
-                                "named).",
+                                help="Forget the remembered choices (defaults stay unless named).",
                                 module_name=self.name,
                                 handler=self._prefs_reset,
                                 show_in_wizard=False,
                                 args=(
-                                    CliArgument(("sections",), metavar="SECTION", nargs="*",
-                                                help="nav, panels, buttons, values, defaults, "
-                                                "settings, layout; none means all but "
-                                                "defaults."),
+                                    CliArgument(
+                                        ("sections",),
+                                        metavar="SECTION",
+                                        nargs="*",
+                                        help="nav, panels, buttons, values, defaults, "
+                                        "settings, layout; none means all but "
+                                        "defaults.",
+                                    ),
                                     *_PREFS_ARGS,
                                 ),
                             ),
@@ -339,8 +360,7 @@ class WebConsoleModule(Module):
                     *personal_commands(self.name, lambda: self.prefs, self._prefs_user),
                     CliCommand(
                         name="theme",
-                        help="List, show, choose or check themes (CSS tokens every console "
-                        "reads).",
+                        help="List, show, choose or check themes (CSS tokens every console reads).",
                         module_name=self.name,
                         show_in_wizard=False,
                         subcommands=(
@@ -360,10 +380,18 @@ class WebConsoleModule(Module):
                                 handler=self._theme_show,
                                 show_in_wizard=False,
                                 args=(
-                                    CliArgument(("name",), metavar="NAME", nargs="?",
-                                                help="Theme name [the active theme]."),
-                                    CliArgument(("--css",), dest="css", action="store_true",
-                                                help="Print the :root rule instead."),
+                                    CliArgument(
+                                        ("name",),
+                                        metavar="NAME",
+                                        nargs="?",
+                                        help="Theme name [the active theme].",
+                                    ),
+                                    CliArgument(
+                                        ("--css",),
+                                        dest="css",
+                                        action="store_true",
+                                        help="Print the :root rule instead.",
+                                    ),
                                     *_PREFS_ARGS,
                                 ),
                             ),
@@ -375,8 +403,11 @@ class WebConsoleModule(Module):
                                 handler=self._theme_set,
                                 show_in_wizard=False,
                                 args=(
-                                    CliArgument(("name",), metavar="NAME",
-                                                help="Theme name, see 'kdx ui theme list'."),
+                                    CliArgument(
+                                        ("name",),
+                                        metavar="NAME",
+                                        help="Theme name, see 'kdx ui theme list'.",
+                                    ),
                                     *_PREFS_ARGS,
                                 ),
                             ),
@@ -388,13 +419,24 @@ class WebConsoleModule(Module):
                                 handler=self._theme_check,
                                 show_in_wizard=False,
                                 args=(
-                                    CliArgument(("target",), metavar="NAME_OR_FILE",
-                                                help="A theme name or a .css/.json file."),
-                                    CliArgument(("--level",), dest="level",
-                                                choices=("AA", "AAA"), default="AA",
-                                                help="AA is 4.5:1 [default], AAA is 7:1."),
-                                    CliArgument(("--json",), dest="as_json",
-                                                action="store_true", help="Emit JSON."),
+                                    CliArgument(
+                                        ("target",),
+                                        metavar="NAME_OR_FILE",
+                                        help="A theme name or a .css/.json file.",
+                                    ),
+                                    CliArgument(
+                                        ("--level",),
+                                        dest="level",
+                                        choices=("AA", "AAA"),
+                                        default="AA",
+                                        help="AA is 4.5:1 [default], AAA is 7:1.",
+                                    ),
+                                    CliArgument(
+                                        ("--json",),
+                                        dest="as_json",
+                                        action="store_true",
+                                        help="Emit JSON.",
+                                    ),
                                 ),
                             ),
                         ),
@@ -411,8 +453,10 @@ class WebConsoleModule(Module):
         for entry in manifest["modules"]:
             print_section(f"{entry['title']} ({entry['module']})")
             print_table(
-                [[p["id"], p["type"], p["title"], p.get("source") or p.get("command") or ""]
-                 for p in entry["panels"]],
+                [
+                    [p["id"], p["type"], p["title"], p.get("source") or p.get("command") or ""]
+                    for p in entry["panels"]
+                ],
                 headers=("panel", "type", "title", "source / command"),
             )
         for issue in manifest["issues"]:
@@ -520,8 +564,13 @@ class WebConsoleModule(Module):
     def _theme_list(self, request: CliRequest) -> int:
         payload = self.theme_payload(self._prefs_user(request))
         if request.flag("as_json"):
-            dump_json({"active": payload["active"], "themes": payload["themes"],
-                       "problems": payload["problems"]})
+            dump_json(
+                {
+                    "active": payload["active"],
+                    "themes": payload["themes"],
+                    "problems": payload["problems"],
+                }
+            )
             return int(ExitCode.SUCCESS)
         rows = [
             ("*" if t["name"] == payload["active"] else "", t["name"], t["source"])
@@ -578,8 +627,10 @@ class WebConsoleModule(Module):
             dump_json({"target": target, "level": level, "ok": not failed, "pairs": rows})
         else:
             print_table(
-                [(r["pair"], f"{r['ratio']}", f"{r['need']}", "ok" if r["ok"] else "FAIL")
-                 for r in rows],
+                [
+                    (r["pair"], f"{r['ratio']}", f"{r['need']}", "ok" if r["ok"] else "FAIL")
+                    for r in rows
+                ],
                 headers=("Pair", "Ratio", "Need", ""),
             )
             ok = tr("every pair meets {level}", level=level)
@@ -760,8 +811,9 @@ class WebConsoleModule(Module):
         """Return the newest audit records to an admin; who did what is not for everyone."""
         caller = current_caller()
         if caller is not None and not caller.allows("admin"):
-            return 403, {"error": f"the audit log needs the admin role; {caller.name} is "
-                         f"{caller.role}"}
+            return 403, {
+                "error": f"the audit log needs the admin role; {caller.name} is {caller.role}"
+            }
         try:
             limit = int(request.query.get("lines", [DEFAULT_LOG_LINES])[0])
         except (TypeError, ValueError):
@@ -819,9 +871,7 @@ class WebConsoleModule(Module):
         """Open the console of the live daemon, or boot one here and open it once ready."""
         refuse_over_rpc(request)
         context = request.context
-        open_browser = self.config.get_bool("open_browser", True) and not request.flag(
-            "no_browser"
-        )
+        open_browser = self.config.get_bool("open_browser", True) and not request.flag("no_browser")
         page = ""
         if request.flag("shell"):
             page = SHELL_PAGE

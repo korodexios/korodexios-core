@@ -107,8 +107,12 @@ def proposal_command() -> CliCommand:
                 remote=False,
                 args=(
                     NUMBER_ARG,
-                    CliArgument(("--with-project",), dest="with_project", action="store_true",
-                                help="Include the project's name (left out by default)."),
+                    CliArgument(
+                        ("--with-project",),
+                        dest="with_project",
+                        action="store_true",
+                        help="Include the project's name (left out by default).",
+                    ),
                     CliArgument(("--output",), metavar="FILE", help="Write the text to FILE."),
                 ),
             ),
@@ -119,16 +123,35 @@ def proposal_command() -> CliCommand:
                 remote=False,
                 args=(
                     NUMBER_ARG,
-                    CliArgument(("--repo",), metavar="OWNER/NAME",
-                                help=f"Target repository [{CORE_REPOSITORY}]."),
-                    CliArgument(("--with-project",), dest="with_project", action="store_true",
-                                help="Include the project's name (left out by default)."),
-                    CliArgument(("--open",), dest="open_browser", action="store_true",
-                                help="Without gh: open the issue form in the browser."),
-                    CliArgument(("--again",), dest="again", action="store_true",
-                                help="Send although the note already names an issue."),
-                    CliArgument(("--confirm",), dest="confirm", action="store_true",
-                                help="I have read the text: send it without asking."),
+                    CliArgument(
+                        ("--repo",),
+                        metavar="OWNER/NAME",
+                        help=f"Target repository [{CORE_REPOSITORY}].",
+                    ),
+                    CliArgument(
+                        ("--with-project",),
+                        dest="with_project",
+                        action="store_true",
+                        help="Include the project's name (left out by default).",
+                    ),
+                    CliArgument(
+                        ("--open",),
+                        dest="open_browser",
+                        action="store_true",
+                        help="Without gh: open the issue form in the browser.",
+                    ),
+                    CliArgument(
+                        ("--again",),
+                        dest="again",
+                        action="store_true",
+                        help="Send although the note already names an issue.",
+                    ),
+                    CliArgument(
+                        ("--confirm",),
+                        dest="confirm",
+                        action="store_true",
+                        help="I have read the text: send it without asking.",
+                    ),
                 ),
             ),
         ),
@@ -263,8 +286,10 @@ def _find(request: CliRequest) -> Path | None:
     wanted = str(request.option("number") or "").strip().zfill(3)
     path = next((item for item in _entries(_directory(request)) if item.name[:3] == wanted), None)
     if path is None:
-        write_line(f"{TAG_ERROR} " + tr("no proposal {number}; see 'kdx proposal list'",
-                                        number=wanted), stream=sys.stderr)
+        write_line(
+            f"{TAG_ERROR} " + tr("no proposal {number}; see 'kdx proposal list'", number=wanted),
+            stream=sys.stderr,
+        )
     return path
 
 
@@ -341,8 +366,21 @@ def similar_issues(
         return []
     try:
         completed = _gh(
-            [gh, "issue", "list", "--repo", repo, "--state", "all", "--limit", "5",
-             "--search", f"{words} in:title", "--json", "number,title,url,state"],
+            [
+                gh,
+                "issue",
+                "list",
+                "--repo",
+                repo,
+                "--state",
+                "all",
+                "--limit",
+                "5",
+                "--search",
+                f"{words} in:title",
+                "--json",
+                "number,title,url,state",
+            ],
             runner=runner,
         )
     except (OSError, subprocess.SubprocessError):
@@ -373,13 +411,16 @@ def _send(request: CliRequest) -> int:
         return int(ExitCode.ERROR)
     repo = str(request.option("repo") or CORE_REPOSITORY).strip()
     if not REPOSITORY.match(repo):
-        write_line(f"{TAG_ERROR} " + tr("--repo must be OWNER/NAME, got {repo}", repo=repo),
-                   stream=sys.stderr)
+        write_line(
+            f"{TAG_ERROR} " + tr("--repo must be OWNER/NAME, got {repo}", repo=repo),
+            stream=sys.stderr,
+        )
         return int(ExitCode.USAGE_ERROR)
     sent = _row(path)["issue"]
     if sent.startswith("http") and not request.flag("again"):
-        write_line(f"{TAG_NOTE} " + tr("already sent: {url} (--again sends it once more)",
-                                       url=sent))
+        write_line(
+            f"{TAG_NOTE} " + tr("already sent: {url} (--again sends it once more)", url=sent)
+        )
         return int(ExitCode.SUCCESS)
     title, body = issue_text(path, with_project=request.flag("with_project"))
     write_line(f"{TAG_NOTE} " + tr("this text would be sent to github.com/{repo}:", repo=repo))
@@ -397,29 +438,49 @@ def _send(request: CliRequest) -> int:
         if duplicates:
             write_line(f"{TAG_NOTE} " + tr("issues with a similar title - check them first:"))
             for item in duplicates:
-                write_line(f"    #{item.get('number')} [{item.get('state')}] "
-                           f"{item.get('title')} {item.get('url')}")
+                write_line(
+                    f"    #{item.get('number')} [{item.get('state')}] "
+                    f"{item.get('title')} {item.get('url')}"
+                )
         ux = UserExperience(_chassis(request).config)
         asked = tr("Create the issue on github.com/{repo}?", repo=repo)
         if not (request.flag("confirm") or ux.confirm(asked, default=False)):
-            write_line(f"{TAG_NOTE} " + tr("nothing was sent; read the text, then rerun "
-                                           "with --confirm or answer yes"))
+            write_line(
+                f"{TAG_NOTE} "
+                + tr("nothing was sent; read the text, then rerun with --confirm or answer yes")
+            )
             return int(ExitCode.SUCCESS)
         body_file = path.with_suffix(".issue.md")
         atomic_write_text(body_file, body)
         try:
-            completed = _gh([str(gh), "issue", "create", "--repo", repo, "--title", title,
-                             "--body-file", str(body_file)], runner=runner)
+            completed = _gh(
+                [
+                    str(gh),
+                    "issue",
+                    "create",
+                    "--repo",
+                    repo,
+                    "--title",
+                    title,
+                    "--body-file",
+                    str(body_file),
+                ],
+                runner=runner,
+            )
         except (OSError, subprocess.SubprocessError) as exc:
             write_line(f"{TAG_ERROR} gh: {exc}", stream=sys.stderr)
             return int(ExitCode.ERROR)
         finally:
             body_file.unlink(missing_ok=True)
         if completed.returncode != 0:
-            write_line(f"{TAG_ERROR} gh: {(completed.stderr or completed.stdout).strip()}",
-                       stream=sys.stderr)
-            write_line(f"{TAG_NOTE} " + tr("sign in with 'gh auth login', or send it by hand "
-                                           "with 'kdx proposal export'"))
+            write_line(
+                f"{TAG_ERROR} gh: {(completed.stderr or completed.stdout).strip()}",
+                stream=sys.stderr,
+            )
+            write_line(
+                f"{TAG_NOTE} "
+                + tr("sign in with 'gh auth login', or send it by hand with 'kdx proposal export'")
+            )
             return int(ExitCode.ERROR)
         url = (completed.stdout or "").strip().splitlines()[-1] if completed.stdout else ""
         if url:
@@ -432,8 +493,9 @@ def _send(request: CliRequest) -> int:
     query = urllib.parse.urlencode({"template": ISSUE_TEMPLATE, "title": title})
     url = f"https://github.com/{repo}/issues/new?{query}"
     write_line(f"{TAG_NOTE} " + tr("the GitHub CLI (gh) is not installed; nothing was sent"))
-    write_line(f"{TAG_NOTE} " + tr("open {url} and paste the text of {path}", url=url,
-                                   path=body_file))
+    write_line(
+        f"{TAG_NOTE} " + tr("open {url} and paste the text of {path}", url=url, path=body_file)
+    )
     if request.flag("open_browser"):
         webbrowser.open(url)
     return int(ExitCode.SUCCESS)

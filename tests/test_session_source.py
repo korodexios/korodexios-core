@@ -21,8 +21,11 @@ from .test_console_token import TOKEN, build, call
 def chassis(project_root: Path):  # type: ignore[no-untyped-def]
     built = build(
         project_root,
-        **{"core.ipc.ui_token_cookie": True, "core.ipc.ui_token_store": "ttl",
-           "core.ipc.ui_token_ttl": "1h"},
+        **{
+            "core.ipc.ui_token_cookie": True,
+            "core.ipc.ui_token_store": "ttl",
+            "core.ipc.ui_token_ttl": "1h",
+        },
     )
     yield built
     built.shutdown()

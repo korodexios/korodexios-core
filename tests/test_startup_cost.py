@@ -22,7 +22,10 @@ sys.stderr.write("PROBE " + json.dumps([code, loaded, len(calls)]))
 def test_a_short_command_skips_asyncio_rich_and_repeated_lookups(project_root: Path) -> None:
     done = subprocess.run(
         [sys.executable, "-c", PROBE, str(project_root)],
-        capture_output=True, text=True, timeout=60, check=True,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=True,
     )
     code, loaded, lookups = json.loads(done.stderr.rsplit("PROBE ", 1)[1])
     assert code == 0

@@ -78,8 +78,9 @@ def test_now_ends_the_old_token_at_once(
 def test_strict_keeps_the_old_token_one_day(
     project_root: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    (project_root / "kdx.local.yml").write_text("core:\n  security:\n    level: strict\n",
-                                                encoding="utf-8")
+    (project_root / "kdx.local.yml").write_text(
+        "core:\n  security:\n    level: strict\n", encoding="utf-8"
+    )
     chassis = build(project_root)
     try:
         chassis.ipc.users.add("n8n", "operator")

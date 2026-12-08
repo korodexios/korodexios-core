@@ -21,7 +21,17 @@ from pathlib import Path
 from typing import Any
 
 TOKENS = (
-    "bg", "panel", "sel", "text", "muted", "line", "accent", "on-accent", "ok", "warn", "bad",
+    "bg",
+    "panel",
+    "sel",
+    "text",
+    "muted",
+    "line",
+    "accent",
+    "on-accent",
+    "ok",
+    "warn",
+    "bad",
 )
 DEFAULT_THEME = "graphite"
 MAX_THEME_BYTES = 16 * 1024
@@ -32,19 +42,43 @@ _DECLARATION = re.compile(r"--kdx-([a-z][a-z-]*)\s*:\s*([^;}]+?)\s*(?:;|(?=\}))"
 
 BUILTIN: dict[str, dict[str, str]] = {
     "graphite": {
-        "bg": "#17161c", "panel": "#1e1d25", "sel": "#2a2736", "text": "#e6e4ee",
-        "muted": "#a8a4ba", "line": "#34313f", "accent": "#a78bfa", "on-accent": "#17161c",
-        "ok": "#6ee7a8", "warn": "#f5c26b", "bad": "#f28b8b",
+        "bg": "#17161c",
+        "panel": "#1e1d25",
+        "sel": "#2a2736",
+        "text": "#e6e4ee",
+        "muted": "#a8a4ba",
+        "line": "#34313f",
+        "accent": "#a78bfa",
+        "on-accent": "#17161c",
+        "ok": "#6ee7a8",
+        "warn": "#f5c26b",
+        "bad": "#f28b8b",
     },
     "light": {
-        "bg": "#f6f5fa", "panel": "#ecebf3", "sel": "#ddd9ee", "text": "#1d1b26",
-        "muted": "#5b5870", "line": "#cfcce0", "accent": "#5b3fd1", "on-accent": "#ffffff",
-        "ok": "#17794a", "warn": "#85560a", "bad": "#b42323",
+        "bg": "#f6f5fa",
+        "panel": "#ecebf3",
+        "sel": "#ddd9ee",
+        "text": "#1d1b26",
+        "muted": "#5b5870",
+        "line": "#cfcce0",
+        "accent": "#5b3fd1",
+        "on-accent": "#ffffff",
+        "ok": "#17794a",
+        "warn": "#85560a",
+        "bad": "#b42323",
     },
     "contrast": {
-        "bg": "#000000", "panel": "#0b0b0f", "sel": "#1f1a33", "text": "#ffffff",
-        "muted": "#d6d3e6", "line": "#8d88a8", "accent": "#c4b0ff", "on-accent": "#000000",
-        "ok": "#7dffb4", "warn": "#ffd37a", "bad": "#ff9a9a",
+        "bg": "#000000",
+        "panel": "#0b0b0f",
+        "sel": "#1f1a33",
+        "text": "#ffffff",
+        "muted": "#d6d3e6",
+        "line": "#8d88a8",
+        "accent": "#c4b0ff",
+        "on-accent": "#000000",
+        "ok": "#7dffb4",
+        "warn": "#ffd37a",
+        "bad": "#ff9a9a",
     },
 }
 HIGH_CONTRAST = frozenset({"contrast"})
@@ -179,8 +213,13 @@ def check_theme(tokens: Mapping[str, str], level: str = "AA") -> list[dict[str, 
     for fore, back, what in PAIRS:
         ratio = round(contrast_ratio(tokens[fore], tokens[back]), 2)
         rows.append(
-            {"pair": f"{fore} on {back}", "what": what, "ratio": ratio, "need": need,
-             "ok": ratio >= need}
+            {
+                "pair": f"{fore} on {back}",
+                "what": what,
+                "ratio": ratio,
+                "need": need,
+                "ok": ratio >= need,
+            }
         )
     return rows
 

@@ -29,11 +29,14 @@ def test_the_daemon_exit_code_reaches_the_shell(
     chassis = ipc_chassis(tmp_path)
     chassis.initialize()
     chassis.registry.get("heartbeat").commands.append(  # type: ignore[union-attr]
-        CliCommand(name="probe", subcommands=(
-            CliCommand(name="ok", handler=lambda r: 0),
-            CliCommand(name="fail", handler=lambda r: 1),
-            CliCommand(name="verdict", handler=lambda r: 4),
-        ))
+        CliCommand(
+            name="probe",
+            subcommands=(
+                CliCommand(name="ok", handler=lambda r: 0),
+                CliCommand(name="fail", handler=lambda r: 1),
+                CliCommand(name="verdict", handler=lambda r: 4),
+            ),
+        )
     )
     chassis.start()
     try:

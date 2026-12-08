@@ -74,8 +74,11 @@ def test_store_rotate_role_and_remove(tmp_path: Path) -> None:
     assert store.set_role("jana", "admin").role == "admin"
     store.remove("jana")
     assert store.authenticate(second) is None
-    for action in (lambda: store.remove("jana"), lambda: store.rotate("x"),
-                   lambda: store.set_role("x", "viewer")):
+    for action in (
+        lambda: store.remove("jana"),
+        lambda: store.rotate("x"),
+        lambda: store.set_role("x", "viewer"),
+    ):
         with pytest.raises(UserError, match="no user"):
             action()
 
@@ -101,9 +104,15 @@ def test_a_damaged_file_is_reported_and_bad_rows_skipped(tmp_path: Path) -> None
     with pytest.raises(UserError, match="cannot read"):
         UserStore(path).users()
     path.write_text(
-        json.dumps({"users": [{"name": "ok", "role": "viewer", "token_sha256": "a"},
-                              {"name": "BAD", "role": "viewer", "token_sha256": "b"},
-                              {"name": "norole"}]}),
+        json.dumps(
+            {
+                "users": [
+                    {"name": "ok", "role": "viewer", "token_sha256": "a"},
+                    {"name": "BAD", "role": "viewer", "token_sha256": "b"},
+                    {"name": "norole"},
+                ]
+            }
+        ),
         encoding="utf-8",
     )
     assert [user.name for user in UserStore(path).users()] == ["ok"]
@@ -124,8 +133,13 @@ def test_a_command_role_must_be_known() -> None:
 def test_audit_log_appends_rotates_and_filters(tmp_path: Path) -> None:
     log = AuditLog(tmp_path / "audit.jsonl", max_bytes=1024)
     for index in range(30):
-        log.record("rpc", caller=Caller("oto", "operator"), outcome="exit 0",
-                   command=f"cmd {index}", address="10.0.0.2")
+        log.record(
+            "rpc",
+            caller=Caller("oto", "operator"),
+            outcome="exit 0",
+            command=f"cmd {index}",
+            address="10.0.0.2",
+        )
     log.record("reload", caller=None, outcome="unauthenticated")
     assert (tmp_path / "audit.jsonl.1").exists()  # rotated, one generation kept
     newest = read_audit(tmp_path / "audit.jsonl", limit=5)
@@ -159,8 +173,9 @@ def started(project_root: Path) -> tuple[Chassis, str, dict[str, str]]:
 
 
 def rpc(base: str, token: str, command: str, **extra: Any) -> tuple[int, Any]:
-    return http_call(base, RPC_PATH, method="POST", token=token,
-                     payload={"command": command, **extra})
+    return http_call(
+        base, RPC_PATH, method="POST", token=token, payload={"command": command, **extra}
+    )
 
 
 def test_roles_over_the_control_plane(project_root) -> None:
@@ -194,8 +209,9 @@ def test_roles_over_the_control_plane(project_root) -> None:
     assert (None, "rpc", "unauthenticated") in outcomes
     denied = [entry for entry in entries if entry["user"] == "viewer-user"]
     assert denied[0]["command"] == "heartbeat status"
-    assert any(entry["action"] == "job" and entry["outcome"].startswith("finished")
-               for entry in entries)
+    assert any(
+        entry["action"] == "job" and entry["outcome"].startswith("finished") for entry in entries
+    )
 
 
 def test_a_route_role_must_be_known() -> None:
@@ -217,8 +233,13 @@ def test_contributor_drop_box_over_the_control_plane(project_root) -> None:
     chassis.start()
     for path, role in (("/api/v1/box", "contributor"), ("/api/v1/plain", "")):
         assert chassis.register_ipc_route(
-            IpcRoute(path=path, handler=lambda request: {"ok": True}, methods=("POST",),
-                     module="probe", role=role)
+            IpcRoute(
+                path=path,
+                handler=lambda request: {"ok": True},
+                methods=("POST",),
+                module="probe",
+                role=role,
+            )
         )
     base = chassis.ipc.discovery.base_url()  # type: ignore[union-attr]
     try:
@@ -241,10 +262,14 @@ def test_contributor_drop_box_over_the_control_plane(project_root) -> None:
     entries = read_audit(chassis.audit.path, limit=100)  # type: ignore[union-attr]
     outcomes = {(entry["user"], entry["action"], entry["outcome"]) for entry in entries}
     assert ("contributor-user", "rpc", "denied: needs operator") in outcomes
-    assert any(entry["user"] == "contributor-user" and entry["outcome"] == "denied: needs operator"
-               for entry in entries)
-    assert any(entry["user"] == "viewer-user" and entry["outcome"] == "denied: needs contributor"
-               for entry in entries)
+    assert any(
+        entry["user"] == "contributor-user" and entry["outcome"] == "denied: needs operator"
+        for entry in entries
+    )
+    assert any(
+        entry["user"] == "viewer-user" and entry["outcome"] == "denied: needs contributor"
+        for entry in entries
+    )
 
 
 def test_a_command_can_ask_for_a_stronger_role(project_root) -> None:
@@ -253,8 +278,11 @@ def test_a_command_can_ask_for_a_stronger_role(project_root) -> None:
     record = chassis.registry.get("heartbeat")
     assert record is not None
     record.commands.append(
-        CliCommand(name="vault", role="admin",
-                   subcommands=(CliCommand(name="open", handler=lambda request: 0),))
+        CliCommand(
+            name="vault",
+            role="admin",
+            subcommands=(CliCommand(name="open", handler=lambda request: 0),),
+        )
     )
     try:
         with acting_as(Caller("oto", "operator")), pytest.raises(PermissionError, match="admin"):

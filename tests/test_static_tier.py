@@ -25,15 +25,34 @@ def test_the_seeded_static_page_is_served_by_the_daemon_on_its_own_origin(
     tmp_path: Path, capsys
 ) -> None:
     root = tmp_path / "static_demo"
-    assert main(["--home", str(tmp_path), "--no-log-file", "--yes", "init", "static_demo",
-                 "--path", str(root), "--ui", "static"]) == 0
+    assert (
+        main(
+            [
+                "--home",
+                str(tmp_path),
+                "--no-log-file",
+                "--yes",
+                "init",
+                "static_demo",
+                "--path",
+                str(root),
+                "--ui",
+                "static",
+            ]
+        )
+        == 0
+    )
     capsys.readouterr()
     assert not (root / "web" / "package.json").exists(), "no dev server on another port"
 
-    chassis = Chassis.create(ChassisOptions(
-        home=root, environ={}, install_signals=False,
-        cli_overrides={"core.log.file_enabled": False, "core.ipc.port": 0},
-    ))
+    chassis = Chassis.create(
+        ChassisOptions(
+            home=root,
+            environ={},
+            install_signals=False,
+            cli_overrides={"core.log.file_enabled": False, "core.ipc.port": 0},
+        )
+    )
     chassis.initialize()
     chassis.start(ipc=True)
     try:

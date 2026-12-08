@@ -245,6 +245,7 @@ def test_single_file_plugin_can_import_a_sibling_helper(tmp_path: Path) -> None:
     report = ModuleDiscovery(paths, logger=None).scan()
     assert "solo" in report.names()
 
+
 def test_a_plugin_can_import_its_own_project_package(tmp_path: Path) -> None:
     """<root>/src is exposed while a plugin runs, then taken away again."""
     project = tmp_path / "project"
@@ -256,7 +257,7 @@ def test_a_plugin_can_import_its_own_project_package(tmp_path: Path) -> None:
     (plugin / "__init__.py").write_text("from . import module\n", encoding="utf-8")
     (plugin / "kdx_module.toml").write_text(OWN_MANIFEST, encoding="utf-8")
     paths = AppPaths.discover(
-        root=str(project), environ={}, extra_module_dirs=[str(package / 'modules')]
+        root=str(project), environ={}, extra_module_dirs=[str(package / "modules")]
     )
     report = ModuleDiscovery(paths, logger=None).scan()
     assert "own" in report.names()

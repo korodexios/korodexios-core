@@ -89,7 +89,8 @@ def socket_over(data: bytes, *, max_message: int = 1024) -> tuple[WebSocket, io.
 def test_accept_key_matches_the_rfc_example() -> None:
     assert accept_key("dGhlIHNhbXBsZSBub25jZQ==") == "s3pPLMBiTxaQ9kYGzzhZRbK+xOo="
     assert offered_protocols({"Sec-WebSocket-Protocol": "kdx, kdx.token.abc"}) == [
-        "kdx", "kdx.token.abc"
+        "kdx",
+        "kdx.token.abc",
     ]
     assert presented_token({"Sec-WebSocket-Protocol": "kdx, kdx.token.abc"}) == "abc"
 
@@ -393,8 +394,9 @@ def webhook_chassis(project_root: Path, targets: list[str], **extra: Any) -> Cha
         **extra,
     }
     chassis = Chassis.create(
-        ChassisOptions(home=project_root, environ={}, cli_overrides=overrides,
-                       install_signals=False)
+        ChassisOptions(
+            home=project_root, environ={}, cli_overrides=overrides, install_signals=False
+        )
     )
     chassis.initialize()
     return chassis
@@ -425,8 +427,10 @@ def test_matching_events_are_delivered_signed(project_root: Path) -> None:
         health = module_of(chassis).health()
         assert health["delivered"] == 1 and health["targets"] == 1
         assert "kdx-webhooks" in module_of(chassis).workers()
-        rows = {item["name"]: item for item in
-                (check.as_dict() for check in module_of(chassis).diagnostics())}
+        rows = {
+            item["name"]: item
+            for item in (check.as_dict() for check in module_of(chassis).diagnostics())
+        }
         assert "plain-http" not in rows  # loopback http is fine
     finally:
         chassis.shutdown()
@@ -462,7 +466,9 @@ def test_inbound_route_publishes_on_the_bus(project_root: Path) -> None:
 
     def post(query: str, body: Any, auth: str = token) -> int:
         request = urllib.request.Request(
-            base + INBOUND_PATH + query, data=json.dumps(body).encode(), method="POST",
+            base + INBOUND_PATH + query,
+            data=json.dumps(body).encode(),
+            method="POST",
             headers={"Authorization": f"Bearer {auth}", "Content-Type": "application/json"},
         )
         try:
@@ -490,14 +496,16 @@ def test_inbound_route_publishes_on_the_bus(project_root: Path) -> None:
 def test_diagnostics_and_cli(project_root: Path, capsys) -> None:
     receiver = Receiver([200, 500, 500, 500])
     chassis = webhook_chassis(
-        project_root, ["https://hooks.example/x", "not a url at all", receiver.url],
+        project_root,
+        ["https://hooks.example/x", "not a url at all", receiver.url],
         **{"modules.webhooks.secret": "", "modules.webhooks.retries": 1},
     )
     module = module_of(chassis)
 
     def request(current: Chassis, **options: Any) -> CliRequest:
-        return CliRequest(context=current.context, command="webhooks",
-                          namespace=argparse.Namespace(**options))
+        return CliRequest(
+            context=current.context, command="webhooks", namespace=argparse.Namespace(**options)
+        )
 
     try:
         names = [check.name for check in module.diagnostics()]

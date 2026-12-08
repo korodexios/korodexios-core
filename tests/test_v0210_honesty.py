@@ -140,10 +140,13 @@ def write_module(directory: Path, name: str, *, source: str, manifest: str) -> P
 def config_text(*, strict: bool = False, extra_module_lines: str = "") -> str:
     """Return a project configuration with the discovery gate optionally armed."""
     strict_lines = "    strict_discovery: true\n" if strict else ""
-    return BASE_CONFIG.replace(
-        "    extra_paths: []\n",
-        f"    extra_paths: []\n{strict_lines}",
-    ) + extra_module_lines
+    return (
+        BASE_CONFIG.replace(
+            "    extra_paths: []\n",
+            f"    extra_paths: []\n{strict_lines}",
+        )
+        + extra_module_lines
+    )
 
 
 def load_json(captured: str) -> dict[str, Any]:
@@ -243,9 +246,7 @@ def test_strict_discovery_refuses_the_boot_with_a_configuration_error(
     root = tmp_path / "strict"
     root.mkdir()
     (root / "kdx.yml").write_text(config_text(strict=True), encoding="utf-8")
-    write_module(
-        root / "modules" / "stale", "stale", source=STALE_SOURCE, manifest=STALE_MANIFEST
-    )
+    write_module(root / "modules" / "stale", "stale", source=STALE_SOURCE, manifest=STALE_MANIFEST)
     args = [*base_args(root), "--modules-dir", str(root / "modules")]
     assert main([*args, "run", "--once"]) == int(ExitCode.CONFIG_ERROR)
     captured = capsys.readouterr()
@@ -271,9 +272,7 @@ def test_discovery_failure_stays_a_warning_while_the_gate_is_off(
     root = tmp_path / "lenient"
     root.mkdir()
     (root / "kdx.yml").write_text(config_text(), encoding="utf-8")
-    write_module(
-        root / "modules" / "stale", "stale", source=STALE_SOURCE, manifest=STALE_MANIFEST
-    )
+    write_module(root / "modules" / "stale", "stale", source=STALE_SOURCE, manifest=STALE_MANIFEST)
     args = [*base_args(root), "--modules-dir", str(root / "modules")]
     assert main([*args, "run", "--once"]) == int(ExitCode.SUCCESS)
     assert main([*args, "doctor"]) == int(ExitCode.SUCCESS)

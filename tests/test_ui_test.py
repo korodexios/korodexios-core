@@ -12,13 +12,19 @@ from .test_ipc import base_args
 
 CLEAN = {"modules": [{"module": "demo"}], "issues": []}
 FULL = {
-    "testing": {"headless_browser": True, "headed_browser": True,
-                "recommended": {"PW_CHANNEL": "chrome", "PW_HEADED": "1"}},
+    "testing": {
+        "headless_browser": True,
+        "headed_browser": True,
+        "recommended": {"PW_CHANNEL": "chrome", "PW_HEADED": "1"},
+    },
     "display": {"available": True, "reason": "desktop session"},
 }
 BARE = {
-    "testing": {"headless_browser": False, "headed_browser": False,
-                "recommended": {"install": "npx playwright install chromium"}},
+    "testing": {
+        "headless_browser": False,
+        "headed_browser": False,
+        "recommended": {"install": "npx playwright install chromium"},
+    },
     "display": {"available": False, "reason": "no DISPLAY or WAYLAND_DISPLAY"},
 }
 
@@ -45,8 +51,13 @@ class Recorder:
 
 
 def run(root: Path, **kwargs):  # type: ignore[no-untyped-def]
-    options = {"manifest": CLEAN, "environment": FULL, "runner": Recorder(),
-               "which": lambda name: f"/bin/{name}", "environ": {}}
+    options = {
+        "manifest": CLEAN,
+        "environment": FULL,
+        "runner": Recorder(),
+        "which": lambda name: f"/bin/{name}",
+        "environ": {},
+    }
     options.update(kwargs)
     return run_gui_tests(root, **options)
 
@@ -54,7 +65,9 @@ def run(root: Path, **kwargs):  # type: ignore[no-untyped-def]
 def test_a_project_without_a_web_app_only_checks_the_manifest(tmp_path: Path) -> None:
     report = run(tmp_path)
     assert [(s.name, s.status) for s in report.steps] == [
-        ("manifest", "passed"), ("web app", "skipped")]
+        ("manifest", "passed"),
+        ("web app", "skipped"),
+    ]
     assert report.ok
 
 
@@ -69,7 +82,12 @@ def test_headless_runs_first_and_headed_only_when_asked_and_possible(tmp_path: P
     recorder = Recorder()
     report = run(root, runner=recorder, headed=True)
     assert [s.name for s in report.steps] == [
-        "manifest", "typecheck", "component tests", "e2e (headless)", "e2e (headed)"]
+        "manifest",
+        "typecheck",
+        "component tests",
+        "e2e (headless)",
+        "e2e (headed)",
+    ]
     assert report.ok
     commands = [call[0][1:] for call in recorder.calls]
     assert commands == [["run", "typecheck"], ["run", "test"], ["run", "e2e"], ["run", "e2e"]]
@@ -106,8 +124,10 @@ def test_a_failing_step_is_reported_with_its_output_tail(tmp_path: Path) -> None
 def test_a_missing_playwright_browser_build_names_the_fix_for_the_package_manager(
     tmp_path: Path,
 ) -> None:
-    missing = ("browserType.launch: Executable doesn't exist at "
-               "/home/x/.cache/ms-playwright/chromium_headless_shell-1254/chrome")
+    missing = (
+        "browserType.launch: Executable doesn't exist at "
+        "/home/x/.cache/ms-playwright/chromium_headless_shell-1254/chrome"
+    )
 
     def runner(command, cwd, env, timeout):  # type: ignore[no-untyped-def]
         return (1, missing) if command[-1] == "e2e" else (0, "ok")
@@ -165,7 +185,7 @@ def test_the_command_prints_json_and_sets_the_exit_code(project_root, capsys) ->
     args = base_args(project_root)
     assert main([*args, "ui", "test", "--json"]) == 0
     out = capsys.readouterr().out
-    report = json.loads(out[out.index("{"):out.rindex("}") + 1])
+    report = json.loads(out[out.index("{") : out.rindex("}") + 1])
     assert report["ok"] is True and report["steps"][0]["name"] == "manifest"
     assert main([*args, "ui", "test"]) == 0
     assert "manifest: passed" in capsys.readouterr().out

@@ -328,9 +328,7 @@ class BackupEngineModule(Module):
         """
         return DiagnosticCheck(
             name="lock",
-            message=(
-                f"{self._refusals} backup run(s) stepped aside for the {self.LOCK_NAME} lock"
-            ),
+            message=(f"{self._refusals} backup run(s) stepped aside for the {self.LOCK_NAME} lock"),
             severity=DiagnosticSeverity.WARNING,
             hint=self._last_refusal or "another copy is holding the run lock",
             module=self.name,
@@ -420,8 +418,12 @@ class BackupEngineModule(Module):
                         danger=True,
                         args=(
                             *_plan_arguments(),
-                            CliArgument(("--force",), dest="force", action="store_true",
-                                        help="Copy even when the size budget is exceeded."),
+                            CliArgument(
+                                ("--force",),
+                                dest="force",
+                                action="store_true",
+                                help="Copy even when the size budget is exceeded.",
+                            ),
                         ),
                     ),
                     CliCommand(
@@ -512,7 +514,8 @@ class BackupEngineModule(Module):
             follow_symlinks=bool(clean.get("follow_symlinks", self._follow_symlinks)),
             stamp=str(clean.get("stamp", "")) or default_stamp(),
             recipient=backup_recipient(self.context.config, self.context.paths.root)
-            if self.context is not None else "",
+            if self.context is not None
+            else "",
         )
 
     def plan(self, **overrides: Any) -> BackupPlan:
@@ -629,7 +632,6 @@ class BackupEngineModule(Module):
             }
         )
         return base
-
 
     def _start_sweep(self) -> ScheduledTask | None:
         """Hand the periodic sweep to the chassis clock, when one is configured.
@@ -814,8 +816,11 @@ class BackupEngineModule(Module):
             report.removed += 1
             report.reclaimed_bytes += freed
         if report.removed:
-            pruned = {"days": days, "removed": report.removed,
-                      "reclaimed_bytes": report.reclaimed_bytes}
+            pruned = {
+                "days": days,
+                "removed": report.removed,
+                "reclaimed_bytes": report.reclaimed_bytes,
+            }
             self.bus.publish(PRUNED_EVENT, pruned, source=self.name)
         return report
 

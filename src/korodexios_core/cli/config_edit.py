@@ -37,7 +37,8 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 
 _JSON = CliArgument(("--json",), dest="as_json", action="store_true", help="Emit JSON.")
 _MODULE = CliArgument(
-    ("--module",), metavar="NAME",
+    ("--module",),
+    metavar="NAME",
     help="The key belongs to this module (modules.NAME.KEY).",
 )
 
@@ -94,9 +95,7 @@ def _reacts(module: Any) -> bool:
 def editable_keys(chassis: Chassis) -> dict[str, Declared]:
     """Return every key the settings editor knows, by full dotted name."""
     reloadable = [
-        record.spec.name
-        for record in chassis.registry.ordered()
-        if _reacts(record.module)
+        record.spec.name for record in chassis.registry.ordered() if _reacts(record.module)
     ]
     return declared_keys(chassis.registry.schemas(), reloadable)
 
@@ -186,8 +185,13 @@ def apply_edits(
     ``live`` when the running process took it, ``restart`` when it needs a restart;
     without it a key is only ``saved``.
     """
-    plan = plan_edits(editable_keys(chassis), sets=sets, unsets=unsets or (), module=module,
-                      sealed=(sealed := policy_for(chassis.config).seal_secrets))
+    plan = plan_edits(
+        editable_keys(chassis),
+        sets=sets,
+        unsets=unsets or (),
+        module=module,
+        sealed=(sealed := policy_for(chassis.config).seal_secrets),
+    )
     path = local_file(chassis)
     removed = write_local(path, prepare(plan, path, sealed))
     if chassis.paths.local_config_file is None:  # not there at boot: teach reload the path
@@ -214,9 +218,14 @@ def apply_edits(
     audit = getattr(chassis, "audit", None)
     if audit is not None:
         audit.record(
-            "config", caller=caller, outcome="ok", command="config edit",
-            detail={"set": {row["key"]: row["value"] for row in rows if row["action"] == "set"},
-                    "unset": [row["key"] for row in rows if row["action"] == "unset"]},
+            "config",
+            caller=caller,
+            outcome="ok",
+            command="config edit",
+            detail={
+                "set": {row["key"]: row["value"] for row in rows if row["action"] == "set"},
+                "unset": [row["key"] for row in rows if row["action"] == "unset"],
+            },
         )
     return {"file": str(path), "reloaded": reload, "at": round(time.time(), 3), "keys": rows}
 
@@ -278,8 +287,16 @@ def _run_edit(request: CliRequest, *, sets: dict[str, Any], unsets: list[str]) -
     for row in report["keys"]:
         verb = "set" if row["action"] == "set" else "removed"
         shown = f" = {row['value']}" if row["action"] == "set" else ""
-        write_line(f"{TAG_OK} " + tr("{key}{shown} {verb} in {file}", key=row["key"], shown=shown,
-                                      verb=verb, file=report["file"]))
+        write_line(
+            f"{TAG_OK} "
+            + tr(
+                "{key}{shown} {verb} in {file}",
+                key=row["key"],
+                shown=shown,
+                verb=verb,
+                file=report["file"],
+            )
+        )
         write_line(f"{TAG_NOTE} " + _note_text(row["applied"]))
     if reloaded is None:
         write_line(
@@ -318,8 +335,11 @@ def _schema_command(request: CliRequest) -> int:
     print_table(
         [
             [
-                row["key"], row["type"], "yes" if row["live"] else "restart",
-                "secret" if row["secret"] else str(row["value"]), row["layer"],
+                row["key"],
+                row["type"],
+                "yes" if row["live"] else "restart",
+                "secret" if row["secret"] else str(row["value"]),
+                row["layer"],
             ]
             for row in rows
         ],

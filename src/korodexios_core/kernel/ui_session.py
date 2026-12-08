@@ -131,8 +131,9 @@ def _fields(value: str | None) -> tuple[str, int, int, int] | None:
     return name, int(tail[0]), int(tail[1]), int(tail[2])
 
 
-def signing_keys(name: str, shared_token: str, users: UserStore | None,
-                 limits: Limits | None = None) -> list[str]:
+def signing_keys(
+    name: str, shared_token: str, users: UserStore | None, limits: Limits | None = None
+) -> list[str]:
     """Return the keys that verify *name*'s sessions, the signing one first.
 
     Each is a daemon secret over the token's hash, so a new token ends every session it
@@ -145,12 +146,15 @@ def signing_keys(name: str, shared_token: str, users: UserStore | None,
         base = user.token_hash if user is not None else ""
     if not base:
         return []
-    return [hmac.new(secret, base.encode("utf-8"), hashlib.sha256).hexdigest()
-            for secret in daemon_secrets(users, limits)]
+    return [
+        hmac.new(secret, base.encode("utf-8"), hashlib.sha256).hexdigest()
+        for secret in daemon_secrets(users, limits)
+    ]
 
 
-def signing_key(name: str, shared_token: str, users: UserStore | None,
-                limits: Limits | None = None) -> str:
+def signing_key(
+    name: str, shared_token: str, users: UserStore | None, limits: Limits | None = None
+) -> str:
     """Return the key that signs *name*'s new sessions now; '' for nobody."""
     keys = signing_keys(name, shared_token, users, limits)
     return keys[0] if keys else ""
@@ -175,8 +179,9 @@ def caller_for(value: str | None, shared_token: str, users: UserStore | None) ->
     return Caller(user.name, user.role, "user") if user is not None else None
 
 
-def renewed(value: str, shared_token: str, users: UserStore | None,
-            limits: Limits) -> tuple[str, int] | None:
+def renewed(
+    value: str, shared_token: str, users: UserStore | None, limits: Limits
+) -> tuple[str, int] | None:
     """Return (new value, Max-Age) extending a valid session in use, or None when not yet due.
 
     *limits* is (idle window, ceiling) as session_limits returns it. A renewal is due once a
@@ -219,11 +224,16 @@ def session_limits(config: Any) -> Limits:
     return policy.session_idle, cap, policy.session_key_days
 
 
-def renewal_header(server: Any, session: str, headers: Mapping[str, str] | Any
-                   ) -> tuple[tuple[str, str], ...]:
+def renewal_header(
+    server: Any, session: str, headers: Mapping[str, str] | Any
+) -> tuple[tuple[str, str], ...]:
     """Return the Set-Cookie that extends *session* on this answer; nothing when not due."""
-    found = renewed(session, str(getattr(server, "discovery_token", "") or ""),
-                    getattr(server, "users", None), server.session_limits)
+    found = renewed(
+        session,
+        str(getattr(server, "discovery_token", "") or ""),
+        getattr(server, "users", None),
+        server.session_limits,
+    )
     if found is None:
         return ()
     line = cookie_line(cookie_name(headers), found[0], found[1], secure=bool(server.tls))

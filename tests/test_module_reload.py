@@ -10,7 +10,7 @@ import pytest
 from korodexios_core import Chassis, ChassisOptions
 from korodexios_core.kernel.module_reload import reload_module
 
-PLUGIN = '''
+PLUGIN = """
 from korodexios_core import IpcRoute, Module
 
 
@@ -34,9 +34,9 @@ class Plug(Module):
 
 
 MODULE = Plug
-'''
+"""
 
-CHILD = '''
+CHILD = """
 from korodexios_core import Module
 
 
@@ -53,7 +53,7 @@ class Child(Module):
 
 
 MODULE = Child
-'''
+"""
 
 
 def _write(
@@ -171,8 +171,13 @@ def test_dependency_change_and_unknown_names_are_refused(daemon: tuple[Chassis, 
 def test_reload_needs_a_running_chassis(tmp_path: Path) -> None:
     (tmp_path / "kdx.yml").write_text("core:\n  name: reload\n", encoding="utf-8")
     chassis = Chassis.create(
-        ChassisOptions(home=tmp_path, environ={}, install_signals=False, instance_lock=False,
-                       cli_overrides={"core.log.file_enabled": False, "core.ipc.enabled": False})
+        ChassisOptions(
+            home=tmp_path,
+            environ={},
+            install_signals=False,
+            instance_lock=False,
+            cli_overrides={"core.log.file_enabled": False, "core.ipc.enabled": False},
+        )
     )
     assert "not running" in reload_module(chassis, "heartbeat").error
 

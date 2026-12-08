@@ -95,8 +95,12 @@ class AuditLog:
         self.failures += 1
         self._lost += 1
         if self._lost == 1:
-            _LOG.error("audit log %s cannot be written (%s); control-plane actions go "
-                       "unrecorded until it can", self.path, exc.strerror or exc)
+            _LOG.error(
+                "audit log %s cannot be written (%s); control-plane actions go "
+                "unrecorded until it can",
+                self.path,
+                exc.strerror or exc,
+            )
 
     def _rotate_if_full(self, incoming: int) -> None:
         try:

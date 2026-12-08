@@ -39,15 +39,16 @@ def run(root: Path, capsys: pytest.CaptureFixture[str], *args: str) -> tuple[int
 
 def header(path: Path) -> dict[str, Any]:
     text = path.read_text(encoding="utf-8")
-    return dict(yaml.safe_load(text[4:text.find("\n---", 3)]))
+    return dict(yaml.safe_load(text[4 : text.find("\n---", 3)]))
 
 
 # -- pages ------------------------------------------------------------------------------
 
 
 def test_new_pages_carry_the_llm_wiki_header() -> None:
-    text = render_page("MCP", page_type="concept", tags=["agents"], sources=["notes"],
-                       today="2026-11-06")
+    text = render_page(
+        "MCP", page_type="concept", tags=["agents"], sources=["notes"], today="2026-11-06"
+    )
     assert "tags: [agents]" in text and "sources: [notes]" in text
     assert "created: 2026-11-06" in text and "&id" not in text
     source = render_page("Notes", page_type="source", raw="raw/notes.md", today="2026-11-06")
@@ -64,14 +65,23 @@ def test_paths_follow_type_folders_and_language_suffixes(tmp_path: Path) -> None
 
 
 def test_scan_skips_raw_graph_and_the_bookkeeping_files(tmp_path: Path) -> None:
-    for name in ("raw/article.md", "graph/x.md", ".obsidian/y.md", "index.md", "log.md",
-                 "SCHEMA.md", "concepts/mcp.md", "concepts/mcp.sk.md"):
+    for name in (
+        "raw/article.md",
+        "graph/x.md",
+        ".obsidian/y.md",
+        "index.md",
+        "log.md",
+        "SCHEMA.md",
+        "concepts/mcp.md",
+        "concepts/mcp.sk.md",
+    ):
         path = tmp_path / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(f"---\ntitle: {name}\n---\nbody\n", encoding="utf-8")
     pages = scan(tmp_path, "public", "en")
     assert [(page.slug, page.name, page.language) for page in pages] == [
-        ("concepts/mcp", "mcp", "en"), ("concepts/mcp", "mcp", "sk")
+        ("concepts/mcp", "mcp", "en"),
+        ("concepts/mcp", "mcp", "sk"),
     ]
     assert raw_files(tmp_path) == ["raw/article.md"]
     assert raw_files(tmp_path / "nothing") == []
@@ -109,13 +119,19 @@ def write(path: Path, text: str) -> None:
 def test_lint_finds_what_an_llm_wiki_lint_finds(tmp_path: Path) -> None:
     write(tmp_path / "raw/notes.md", "source text")
     write(tmp_path / "raw/unread.pdf", "pdf")
-    write(tmp_path / "sources/notes.md",
-          "---\ntype: source\ntitle: Notes\ntags: [x]\nraw: raw/notes.md\n---\nAbout [[mcp]].\n")
-    write(tmp_path / "sources/gone.md",
-          "---\ntype: source\ntitle: Gone\ntags: [x]\nraw: raw/gone.md\n---\nSee [[mcp]].\n")
-    write(tmp_path / "concepts/mcp.md",
-          "---\ntype: concept\ntitle: MCP\ntags: [a]\nsources: [notes, missing]\n---\n"
-          "Links [[nowhere]] and [notes](../sources/notes.md).\n" + "line\n" * 801)
+    write(
+        tmp_path / "sources/notes.md",
+        "---\ntype: source\ntitle: Notes\ntags: [x]\nraw: raw/notes.md\n---\nAbout [[mcp]].\n",
+    )
+    write(
+        tmp_path / "sources/gone.md",
+        "---\ntype: source\ntitle: Gone\ntags: [x]\nraw: raw/gone.md\n---\nSee [[mcp]].\n",
+    )
+    write(
+        tmp_path / "concepts/mcp.md",
+        "---\ntype: concept\ntitle: MCP\ntags: [a]\nsources: [notes, missing]\n---\n"
+        "Links [[nowhere]] and [notes](../sources/notes.md).\n" + "line\n" * 801,
+    )
     write(tmp_path / "concepts/lonely.md", "---\ntype: concept\ntitle: Lonely\n---\nalone\n")
     write(tmp_path / "ops/mcp.md", "---\ntype: guide\ntitle: Twin\ntags: [b]\n---\n[[lonely]]\n")
     write(tmp_path / "home.md", "---\ntype: page\ntitle: Home\ntags: [s]\n---\n[[mcp]]\n")
@@ -139,8 +155,7 @@ def test_lint_finds_what_an_llm_wiki_lint_finds(tmp_path: Path) -> None:
 
 def configure(root: Path, languages: str = "[en, sk]") -> None:
     text = (root / "kdx.yml").read_text(encoding="utf-8")
-    (root / "kdx.yml").write_text(text + f"  wiki:\n    languages: {languages}\n",
-                                  encoding="utf-8")
+    (root / "kdx.yml").write_text(text + f"  wiki:\n    languages: {languages}\n", encoding="utf-8")
 
 
 def test_init_ingest_new_log_index_check(capsys, project_root: Path, tmp_path: Path) -> None:
@@ -152,8 +167,9 @@ def test_init_ingest_new_log_index_check(capsys, project_root: Path, tmp_path: P
     assert (project_root / "docs-dev" / "wiki" / "SCHEMA.md").is_file()
     source = tmp_path / "Release Notes.md"
     source.write_text("# Notes\nMCP arrived.\n", encoding="utf-8")
-    code, out = run(project_root, capsys, "wiki", "ingest", str(source), "--tags", "release",
-                    "--json")
+    code, out = run(
+        project_root, capsys, "wiki", "ingest", str(source), "--tags", "release", "--json"
+    )
     made = json.loads(out)
     assert code == 0 and made["name"] == "release-notes"
     assert (wiki / "raw" / "release-notes.md").read_text(encoding="utf-8").startswith("# Notes")
@@ -161,11 +177,39 @@ def test_init_ingest_new_log_index_check(capsys, project_root: Path, tmp_path: P
     assert run(project_root, capsys, "wiki", "ingest", str(source))[0] == 1  # raw is immutable
     assert run(project_root, capsys, "wiki", "ingest", str(tmp_path / "none.md"))[0] == 1
     assert run(project_root, capsys, "wiki", "ingest", str(source), "--slug", "Bad")[0] == 2
-    assert run(project_root, capsys, "wiki", "new", "mcp", "--type", "concept", "--tags",
-               "agents", "--sources", "release-notes", "--body", "See [[home]].")[0] == 0
+    assert (
+        run(
+            project_root,
+            capsys,
+            "wiki",
+            "new",
+            "mcp",
+            "--type",
+            "concept",
+            "--tags",
+            "agents",
+            "--sources",
+            "release-notes",
+            "--body",
+            "See [[home]].",
+        )[0]
+        == 0
+    )
     assert header(wiki / "concepts" / "mcp.md")["sources"] == ["release-notes"]
-    assert run(project_root, capsys, "wiki", "new", "home", "--tags", "start",
-               "--body", "Start at [[mcp]].")[0] == 0
+    assert (
+        run(
+            project_root,
+            capsys,
+            "wiki",
+            "new",
+            "home",
+            "--tags",
+            "start",
+            "--body",
+            "Start at [[mcp]].",
+        )[0]
+        == 0
+    )
     assert header(wiki / "home.md")["type"] == "page"
     code, out = run(project_root, capsys, "wiki", "log", "update", "linked", "mcp")
     assert code == 0 and "update | linked mcp" in out
@@ -185,8 +229,10 @@ def test_init_ingest_new_log_index_check(capsys, project_root: Path, tmp_path: P
     report = json.loads(out)
     assert code == 0 and report["errors"] == 0
     assert any("no sk version" in issue["message"] for issue in report["issues"])
-    assert not any(issue["path"].endswith("release-notes") and "sk version" in issue["message"]
-                   for issue in report["issues"])  # a source summary needs no translation
+    assert not any(
+        issue["path"].endswith("release-notes") and "sk version" in issue["message"]
+        for issue in report["issues"]
+    )  # a source summary needs no translation
     assert "lint |" in (wiki / "log.md").read_text(encoding="utf-8")
     code, out = run(project_root, capsys, "wiki", "list", "--type", "concept")
     assert "mcp" in out and "home" not in out
@@ -199,10 +245,18 @@ def test_mcp_resources_include_the_schema(monkeypatch, capsys, project_root: Pat
 
     assert main([*base_args(project_root), "wiki", "init"]) == 0
     capsys.readouterr()
-    replies = serve(monkeypatch, capsys, project_root, [
-        rpc("resources/read", {"uri": "kdx://wiki/public/schema"}, 1),
-        rpc("tools/list", None, 2),
-    ], "--in-process", "--role", "admin")
+    replies = serve(
+        monkeypatch,
+        capsys,
+        project_root,
+        [
+            rpc("resources/read", {"uri": "kdx://wiki/public/schema"}, 1),
+            rpc("tools/list", None, 2),
+        ],
+        "--in-process",
+        "--role",
+        "admin",
+    )
     assert "Wiki Schema" in replies[0]["result"]["contents"][0]["text"]
     tools = {tool["name"]: tool for tool in replies[1]["result"]["tools"]}
     assert "wiki_ingest" in tools and tools["wiki_export"]["annotations"]["destructiveHint"]
@@ -214,11 +268,15 @@ def test_mcp_resources_include_the_schema(monkeypatch, capsys, project_root: Pat
 def project_wiki(root: Path) -> Path:
     wiki = root / "docs" / "wiki"
     write(wiki / "raw/notes.md", "raw notes")
-    write(wiki / "sources/notes.md",
-          "---\ntype: source\ntitle: Notes\ntags: [r]\nraw: raw/notes.md\n---\nOn [[mcp]].\n")
-    write(wiki / "concepts/mcp.md",
-          "---\ntype: concept\ntitle: MCP\ntags: [a]\nsources: [notes]\n---\n"
-          "See [[deploy|how]], [deploy](../deploy.md) and `[[deploy]]`.\n")
+    write(
+        wiki / "sources/notes.md",
+        "---\ntype: source\ntitle: Notes\ntags: [r]\nraw: raw/notes.md\n---\nOn [[mcp]].\n",
+    )
+    write(
+        wiki / "concepts/mcp.md",
+        "---\ntype: concept\ntitle: MCP\ntags: [a]\nsources: [notes]\n---\n"
+        "See [[deploy|how]], [deploy](../deploy.md) and `[[deploy]]`.\n",
+    )
     write(wiki / "deploy.md", "---\ntype: page\ntitle: Deploy\ntags: [o]\n---\n[[mcp]]\n")
     return wiki
 
@@ -257,9 +315,11 @@ def test_export_refuses_clashes_then_merges_with_a_prefix(tmp_path: Path) -> Non
     )
     catalog = folder / "app-index.md"
     assert header(catalog)["type"] == "synthesis" and "[[app-mcp]]" in catalog.read_text(
-        encoding="utf-8")
+        encoding="utf-8"
+    )
     assert "- [[app-index]] - pages imported from myapp" in (target / "index.md").read_text(
-        encoding="utf-8")
+        encoding="utf-8"
+    )
     assert "import | myapp" in (target / "log.md").read_text(encoding="utf-8")
     assert {"link index.md", "log log.md"} <= set(done)
     assert (target / "concepts" / "deploy.md").read_text(encoding="utf-8").endswith("mine\n")
@@ -282,7 +342,8 @@ def test_export_updates_removes_and_keeps_edited_files(tmp_path: Path) -> None:
     (folder / "deploy.md").write_text("edited by the vault owner\n", encoding="utf-8")
     (wiki / "concepts" / "mcp.md").write_text(
         "---\ntype: concept\ntitle: MCP v2\ntags: [a]\nsources: [notes]\n---\nnew\n",
-        encoding="utf-8")
+        encoding="utf-8",
+    )
     (wiki / "sources" / "notes.md").unlink()
     update = plan(wiki, target)
     assert "concepts/mcp.md" in update.writes
@@ -304,16 +365,45 @@ def test_export_updates_removes_and_keeps_edited_files(tmp_path: Path) -> None:
 def test_export_cli_dry_run_json_and_bundle(capsys, project_root: Path, tmp_path: Path) -> None:
     project_wiki(project_root)
     target = llm_wiki(tmp_path / "base")
-    code, out = run(project_root, capsys, "wiki", "export", str(target), "--namespace", "myapp",
-                    "--dry-run", "--json")
+    code, out = run(
+        project_root,
+        capsys,
+        "wiki",
+        "export",
+        str(target),
+        "--namespace",
+        "myapp",
+        "--dry-run",
+        "--json",
+    )
     assert code == 1 and json.loads(out)["collisions"] == ["deploy"]
     code, out = run(project_root, capsys, "wiki", "export", str(target), "--namespace", "myapp")
     assert code == 1 and "--prefix" in out
-    code, out = run(project_root, capsys, "wiki", "export", str(target), "--namespace", "myapp",
-                    "--prefix", "app", "--dry-run")
+    code, out = run(
+        project_root,
+        capsys,
+        "wiki",
+        "export",
+        str(target),
+        "--namespace",
+        "myapp",
+        "--prefix",
+        "app",
+        "--dry-run",
+    )
     assert code == 0 and "dry run" in out and not (target / "myapp").exists()
-    code, out = run(project_root, capsys, "wiki", "export", str(target), "--namespace", "myapp",
-                    "--prefix", "app", "--json")
+    code, out = run(
+        project_root,
+        capsys,
+        "wiki",
+        "export",
+        str(target),
+        "--namespace",
+        "myapp",
+        "--prefix",
+        "app",
+        "--json",
+    )
     assert code == 0 and json.loads(out)["done"]
     assert run(project_root, capsys, "wiki", "export")[0] == 2
     assert run(project_root, capsys, "wiki", "export", str(target), "--namespace", "Bad")[0] == 2
@@ -321,7 +411,15 @@ def test_export_cli_dry_run_json_and_bundle(capsys, project_root: Path, tmp_path
     data = json.loads(out)
     assert data["format"] == "kdx-wiki/1" and data["raw"] == ["raw/notes.md"]
     assert {page["name"] for page in data["pages"]} == {"notes", "mcp", "deploy"}
-    code, out = run(project_root, capsys, "wiki", "export", str(tmp_path / "v"), "--internal",
-                    "--namespace", "notes")
+    code, out = run(
+        project_root,
+        capsys,
+        "wiki",
+        "export",
+        str(tmp_path / "v"),
+        "--internal",
+        "--namespace",
+        "notes",
+    )
     assert code == 0 and "leave the project" in out
     assert bundle([], project="p", scope="public")["pages"] == []

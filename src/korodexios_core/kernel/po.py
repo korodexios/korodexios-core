@@ -60,7 +60,7 @@ def _keyword(line: str) -> tuple[str, str] | None:
     """Return (field, quoted text) when *line* starts a gettext keyword, else None."""
     for word, field in _KEYWORDS:
         if line.startswith(word):
-            rest = line[len(word):]
+            rest = line[len(word) :]
             if word.endswith("["):
                 rest = rest.partition("]")[2]
             elif rest[:1] not in (" ", '"', "\t", ""):

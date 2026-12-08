@@ -269,13 +269,17 @@ class Chassis:
             env_file=str(options.env_file) if options.env_file else None,
             extra_module_dirs=tuple(options.extra_module_dirs),
         )
-        config = options.config if options.config is not None else LayeredConfig.load(
-            config_file=paths.config_file,
-            local_config_file=paths.local_config_file,
-            env_file=paths.env_file,
-            environ=environ,
-            cli_overrides=options.cli_overrides,
-            runtime_defaults={"core.home": str(paths.root)},
+        config = (
+            options.config
+            if options.config is not None
+            else LayeredConfig.load(
+                config_file=paths.config_file,
+                local_config_file=paths.local_config_file,
+                env_file=paths.env_file,
+                environ=environ,
+                cli_overrides=options.cli_overrides,
+                runtime_defaults={"core.home": str(paths.root)},
+            )
         )
         paths = (
             paths.with_state_dir(config.get_str("core.paths.state_dir"))
@@ -377,8 +381,7 @@ class Chassis:
             log.info(f"{TAG_NOTE} {optional.describe()}")
         if discovery.skipped:
             named = ", ".join(
-                f"{name} ({reason})"
-                for name, reason in discovery.skipped[:_CONFIG_WARNING_LIMIT]
+                f"{name} ({reason})" for name, reason in discovery.skipped[:_CONFIG_WARNING_LIMIT]
             )
             unlisted = len(discovery.skipped) - _CONFIG_WARNING_LIMIT
             if unlisted > 0:
@@ -462,8 +465,10 @@ class Chassis:
         """Run module start hooks, open the control plane, and enter the running state."""
         allowed = (ChassisState.INITIALIZED, ChassisState.PREPARED, ChassisState.FAILED)
         if self.state not in allowed:
-            raise ChassisError(f"cannot start a chassis in state {self.state.value}",
-                               hint="Call initialize() before start().")
+            raise ChassisError(
+                f"cannot start a chassis in state {self.state.value}",
+                hint="Call initialize() before start().",
+            )
         self._refuse_strict_discovery()
         self.ensure_initialized()
         self._acquire_instance_lock()
@@ -480,8 +485,11 @@ class Chassis:
         started = {"modules": len(self.registry), "version": __version__}
         self.bus.publish("core.started", started, source="chassis")
         self.start_ipc(enabled=ipc)
-        self.logger.info(f"{TAG_OK} chassis started", modules=len(self.registry),
-                         config_file=str(self.paths.config_file or "(defaults only)"))
+        self.logger.info(
+            f"{TAG_OK} chassis started",
+            modules=len(self.registry),
+            config_file=str(self.paths.config_file or "(defaults only)"),
+        )
         return self
 
     def start_ipc(self, *, enabled: bool | None = None) -> Chassis:
@@ -510,7 +518,8 @@ class Chassis:
             ),
             **ipc_lists(self.config),
             cookie_auth=self.config.get_bool("core.ipc.ui_token_cookie", True),
-            tls_cert=self.tls_files()[0], tls_key=self.tls_files()[1],
+            tls_cert=self.tls_files()[0],
+            tls_key=self.tls_files()[1],
         )
         modules_routes = self.ipc_routes if self.config.get_bool("core.ipc.routes", True) else []
         routes = [event_route(self.bus, lambda: self.ipc is None), *modules_routes]
@@ -711,9 +720,7 @@ class Chassis:
         registry = self.locks
         if registry is None:
             return self.paths.lock(name, timeout=timeout, blocking=blocking, metadata=metadata)
-        return registry.acquire(
-            name, timeout=timeout, blocking=blocking, metadata=metadata
-        )
+        return registry.acquire(name, timeout=timeout, blocking=blocking, metadata=metadata)
 
     def release_lock(self, name: str) -> bool:
         """Release named lock *name*; False when this chassis never held it."""
@@ -808,9 +815,7 @@ class Chassis:
             return []
         dead = supervisor.check()
         for record in dead:
-            self.registry.mark_failed(
-                record.module, f"worker {record.name} stopped unexpectedly"
-            )
+            self.registry.mark_failed(record.module, f"worker {record.name} stopped unexpectedly")
             self.bus.publish(
                 WORKER_LOST_EVENT,
                 {
@@ -933,17 +938,19 @@ class Chassis:
         caller = current_caller()
 
         def prepare(job: Job) -> Callable[[], dict[str, Any]]:
-            call = self.prepare_rpc(
-                command, args, buffer=job.buffer, cancel=job.cancel, job=job
-            )
+            call = self.prepare_rpc(command, args, buffer=job.buffer, cancel=job.cancel, job=job)
 
             def finished(outcome: str, payload: dict[str, Any]) -> None:
                 if self.audit is not None:
                     self.audit.record("job", caller=caller, outcome=outcome, command=job.command)
                 self.bus.publish(
                     JOB_FINISHED_EVENT,
-                    {"id": job.id, "command": job.command, "cancelled": job.cancel.is_set(),
-                     **payload},
+                    {
+                        "id": job.id,
+                        "command": job.command,
+                        "cancelled": job.cancel.is_set(),
+                        **payload,
+                    },
                     source="chassis",
                 )
 
@@ -1043,9 +1050,7 @@ class Chassis:
         pending = [*parts[1:], *words[1:]]
         pending_argv = [str(item) for item in raw_argv] if isinstance(raw_argv, list) else []
         name = parts[0]
-        candidates = [
-            candidate for candidate in self.registry.commands() if candidate.name == name
-        ]
+        candidates = [candidate for candidate in self.registry.commands() if candidate.name == name]
         if not candidates:
             raise LookupError(
                 f"no module command named {name!r}; run 'kdx modules list' to see them"
@@ -1159,9 +1164,7 @@ class Chassis:
 
     def declared_contracts(self) -> tuple[tuple[str, ContractRow], ...]:
         """Return every declared file with the project or module that declared it."""
-        rows: list[tuple[str, ContractRow]] = [
-            ("project", row) for row in self.project_contracts
-        ]
+        rows: list[tuple[str, ContractRow]] = [("project", row) for row in self.project_contracts]
         for name, declared in self.registry.contracts_by_module().items():
             rows.extend((name, row) for row in declared)
         return tuple(rows)
@@ -1199,8 +1202,9 @@ class Chassis:
                 diagnostic_check(
                     name="contracts",
                     message=f"contracts: {contracts.summary()}",
-                    severity=(DiagnosticSeverity.INFO if contracts.ok
-                              else DiagnosticSeverity.WARNING),
+                    severity=(
+                        DiagnosticSeverity.INFO if contracts.ok else DiagnosticSeverity.WARNING
+                    ),
                     hint="run 'kdx contracts check' for the named files; the chassis "
                     "never rewrites them",
                     module="chassis",
@@ -1212,9 +1216,7 @@ class Chassis:
                 diagnostic_check(
                     name="discovery",
                     message=failure.describe(),
-                    severity=(
-                        DiagnosticSeverity.ERROR if strict else DiagnosticSeverity.WARNING
-                    ),
+                    severity=(DiagnosticSeverity.ERROR if strict else DiagnosticSeverity.WARNING),
                     hint="run 'kdx modules list' for the full import error"
                     + ("; boot is refused" if strict else ""),
                     module="chassis",
@@ -1392,7 +1394,10 @@ class Chassis:
             )
             if self.audit is not None:
                 self.audit.record(
-                    "job", caller=None, outcome="abandoned at shutdown", command=job.command,
+                    "job",
+                    caller=None,
+                    outcome="abandoned at shutdown",
+                    command=job.command,
                     detail={"id": job.id, "user": job.user or None},
                 )
 

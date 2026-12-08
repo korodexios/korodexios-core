@@ -255,9 +255,7 @@ def test_bytes_and_str_bodies_keep_their_own_meaning(tmp_path: Path) -> None:
 
 
 def test_a_static_directory_is_served_by_the_control_plane(tmp_path: Path, ui_dir: Path) -> None:
-    server = make_server(
-        tmp_path, static_dirs=(IpcStaticMount("/ui", ui_dir, module="ui"),)
-    )
+    server = make_server(tmp_path, static_dirs=(IpcStaticMount("/ui", ui_dir, module="ui"),))
     try:
         base = str(server.discovery.base_url())
         code, headers, body = http_call(base, "/ui/app.css", token=None)
@@ -321,9 +319,7 @@ def test_static_head_conditional_and_error_semantics(tmp_path: Path, ui_dir: Pat
 
 
 def test_a_static_mount_may_require_the_shared_token(tmp_path: Path, ui_dir: Path) -> None:
-    server = make_server(
-        tmp_path, static_dirs=(IpcStaticMount("/ui", ui_dir, auth=True),)
-    )
+    server = make_server(tmp_path, static_dirs=(IpcStaticMount("/ui", ui_dir, auth=True),))
     try:
         base = str(server.discovery.base_url())
         code, _headers, _body = http_call(base, "/ui/app.css", token=None)
@@ -398,9 +394,7 @@ def test_static_mounts_are_live_and_replaceable(tmp_path: Path, ui_dir: Path) ->
 def test_reserved_prefixes_and_route_collisions(tmp_path: Path, ui_dir: Path) -> None:
     server = make_server(tmp_path, routes=())
     try:
-        server.add_route(
-            IpcRoute(path="/api/v1/widget", handler=lambda request: {}, module="ui")
-        )
+        server.add_route(IpcRoute(path="/api/v1/widget", handler=lambda request: {}, module="ui"))
         with pytest.raises(IpcError):
             server.add_static_dir(IpcStaticMount("/api/v1/widget", ui_dir))
         assert server.add_static_dir(IpcStaticMount("/ui", ui_dir)) is server

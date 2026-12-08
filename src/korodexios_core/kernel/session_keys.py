@@ -77,8 +77,13 @@ def _stamp(path: Path) -> tuple[int, int, int] | None:
     return status.st_ino, status.st_mtime_ns, status.st_size
 
 
-def ring(path: Path, *, rotate_days: int = 0, keep_seconds: int = 0,
-         clock: Callable[[], float] | None = None) -> tuple[bytes, ...]:
+def ring(
+    path: Path,
+    *,
+    rotate_days: int = 0,
+    keep_seconds: int = 0,
+    clock: Callable[[], float] | None = None,
+) -> tuple[bytes, ...]:
     """Return the session keys of *path*, newest first; make or replace one when due.
 
     With *rotate_days* the newest key is replaced once it is that old, and keys older than
@@ -94,8 +99,10 @@ def ring(path: Path, *, rotate_days: int = 0, keep_seconds: int = 0,
         if changed:
             keys = [(now, secrets.token_bytes(SECRET_BYTES)), *keys]
         if keep_seconds:  # a key is dropped once its successor is older than the overlap
-            kept = [keys[0], *(key for prev, key in itertools.pairwise(keys)
-                               if now - prev[0] < keep_seconds)]
+            kept = [
+                keys[0],
+                *(key for prev, key in itertools.pairwise(keys) if now - prev[0] < keep_seconds),
+            ]
             changed = changed or len(kept) != len(keys)
             keys = kept
         if changed:

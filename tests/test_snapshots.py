@@ -80,9 +80,7 @@ def check(name: str, actual: Any) -> None:
 
 
 @pytest.mark.parametrize("name", sorted(CLI_SNAPSHOTS))
-def test_cli_json_shapes(
-    name: str, project_root: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_cli_json_shapes(name: str, project_root: Path, capsys: pytest.CaptureFixture[str]) -> None:
     main(["--home", str(project_root), "--no-log-file", "--no-color", *CLI_SNAPSHOTS[name]])
     depth = 1 if name in TOP_LEVEL_ONLY else 99
     check(name, shape(json.loads(capsys.readouterr().out), depth))
@@ -95,9 +93,7 @@ def test_core_route_shapes(tmp_path: Path) -> None:
     chassis.start()
     try:
         discovery = chassis.ipc.discovery  # type: ignore[union-attr]
-        answers = {
-            name: discovery.request(route)[1] for name, route in ROUTE_SNAPSHOTS.items()
-        }
+        answers = {name: discovery.request(route)[1] for name, route in ROUTE_SNAPSHOTS.items()}
     finally:
         chassis.shutdown()
     for name, payload in answers.items():

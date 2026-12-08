@@ -81,8 +81,11 @@ def render_types(contract: Mapping[str, Any]) -> str:
 
 def _tail(routes: Mapping[str, dict[str, Any]]) -> list[str]:
     """Return the documented fields and the ``route()`` helper."""
-    lines = ["", "/** Top-level fields the core documents for its own answers. */",
-             "export interface RouteFields {"]
+    lines = [
+        "",
+        "/** Top-level fields the core documents for its own answers. */",
+        "export interface RouteFields {",
+    ]
     for path in sorted(routes):
         if routes[path]["fields"]:
             lines.append(f"  {json.dumps(path)}: {_union(routes[path]['fields'], ' | ')};")
@@ -91,7 +94,7 @@ def _tail(routes: Mapping[str, dict[str, Any]]) -> list[str]:
         "}",
         "",
         "/** A route this daemon serves; a removed route fails the type check where it is used. */",
-        "export function route<P extends RoutePath>(path: P, query = \"\"): string {",
+        'export function route<P extends RoutePath>(path: P, query = ""): string {',
         "  return query ? `${path}?${query}` : path;",
         "}",
         "",

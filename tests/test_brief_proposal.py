@@ -50,9 +50,7 @@ def test_a_brief_survives_a_render_and_parse_round_trip() -> None:
     assert pending(parsed) == []
 
 
-def test_kdx_brief_writes_the_file_from_flags_and_check_passes(
-    capsys, project_root: Path
-) -> None:
+def test_kdx_brief_writes_the_file_from_flags_and_check_passes(capsys, project_root: Path) -> None:
     write_root(project_root)
     code, _, _ = run(project_root, capsys, "brief", *ANSWERS)
     target = project_root / "docs" / "BRIEF.md"
@@ -86,9 +84,7 @@ def test_check_without_a_file_says_so(capsys, project_root: Path) -> None:
     assert code == 1 and "does not exist" in err
 
 
-def test_proposals_are_numbered_listed_and_use_the_template(
-    capsys, project_root: Path
-) -> None:
+def test_proposals_are_numbered_listed_and_use_the_template(capsys, project_root: Path) -> None:
     write_root(project_root)
     code, out, _ = run(project_root, capsys, "proposal", "new", "Queue ignores stop!", "--json")
     first = json.loads(out)

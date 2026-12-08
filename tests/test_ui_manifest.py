@@ -38,13 +38,23 @@ def test_a_valid_declaration_becomes_a_module_entry() -> None:
             "title": "Demo",
             "order": 5,
             "panels": [
-                {"id": "rows", "type": "table", "source": "/api/v1/queue", "path": "tasks",
-                 "columns": ["id", {"key": "state", "label": "State"}], "refresh": 5},
+                {
+                    "id": "rows",
+                    "type": "table",
+                    "source": "/api/v1/queue",
+                    "path": "tasks",
+                    "columns": ["id", {"key": "state", "label": "State"}],
+                    "refresh": 5,
+                },
                 {"id": "info", "type": "text", "text": "hello"},
                 {"id": "go", "type": "form", "command": "queue submit", "args": {"kind": "x"}},
-                {"id": "buttons", "type": "actions",
-                 "buttons": [{"id": "purge", "label": "Purge", "command": "queue purge",
-                              "confirm": True}]},
+                {
+                    "id": "buttons",
+                    "type": "actions",
+                    "buttons": [
+                        {"id": "purge", "label": "Purge", "command": "queue purge", "confirm": True}
+                    ],
+                },
             ],
         }
     )
@@ -77,8 +87,15 @@ def test_a_broken_panel_is_dropped_and_reported_not_fatal() -> None:
     (entry,) = manifest["modules"]
     assert [panel["id"] for panel in entry["panels"]] == ["ok"]
     problems = " | ".join(issue["message"] for issue in manifest["issues"])
-    for needle in ("id like", "unknown panel type", "control-plane route", "not a command path",
-                   "not a runnable command", "duplicate panel id", "at least one valid button"):
+    for needle in (
+        "id like",
+        "unknown panel type",
+        "control-plane route",
+        "not a command path",
+        "not a runnable command",
+        "duplicate panel id",
+        "at least one valid button",
+    ):
         assert needle in problems, needle
     assert all(issue["module"] == "demo" for issue in manifest["issues"])
 
@@ -134,10 +151,17 @@ def test_prefs_are_remembered_merged_and_reset(tmp_path: Path) -> None:
 
 def test_prefs_buttons_replace_the_list_and_are_validated(tmp_path: Path) -> None:
     store = PrefsStore(tmp_path)
-    button = {"id": "purge-old", "label": "Purge", "command": "queue purge",
-              "args": {"days": 30, "dry_run": True}, "confirm": True}
+    button = {
+        "id": "purge-old",
+        "label": "Purge",
+        "command": "queue purge",
+        "args": {"days": 30, "dry_run": True},
+        "confirm": True,
+    }
     assert store.patch(None, {"buttons": [button]})["buttons"][0]["args"] == {
-        "days": 30, "dry_run": True}
+        "days": 30,
+        "dry_run": True,
+    }
     assert store.patch(None, {"buttons": []})["buttons"] == []
     for bad in (
         {"buttons": [{"id": "x", "label": "x", "command": "rm -rf /"}]},
@@ -185,7 +209,12 @@ def test_routes_serve_the_manifest_and_the_callers_prefs(project_root) -> None:
         manifest = console._manifest_route(request_for(MANIFEST_PATH))
         queue = next(entry for entry in manifest["modules"] if entry["module"] == "job_queue")
         assert {panel["type"] for panel in queue["panels"]} == {
-            "keyvalue", "table", "form", "actions", "settings"}
+            "keyvalue",
+            "table",
+            "form",
+            "actions",
+            "settings",
+        }
         assert manifest["issues"] == []
         tasks = next(panel for panel in queue["panels"] if panel["id"] == "tasks")
         assert [action["id"] for action in tasks["actions"]] == ["retry", "cancel"]
@@ -194,13 +223,19 @@ def test_routes_serve_the_manifest_and_the_callers_prefs(project_root) -> None:
         assert next(c for c in tasks["columns"] if c["key"] == "state")["kind"] == "chip"
 
         def call(method: str, payload: Any = None, **query: str) -> Any:
-            return console._prefs_route(IpcRequest(
-                method=method, path=PREFS_PATH, payload=payload,
-                query={key: [value] for key, value in query.items()}))
+            return console._prefs_route(
+                IpcRequest(
+                    method=method,
+                    path=PREFS_PATH,
+                    payload=payload,
+                    query={key: [value] for key, value in query.items()},
+                )
+            )
 
         assert call("GET") == empty_prefs()
         assert call("PATCH", {"settings": {"last_tab": "mod-job_queue"}})["settings"] == {
-            "last_tab": "mod-job_queue"}
+            "last_tab": "mod-job_queue"
+        }
         assert call("PUT", {"panels": {"job_queue.tasks": {"hidden": True}}})["settings"] == {}
         status, body = call("PATCH", {"settings": {"colour": "red"}})
         assert status == 400 and "unknown setting" in body["error"]
@@ -218,8 +253,11 @@ def test_a_module_can_declare_its_ui_in_code_and_a_bug_is_contained(
         console = console_of(chassis)
         record = chassis.registry.require("heartbeat")
         # module instances are process-wide singletons: patch them so the change is undone
-        monkeypatch.setattr(record.module, "ui_spec", lambda: {
-            "title": "Beat", "panels": [{"id": "n", "type": "text", "text": "hi"}]})
+        monkeypatch.setattr(
+            record.module,
+            "ui_spec",
+            lambda: {"title": "Beat", "panels": [{"id": "n", "type": "text", "text": "hi"}]},
+        )
         broken = chassis.registry.require("system_info")
 
         def boom() -> Any:
@@ -228,8 +266,9 @@ def test_a_module_can_declare_its_ui_in_code_and_a_bug_is_contained(
         monkeypatch.setattr(broken.module, "ui_spec", boom)
         manifest = console.manifest()
         assert "heartbeat" in [entry["module"] for entry in manifest["modules"]]
-        assert any(i["module"] == "system_info" and "bad spec" in i["message"]
-                   for i in manifest["issues"])
+        assert any(
+            i["module"] == "system_info" and "bad spec" in i["message"] for i in manifest["issues"]
+        )
     finally:
         chassis.shutdown()
 
@@ -246,13 +285,16 @@ def test_terminal_reads_the_manifest_and_edits_prefs(project_root, capsys) -> No
     change = json.dumps({"defaults": {"job_queue.submit": {"kind": "demo"}}})
     assert main([*args, "ui", "prefs", "patch", change, "--user", "ann", "--json"]) == 0
     assert json.loads(_json_part(capsys.readouterr().out))["defaults"] == {
-        "job_queue.submit": {"kind": "demo"}}
+        "job_queue.submit": {"kind": "demo"}
+    }
     assert main([*args, "ui", "prefs", "show", "--user", "ann"]) == 0
     assert "demo" in capsys.readouterr().out
     assert main([*args, "ui", "prefs", "patch", "{broken", "--user", "ann"]) == int(
-        ExitCode.USAGE_ERROR)
+        ExitCode.USAGE_ERROR
+    )
     assert main([*args, "ui", "prefs", "reset", "nonsense", "--user", "ann"]) == int(
-        ExitCode.USAGE_ERROR)
+        ExitCode.USAGE_ERROR
+    )
     assert main([*args, "ui", "prefs", "reset", "defaults", "--user", "ann", "--json"]) == 0
     assert json.loads(_json_part(capsys.readouterr().out))["defaults"] == {}
 
@@ -260,7 +302,7 @@ def test_terminal_reads_the_manifest_and_edits_prefs(project_root, capsys) -> No
 def _json_part(output: str) -> str:
     """Return the JSON document of a command's output (logs may precede it)."""
     start = output.index("{")
-    return output[start:output.rindex("}") + 1]
+    return output[start : output.rindex("}") + 1]
 
 
 def test_the_page_loads_the_builtin_areas_first_and_never_writes_html() -> None:
@@ -320,18 +362,27 @@ def panel_of(declaration: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
 
 def test_table_columns_carry_a_kind_and_tones_and_stay_plain_without_one() -> None:
     panel, problems = panel_of(
-        {"id": "jobs", "type": "table", "source": "/api/v1/queue", "path": "tasks",
-         "columns": [
-             "id",
-             {"key": "state", "kind": "chip", "tones": {"done": "ok", "weird": "loud"}},
-             {"key": "size", "kind": "bytes"},
-             {"key": "age", "kind": "sparkle"},
-             {"key": "note", "tones": {"x": "ok"}},  # tones mean nothing off a chip
-         ]}
+        {
+            "id": "jobs",
+            "type": "table",
+            "source": "/api/v1/queue",
+            "path": "tasks",
+            "columns": [
+                "id",
+                {"key": "state", "kind": "chip", "tones": {"done": "ok", "weird": "loud"}},
+                {"key": "size", "kind": "bytes"},
+                {"key": "age", "kind": "sparkle"},
+                {"key": "note", "tones": {"x": "ok"}},  # tones mean nothing off a chip
+            ],
+        }
     )
     assert panel["columns"][0] == {"key": "id", "label": "id"}  # unchanged shape
-    assert panel["columns"][1] == {"key": "state", "label": "state", "kind": "chip",
-                                   "tones": {"done": "ok"}}
+    assert panel["columns"][1] == {
+        "key": "state",
+        "label": "state",
+        "kind": "chip",
+        "tones": {"done": "ok"},
+    }
     assert panel["columns"][2]["kind"] == "bytes"
     assert "kind" not in panel["columns"][3] and "tones" not in panel["columns"][4]
     joined = " | ".join(problems)
@@ -341,16 +392,27 @@ def test_table_columns_carry_a_kind_and_tones_and_stay_plain_without_one() -> No
 
 def test_row_actions_use_column_placeholders_and_known_commands() -> None:
     panel, problems = panel_of(
-        {"id": "jobs", "type": "table", "source": "/api/v1/queue", "path": "tasks",
-         "actions": [
-             {"id": "purge", "label": "Purge", "command": "queue purge",
-              "args": {"id": "{id}", "tag": "job-{meta.tag}"}, "confirm": True, "danger": True},
-             {"id": "ghost", "command": "no such thing"},
-             {"id": "bad", "command": "queue purge", "args": {"id": "{id"}},
-             {"id": "worse", "command": "queue purge", "args": {"id": "{a b}"}},
-             {"id": "purge", "command": "queue purge"},
-             "not a table",
-         ]}
+        {
+            "id": "jobs",
+            "type": "table",
+            "source": "/api/v1/queue",
+            "path": "tasks",
+            "actions": [
+                {
+                    "id": "purge",
+                    "label": "Purge",
+                    "command": "queue purge",
+                    "args": {"id": "{id}", "tag": "job-{meta.tag}"},
+                    "confirm": True,
+                    "danger": True,
+                },
+                {"id": "ghost", "command": "no such thing"},
+                {"id": "bad", "command": "queue purge", "args": {"id": "{id"}},
+                {"id": "worse", "command": "queue purge", "args": {"id": "{a b}"}},
+                {"id": "purge", "command": "queue purge"},
+                "not a table",
+            ],
+        }
     )
     assert [action["id"] for action in panel["actions"]] == ["purge"]
     action = panel["actions"][0]
@@ -363,15 +425,18 @@ def test_row_actions_use_column_placeholders_and_known_commands() -> None:
 
 def test_row_actions_are_capped() -> None:
     many = [{"id": f"a{n}", "command": "queue purge"} for n in range(12)]
-    panel, _ = panel_of({"id": "jobs", "type": "table", "source": "/api/v1/queue",
-                         "actions": many})
+    panel, _ = panel_of({"id": "jobs", "type": "table", "source": "/api/v1/queue", "actions": many})
     assert len(panel["actions"]) == 8
 
 
 def test_a_table_detail_is_a_route_with_placeholders_or_it_is_dropped() -> None:
     panel, problems = panel_of(
-        {"id": "jobs", "type": "table", "source": "/api/v1/queue",
-         "detail": {"source": "/api/v1/queue?id={id}", "path": "task"}}
+        {
+            "id": "jobs",
+            "type": "table",
+            "source": "/api/v1/queue",
+            "detail": {"source": "/api/v1/queue?id={id}", "path": "task"},
+        }
     )
     assert panel["detail"] == {"source": "/api/v1/queue?id={id}", "path": "task"}
     assert problems == []
@@ -384,20 +449,33 @@ def test_a_table_detail_is_a_route_with_placeholders_or_it_is_dropped() -> None:
 
 def test_form_fields_name_where_choices_come_from_and_how_to_draw() -> None:
     panel, problems = panel_of(
-        {"id": "go", "type": "form", "command": "queue submit",
-         "fields": {
-             "model": {"choices_from": "/api/v1/models", "path": "items",
-                       "value": "id", "label": "name"},
-             "body": {"kind": "textarea", "rows": 99},
-             "level": {"kind": "slider"},
-             "odd": {"kind": "carousel"},
-             "far": {"choices_from": "http://evil.example/x"},
-             "Bad Name": {"kind": "text"},
-         }}
+        {
+            "id": "go",
+            "type": "form",
+            "command": "queue submit",
+            "fields": {
+                "model": {
+                    "choices_from": "/api/v1/models",
+                    "path": "items",
+                    "value": "id",
+                    "label": "name",
+                },
+                "body": {"kind": "textarea", "rows": 99},
+                "level": {"kind": "slider"},
+                "odd": {"kind": "carousel"},
+                "far": {"choices_from": "http://evil.example/x"},
+                "Bad Name": {"kind": "text"},
+            },
+        }
     )
     fields = panel["fields"]
-    assert fields["model"] == {"kind": "select", "choices_from": "/api/v1/models",
-                               "path": "items", "value": "id", "label": "name"}
+    assert fields["model"] == {
+        "kind": "select",
+        "choices_from": "/api/v1/models",
+        "path": "items",
+        "value": "id",
+        "label": "name",
+    }
     assert fields["body"] == {"kind": "textarea", "rows": 20}  # capped
     assert fields["level"] == {"kind": "slider"}
     assert set(fields) == {"model", "body", "level"}
@@ -408,7 +486,10 @@ def test_form_fields_name_where_choices_come_from_and_how_to_draw() -> None:
 def test_settings_panel_points_at_the_schema_route() -> None:
     panel, problems = panel_of({"id": "prefs", "type": "settings", "module": "heartbeat"})
     assert (panel["source"], panel["module"], panel["group"]) == (
-        "/api/v1/ui/config/schema", "heartbeat", "")
+        "/api/v1/ui/config/schema",
+        "heartbeat",
+        "",
+    )
     assert problems == []
     panel, _ = panel_of({"id": "prefs", "type": "settings", "group": "core.log"})
     assert panel["group"] == "core.log"

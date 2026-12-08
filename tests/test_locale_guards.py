@@ -16,7 +16,7 @@ LOCALES = Path(__file__).resolve().parent.parent / "src" / "korodexios_core" / "
 def test_no_message_uses_a_domain_field() -> None:
     """translate(domain=...) selects a catalogue, so {domain} in a message can never fill."""
     template = (LOCALES / "korodexios.pot").read_text(encoding="utf-8")
-    assert not re.findall(r'^msgid .*\{domain\}', template, flags=re.MULTILINE)
+    assert not re.findall(r"^msgid .*\{domain\}", template, flags=re.MULTILINE)
 
 
 def test_the_extract_note_fills_its_name_field() -> None:
@@ -33,10 +33,22 @@ def test_extract_refuses_a_source_without_python_strings(
     before = {path: path.read_bytes() for path in web.rglob("*.po*")}
     empty = tmp_path / "js-only"
     empty.mkdir()
-    (empty / "app.js").write_text("t('hello')"+chr(10), encoding="utf-8")
+    (empty / "app.js").write_text("t('hello')" + chr(10), encoding="utf-8")
     try:
-        code = main(["--home", str(project_root), "--no-log-file", "--no-color", "locale",
-                     "extract", "--domain", "korodexios-web", "--source", str(empty)])
+        code = main(
+            [
+                "--home",
+                str(project_root),
+                "--no-log-file",
+                "--no-color",
+                "locale",
+                "extract",
+                "--domain",
+                "korodexios-web",
+                "--source",
+                str(empty),
+            ]
+        )
         assert code == 2
         assert "no Python strings" in capsys.readouterr().out
         assert {path: path.read_bytes() for path in web.rglob("*.po*")} == before

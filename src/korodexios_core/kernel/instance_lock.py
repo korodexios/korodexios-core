@@ -32,8 +32,15 @@ def _current_platform() -> str:
     """Return the current ``sys.platform`` marker without folding at check time."""
     return sys.platform
 
-__all__ = ["INSTANCE_LOCK_NAME", "InstanceLock", "LockHolder", "lock_descriptor", "pid_alive",
-           "unlock_descriptor"]
+
+__all__ = [
+    "INSTANCE_LOCK_NAME",
+    "InstanceLock",
+    "LockHolder",
+    "lock_descriptor",
+    "pid_alive",
+    "unlock_descriptor",
+]
 
 _LOCK_OFFSET, _LOCK_BYTES = 4095, 1  # one byte past the payload, inside 0.6.6's 0-4095 range
 _POLL = 0.05  # seconds between tries of a blocking Windows lock
@@ -239,8 +246,7 @@ class InstanceLock:
             holder = self.holder()
             if holder is not None and holder.is_alive:
                 raise InstanceLockError(
-                    f"another chassis daemon already owns {self._path.parent}: "
-                    f"{holder.describe()}",
+                    f"another chassis daemon already owns {self._path.parent}: {holder.describe()}",
                     hint="Stop that daemon first; two daemons on one root share one "
                     "state directory and one control plane.",
                 ) from exc

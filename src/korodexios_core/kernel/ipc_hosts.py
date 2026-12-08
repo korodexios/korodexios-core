@@ -133,12 +133,19 @@ def cors_headers(origin: str, *, preflight: bool = False) -> dict[str, str]:
     """Return the CORS answer for a listed *origin* ('' answers nothing)."""
     if not origin:
         return {}
-    return {"Access-Control-Allow-Origin": origin, "Vary": "Origin",
-            **(CORS_PREFLIGHT if preflight else {})}
+    return {
+        "Access-Control-Allow-Origin": origin,
+        "Vary": "Origin",
+        **(CORS_PREFLIGHT if preflight else {}),
+    }
 
 
 def browser_refusal(
-    host: str | None, origin: str | None, *, loopback_bind: bool, allowed: Iterable[str],
+    host: str | None,
+    origin: str | None,
+    *,
+    loopback_bind: bool,
+    allowed: Iterable[str],
     cors: Iterable[str] = (),
 ) -> str | None:
     """Return why a browser-borne request must be refused, or None to serve it.

@@ -108,6 +108,7 @@ def test_two_reloads_at_once_both_succeed(running: tuple[Chassis, Path]) -> None
     assert errors == []
     assert chassis.reloads == 2
 
+
 def test_a_refused_log_level_leaves_config_counter_and_logger_untouched(
     running: tuple[Chassis, Path],
 ) -> None:

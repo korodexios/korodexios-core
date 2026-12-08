@@ -58,13 +58,25 @@ JSON_ARG = CliArgument(("--json",), dest="as_json", action="store_true", help="E
 SCOPE_ARG = CliArgument(
     ("--scope",), choices=(*SCOPES, "all"), default="all", help="Which wiki [all]."
 )
-LANG_ARG = CliArgument(("--lang",), dest="language", metavar="LANG",
-                       help="Language suffix, e.g. en, sk, de [modules.wiki.default_language].")
-INTERNAL_ARG = CliArgument(("--internal",), dest="internal", action="store_true",
-                           help="Write to the internal (git-ignored) wiki.")
-TYPE_ARG = CliArgument(("--type",), dest="page_type", metavar="TYPE",
-                       help="Page type: page, source, entity, concept, synthesis, decision, "
-                       "guide, or your own [page].")
+LANG_ARG = CliArgument(
+    ("--lang",),
+    dest="language",
+    metavar="LANG",
+    help="Language suffix, e.g. en, sk, de [modules.wiki.default_language].",
+)
+INTERNAL_ARG = CliArgument(
+    ("--internal",),
+    dest="internal",
+    action="store_true",
+    help="Write to the internal (git-ignored) wiki.",
+)
+TYPE_ARG = CliArgument(
+    ("--type",),
+    dest="page_type",
+    metavar="TYPE",
+    help="Page type: page, source, entity, concept, synthesis, decision, "
+    "guide, or your own [page].",
+)
 
 
 class WikiModule(Module):
@@ -79,15 +91,30 @@ class WikiModule(Module):
         return ConfigSchema(
             module=self.name,
             fields=(
-                ConfigField("public_dir", kind=ConfigKind.STR, default=DEFAULT_DIRS["public"],
-                            description="Published wiki, committed with the project."),
-                ConfigField("internal_dir", kind=ConfigKind.STR,
-                            default=DEFAULT_DIRS["internal"],
-                            description="Developer wiki, kept out of git."),
-                ConfigField("languages", kind=ConfigKind.LIST, default=["en"],
-                            description="Languages every page should exist in (file suffixes)."),
-                ConfigField("default_language", kind=ConfigKind.STR, default="en",
-                            description="Language of a page without a suffix, and of new pages."),
+                ConfigField(
+                    "public_dir",
+                    kind=ConfigKind.STR,
+                    default=DEFAULT_DIRS["public"],
+                    description="Published wiki, committed with the project.",
+                ),
+                ConfigField(
+                    "internal_dir",
+                    kind=ConfigKind.STR,
+                    default=DEFAULT_DIRS["internal"],
+                    description="Developer wiki, kept out of git.",
+                ),
+                ConfigField(
+                    "languages",
+                    kind=ConfigKind.LIST,
+                    default=["en"],
+                    description="Languages every page should exist in (file suffixes).",
+                ),
+                ConfigField(
+                    "default_language",
+                    kind=ConfigKind.STR,
+                    default="en",
+                    description="Language of a page without a suffix, and of new pages.",
+                ),
             ),
         )
 
@@ -121,8 +148,12 @@ class WikiModule(Module):
         probe = self.directory("internal") / "probe.md"
         try:
             completed = subprocess.run(
-                [git, "check-ignore", "-q", str(probe)], cwd=self.root(),
-                capture_output=True, text=True, timeout=10, check=False,
+                [git, "check-ignore", "-q", str(probe)],
+                cwd=self.root(),
+                capture_output=True,
+                text=True,
+                timeout=10,
+                check=False,
             )
         except (OSError, subprocess.SubprocessError):
             return None
@@ -135,18 +166,24 @@ class WikiModule(Module):
             directory = self.directory(scope)
             if not directory.is_dir():
                 continue
-            resources.append(McpResource(
-                uri=f"kdx://wiki/{scope}", name=f"Wiki index ({scope})",
-                description=f"Every {scope} wiki page with its summary, type and languages.",
-                read=_reader(lambda scope=scope: self.index_text(scope)),
-            ))
+            resources.append(
+                McpResource(
+                    uri=f"kdx://wiki/{scope}",
+                    name=f"Wiki index ({scope})",
+                    description=f"Every {scope} wiki page with its summary, type and languages.",
+                    read=_reader(lambda scope=scope: self.index_text(scope)),
+                )
+            )
             schema = directory / SCHEMA_NAME
             if schema.is_file():
-                resources.append(McpResource(
-                    uri=f"kdx://wiki/{scope}/schema", name=f"Wiki schema ({scope})",
-                    description="The conventions of this wiki: read before writing a page.",
-                    read=_reader(lambda path=schema: path.read_text(encoding="utf-8")),
-                ))
+                resources.append(
+                    McpResource(
+                        uri=f"kdx://wiki/{scope}/schema",
+                        name=f"Wiki schema ({scope})",
+                        description="The conventions of this wiki: read before writing a page.",
+                        read=_reader(lambda path=schema: path.read_text(encoding="utf-8")),
+                    )
+                )
         return resources
 
     def index_text(self, scope: str) -> str:
@@ -171,98 +208,182 @@ class WikiModule(Module):
                 module_name=self.name,
                 subcommands=(
                     CliCommand(
-                        name="init", module_name=self.name, handler=self._init, args=(JSON_ARG,),
+                        name="init",
+                        module_name=self.name,
+                        handler=self._init,
+                        args=(JSON_ARG,),
                         help="Create both wikis (SCHEMA.md, raw/, log.md) and keep the internal "
                         "one out of git.",
                     ),
                     CliCommand(
-                        name="new", module_name=self.name, handler=self._new,
+                        name="new",
+                        module_name=self.name,
+                        handler=self._new,
                         help="Create a page with its header (type, title, tags, sources).",
                         args=(
-                            CliArgument(("slug",), metavar="SLUG",
-                                        help="Page name, e.g. deploy or ops/deploy."),
+                            CliArgument(
+                                ("slug",),
+                                metavar="SLUG",
+                                help="Page name, e.g. deploy or ops/deploy.",
+                            ),
                             CliArgument(("--title",), help="Page title [from the slug]."),
                             TYPE_ARG,
                             CliArgument(("--tags",), help="Comma-separated tags."),
-                            CliArgument(("--sources",),
-                                        help="Comma-separated names of the source pages used."),
+                            CliArgument(
+                                ("--sources",),
+                                help="Comma-separated names of the source pages used.",
+                            ),
                             CliArgument(("--summary",), help="One-line summary."),
                             CliArgument(("--body",), help="Page text after the heading."),
-                            INTERNAL_ARG, LANG_ARG, JSON_ARG,
+                            INTERNAL_ARG,
+                            LANG_ARG,
+                            JSON_ARG,
                         ),
                     ),
                     CliCommand(
-                        name="ingest", module_name=self.name, handler=self._ingest,
+                        name="ingest",
+                        module_name=self.name,
+                        handler=self._ingest,
                         help="Copy a source into raw/ and create its source page to fill in.",
                         args=(
-                            CliArgument(("file",), metavar="FILE",
-                                        help="The source: an article, PDF, transcript, notes."),
+                            CliArgument(
+                                ("file",),
+                                metavar="FILE",
+                                help="The source: an article, PDF, transcript, notes.",
+                            ),
                             CliArgument(("--title",), help="Source title [from the file name]."),
                             CliArgument(("--slug",), help="Page name [from the file name]."),
                             CliArgument(("--tags",), help="Comma-separated tags."),
-                            INTERNAL_ARG, JSON_ARG,
+                            INTERNAL_ARG,
+                            JSON_ARG,
                         ),
                     ),
                     CliCommand(
-                        name="log", module_name=self.name, handler=self._log_command,
+                        name="log",
+                        module_name=self.name,
+                        handler=self._log_command,
                         help="Show the wiki log, or append one entry to it.",
                         args=(
-                            CliArgument(("operation",), nargs="?", metavar="OP",
-                                        help="Entry kind: update, query, lint, schema, ..."),
-                            CliArgument(("text",), nargs="*", metavar="TEXT",
-                                        help="What happened, in one line."),
-                            CliArgument(("-n", "--lines"), dest="limit", type="int", default=20,
-                                        help="How many entries to show [20]."),
-                            INTERNAL_ARG, JSON_ARG,
+                            CliArgument(
+                                ("operation",),
+                                nargs="?",
+                                metavar="OP",
+                                help="Entry kind: update, query, lint, schema, ...",
+                            ),
+                            CliArgument(
+                                ("text",),
+                                nargs="*",
+                                metavar="TEXT",
+                                help="What happened, in one line.",
+                            ),
+                            CliArgument(
+                                ("-n", "--lines"),
+                                dest="limit",
+                                type="int",
+                                default=20,
+                                help="How many entries to show [20].",
+                            ),
+                            INTERNAL_ARG,
+                            JSON_ARG,
                         ),
                     ),
                     CliCommand(
-                        name="list", module_name=self.name, handler=self._list,
+                        name="list",
+                        module_name=self.name,
+                        handler=self._list,
                         args=(SCOPE_ARG, LANG_ARG, TYPE_ARG, JSON_ARG),
                         help="List pages with their type, languages and tags.",
                     ),
                     CliCommand(
-                        name="show", module_name=self.name, handler=self._show,
-                        args=(CliArgument(("slug",), metavar="SLUG", help="Page name."),
-                              SCOPE_ARG, LANG_ARG, JSON_ARG),
+                        name="show",
+                        module_name=self.name,
+                        handler=self._show,
+                        args=(
+                            CliArgument(("slug",), metavar="SLUG", help="Page name."),
+                            SCOPE_ARG,
+                            LANG_ARG,
+                            JSON_ARG,
+                        ),
                         help="Print one page (the default language when LANG is missing).",
                     ),
                     CliCommand(
-                        name="search", module_name=self.name, handler=self._search,
-                        args=(CliArgument(("query",), nargs="+", metavar="WORD",
-                                          help="Words to look for."), SCOPE_ARG, JSON_ARG),
+                        name="search",
+                        module_name=self.name,
+                        handler=self._search,
+                        args=(
+                            CliArgument(
+                                ("query",), nargs="+", metavar="WORD", help="Words to look for."
+                            ),
+                            SCOPE_ARG,
+                            JSON_ARG,
+                        ),
                         help="Find pages holding every word of the query.",
                     ),
                     CliCommand(
-                        name="index", module_name=self.name, handler=self._index,
+                        name="index",
+                        module_name=self.name,
+                        handler=self._index,
                         args=(JSON_ARG,),
                         help="Write index.md for each wiki (what an agent reads first).",
                     ),
                     CliCommand(
-                        name="check", module_name=self.name, handler=self._check,
-                        args=(CliArgument(("--record",), dest="record", action="store_true",
-                                          help="Record the check in log.md."), JSON_ARG),
+                        name="check",
+                        module_name=self.name,
+                        handler=self._check,
+                        args=(
+                            CliArgument(
+                                ("--record",),
+                                dest="record",
+                                action="store_true",
+                                help="Record the check in log.md.",
+                            ),
+                            JSON_ARG,
+                        ),
                         help="Lint: links, sources, orphans, raw files, translations, size.",
                     ),
                     CliCommand(
-                        name="export", module_name=self.name, handler=self._export,
+                        name="export",
+                        module_name=self.name,
+                        handler=self._export,
                         danger=True,
                         help="Merge this wiki into another one (an LLM-wiki, Obsidian, a git "
                         "wiki), or print it as JSON.",
                         args=(
-                            CliArgument(("target",), nargs="?", metavar="DIR",
-                                        help="Root of the wiki to merge into."),
-                            CliArgument(("--namespace",), metavar="NAME",
-                                        help="Folder in the target [the project name]."),
-                            CliArgument(("--prefix",), metavar="NAME",
-                                        help="Rename exported pages NAME-<page> to avoid clashes."),
-                            CliArgument(("--format",), dest="output_format",
-                                        choices=("files", "json"), default="files",
-                                        help="files (merge into DIR) or json (print a bundle)."),
-                            CliArgument(("--dry-run",), dest="dry_run", action="store_true",
-                                        help="Show the plan; write nothing."),
-                            CliArgument(("--internal",), dest="internal", action="store_true",
-                                        help="Export the internal wiki (it leaves the project)."),
+                            CliArgument(
+                                ("target",),
+                                nargs="?",
+                                metavar="DIR",
+                                help="Root of the wiki to merge into.",
+                            ),
+                            CliArgument(
+                                ("--namespace",),
+                                metavar="NAME",
+                                help="Folder in the target [the project name].",
+                            ),
+                            CliArgument(
+                                ("--prefix",),
+                                metavar="NAME",
+                                help="Rename exported pages NAME-<page> to avoid clashes.",
+                            ),
+                            CliArgument(
+                                ("--format",),
+                                dest="output_format",
+                                choices=("files", "json"),
+                                default="files",
+                                help="files (merge into DIR) or json (print a bundle).",
+                            ),
+                            CliArgument(
+                                ("--dry-run",),
+                                dest="dry_run",
+                                action="store_true",
+                                help="Show the plan; write nothing.",
+                            ),
+                            CliArgument(
+                                ("--internal",),
+                                dest="internal",
+                                action="store_true",
+                                help="Export the internal wiki (it leaves the project).",
+                            ),
                             JSON_ARG,
                         ),
                     ),
@@ -280,24 +401,28 @@ class WikiModule(Module):
                     created.append(str(folder))
             schema = directory / SCHEMA_NAME
             if not schema.is_file():
-                atomic_write_text(schema, schema_text(scope, self.languages(),
-                                                      self.default_language()))
+                atomic_write_text(
+                    schema, schema_text(scope, self.languages(), self.default_language())
+                )
                 created.append(str(schema))
                 append_log(directory, "schema", f"wiki created ({scope})")
         added = self._ignore_internal()
         ignored = True if added else self.internal_ignored()
         if request.flag("as_json"):
-            dump_json({"created": created, "gitignore_added": added or None,
-                       "internal_ignored": ignored})
+            dump_json(
+                {"created": created, "gitignore_added": added or None, "internal_ignored": ignored}
+            )
             return int(ExitCode.SUCCESS)
         for item in created:
             write_line(f"{TAG_OK} " + tr("{path} created", path=item))
         if added:
             write_line(f"{TAG_OK} " + tr("{line} added to .gitignore", line=added))
         elif ignored is None:
-            write_line(f"{TAG_NOTE} " + tr("not a git repository: keep the internal wiki out "
-                                           "of version control yourself"))
-        write_line(f"{TAG_NOTE} " + tr("next: kdx wiki new home --title \"Start here\""))
+            write_line(
+                f"{TAG_NOTE} "
+                + tr("not a git repository: keep the internal wiki out of version control yourself")
+            )
+        write_line(f"{TAG_NOTE} " + tr('next: kdx wiki new home --title "Start here"'))
         return int(ExitCode.SUCCESS)
 
     def _ignore_internal(self) -> str:
@@ -316,29 +441,46 @@ class WikiModule(Module):
     def _new(self, request: CliRequest) -> int:
         slug = str(request.option("slug") or "").strip().strip("/")
         if not valid_slug(slug):
-            write_line(f"{TAG_ERROR} " + tr("{slug} is not a page name: lower-case letters, "
-                                            "digits, '-', '_', up to two folders", slug=slug))
+            write_line(
+                f"{TAG_ERROR} "
+                + tr(
+                    "{slug} is not a page name: lower-case letters, "
+                    "digits, '-', '_', up to two folders",
+                    slug=slug,
+                )
+            )
             return int(ExitCode.USAGE_ERROR)
         scope = self._scope(request)
         language = str(request.option("language") or self.default_language())
         page_type = str(request.option("page_type") or "").strip() or "page"
-        path = page_path(self.directory(scope), slug, language, self.default_language(),
-                         page_type)
+        path = page_path(self.directory(scope), slug, language, self.default_language(), page_type)
         if path.exists():
             write_line(f"{TAG_ERROR} " + tr("{path} already exists", path=path))
             return int(ExitCode.ERROR)
         title = str(request.option("title") or "").strip() or _title(slug)
         path.parent.mkdir(parents=True, exist_ok=True)
-        atomic_write_text(path, render_page(
-            title, page_type=page_type, tags=_list(request.option("tags")),
-            sources=_list(request.option("sources")),
-            summary=str(request.option("summary") or ""),
-            body=str(request.option("body") or ""),
-        ))
+        atomic_write_text(
+            path,
+            render_page(
+                title,
+                page_type=page_type,
+                tags=_list(request.option("tags")),
+                sources=_list(request.option("sources")),
+                summary=str(request.option("summary") or ""),
+                body=str(request.option("body") or ""),
+            ),
+        )
         self._log(scope, "create", f"{slug} ({language}): {title}")
         if request.flag("as_json"):
-            dump_json({"slug": slug, "scope": scope, "language": language, "type": page_type,
-                       "path": str(path)})
+            dump_json(
+                {
+                    "slug": slug,
+                    "scope": scope,
+                    "language": language,
+                    "type": page_type,
+                    "path": str(path),
+                }
+            )
         else:
             write_line(f"{TAG_OK} " + tr("{path} created", path=path))
         return int(ExitCode.SUCCESS)
@@ -352,12 +494,19 @@ class WikiModule(Module):
         directory = self.directory(scope)
         slug = str(request.option("slug") or "").strip() or _slugify(source.stem)
         if not valid_slug(slug) or "/" in slug:
-            write_line(f"{TAG_ERROR} " + tr("{slug} is not a page name: lower-case letters, "
-                                            "digits, '-', '_', up to two folders", slug=slug))
+            write_line(
+                f"{TAG_ERROR} "
+                + tr(
+                    "{slug} is not a page name: lower-case letters, "
+                    "digits, '-', '_', up to two folders",
+                    slug=slug,
+                )
+            )
             return int(ExitCode.USAGE_ERROR)
         raw = directory / RAW_DIR / f"{slug}{source.suffix.lower()}"
-        page = page_path(directory, slug, self.default_language(), self.default_language(),
-                         "source")
+        page = page_path(
+            directory, slug, self.default_language(), self.default_language(), "source"
+        )
         for existing in (raw, page):
             if existing.exists():
                 write_line(f"{TAG_ERROR} " + tr("{path} already exists", path=existing))
@@ -367,20 +516,30 @@ class WikiModule(Module):
         shutil.copyfile(source, raw)
         relative = raw.relative_to(directory).as_posix()
         page.parent.mkdir(parents=True, exist_ok=True)
-        atomic_write_text(page, render_page(
-            title, page_type="source", tags=_list(request.option("tags")), raw=relative,
-            body=(f"Summary of `{relative}` in this wiki's words: what it says, its key "
-                  "claims, and the pages it touches, linked by name. Read the raw file "
-                  "and replace this paragraph."),
-        ))
+        atomic_write_text(
+            page,
+            render_page(
+                title,
+                page_type="source",
+                tags=_list(request.option("tags")),
+                raw=relative,
+                body=(
+                    f"Summary of `{relative}` in this wiki's words: what it says, its key "
+                    "claims, and the pages it touches, linked by name. Read the raw file "
+                    "and replace this paragraph."
+                ),
+            ),
+        )
         append_log(directory, "ingest", f"{title} ({relative})")
         if request.flag("as_json"):
             dump_json({"raw": str(raw), "page": str(page), "name": slug, "scope": scope})
             return int(ExitCode.SUCCESS)
         write_line(f"{TAG_OK} " + tr("{path} created", path=raw))
         write_line(f"{TAG_OK} " + tr("{path} created", path=page))
-        write_line(f"{TAG_NOTE} " + tr("next: write the summary, update the pages it touches, "
-                                       "then kdx wiki index"))
+        write_line(
+            f"{TAG_NOTE} "
+            + tr("next: write the summary, update the pages it touches, then kdx wiki index")
+        )
         return int(ExitCode.SUCCESS)
 
     def _log_command(self, request: CliRequest) -> int:
@@ -391,8 +550,9 @@ class WikiModule(Module):
         text = " ".join(words) if isinstance(words, list) else str(words)
         if operation:
             if not text.strip():
-                write_line(f"{TAG_ERROR} " + tr("say what happened: kdx wiki log update "
-                                                "\"what changed\""))
+                write_line(
+                    f"{TAG_ERROR} " + tr('say what happened: kdx wiki log update "what changed"')
+                )
                 return int(ExitCode.USAGE_ERROR)
             appended = append_log(directory, operation, text)
             if request.flag("as_json"):
@@ -412,43 +572,70 @@ class WikiModule(Module):
     def _list(self, request: CliRequest) -> int:
         language = request.option("language")
         page_type = request.option("page_type")
-        pages = [page for page in self.pages(str(request.option("scope") or "all"))
-                 if (not language or page.language == language)
-                 and (not page_type or page.type == page_type)]
+        pages = [
+            page
+            for page in self.pages(str(request.option("scope") or "all"))
+            if (not language or page.language == language)
+            and (not page_type or page.type == page_type)
+        ]
         if request.flag("as_json"):
-            dump_json({"pages": [page.as_dict() for page in pages],
-                       "languages": self.languages()})
+            dump_json({"pages": [page.as_dict() for page in pages], "languages": self.languages()})
             return int(ExitCode.SUCCESS)
         if not pages:
             write_line(f"{TAG_NOTE} " + tr("the wiki is empty; start with 'kdx wiki init'"))
             return int(ExitCode.SUCCESS)
-        print_table([[page.slug, page.type or "-", page.language, page.scope, page.title,
-                      ", ".join(page.tags)] for page in pages],
-                    headers=("page", "type", "lang", "scope", "title", "tags"))
+        print_table(
+            [
+                [
+                    page.slug,
+                    page.type or "-",
+                    page.language,
+                    page.scope,
+                    page.title,
+                    ", ".join(page.tags),
+                ]
+                for page in pages
+            ],
+            headers=("page", "type", "lang", "scope", "title", "tags"),
+        )
         return int(ExitCode.SUCCESS)
 
     def _show(self, request: CliRequest) -> int:
         wanted_slug = str(request.option("slug") or "").strip().strip("/")
         wanted = str(request.option("language") or self.default_language())
-        versions = [page for page in self.pages(str(request.option("scope") or "all"))
-                    if wanted_slug in (page.slug, page.name)]
+        versions = [
+            page
+            for page in self.pages(str(request.option("scope") or "all"))
+            if wanted_slug in (page.slug, page.name)
+        ]
         if not versions:
-            write_line(f"{TAG_ERROR} " + tr("no page {slug}; try 'kdx wiki search'",
-                                            slug=wanted_slug))
+            write_line(
+                f"{TAG_ERROR} " + tr("no page {slug}; try 'kdx wiki search'", slug=wanted_slug)
+            )
             return int(ExitCode.ERROR)
         page = next((item for item in versions if item.language == wanted), None)
         fallback = page is None
         if page is None:
-            page = next((item for item in versions if item.language == self.default_language()),
-                        versions[0])
+            page = next(
+                (item for item in versions if item.language == self.default_language()), versions[0]
+            )
         if request.flag("as_json"):
-            dump_json({**page.as_dict(body=True), "requested_language": wanted,
-                       "fallback": fallback,
-                       "languages": sorted({item.language for item in versions})})
+            dump_json(
+                {
+                    **page.as_dict(body=True),
+                    "requested_language": wanted,
+                    "fallback": fallback,
+                    "languages": sorted({item.language for item in versions}),
+                }
+            )
             return int(ExitCode.SUCCESS)
         if fallback:
-            write_line(f"{TAG_NOTE} " + tr("no {wanted} version; showing {language}",
-                                           wanted=wanted, language=page.language))
+            write_line(
+                f"{TAG_NOTE} "
+                + tr(
+                    "no {wanted} version; showing {language}", wanted=wanted, language=page.language
+                )
+            )
         for line in page.path.read_text(encoding="utf-8").splitlines():
             write_line(line)
         return int(ExitCode.SUCCESS)
@@ -458,10 +645,15 @@ class WikiModule(Module):
         query = " ".join(words) if isinstance(words, list) else str(words)
         hits = search(self.pages(str(request.option("scope") or "all")), query)
         if request.flag("as_json"):
-            dump_json({"query": query, "hits": [
-                {**page.as_dict(), "score": score, "snippets": snippets}
-                for page, score, snippets in hits
-            ]})
+            dump_json(
+                {
+                    "query": query,
+                    "hits": [
+                        {**page.as_dict(), "score": score, "snippets": snippets}
+                        for page, score, snippets in hits
+                    ],
+                }
+            )
             return int(ExitCode.SUCCESS)
         if not hits:
             write_line(f"{TAG_NOTE} " + tr("nothing found for {query}", query=query))
@@ -502,19 +694,24 @@ class WikiModule(Module):
             current = target.is_file() and target.read_text(encoding="utf-8") == (
                 self.index_text(scope)
             )
-            found = check_pages(self.pages(scope), self.languages(), directory=directory,
-                                index_current=current)
+            found = check_pages(
+                self.pages(scope), self.languages(), directory=directory, index_current=current
+            )
             issues.extend(found)
             if request.flag("record"):
                 failed = sum(1 for item in found if item.severity == "error")
-                append_log(directory, "lint", f"{failed} error(s), {len(found) - failed} "
-                           "warning(s)")
+                append_log(
+                    directory, "lint", f"{failed} error(s), {len(found) - failed} warning(s)"
+                )
         if self.internal_ignored() is False and self.directory("internal").is_dir():
-            issues.append(Issue(
-                "error", str(self.directory("internal")),
-                "the internal wiki is not git-ignored; run 'kdx wiki init' or add it to "
-                ".gitignore",
-            ))
+            issues.append(
+                Issue(
+                    "error",
+                    str(self.directory("internal")),
+                    "the internal wiki is not git-ignored; run 'kdx wiki init' or add it to "
+                    ".gitignore",
+                )
+            )
         errors = [issue for issue in issues if issue.severity == "error"]
         if request.flag("as_json"):
             dump_json({"issues": [issue.as_dict() for issue in issues], "errors": len(errors)})
@@ -541,41 +738,60 @@ class WikiModule(Module):
             return int(ExitCode.USAGE_ERROR)
         namespace = str(request.option("namespace") or "").strip() or _slugify(project)
         try:
-            plan = plan_export(pages, directory, raw, Path(target_text).expanduser(),
-                               namespace=namespace, prefix=str(request.option("prefix") or ""),
-                               scope=scope, languages=self.languages())
+            plan = plan_export(
+                pages,
+                directory,
+                raw,
+                Path(target_text).expanduser(),
+                namespace=namespace,
+                prefix=str(request.option("prefix") or ""),
+                scope=scope,
+                languages=self.languages(),
+            )
         except ValueError as exc:
             write_line(f"{TAG_ERROR} {exc}")
             return int(ExitCode.USAGE_ERROR)
         if scope == "internal":
-            write_line(f"{TAG_NOTE} " + tr("the internal wiki is exported: its notes leave the "
-                                           "project"))
+            write_line(
+                f"{TAG_NOTE} " + tr("the internal wiki is exported: its notes leave the project")
+            )
         if request.flag("as_json") and request.flag("dry_run"):
             dump_json(plan.as_dict())
             return int(ExitCode.SUCCESS if not plan.collisions else ExitCode.ERROR)
         if not request.flag("as_json"):
             _print_plan(plan.as_dict())
         if plan.collisions:
-            write_line(f"{TAG_ERROR} " + tr("the target already has pages with these names; "
-                                            "pass --prefix NAME"))
+            write_line(
+                f"{TAG_ERROR} "
+                + tr("the target already has pages with these names; pass --prefix NAME")
+            )
             return int(ExitCode.ERROR)
         if request.flag("dry_run"):
             write_line(f"{TAG_NOTE} " + tr("dry run: nothing was written"))
             return int(ExitCode.SUCCESS)
         done = apply_export(plan, project=project)
-        self._log(scope, "export", f"{len(plan.writes)} written, {len(plan.removes)} removed "
-                  f"into {plan.folder}")
+        self._log(
+            scope,
+            "export",
+            f"{len(plan.writes)} written, {len(plan.removes)} removed into {plan.folder}",
+        )
         if request.flag("as_json"):
             dump_json({**plan.as_dict(), "done": done})
         else:
-            write_line(f"{TAG_OK} " + tr("{count} change(s) written to {path}",
-                                         count=len(done), path=plan.folder))
+            write_line(
+                f"{TAG_OK} "
+                + tr("{count} change(s) written to {path}", count=len(done), path=plan.folder)
+            )
         return int(ExitCode.SUCCESS)
 
 
 def _print_plan(plan: dict[str, Any]) -> None:
-    for key, tag in (("write", TAG_OK), ("remove", TAG_NOTE), ("kept", TAG_NOTE),
-                     ("collisions", TAG_ERROR)):
+    for key, tag in (
+        ("write", TAG_OK),
+        ("remove", TAG_NOTE),
+        ("kept", TAG_NOTE),
+        ("collisions", TAG_ERROR),
+    ):
         for item in plan[key]:
             write_line(f"{tag} {key}: {item}")
     write_line(f"{TAG_NOTE} " + tr("{count} file(s) unchanged", count=len(plan["unchanged"])))
@@ -584,8 +800,10 @@ def _print_plan(plan: dict[str, Any]) -> None:
 def _drop_legacy_index(directory: Path) -> None:
     """Remove a generated 'INDEX.md' of kdx 0.6.0; 'index.md' replaces it."""
     for entry in directory.iterdir():
-        generated = entry.name == "INDEX.md" and entry.is_file() and (
-            INDEX_MARKER in entry.read_text(encoding="utf-8")
+        generated = (
+            entry.name == "INDEX.md"
+            and entry.is_file()
+            and (INDEX_MARKER in entry.read_text(encoding="utf-8"))
         )
         if generated:
             entry.unlink()

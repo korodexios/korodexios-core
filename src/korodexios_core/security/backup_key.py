@@ -38,7 +38,9 @@ def backup_recipient(config: Any, root: str | os.PathLike[str]) -> str:
     private_dir(public.parent)
     private_file(identity).write_text(
         f"# kdx backup identity for {project_key_name(root)}; 'kdx backup key' shows the "
-        f"recovery phrase\n{identity_text(secret)}\n", encoding="utf-8")
+        f"recovery phrase\n{identity_text(secret)}\n",
+        encoding="utf-8",
+    )
     private_file(public).write_text(recipient_text(secret) + "\n", encoding="utf-8")
     return recipient_text(secret)
 
@@ -52,12 +54,16 @@ def show_key(root: str | os.PathLike[str]) -> dict[str, str] | None:
 
     secret = read_identity(identity.read_text(encoding="utf-8"))
     private_file(shown)
-    return {"identity": str(identity), "recipient": public.read_text(encoding="utf-8").strip(),
-            "phrase": phrase_of(secret)}
+    return {
+        "identity": str(identity),
+        "recipient": public.read_text(encoding="utf-8").strip(),
+        "phrase": phrase_of(secret),
+    }
 
 
-def restore_secret(root: str | os.PathLike[str], key_file: str = "",
-                   phrase: str = "") -> bytes | None:
+def restore_secret(
+    root: str | os.PathLike[str], key_file: str = "", phrase: str = ""
+) -> bytes | None:
     """Return the identity a restore uses: --phrase, --key, else this machine's own, else None."""
     from .age import read_identity, secret_from_phrase
 

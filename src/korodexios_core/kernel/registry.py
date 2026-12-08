@@ -27,7 +27,9 @@ from .shutdown import Budget
 
 _PHASE_EVENTS = {"init": "initialized", "start": "started", "stop": "stopped"}
 _PHASE_SUCCESS_STATE = {
-    "init": ModuleState.INITIALIZED, "start": ModuleState.RUNNING, "stop": ModuleState.STOPPED,
+    "init": ModuleState.INITIALIZED,
+    "start": ModuleState.RUNNING,
+    "stop": ModuleState.STOPPED,
 }
 
 
@@ -235,8 +237,10 @@ def _call_hook(module: Any, name: str, logger: Any) -> Any:
     try:
         return hook()
     except ModuleContractError as exc:
-        logger.debug(f"module hook {name} ran before init(context): {exc}",
-                     module=getattr(module, "name", "?"))
+        logger.debug(
+            f"module hook {name} ran before init(context): {exc}",
+            module=getattr(module, "name", "?"),
+        )
         return None
     except Exception as exc:
         logger.error(
@@ -284,9 +288,7 @@ def collect_ipc_routes(module: Any, name: str, logger: Any) -> tuple[IpcRoute, .
     routes: list[IpcRoute] = []
     for candidate in declared:
         if isinstance(candidate, IpcRoute):
-            routes.append(
-                candidate if candidate.module else _route_for_module(candidate, name)
-            )
+            routes.append(candidate if candidate.module else _route_for_module(candidate, name))
         else:
             logger.error(
                 f"module {name} declared {candidate!r}, which is not an IpcRoute",
@@ -317,9 +319,7 @@ def collect_static_dirs(module: Any, name: str, logger: Any) -> tuple[IpcStaticM
     mounts: list[IpcStaticMount] = []
     for candidate in declared:
         if isinstance(candidate, IpcStaticMount):
-            mounts.append(
-                candidate if candidate.module else _static_for_module(candidate, name)
-            )
+            mounts.append(candidate if candidate.module else _static_for_module(candidate, name))
         else:
             logger.error(
                 f"module {name} declared {candidate!r}, which is not a static mount",
@@ -365,9 +365,7 @@ def _check_for_module(check: DiagnosticCheck, name: str) -> DiagnosticCheck:
     return replace(check, module=name)
 
 
-def _settings_collisions(
-    declared: tuple[str, ...], name: str, logger: Any
-) -> tuple[str, ...]:
+def _settings_collisions(declared: tuple[str, ...], name: str, logger: Any) -> tuple[str, ...]:
     """Return the schema keys that collide with chassis-owned module settings.
 
     'modules.<name>.enabled' and 'modules.<name>.priority' are read before a module is
@@ -404,6 +402,7 @@ def collect_contracts(module: Any, name: str, logger: Any) -> tuple[ContractRow,
             )
     return rows
 
+
 def collect_workers(module: Any) -> tuple[tuple[str, Any], ...]:
     """Return (name, thread) pairs a module hands to supervision."""
     declared = getattr(module, "workers", None)
@@ -425,11 +424,7 @@ def collect_workers(module: Any) -> tuple[tuple[str, Any], ...]:
                 pairs.append((item.name, item))
             elif isinstance(item, tuple) and len(item) == 2:
                 pairs.append((str(item[0]), item[1]))
-    return tuple(
-        (name, thread)
-        for name, thread in pairs
-        if isinstance(thread, threading.Thread)
-    )
+    return tuple((name, thread) for name, thread in pairs if isinstance(thread, threading.Thread))
 
 
 class ModuleRegistry:
@@ -763,9 +758,7 @@ class ModuleRegistry:
             f"module {name} marked failed: {reason}", module=str(name), phase="supervision"
         )
         if not already_failed:
-            self._publish(
-                f"module.{name}.failed", {"phase": "supervision", "error": str(reason)}
-            )
+            self._publish(f"module.{name}.failed", {"phase": "supervision", "error": str(reason)})
         return record
 
     def counts(self) -> dict[str, int]:

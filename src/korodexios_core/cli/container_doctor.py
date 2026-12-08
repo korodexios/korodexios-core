@@ -61,7 +61,9 @@ def container_command() -> CliCommand:
                 remote=False,
                 args=(
                     CliArgument(
-                        ("--write",), dest="write", action="store_true",
+                        ("--write",),
+                        dest="write",
+                        action="store_true",
                         help="Add the keys .env lacks (never overwrites).",
                     ),
                     JSON_ARG,
@@ -87,8 +89,11 @@ def _doctor(request: CliRequest) -> int:
         [
             ("user", f"{user['name'] or '?'} (uid {user['uid']}, gid {user['gid']})"),
             ("id mapping", mapping),
-            ("subuid", ", ".join(f"{s['first']}-{s['first'] + s['count'] - 1}"
-                                 for s in report["subuid"]) or "none"),
+            (
+                "subuid",
+                ", ".join(f"{s['first']}-{s['first'] + s['count'] - 1}" for s in report["subuid"])
+                or "none",
+            ),
             ("engines", ", ".join(report["engines"]) or "none found"),
             ("container user", container_user),
         ]
@@ -108,8 +113,11 @@ def _doctor(request: CliRequest) -> int:
         write_line(f"    {advice['command']}")
         if advice.get("fallback"):
             write_line(
-                f"{TAG_NOTE} " + tr("if usermod refuses (the user has running processes), "
-                                    "replace the two lines directly:")
+                f"{TAG_NOTE} "
+                + tr(
+                    "if usermod refuses (the user has running processes), "
+                    "replace the two lines directly:"
+                )
             )
             write_line(f"    {advice['fallback']}")
         write_line(f"{TAG_NOTE} {advice['note']}")
@@ -147,11 +155,20 @@ def _fix(request: CliRequest) -> int:
     steps = [list(step) for step in advice["steps"]]
     if report["user"]["root"]:
         steps = [step[1:] if step and step[0] == "sudo" else step for step in steps]
-    write_line(f"{TAG_NOTE} " + tr(
-        "why sudo: /etc/subuid and /etc/subgid are owned by root and say which user ids "
-        "your containers may use; no other file is changed"))
-    write_line(f"{TAG_NOTE} " + tr("the free range was chosen so that no account or other "
-                                   "user's range is touched. The commands:"))
+    write_line(
+        f"{TAG_NOTE} "
+        + tr(
+            "why sudo: /etc/subuid and /etc/subgid are owned by root and say which user ids "
+            "your containers may use; no other file is changed"
+        )
+    )
+    write_line(
+        f"{TAG_NOTE} "
+        + tr(
+            "the free range was chosen so that no account or other "
+            "user's range is touched. The commands:"
+        )
+    )
     for step in steps:
         write_line("    " + " ".join(step))
     write_line(

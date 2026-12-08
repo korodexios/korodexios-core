@@ -26,7 +26,9 @@ SECRET = "PW-SECRET-7"
 def _call(port: int, path: str, token: str, body: Any = None) -> Any:
     data = None if body is None else json.dumps(body).encode()
     request = urllib.request.Request(  # 127.0.0.1 only
-        f"http://127.0.0.1:{port}{path}", data=data, method="POST" if data else "GET",
+        f"http://127.0.0.1:{port}{path}",
+        data=data,
+        method="POST" if data else "GET",
         headers={"X-Kdx-Token": token, "Content-Type": "application/json"},
     )
     with urllib.request.urlopen(request, timeout=5) as response:
@@ -35,8 +37,9 @@ def _call(port: int, path: str, token: str, body: Any = None) -> Any:
 
 def _first_event(live: Chassis, port: int, path: str, token: str) -> dict[str, Any]:
     """Open the SSE feed, publish one event with a secret, and return the frame read back."""
-    request = urllib.request.Request(f"http://127.0.0.1:{port}{path}",
-                                     headers={"X-Kdx-Token": token})
+    request = urllib.request.Request(
+        f"http://127.0.0.1:{port}{path}", headers={"X-Kdx-Token": token}
+    )
     with urllib.request.urlopen(request, timeout=5) as response:
         assert response.readline().startswith(b"retry")
         stop = threading.Event()
@@ -63,8 +66,9 @@ def test_queue_payloads_are_masked_for_a_viewer_only(live: Chassis) -> None:
     port = live.ipc.discovery.port  # type: ignore[union-attr]
     viewer = live.users.add("eyes", "viewer")  # type: ignore[union-attr]
     operator = live.users.add("hands", "operator")  # type: ignore[union-attr]
-    task = _call(port, "/api/v1/queue", operator, {"kind": "lab", "payload": {"password": SECRET,
-                                                                              "id": 7}})
+    task = _call(
+        port, "/api/v1/queue", operator, {"kind": "lab", "payload": {"password": SECRET, "id": 7}}
+    )
     seen = _call(port, "/api/v1/queue", viewer)
     one = _call(port, f"/api/v1/queue?id={task['id']}", viewer)
     assert SECRET not in json.dumps(seen) and SECRET not in json.dumps(one)
@@ -82,8 +86,9 @@ def test_event_payloads_are_masked_for_a_viewer_on_every_feed(live: Chassis) -> 
         assert _first_event(live, port, path, operator)["payload"]["password"] == SECRET, path
 
     for token, shown in ((viewer, False), (operator, True)):
-        client = Client(port, upgrade_headers(None, **{
-            "Sec-WebSocket-Protocol": f"kdx, kdx.token.{token}"}))
+        client = Client(
+            port, upgrade_headers(None, **{"Sec-WebSocket-Protocol": f"kdx, kdx.token.{token}"})
+        )
         try:
             client.until("hello")
             client.send({"type": "subscribe", "pattern": "lab.**"})

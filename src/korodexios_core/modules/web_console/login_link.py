@@ -99,18 +99,31 @@ def _login_route(request: IpcRequest, codes: LoginCodes, context: CoreContext) -
         return 403, {"error": "cookie sessions are off", "hint": "core.ipc.ui_token_cookie: true"}
     name = codes.redeem(str(request.argument("code", "") or ""))
     server, limits = _server(context), session_limits(context.config)
-    key = signing_key(name or "", str(getattr(server, "discovery_token", "") or ""),
-                      getattr(server, "users", None), limits) if name else ""
+    key = (
+        signing_key(
+            name or "",
+            str(getattr(server, "discovery_token", "") or ""),
+            getattr(server, "users", None),
+            limits,
+        )
+        if name
+        else ""
+    )
     if not name or not key:
-        return 401, {"error": "this sign-in link is spent or expired",
-                     "hint": "run 'kdx ui link' for a new one"}
+        return 401, {
+            "error": "this sign-in link is spent or expired",
+            "hint": "run 'kdx ui link' for a new one",
+        }
     idle, cap, _ = limits
     seconds = cookie_seconds(policy, 0, persistent=True, idle=idle)
     value = mint(name, key, seconds, idle=idle, cap=cap)
     secure = context.config.get_bool("core.ipc.tls", False)
     line = cookie_line(cookie_name(request.headers or {}), value, seconds, secure=secure)
-    return IpcResponse.text(json.dumps({"authenticated": True, "user": name}),
-                            content_type="application/json", headers=(("Set-Cookie", line),))
+    return IpcResponse.text(
+        json.dumps({"authenticated": True, "user": name}),
+        content_type="application/json",
+        headers=(("Set-Cookie", line),),
+    )
 
 
 def login_routes(

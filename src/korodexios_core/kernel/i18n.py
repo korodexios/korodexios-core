@@ -238,9 +238,11 @@ class I18n:
         if directory is None:
             return []
         template = _read_entries(directory / f"{domain}.pot")
-        wanted = [locale] if locale else [
-            item for item in self.locales(domain) if item != DEFAULT_LOCALE
-        ]
+        wanted = (
+            [locale]
+            if locale
+            else [item for item in self.locales(domain) if item != DEFAULT_LOCALE]
+        )
         reports: list[CatalogReport] = []
         for name in wanted:
             catalog = self.catalog(domain, str(name))
@@ -255,13 +257,17 @@ class I18n:
                 for key, item in entries.items()
                 if item.translated and _fields(item.msgstr) != _fields(key)
             )
-            translated = sum(
-                1 for key in template if key in entries and entries[key].translated
-            )
+            translated = sum(1 for key in template if key in entries and entries[key].translated)
             reports.append(
                 CatalogReport(
-                    domain, str(name), len(template), translated,
-                    untranslated, fuzzy, obsolete, broken,
+                    domain,
+                    str(name),
+                    len(template),
+                    translated,
+                    untranslated,
+                    fuzzy,
+                    obsolete,
+                    broken,
                 )
             )
         return reports

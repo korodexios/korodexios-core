@@ -253,8 +253,16 @@ class JobQueue:
             cursor = db.execute(
                 "INSERT INTO tasks (kind, payload, max_attempts, run_after, created_at, user)"
                 " VALUES (?, ?, ?, ?, ?, ?)",
-                (name, json.dumps(payload if self.sealer is None else self.sealer.seal(payload),
-                                  default=str), attempts, now + max(0.0, delay), now, user),
+                (
+                    name,
+                    json.dumps(
+                        payload if self.sealer is None else self.sealer.seal(payload), default=str
+                    ),
+                    attempts,
+                    now + max(0.0, delay),
+                    now,
+                    user,
+                ),
             )
             return self._one(db, int(cursor.lastrowid or 0))
 
@@ -291,8 +299,11 @@ class JobQueue:
     def complete(self, task_id: int, result: Any = None) -> None:
         """Mark a running task done and keep *result*."""
         with self._guard, self._connect() as db:
-            db.execute("UPDATE tasks SET state='done', finished_at=?, result=?, error=NULL WHERE"
-                       " id=? AND state='running'", (self._clock(), _text(result), task_id))
+            db.execute(
+                "UPDATE tasks SET state='done', finished_at=?, result=?, error=NULL WHERE"
+                " id=? AND state='running'",
+                (self._clock(), _text(result), task_id),
+            )
 
     def fail(
         self, task_id: int, error: str, *, permanent: bool = False, backoff: float = DEFAULT_BACKOFF
@@ -310,8 +321,10 @@ class JobQueue:
                 if current.state == "running":  # a late report never revives a settled task
                     retry = not permanent and current.attempts < current.max_attempts
                     wait = min(MAX_BACKOFF, backoff * (2 ** max(0, current.attempts - 1)))
-                    db.execute(_REQUEUE if retry else _FAILED,
-                               (now + wait if retry else now, error[:MAX_TEXT], task_id))
+                    db.execute(
+                        _REQUEUE if retry else _FAILED,
+                        (now + wait if retry else now, error[:MAX_TEXT], task_id),
+                    )
                 db.execute("COMMIT")
             except BaseException:
                 db.execute("ROLLBACK")
@@ -331,9 +344,7 @@ class JobQueue:
             return 0
         recovered = 0
         with self._guard, self._connect() as db:
-            rows = db.execute(
-                "SELECT * FROM tasks WHERE state='running'"
-            ).fetchall()
+            rows = db.execute("SELECT * FROM tasks WHERE state='running'").fetchall()
             for row in rows:
                 if _owner_alive(str(row["owner"] or ""), row["started_at"]):
                     continue

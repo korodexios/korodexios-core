@@ -53,8 +53,13 @@ def test_a_suffixed_stamp_is_still_a_stamp() -> None:
     assert parse_stamp("2020-01-01T00-00-00") is not None
     assert parse_stamp("2020-01-01T00-00-00-1") == parse_stamp("2020-01-01T00-00-00")
     assert parse_stamp("2020-01-01T00-00-00-12") is not None
-    for label in ("hand-made", "2020-01-01T00-00-00-x", "2020-01-01T00-00-00-0",
-                  "2020-01-01T00-00-00-01", "2020-01-01"):
+    for label in (
+        "hand-made",
+        "2020-01-01T00-00-00-x",
+        "2020-01-01T00-00-00-0",
+        "2020-01-01T00-00-00-01",
+        "2020-01-01",
+    ):
         assert parse_stamp(label) is None, label
     assert BackupEngineModule._stamp_time("2020-01-01T00-00-00-3") is not None
 
@@ -110,8 +115,7 @@ def _server(tmp_path: Path, **options: Any) -> tuple[IpcServer, dict[str, Any]]:
         status_fn=dict,
         shutdown_fn=lambda: None,
         state_fn=lambda: "running",
-        options=IpcOptions(port=0, token=TOKEN, discovery_path=tmp_path / "chassis.ipc",
-                           **options),
+        options=IpcOptions(port=0, token=TOKEN, discovery_path=tmp_path / "chassis.ipc", **options),
         routes=[
             IpcRoute(path="/api/v1/probe", handler=probe, methods=("GET", "POST")),
             IpcRoute(
@@ -438,6 +442,7 @@ def test_the_seeded_i18n_follows_core_locale(
     assert seeded.translate("Hello") == "Hello", "before the chassis speaks, the env decides"
     seeded.use_locale("sk")
     assert seeded.translate("Hello") == "Ahoj", "core.locale wins once configured"
-    assert 'use_locale(context.config.get_str("core.locale", "auto"))' in (
-        files["src/probe/modules/app/module.py"]
+    assert (
+        'use_locale(context.config.get_str("core.locale", "auto"))'
+        in (files["src/probe/modules/app/module.py"])
     )

@@ -52,9 +52,20 @@ from .ui_personal import key as _key
 from .ui_personal import text as _text
 
 __all__ = [
-    "DEFAULT_USER", "LAYOUT_KEYS", "MAX_TEXT", "PANES", "PANE_LIMITS", "PREFS_VERSION",
-    "RIBBON_MODES", "SECTIONS", "SETTING_KEYS", "SPLIT_MODES", "PrefsError", "PrefsStore",
-    "empty_prefs", "validate_prefs",
+    "DEFAULT_USER",
+    "LAYOUT_KEYS",
+    "MAX_TEXT",
+    "PANES",
+    "PANE_LIMITS",
+    "PREFS_VERSION",
+    "RIBBON_MODES",
+    "SECTIONS",
+    "SETTING_KEYS",
+    "SPLIT_MODES",
+    "PrefsError",
+    "PrefsStore",
+    "empty_prefs",
+    "validate_prefs",
 ]
 
 PREFS_VERSION = 1

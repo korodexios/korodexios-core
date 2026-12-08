@@ -436,7 +436,10 @@ class NamedLockRegistry:
     def _wait(self, name: str, timeout: float | None, blocking: bool) -> None:
         """Wait (guard held) until another thread lets go of *name*, or refuse."""
         wait_until_free(
-            self._free, lambda: self._busy(name), timeout, blocking,
+            self._free,
+            lambda: self._busy(name),
+            timeout,
+            blocking,
             lambda: self._refusal(name, timeout),
         )
 

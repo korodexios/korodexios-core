@@ -32,8 +32,11 @@ def seal_plan(plan: EditPlan, vault_file: Path) -> EditPlan:
     vault.put({key: value for key, value in plan.sets.items() if key in secret})
     vault.remove([key for key in plan.unsets if key in secret])
     rest = {key: value for key, value in plan.sets.items() if key not in secret}
-    return replace(plan, sets=rest, unsets=tuple(dict.fromkeys((*plan.unsets, *(
-        key for key in plan.sets if key in secret)))))
+    return replace(
+        plan,
+        sets=rest,
+        unsets=tuple(dict.fromkeys((*plan.unsets, *(key for key in plan.sets if key in secret)))),
+    )
 
 
 def prepare(plan: EditPlan, local_file: Path, sealed: bool) -> EditPlan:

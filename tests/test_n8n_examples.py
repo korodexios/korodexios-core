@@ -42,8 +42,12 @@ def test_a_workflow_is_well_formed_and_holds_no_secret(path: Path) -> None:
 
 def test_the_guide_names_what_the_test_run_needed() -> None:
     guide = (EXAMPLES.parent.parent / "N8N.md").read_text(encoding="utf-8")
-    for needed in ("NODE_FUNCTION_ALLOW_BUILTIN=crypto", "kdx operator token",
-                   "CHANGE-ME-to-modules.webhooks.secret", "/webhook/kdx-events"):
+    for needed in (
+        "NODE_FUNCTION_ALLOW_BUILTIN=crypto",
+        "kdx operator token",
+        "CHANGE-ME-to-modules.webhooks.secret",
+        "/webhook/kdx-events",
+    ):
         assert needed in guide, needed
     verify = json.loads((EXAMPLES / "kdx-events-to-n8n.json").read_text(encoding="utf-8"))
     code = next(node for node in verify["nodes"] if node["type"] == "n8n-nodes-base.code")

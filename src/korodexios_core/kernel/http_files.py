@@ -47,8 +47,10 @@ def page_headers(http_server: Any) -> tuple[tuple[str, str], ...]:
     if not asked:
         return SECURITY_HEADERS
     opened = policy(name for name, _ in asked)
-    return tuple((key, opened if key == "Permissions-Policy" else value)
-                 for key, value in SECURITY_HEADERS)
+    return tuple(
+        (key, opened if key == "Permissions-Policy" else value) for key, value in SECURITY_HEADERS
+    )
+
 
 EMBEDDABLE_HEADERS: tuple[tuple[str, str], ...] = (
     ("X-Frame-Options", "SAMEORIGIN"),
@@ -80,6 +82,7 @@ def mount_headers(path: Path, *, embeddable: bool, untrusted: bool) -> tuple[tup
     if Path(path).suffix.lower() in ACTIVE_SUFFIXES:
         headers.append(("Content-Disposition", "attachment"))
     return tuple(headers)
+
 
 _EXTRA_CONTENT_TYPES: dict[str, str] = {
     ".css": "text/css",
@@ -198,15 +201,25 @@ def plan_file(answer: IpcFile, range_header: str | None, if_none_match: str | No
     stamp = target.stat()
     size = stamp.st_size
     etag = f'W/"{int(stamp.st_mtime)}-{size}"'
-    headers = (("Cache-Control", answer.cache_control), ("ETag", etag),
-               ("Accept-Ranges", "bytes"), *answer.headers)
+    headers = (
+        ("Cache-Control", answer.cache_control),
+        ("ETag", etag),
+        ("Accept-Ranges", "bytes"),
+        *answer.headers,
+    )
     kind = answer.content_type or guess_content_type(target.name)
     if str(if_none_match or "").strip() == etag:
         return FilePlan(target, 304, kind, headers, None, size)
     window = parse_byte_range(range_header, size)
     status = 416 if isinstance(window, str) else 200 if window is None else 206
-    return FilePlan(target, status, kind, (*headers, *range_headers(window, size)),
-                    None if isinstance(window, str) else window, size)
+    return FilePlan(
+        target,
+        status,
+        kind,
+        (*headers, *range_headers(window, size)),
+        None if isinstance(window, str) else window,
+        size,
+    )
 
 
 def copy_file(plan: FilePlan, write: Callable[[bytes], object]) -> None:

@@ -109,8 +109,7 @@ class SystemInfoModule(Module):
                     kind=ConfigKind.FLOAT,
                     default=DEFAULT_LOAD_INTERVAL,
                     description=(
-                        "Seconds between load readings; clamped to at least "
-                        f"{MIN_LOAD_INTERVAL}."
+                        f"Seconds between load readings; clamped to at least {MIN_LOAD_INTERVAL}."
                     ),
                 ),
                 ConfigField(
@@ -206,9 +205,7 @@ class SystemInfoModule(Module):
         super().start()
         if self.config.get_bool("metrics", True):
             root = self._disk_path
-            self.require_context().metrics.collector(
-                "system_info.host", lambda: host_samples(root)
-            )
+            self.require_context().metrics.collector("system_info.host", lambda: host_samples(root))
         snapshot = self.snapshot()
         self.bus.publish(
             SNAPSHOT_EVENT,
@@ -352,9 +349,7 @@ class SystemInfoModule(Module):
             )
             return
         self._stop_worker.clear()
-        worker = threading.Thread(
-            target=self._watch_load_loop, name=WATCHER_THREAD, daemon=True
-        )
+        worker = threading.Thread(target=self._watch_load_loop, name=WATCHER_THREAD, daemon=True)
         self._thread = worker
         worker.start()
         self.logger.info(

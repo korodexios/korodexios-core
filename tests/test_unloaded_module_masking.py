@@ -13,8 +13,18 @@ SECRET = "https://hooks.example/secret-path-abc123"
 
 
 def show(project_root: Path, capsys: pytest.CaptureFixture[str], *flags: str) -> str:
-    code = main(["--home", str(project_root), "--no-log-file", "--no-color", *flags,
-                 "config", "show", "--json"])
+    code = main(
+        [
+            "--home",
+            str(project_root),
+            "--no-log-file",
+            "--no-color",
+            *flags,
+            "config",
+            "show",
+            "--json",
+        ]
+    )
     assert code == 0
     return capsys.readouterr().out
 

@@ -75,15 +75,37 @@ def split_statements(script: str) -> list[str]:
     return [statement for statement in statements if statement.rstrip("; \n")]
 
 
-_READ_PRAGMAS = frozenset({
-    "table_info", "table_xinfo", "table_list", "index_list", "index_info", "index_xinfo",
-    "foreign_key_list", "database_list", "schema_version", "user_version", "integrity_check",
-    "quick_check", "page_count", "page_size", "freelist_count", "compile_options",
-    "collation_list", "function_list", "foreign_keys",
-})
-_ALLOWED_ACTIONS = frozenset({
-    sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION, sqlite3.SQLITE_RECURSIVE,
-})
+_READ_PRAGMAS = frozenset(
+    {
+        "table_info",
+        "table_xinfo",
+        "table_list",
+        "index_list",
+        "index_info",
+        "index_xinfo",
+        "foreign_key_list",
+        "database_list",
+        "schema_version",
+        "user_version",
+        "integrity_check",
+        "quick_check",
+        "page_count",
+        "page_size",
+        "freelist_count",
+        "compile_options",
+        "collation_list",
+        "function_list",
+        "foreign_keys",
+    }
+)
+_ALLOWED_ACTIONS = frozenset(
+    {
+        sqlite3.SQLITE_SELECT,
+        sqlite3.SQLITE_READ,
+        sqlite3.SQLITE_FUNCTION,
+        sqlite3.SQLITE_RECURSIVE,
+    }
+)
 
 
 def _enable_wal(connection: sqlite3.Connection) -> None:
@@ -145,7 +167,9 @@ class Database:
             # opened read-only at the file level, plus an authorizer: no write, ATTACH or
             # file-creating statement (VACUUM INTO) gets through, whatever the SQL says
             connection = sqlite3.connect(
-                f"{self._path.resolve().as_uri()}?mode=ro", uri=True, timeout=30.0,
+                f"{self._path.resolve().as_uri()}?mode=ro",
+                uri=True,
+                timeout=30.0,
                 isolation_level=None,
             )
         else:
@@ -226,8 +250,10 @@ class Database:
                 f"CREATE TABLE IF NOT EXISTS {_MIGRATIONS_TABLE} "
                 "(version INTEGER PRIMARY KEY, applied_at REAL NOT NULL)"
             )
-            done = {row["version"] for row in connection.execute(
-                f"SELECT version FROM {_MIGRATIONS_TABLE}")}
+            done = {
+                row["version"]
+                for row in connection.execute(f"SELECT version FROM {_MIGRATIONS_TABLE}")
+            }
         applied: list[int] = []
         for version, sql in ordered:
             if version in done:
@@ -278,14 +304,22 @@ class Database:
                 for table in names:
                     quoted = '"' + table.replace('"', '""') + '"'
                     columns = [
-                        {"name": c["name"], "type": c["type"], "primary_key": bool(c["pk"]),
-                         "not_null": bool(c["notnull"])}
+                        {
+                            "name": c["name"],
+                            "type": c["type"],
+                            "primary_key": bool(c["pk"]),
+                            "not_null": bool(c["notnull"]),
+                        }
                         for c in connection.execute(f"PRAGMA table_info({quoted})")
                     ]
                     count = connection.execute(f"SELECT COUNT(*) AS n FROM {quoted}").fetchone()
                     tables.append(
-                        {"name": table, "rows": int(count["n"]), "columns": columns,
-                         "system": table in _SYSTEM_TABLES}
+                        {
+                            "name": table,
+                            "rows": int(count["n"]),
+                            "columns": columns,
+                            "system": table in _SYSTEM_TABLES,
+                        }
                     )
         return {
             "name": self.name,
@@ -327,9 +361,7 @@ class _Transaction:
         """Run an INSERT inside the transaction; return the new row id."""
         return int(self._connection.execute(sql, params).lastrowid or 0)
 
-    def query(
-        self, sql: str, params: Sequence[Any] | dict[str, Any] = ()
-    ) -> list[dict[str, Any]]:
+    def query(self, sql: str, params: Sequence[Any] | dict[str, Any] = ()) -> list[dict[str, Any]]:
         """Read rows inside the transaction (it sees its own uncommitted changes)."""
         return [dict(row) for row in self._connection.execute(sql, params).fetchall()]
 

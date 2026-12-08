@@ -115,8 +115,10 @@ def get(base: str, path: str, token: str | None) -> tuple[int, str, str]:
     request = urllib.request.Request(base + path, headers=headers)
     try:
         with urllib.request.urlopen(request, timeout=10) as response:
-            return int(response.status), response.headers.get("Content-Type", ""), (
-                response.read().decode("utf-8")
+            return (
+                int(response.status),
+                response.headers.get("Content-Type", ""),
+                (response.read().decode("utf-8")),
             )
     except urllib.error.HTTPError as exc:
         return int(exc.code), "", exc.read().decode("utf-8")
@@ -132,9 +134,16 @@ def test_metrics_endpoint_serves_prometheus_and_json(project_root: Path) -> None
         token = chassis.ipc.discovery_token  # type: ignore[union-attr]
         code, kind, text = get(base, METRICS_PATH, token)
         assert code == 200 and kind.startswith("text/plain; version=0.0.4")
-        for needle in ("kdx_info{", "kdx_uptime_seconds", "kdx_modules{state=\"running\"}",
-                       "kdx_ipc_requests_total", "kdx_host_cpu_cores", "kdx_queue_tasks{",
-                       "demo_events_total 3", "kdx_jobs_running"):
+        for needle in (
+            "kdx_info{",
+            "kdx_uptime_seconds",
+            'kdx_modules{state="running"}',
+            "kdx_ipc_requests_total",
+            "kdx_host_cpu_cores",
+            "kdx_queue_tasks{",
+            "demo_events_total 3",
+            "kdx_jobs_running",
+        ):
             assert needle in text, needle
         code, _kind, body = get(base, METRICS_PATH + "?format=json", token)
         assert json.loads(body)["values"]["demo_events_total"] == 3
@@ -168,8 +177,7 @@ def test_kdx_metrics_reads_the_daemon_or_this_process(capsys, project_root: Path
     assert local["source"] == "this process"
     assert main([*base_args(project_root), "metrics", "--filter", "kdx_info"]) == 0
     assert "no daemon is running" in capsys.readouterr().out
-    assert main([*base_args(project_root), "metrics", "--prometheus", "--filter",
-                 "kdx_info"]) == 0
+    assert main([*base_args(project_root), "metrics", "--prometheus", "--filter", "kdx_info"]) == 0
     assert capsys.readouterr().out.startswith("# HELP kdx_info")
     # The daemon runs in this test process; its module objects are the CLI's too, so only
     # the source is checked here - the daemon's numbers are covered over HTTP above.
@@ -190,8 +198,12 @@ def test_pages_parse_search_and_check(tmp_path: Path) -> None:
     wiki = tmp_path / "wiki"
     (wiki / "ops").mkdir(parents=True)
     (wiki / "ops" / "deploy.en.md").write_text(
-        render_page("Deploying", tags=["ops"], summary="How to deploy.",
-                    body="Run `kdx service install`. See [home](../home.md)."),
+        render_page(
+            "Deploying",
+            tags=["ops"],
+            summary="How to deploy.",
+            body="Run `kdx service install`. See [home](../home.md).",
+        ),
         encoding="utf-8",
     )
     (wiki / "ops" / "deploy.sk.md").write_text(render_page("Nasadenie"), encoding="utf-8")
@@ -239,18 +251,35 @@ def test_wiki_commands_end_to_end(capsys, project_root: Path) -> None:
     if gitignore.is_file():
         assert "/docs-dev/wiki/" in gitignore.read_text(encoding="utf-8")
     assert run(project_root, capsys, "wiki", "new", "Bad Name")[0] == 2
-    code, out = run(project_root, capsys, "wiki", "new", "deploy", "--tags", "ops,install",
-                    "--summary", "How we deploy.", "--body", "Use kdx service install.")
+    code, out = run(
+        project_root,
+        capsys,
+        "wiki",
+        "new",
+        "deploy",
+        "--tags",
+        "ops,install",
+        "--summary",
+        "How we deploy.",
+        "--body",
+        "Use kdx service install.",
+    )
     assert code == 0
     assert run(project_root, capsys, "wiki", "new", "deploy")[0] == 1
-    assert run(project_root, capsys, "wiki", "new", "deploy", "--lang", "sk",
-               "--title", "Nasadenie")[0] == 0
+    assert (
+        run(project_root, capsys, "wiki", "new", "deploy", "--lang", "sk", "--title", "Nasadenie")[
+            0
+        ]
+        == 0
+    )
     assert run(project_root, capsys, "wiki", "new", "plans", "--internal", "--json")[0] == 0
     capsys.readouterr()
     code, out = run(project_root, capsys, "wiki", "list", "--json")
     pages = json.loads(out)["pages"]
     assert {(p["slug"], p["language"], p["scope"]) for p in pages} == {
-        ("deploy", "en", "public"), ("deploy", "sk", "public"), ("plans", "en", "internal")
+        ("deploy", "en", "public"),
+        ("deploy", "sk", "public"),
+        ("plans", "en", "internal"),
     }
     assert "deploy" in run(project_root, capsys, "wiki", "list", "--lang", "sk")[1]
     code, out = run(project_root, capsys, "wiki", "show", "deploy", "--lang", "de")
@@ -280,11 +309,17 @@ def test_wiki_index_is_an_mcp_resource(monkeypatch, capsys, project_root: Path) 
     assert main([*base_args(project_root), "wiki", "init"]) == 0
     assert main([*base_args(project_root), "wiki", "new", "home"]) == 0
     capsys.readouterr()
-    replies = serve(monkeypatch, capsys, project_root, [
-        rpc("resources/list", None, 1),
-        rpc("resources/read", {"uri": "kdx://wiki/public"}, 2),
-        rpc("tools/call", {"name": "wiki_search", "arguments": {"query": ["home"]}}, 3),
-    ], "--in-process")
+    replies = serve(
+        monkeypatch,
+        capsys,
+        project_root,
+        [
+            rpc("resources/list", None, 1),
+            rpc("resources/read", {"uri": "kdx://wiki/public"}, 2),
+            rpc("tools/call", {"name": "wiki_search", "arguments": {"query": ["home"]}}, 3),
+        ],
+        "--in-process",
+    )
     uris = {item["uri"] for item in replies[0]["result"]["resources"]}
     assert {"kdx://wiki/public", "kdx://wiki/internal"} <= uris
     assert "[[home]]" in replies[1]["result"]["contents"][0]["text"]
@@ -296,9 +331,14 @@ def test_wiki_index_is_an_mcp_resource(monkeypatch, capsys, project_root: Path) 
 
 def test_write_proposal_fills_sections_and_exports_without_the_project(tmp_path: Path) -> None:
     number, path = write_proposal(
-        tmp_path, "Histograms in metrics",
-        {"problem": "Only summaries exist.", "why": "Every API project needs latency buckets.",
-         "change": "Add registry.histogram(name, buckets).", "unknown": "ignored"},
+        tmp_path,
+        "Histograms in metrics",
+        {
+            "problem": "Only summaries exist.",
+            "why": "Every API project needs latency buckets.",
+            "change": "Add registry.histogram(name, buckets).",
+            "unknown": "ignored",
+        },
     )
     assert number == "001" and path.name == "001-histograms-in-metrics.md"
     text = path.read_text(encoding="utf-8")
@@ -327,19 +367,29 @@ class FakeGh:
             return subprocess.CompletedProcess(argv, 0, self.listed, "")
         if argv[1:3] == ["issue", "create"]:
             return subprocess.CompletedProcess(
-                argv, self.create_code,
-                "https://github.com/korodexios/korodexios-core/issues/42\n" if not
-                self.create_code else "", "not logged in" if self.create_code else "",
+                argv,
+                self.create_code,
+                "https://github.com/korodexios/korodexios-core/issues/42\n"
+                if not self.create_code
+                else "",
+                "not logged in" if self.create_code else "",
             )
         raise AssertionError(argv)
 
 
 def send(chassis: Chassis, gh: FakeGh | None, **options: Any) -> int:
-    defaults = {"number": "1", "repo": None, "with_project": False, "open_browser": False,
-                "again": False, "confirm": False}
+    defaults = {
+        "number": "1",
+        "repo": None,
+        "with_project": False,
+        "open_browser": False,
+        "again": False,
+        "confirm": False,
+    }
     defaults.update(options)
     request = CliRequest(
-        context=chassis.context, command="proposal send",
+        context=chassis.context,
+        command="proposal send",
         namespace=argparse.Namespace(**defaults),
         options={"chassis": chassis, "runner": gh, "gh_path": "gh" if gh else ""},
     )
@@ -350,8 +400,16 @@ def test_send_shows_asks_dedupes_and_records(capsys, project_root: Path, monkeyp
     chassis = ipc_chassis(project_root)
     chassis.context.chassis = chassis
     _number, path = write_proposal(project_root, "Histograms in metrics")
-    listed = json.dumps([{"number": 7, "title": "[core-proposal] histograms", "state": "OPEN",
-                          "url": "https://github.com/x/y/issues/7"}])
+    listed = json.dumps(
+        [
+            {
+                "number": 7,
+                "title": "[core-proposal] histograms",
+                "state": "OPEN",
+                "url": "https://github.com/x/y/issues/7",
+            }
+        ]
+    )
     gh = FakeGh(listed=listed)
     assert send(chassis, gh) == 0  # not confirmed: shown, nothing created
     out = capsys.readouterr().out
@@ -361,7 +419,8 @@ def test_send_shows_asks_dedupes_and_records(capsys, project_root: Path, monkeyp
     create = next(call for call in gh.calls if call[1:3] == ["issue", "create"])
     assert create[create.index("--repo") + 1] == "korodexios/korodexios-core"
     assert "Issue: https://github.com/korodexios/korodexios-core/issues/42" in path.read_text(
-        encoding="utf-8")
+        encoding="utf-8"
+    )
     assert not path.with_suffix(".issue.md").exists()
     capsys.readouterr()
     assert send(chassis, gh, confirm=True) == 0
@@ -396,11 +455,28 @@ def test_similar_issues_tolerates_gh_failures() -> None:
 def test_proposal_cli_show_export_and_mcp_draft(monkeypatch, capsys, project_root: Path) -> None:
     from .test_mcp import rpc, serve
 
-    replies = serve(monkeypatch, capsys, project_root, [
-        rpc("tools/call", {"name": "kdx_proposal_draft", "arguments": {
-            "title": "Wiki search ranks titles", "problem": "p", "change": "c", "why": "w"}}, 1),
-        rpc("tools/call", {"name": "kdx_proposal_draft", "arguments": {"title": "x"}}, 2),
-    ], "--in-process")
+    replies = serve(
+        monkeypatch,
+        capsys,
+        project_root,
+        [
+            rpc(
+                "tools/call",
+                {
+                    "name": "kdx_proposal_draft",
+                    "arguments": {
+                        "title": "Wiki search ranks titles",
+                        "problem": "p",
+                        "change": "c",
+                        "why": "w",
+                    },
+                },
+                1,
+            ),
+            rpc("tools/call", {"name": "kdx_proposal_draft", "arguments": {"title": "x"}}, 2),
+        ],
+        "--in-process",
+    )
     assert replies[0]["result"]["structuredContent"]["sent"] is False
     assert "missing required" in replies[1]["result"]["content"][0]["text"]
     assert main([*base_args(project_root), "proposal", "show", "1"]) == 0
@@ -410,8 +486,7 @@ def test_proposal_cli_show_export_and_mcp_draft(monkeypatch, capsys, project_roo
     assert main([*base_args(project_root), "proposal", "export", "1"]) == 0
     assert "[core-proposal] Wiki search ranks titles" in capsys.readouterr().out
     target = project_root / "out.md"
-    assert main([*base_args(project_root), "proposal", "export", "1", "--output",
-                 str(target)]) == 0
+    assert main([*base_args(project_root), "proposal", "export", "1", "--output", str(target)]) == 0
     assert target.read_text(encoding="utf-8").startswith("[core-proposal]")
     assert main([*base_args(project_root), "proposal", "list"]) == 0
     assert "(not sent)" in capsys.readouterr().out

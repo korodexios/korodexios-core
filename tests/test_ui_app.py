@@ -24,14 +24,17 @@ _LEFTOVER = re.compile(r"@[A-Z]+@")
 
 
 def _json_out(text: str) -> dict:
-    return json.loads(text[text.index("{"):text.rindex("}") + 1])
+    return json.loads(text[text.index("{") : text.rindex("}") + 1])
 
 
 @pytest.mark.parametrize("tier", list(APP_TIERS))
 def test_every_app_tier_carries_the_same_shared_client(tier: str) -> None:
     files = app_files(project_from_inputs("demo_app", ui=tier))
-    common = sorted(p.relative_to(APP_ROOT / "common").as_posix()
-                    for p in (APP_ROOT / "common").rglob("*") if p.is_file())
+    common = sorted(
+        p.relative_to(APP_ROOT / "common").as_posix()
+        for p in (APP_ROOT / "common").rglob("*")
+        if p.is_file()
+    )
     for name in common:
         assert f"web/{name}" in files, name
     for name in ("auth.ts", "api.ts", "events.ts", "media.ts", "types.ts", "auth.test.ts"):
@@ -54,8 +57,15 @@ def test_the_vue_tier_is_a_full_app_with_its_own_toolchain() -> None:
         package["devDependencies"]
     )
     assert package["scripts"]["typecheck"] == "vue-tsc --noEmit"
-    for name in ("src/App.vue", "src/main.ts", "src/overrides.ts", "src/panels/PanelCard.vue",
-                 "src/panels/EmbedPanel.vue", "src/panels/MediaCell.vue", "src/App.test.ts"):
+    for name in (
+        "src/App.vue",
+        "src/main.ts",
+        "src/overrides.ts",
+        "src/panels/PanelCard.vue",
+        "src/panels/EmbedPanel.vue",
+        "src/panels/MediaCell.vue",
+        "src/App.test.ts",
+    ):
         assert f"web/{name}" in files, name
     assert 'const pm = "pnpm";' in files["web/playwright.config.ts"]
     # newer pnpm refuses esbuild's build script unless the project allows it
@@ -85,13 +95,15 @@ def test_the_client_and_the_shell_speak_embed_protocol_v1() -> None:
     assert f"EMBED_PROTOCOL = {ui_embed.PROTOCOL_VERSION}" in auth
     assert "cookie:" in shell and "version: 1" in shell
     # the shared client never sends an empty token header
-    assert 'state.token ? { [TOKEN_HEADER]: state.token } : {}' in auth
+    assert "state.token ? { [TOKEN_HEADER]: state.token } : {}" in auth
 
 
 def _project(tmp_path: Path, name: str = "sonus_demo") -> Path:
     root = tmp_path / name
-    assert main([*base_args(tmp_path), "init", name, "--path", str(root), "--yes",
-                 "--ui", "none"]) == 0
+    assert (
+        main([*base_args(tmp_path), "init", name, "--path", str(root), "--yes", "--ui", "none"])
+        == 0
+    )
     return root
 
 
@@ -143,8 +155,13 @@ def _contract() -> dict:
             {"method": "POST", "path": "/api/v1/rpc", "auth": True, "fields": ["ok"]},
         ],
         "module_routes": [
-            {"path": "/api/v1/queue", "methods": ["GET", "POST"], "auth": True,
-             "module": "job_queue", "role": "operator"},
+            {
+                "path": "/api/v1/queue",
+                "methods": ["GET", "POST"],
+                "auth": True,
+                "module": "job_queue",
+                "role": "operator",
+            },
             {"path": "/api/v1/queue", "methods": ["DELETE"], "auth": True, "module": "job_queue"},
         ],
     }
@@ -155,8 +172,10 @@ def test_route_types_are_sorted_merged_and_stable() -> None:
     assert text == render_types(_contract())
     routes = '"/api/v1/queue"\n  | "/api/v1/rpc"\n  | "/api/v1/status"'
     assert f"export type RoutePath =\n  | {routes};" in text
-    assert '"/api/v1/queue": { methods: ["DELETE", "GET", "POST"], auth: true, role: "operator", ' \
-           'module: "job_queue" },' in text
+    assert (
+        '"/api/v1/queue": { methods: ["DELETE", "GET", "POST"], auth: true, role: "operator", '
+        'module: "job_queue" },' in text
+    )
     assert '"/api/v1/status": "app" | "modules";' in text
     assert 'export type StaticMount =\n  | "/app"\n  | "/ui";' in text
     assert "satisfies Record<RoutePath, RouteInfo>" in text
@@ -234,16 +253,31 @@ def test_a_media_column_is_kept_and_the_shell_draws_it_safely() -> None:
 def test_every_app_tier_draws_the_shell_frame_from_the_shared_prefs(tier: str) -> None:
     files = app_files(project_from_inputs("demo_app", ui=tier))
     frame = files["web/src/kdx/frame.ts"]
-    for needle in ("export function visibleAreas(", "export function startArea(",
-                   "export async function loadTheme(", "export function applyLook(",
-                   "--kdx-", "export const routeOf"):
+    for needle in (
+        "export function visibleAreas(",
+        "export function startArea(",
+        "export async function loadTheme(",
+        "export function applyLook(",
+        "--kdx-",
+        "export const routeOf",
+    ):
         assert needle in frame, needle
     app = files["web/src/App.vue" if tier == "vue" else "web/src/App.tsx"]
-    for needle in ("data-area", "data-panel", "statusbar", "visibleAreas(declaredAreas(",
-                   "startArea(", "writeRoute(", 'data-testid="state"'):
+    for needle in (
+        "data-area",
+        "data-panel",
+        "statusbar",
+        "visibleAreas(declaredAreas(",
+        "startArea(",
+        "writeRoute(",
+        'data-testid="state"',
+    ):
         assert needle in app, (tier, needle)
-    screens = "".join(text for path, text in files.items()
-                      if path.startswith("web/src/") and ("builtin" in path or "Panel.vue" in path))
+    screens = "".join(
+        text
+        for path, text in files.items()
+        if path.startswith("web/src/") and ("builtin" in path or "Panel.vue" in path)
+    )
     for needle in ("start_area", "accent", "density", "font_size", "favorites", "moveArea("):
         assert needle in screens, (tier, needle)
     # the dev and preview proxy speaks for the app's own page only

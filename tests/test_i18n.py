@@ -145,7 +145,9 @@ def test_check_reports_missing_fuzzy_obsolete_and_broken(tmp_path: Path) -> None
     service.register("demo", make_domain(tmp_path, po=po))
     report = service.check("demo")[0]
     assert (report.untranslated, report.fuzzy, report.obsolete) == (
-        ("hello",), ("bye {name}",), ("gone",)
+        ("hello",),
+        ("bye {name}",),
+        ("gone",),
     )
     assert not report.complete and report.percent == 0
     assert report.as_dict()["complete"] is False
@@ -310,8 +312,17 @@ def test_extraction_finds_ui_text_and_skips_names() -> None:
     )
     found = {item.message for item in scan_source(source, "m.py")}
     assert found == {
-        "Start it.", "Emit JSON.", "Title", "label", "other", "a col", "b col",
-        "done text", "status text", "with {field}", "plain",
+        "Start it.",
+        "Emit JSON.",
+        "Title",
+        "label",
+        "other",
+        "a col",
+        "b col",
+        "done text",
+        "status text",
+        "with {field}",
+        "plain",
     }
 
 
@@ -417,13 +428,15 @@ def test_add_todo_and_apply_make_a_new_language(
 
     answer = tmp_path / "de.json"
     answer.write_text(
-        json.dumps({
-            "hello": "hallo",
-            "bye {name}": "tschüss {nom}",      # wrong placeholder
-            "n files in {path}": "{path}: n Dateien",
-            "unknown": "x",                     # not in the template
-            "": " ",
-        }),
+        json.dumps(
+            {
+                "hello": "hallo",
+                "bye {name}": "tschüss {nom}",  # wrong placeholder
+                "n files in {path}": "{path}: n Dateien",
+                "unknown": "x",  # not in the template
+                "": " ",
+            }
+        ),
         encoding="utf-8",
     )
     code, out = run(project_root, capsys, "locale", "apply", "de", str(answer), "--dry-run", *base)
@@ -517,9 +530,7 @@ def test_kdx_locale_is_the_short_name_of_core_locale() -> None:
     assert normalize_env_key("KDX_CORE__LOCALE") == "core.locale"
 
 
-def test_playbook_is_printed_written_and_seeded(
-    capsys, project_root: Path, tmp_path: Path
-) -> None:
+def test_playbook_is_printed_written_and_seeded(capsys, project_root: Path, tmp_path: Path) -> None:
     from korodexios_core.cli.init_project import build_files, project_from_inputs
 
     write_root(project_root)
@@ -547,9 +558,7 @@ def test_core_report_words_stay_out_of_a_project_domain(tmp_path: Path) -> None:
     assert {"config_file", "(none)", "(not running)"} <= set(core)
 
 
-def test_data_kept_english_is_shown_translated_in_the_terminal(
-    capsys, project_root: Path
-) -> None:
+def test_data_kept_english_is_shown_translated_in_the_terminal(capsys, project_root: Path) -> None:
     from korodexios_core.cli.entry import main
 
     args = ["--home", str(project_root), "--no-log-file", "--no-color", "--locale", "sk"]

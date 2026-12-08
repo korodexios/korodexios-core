@@ -107,9 +107,17 @@ class McpServerModule(Module):
         view = agents_route(self, CLIENTS, client_configs, MCP_PATH, DEFAULT_PORT)
         if not self.config.get_bool("http", True):
             return (view,)
-        return (view, IpcRoute(path=MCP_PATH, handler=self._http_route, module=self.name,
-                               methods=("POST", "GET", "DELETE"), role="viewer",
-                               summary="MCP (Streamable HTTP): tools for AI agents"))
+        return (
+            view,
+            IpcRoute(
+                path=MCP_PATH,
+                handler=self._http_route,
+                module=self.name,
+                methods=("POST", "GET", "DELETE"),
+                role="viewer",
+                summary="MCP (Streamable HTTP): tools for AI agents",
+            ),
+        )
 
     def register_cli(self, surface: CliSurface) -> None:
         """Contribute 'kdx mcp serve|tools|config'."""
@@ -153,7 +161,9 @@ class McpServerModule(Module):
                         args=(
                             role_arg,
                             CliArgument(
-                                ("--json",), dest="as_json", action="store_true",
+                                ("--json",),
+                                dest="as_json",
+                                action="store_true",
                                 help="Emit JSON.",
                             ),
                         ),
@@ -327,8 +337,7 @@ class McpServerModule(Module):
             try:
                 offered = hook()
             except Exception as exc:  # one module's hook never hides the others
-                self.logger.warning("mcp_resources failed", module=record.spec.name,
-                                    error=str(exc))
+                self.logger.warning("mcp_resources failed", module=record.spec.name, error=str(exc))
                 continue
             items.extend(item for item in offered or () if isinstance(item, McpResource))
         return items
@@ -376,8 +385,14 @@ class McpServerModule(Module):
                 headers=(("Allow", "POST"),),
             )
         if request.payload is None or isinstance(request.payload, str):
-            return (400, {"jsonrpc": "2.0", "id": None,
-                          "error": {"code": -32700, "message": "expected a JSON-RPC body"}})
+            return (
+                400,
+                {
+                    "jsonrpc": "2.0",
+                    "id": None,
+                    "error": {"code": -32700, "message": "expected a JSON-RPC body"},
+                },
+            )
         chassis = self.require_context().chassis
         caller = request.caller.capped(self.ceiling()) if request.caller else None  # Q1: as stdio
 
@@ -462,15 +477,14 @@ class McpServerModule(Module):
                     return {"daemon": "unreachable", "error": str(exc)}
                 return payload if status == 200 else {"daemon": status, "error": payload}
 
-            return self.build_server(delegated, role=lambda: role, health=daemon_health,
-                                     metrics=daemon_metrics)
+            return self.build_server(
+                delegated, role=lambda: role, health=daemon_health, metrics=daemon_metrics
+            )
 
         def local(path: str, argv: list[str]) -> ToolResult:
             return self._run_in_chassis(chassis, path, argv, agent)
 
-        return self.build_server(
-            local, role=lambda: role, health=lambda: _status_of(chassis)
-        )
+        return self.build_server(local, role=lambda: role, health=lambda: _status_of(chassis))
 
     def _serve_command(self, request: CliRequest) -> int:
         """Serve MCP on stdio until the client closes stdin."""
@@ -511,8 +525,10 @@ class McpServerModule(Module):
             [[tool["name"], tool["description"][:90]] for tool in tools],
             headers=("tool", "description"),
         )
-        write_line(f"{TAG_NOTE} " + tr("{count} tools for the {role} role", count=len(tools),
-                                       role=self._role(request)))
+        write_line(
+            f"{TAG_NOTE} "
+            + tr("{count} tools for the {role} role", count=len(tools), role=self._role(request))
+        )
         return int(ExitCode.SUCCESS)
 
     def _config_command(self, request: CliRequest) -> int:
@@ -523,15 +539,19 @@ class McpServerModule(Module):
         chosen = str(request.option("client") or "all")
         if request.flag("write"):
             written: list[str] = []
-            for relative, key in ((".mcp.json", "mcpServers"),
-                                  (".cursor/mcp.json", "mcpServers"),
-                                  (".vscode/mcp.json", "servers")):
+            for relative, key in (
+                (".mcp.json", "mcpServers"),
+                (".cursor/mcp.json", "mcpServers"),
+                (".vscode/mcp.json", "servers"),
+            ):
                 path = root / relative
                 try:
                     merge_server_entry(path, key, "kdx", snippets["entry"][key])
                 except (OSError, ValueError) as exc:
-                    write_line(f"{TAG_ERROR} " + tr("{path} could not be written: {reason}",
-                                                    path=path, reason=exc))
+                    write_line(
+                        f"{TAG_ERROR} "
+                        + tr("{path} could not be written: {reason}", path=path, reason=exc)
+                    )
                     return int(ExitCode.ERROR)
                 written.append(relative)
             for item in written:
@@ -545,8 +565,7 @@ class McpServerModule(Module):
         return int(ExitCode.SUCCESS)
 
 
-_NO_ARGUMENTS: dict[str, Any] = {"type": "object", "properties": {},
-                                 "additionalProperties": False}
+_NO_ARGUMENTS: dict[str, Any] = {"type": "object", "properties": {}, "additionalProperties": False}
 PROPOSAL_FIELDS = ("problem", "where", "change", "why", "impact", "workaround", "implementation")
 _PROPOSAL_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -617,7 +636,9 @@ def client_configs(root: Path, port: int) -> dict[str, Any]:
     return {
         "entry": entry,
         "claude": "Write it to .mcp.json (project) or run:\n  claude mcp add kdx -- "
-        + " ".join(_quote(part) for part in command) + "\n" + claude,
+        + " ".join(_quote(part) for part in command)
+        + "\n"
+        + claude,
         "cursor": ".cursor/mcp.json:\n" + json.dumps({"mcpServers": {"kdx": stdio}}, indent=2),
         "vscode": ".vscode/mcp.json:\n" + json.dumps({"servers": {"kdx": vscode}}, indent=2),
         "windsurf": "~/.codeium/windsurf/mcp_config.json:\n"

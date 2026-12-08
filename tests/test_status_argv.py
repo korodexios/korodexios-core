@@ -18,10 +18,21 @@ from korodexios_core.kernel.chassis import Chassis, ChassisOptions
 def test_the_reported_argv_masks_secret_flags_and_url_passwords(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(sys, "argv", [
-        "kdx", "--ipc-token", "ADMIN-SECRET-1", "--api-key=KEY-SECRET-2",
-        "--target", "http://bob:URL-SECRET-3@host:1/x", "--home", "/srv/app", "run",
-    ])
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "kdx",
+            "--ipc-token",
+            "ADMIN-SECRET-1",
+            "--api-key=KEY-SECRET-2",
+            "--target",
+            "http://bob:URL-SECRET-3@host:1/x",
+            "--home",
+            "/srv/app",
+            "run",
+        ],
+    )
     chassis = Chassis.create(ChassisOptions(home=tmp_path, environ={}, install_signals=False))
     try:
         argv = chassis.health_report()["runtime"]["argv"]

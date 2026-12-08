@@ -73,4 +73,3 @@ def test_an_almost_spelled_namespace_is_a_suspect(key: str) -> None:
     """A head that almost spells core or modules is a typo, not a project key."""
     assert not is_project_key(key)
     assert not is_known_key(key, MODULES)
-

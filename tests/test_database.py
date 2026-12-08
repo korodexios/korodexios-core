@@ -100,12 +100,12 @@ def test_helpers_validate_names_and_split_sql() -> None:
     for bad in ("", "Main", "../x", "1a", "a" * 60):
         with pytest.raises(DatabaseError, match="usable database name"):
             validate_database_name(bad)
-    trigger = (
-        "CREATE TRIGGER t AFTER INSERT ON a BEGIN INSERT INTO b VALUES (1); END; SELECT ';';"
-    )
+    trigger = "CREATE TRIGGER t AFTER INSERT ON a BEGIN INSERT INTO b VALUES (1); END; SELECT ';';"
     assert split_statements("SELECT 1") == ["SELECT 1"]  # the last ';' may be left out
     assert split_statements(trigger) == [
-        "CREATE TRIGGER t AFTER INSERT ON a BEGIN INSERT INTO b VALUES (1); END;", "SELECT ';';"]
+        "CREATE TRIGGER t AFTER INSERT ON a BEGIN INSERT INTO b VALUES (1); END;",
+        "SELECT ';';",
+    ]
     with pytest.raises(DatabaseError, match="incomplete"):
         split_statements("SELECT 1; SELECT 'open")
 
@@ -140,7 +140,7 @@ def test_the_terminal_inspects_databases_read_only(project_root, capsys) -> None
 
     assert main([*args, "db", "list", "--json"]) == 0
     out = capsys.readouterr().out
-    rows = json.loads(out[out.index("{"):out.rindex("}") + 1])["databases"]
+    rows = json.loads(out[out.index("{") : out.rindex("}") + 1])["databases"]
     assert rows[0]["name"] == "main" and rows[0]["schema_version"] == 1
 
     assert main([*args, "db", "show"]) == 0
@@ -152,7 +152,7 @@ def test_the_terminal_inspects_databases_read_only(project_root, capsys) -> None
 
     assert main([*args, "db", "query", "main", "SELECT body FROM note", "--json"]) == 0
     out = capsys.readouterr().out
-    assert json.loads(out[out.index("{"):out.rindex("}") + 1])["rows"] == [{"body": "hello"}]
+    assert json.loads(out[out.index("{") : out.rindex("}") + 1])["rows"] == [{"body": "hello"}]
     assert main([*args, "db", "query", "main", "SELECT body FROM note"]) == 0
     assert "hello" in capsys.readouterr().out
     assert main([*args, "db", "query", "main", "SELECT * FROM note WHERE id = 99"]) == 0

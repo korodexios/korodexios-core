@@ -124,11 +124,7 @@ class CliArgument:
                 f"argument {self.flags[-1]!r} sets a minimum or maximum, which needs type "
                 "'int' or 'float'"
             )
-        if (
-            self.minimum is not None
-            and self.maximum is not None
-            and self.minimum > self.maximum
-        ):
+        if self.minimum is not None and self.maximum is not None and self.minimum > self.maximum:
             raise ValueError(f"argument {self.flags[-1]!r} has a minimum above its maximum")
         if self.type not in {"str", "int", "float", "path", "flag"}:
             raise ValueError(f"unsupported CLI argument type {self.type!r}")
@@ -185,8 +181,7 @@ class CliCommand:
             raise ValueError("a CLI command needs a name")
         if self.role and self.role not in ROLES:
             raise ValueError(
-                f"command {self.name!r} asks for role {self.role!r}; use one of "
-                f"{', '.join(ROLES)}"
+                f"command {self.name!r} asks for role {self.role!r}; use one of {', '.join(ROLES)}"
             )
         if self.handler is None and not self.subcommands:
             raise ValueError(

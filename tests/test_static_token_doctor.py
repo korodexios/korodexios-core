@@ -27,7 +27,8 @@ def test_doctor_warns_about_a_static_admin_token(
 ) -> None:
     assert "static admin token" not in _doctor(project_root, capsys)
     (project_root / "kdx.local.yml").write_text(
-        "core:\n  ipc:\n    token: a-static-shared-secret\n", encoding="utf-8")
+        "core:\n  ipc:\n    token: a-static-shared-secret\n", encoding="utf-8"
+    )
     report = _doctor(project_root, capsys)
     assert "static admin token" in report and "kdx users add" in report
     assert "a-static-shared-secret" not in report

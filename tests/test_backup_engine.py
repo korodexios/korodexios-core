@@ -203,9 +203,9 @@ def test_same_second_backups_get_incremented_targets(source_tree: Path, tmp_path
     dest = tmp_path / "dest"
     dest.mkdir()
     label = default_stamp()
-    (dest / label).mkdir(),  # the copy the first run already made
+    ((dest / label).mkdir(),)  # the copy the first run already made
     first = build_plan(settings_for(source_tree, dest, stamp=label))
-    (dest / f"{label}-1").mkdir(),  # a second run landed before the third planned
+    ((dest / f"{label}-1").mkdir(),)  # a second run landed before the third planned
     second = build_plan(settings_for(source_tree, dest, stamp=label))
     third = build_plan(settings_for(source_tree, dest, stamp=label))
     assert first.target.name == f"{label}-1"
@@ -270,9 +270,7 @@ def test_explicit_stamp_keeps_its_name_when_free(tmp_path: Path) -> None:
     source = tmp_path / "source"
     source.mkdir()
     (source / "a.txt").write_text("a", encoding="utf-8")
-    plan = build_plan(
-        BackupSettings(source=source, dest=tmp_path / "dest"), stamp="operator-run"
-    )
+    plan = build_plan(BackupSettings(source=source, dest=tmp_path / "dest"), stamp="operator-run")
     assert plan.target.name == "operator-run"
 
 

@@ -64,9 +64,7 @@ class RootWizard:
         The wizard and argparse read the same tree, so this is the list a doc
         generator or a smoke test wants: 'heartbeat status', not just 'heartbeat'.
         """
-        return tuple(
-            path for path, node in self._index.items() if node.handler is not None
-        )
+        return tuple(path for path, node in self._index.items() if node.handler is not None)
 
     def run(self) -> int:
         """Run the wizard loop and return a process exit code."""

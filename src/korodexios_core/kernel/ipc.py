@@ -131,6 +131,7 @@ module that answers with its own Content-Security-Policy keeps it unchanged."""
 
 
 if sys.platform == "win32":  # pragma: no cover - Windows only
+
     def _ru_maxrss() -> int | None:
         """Return peak resident memory; Windows answers no ru_maxrss to a caller."""
         return None
@@ -206,6 +207,7 @@ class IpcOptions:
 
 class IpcServer:
     """Loopback HTTP server exposing health, status, and remote shutdown."""
+
     browser_features: tuple[tuple[str, tuple[str, ...]], ...] = ()  # see browser_features.py
 
     def __init__(
@@ -358,8 +360,11 @@ class IpcServer:
         """Return who the request was made as, and which routes that opens."""
         if caller is None:
             return {"name": None, "role": None, "source": "anonymous", "can": []}
-        can = [route for route in ROUTES if self.required_role(route) is None
-               or caller.allows(str(self.required_role(route)))]
+        can = [
+            route
+            for route in ROUTES
+            if self.required_role(route) is None or caller.allows(str(self.required_role(route)))
+        ]
         return {**caller.as_dict(), "can": can}
 
     def audit_event(
@@ -377,8 +382,12 @@ class IpcServer:
             # A route path names the action by its last segment: '/api/v1/rpc' is 'rpc'.
             name = action.rsplit("/", 1)[-1] if action.startswith("/") else action
             self.audit.record(
-                name, caller=caller, outcome=outcome, command=command,
-                detail=detail, address=address,
+                name,
+                caller=caller,
+                outcome=outcome,
+                command=command,
+                detail=detail,
+                address=address,
             )
 
     @property
@@ -408,8 +417,13 @@ class IpcServer:
         """Return why a browser-borne request must be refused, or None (see browser_refusal)."""
         loopback = is_loopback_host(self._bound_host or self._options.host)
         options = self._options
-        return browser_refusal(host, origin, loopback_bind=loopback,
-                               allowed=options.allowed_hosts, cors=options.cors_origins)
+        return browser_refusal(
+            host,
+            origin,
+            loopback_bind=loopback,
+            allowed=options.allowed_hosts,
+            cors=options.cors_origins,
+        )
 
     def open_stream(self) -> bool:
         """Reserve one long-lived stream slot (SSE, WebSocket); False when all are taken."""
@@ -699,9 +713,17 @@ class IpcServer:
                     "auth": False,
                     "content_type": CONTENT_JSON,
                     "summary": "this contract; static metadata",
-                    "fields": ["allow_anonymous_shutdown", "auth", "auth_schemes", "core_api",
-                               "module_routes", "routes", "schema", "static_mounts",
-                               "token_header"],
+                    "fields": [
+                        "allow_anonymous_shutdown",
+                        "auth",
+                        "auth_schemes",
+                        "core_api",
+                        "module_routes",
+                        "routes",
+                        "schema",
+                        "static_mounts",
+                        "token_header",
+                    ],
                 },
                 {
                     "method": "GET",

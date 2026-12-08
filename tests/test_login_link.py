@@ -47,7 +47,11 @@ def _kdx(project_root: Path, *args: str) -> subprocess.CompletedProcess[str]:
     env = {**os.environ, "BROWSER": "true"}
     return subprocess.run(
         [sys.executable, "-m", "korodexios_core", *base_args(project_root), *args],
-        capture_output=True, text=True, timeout=60, env=env, check=False,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        env=env,
+        check=False,
     )
 
 
@@ -62,9 +66,7 @@ def _redeem(chassis: Any, code: str) -> tuple[int, str]:
     return status, (response.getheader("Set-Cookie") or "").split(";", 1)[0]
 
 
-def test_kdx_ui_prints_a_one_time_link_without_the_token(
-    chassis: Any, project_root: Path
-) -> None:
+def test_kdx_ui_prints_a_one_time_link_without_the_token(chassis: Any, project_root: Path) -> None:
     done = _kdx(project_root, "ui", "--no-browser")
     out = done.stdout + done.stderr
     assert done.returncode == 0, out
@@ -161,9 +163,12 @@ def test_kdx_ui_booting_a_daemon_prints_a_code_not_the_token(
     chassis = ipc_chassis(project_root)
     chassis.initialize()
     module = chassis.registry.require("web_console").module
-    request = CliRequest(context=chassis.context, command="ui",
-                         namespace=argparse.Namespace(no_browser=True),
-                         options={"chassis": chassis})
+    request = CliRequest(
+        context=chassis.context,
+        command="ui",
+        namespace=argparse.Namespace(no_browser=True),
+        options={"chassis": chassis},
+    )
     result: dict[str, Any] = {}
     runner = threading.Thread(target=lambda: result.update(code=module._ui_command(request)))
     runner.start()

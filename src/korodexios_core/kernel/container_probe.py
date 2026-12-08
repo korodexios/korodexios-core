@@ -69,9 +69,7 @@ def passwd_ids(text: str | None) -> dict[int, str]:
     return found
 
 
-def _subtract(
-    free: list[tuple[int, int]], first: int, count: int
-) -> list[tuple[int, int]]:
+def _subtract(free: list[tuple[int, int]], first: int, count: int) -> list[tuple[int, int]]:
     """Remove [first, first + count) from the free intervals (start, end-exclusive)."""
     end = first + count
     result: list[tuple[int, int]] = []
@@ -164,9 +162,7 @@ def probe_container_host(
     own_gid = [e for e in parse_subids(read("/etc/subgid")) if e[0] in mine]
     foreign_gid = [e for e in parse_subids(read("/etc/subgid")) if e[0] not in mine]
     engines = [engine for engine in ("docker", "podman") if which(engine)]
-    tun_missing = bool(
-        "podman" in engines and system.startswith("linux") and not has_tun()
-    )
+    tun_missing = bool("podman" in engines and system.startswith("linux") and not has_tun())
     problems: list[str] = []
     advice: dict[str, Any] = {}
     rootless_ok = True
@@ -182,8 +178,7 @@ def probe_container_host(
             problems.append(
                 "the subordinate id range of "
                 f"{name or uid} ({own[0][1]}-{own[0][1] + own[0][2] - 1}) lies outside the "
-                "ids this user namespace maps "
-                + ", ".join(f"{s}-{s + c - 1}" for s, c in mapped)
+                "ids this user namespace maps " + ", ".join(f"{s}-{s + c - 1}" for s, c in mapped)
             )
         if not rootless_ok:
             roomy = _inside(mapped, STANDARD_FLOOR, PREFERRED_RANGE)
@@ -208,13 +203,18 @@ def probe_container_host(
         "rootless_ready": rootless_ok,
         "problems": problems,
         "notes": (
-            ["/dev/net/tun is missing, so rootless Podman networking cannot start: run "
-             "containers with --network=host, or enable the tun device on the LXC/VM host"]
-            if tun_missing else []
+            [
+                "/dev/net/tun is missing, so rootless Podman networking cannot start: run "
+                "containers with --network=host, or enable the tun device on the LXC/VM host"
+            ]
+            if tun_missing
+            else []
         ),
         "advice": advice,
-        "container_user": {"uid": uid if uid > 0 else DEFAULT_CONTAINER_UID,
-                           "gid": gid if gid > 0 else DEFAULT_CONTAINER_UID},
+        "container_user": {
+            "uid": uid if uid > 0 else DEFAULT_CONTAINER_UID,
+            "gid": gid if gid > 0 else DEFAULT_CONTAINER_UID,
+        },
     }
 
 
@@ -243,8 +243,10 @@ def _advice(
         uexpr = f"s/^{name}:{ustart}:{usize}$/{name}:{first}:{count}/"
         gexpr = f"s/^{name}:{gstart}:{gsize}$/{name}:{gfirst}:{gcount}/"
         fallback = f"sudo sed -i '{uexpr}' /etc/subuid && sudo sed -i '{gexpr}' /etc/subgid"
-        steps = [["sudo", "sed", "-i", uexpr, "/etc/subuid"],
-                 ["sudo", "sed", "-i", gexpr, "/etc/subgid"]]
+        steps = [
+            ["sudo", "sed", "-i", uexpr, "/etc/subuid"],
+            ["sudo", "sed", "-i", gexpr, "/etc/subgid"],
+        ]
     else:
         steps = [argv]
     return {
@@ -255,7 +257,7 @@ def _advice(
         "steps": steps,
         "note": "chosen from ids no account or other user's range uses, keeping the low ids free "
         "for accounts created later; review it, the chassis never edits /etc/subuid itself. "
-        "With fewer than 65536 ids set ignore_chown_errors = \"true\" under "
+        'With fewer than 65536 ids set ignore_chown_errors = "true" under '
         "[storage.options.overlay] in ~/.config/containers/storage.conf; inside an LXC the "
         "real fix is a wider idmap on the LXC host.",
         "short_range": count < PREFERRED_RANGE,

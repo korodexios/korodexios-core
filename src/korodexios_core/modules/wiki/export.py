@@ -82,7 +82,7 @@ class ExportPlan:
     def path_of(self, key: str) -> Path:
         """Return the file a plan key names: a page under the folder, a raw file under raw."""
         if key.startswith(RAW_KEY):
-            return self.raw_root / key[len(RAW_KEY):]
+            return self.raw_root / key[len(RAW_KEY) :]
         return self.folder / key
 
     def as_dict(self) -> dict[str, Any]:
@@ -106,7 +106,7 @@ def _rename(text: str, names: Mapping[str, str]) -> str:
     pieces: list[str] = []
     last = 0
     for match in CODE.finditer(text):
-        pieces.append(_rename_prose(text[last:match.start()], names))
+        pieces.append(_rename_prose(text[last : match.start()], names))
         pieces.append(match.group(0))
         last = match.end()
     pieces.append(_rename_prose(text[last:], names))
@@ -152,7 +152,7 @@ def _rewrite_header(text: str, names: Mapping[str, str], raw_reference: str) -> 
         changed = True
     raw = str(header.get("raw") or "")
     if raw.startswith(f"{RAW_DIR}/") and raw_reference != RAW_DIR:
-        header["raw"] = f"{raw_reference}/{raw[len(RAW_DIR) + 1:]}"
+        header["raw"] = f"{raw_reference}/{raw[len(RAW_DIR) + 1 :]}"
         changed = True
     if not changed:
         return text
@@ -197,8 +197,14 @@ def plan_export(
     if prefix and not NAMESPACE.match(prefix):
         raise ValueError(f"prefix {prefix!r} must be lower-case letters, digits, '-', '_'")
     raw_root, raw_reference = _raw_home(target, namespace)
-    plan = ExportPlan(target=target, namespace=namespace, prefix=prefix, raw_root=raw_root,
-                      raw_reference=raw_reference, index_name=f"{prefix or namespace}-index")
+    plan = ExportPlan(
+        target=target,
+        namespace=namespace,
+        prefix=prefix,
+        raw_root=raw_root,
+        raw_reference=raw_reference,
+        index_name=f"{prefix or namespace}-index",
+    )
     renames = {page.name.casefold(): f"{prefix}-{page.name}" for page in pages} if prefix else {}
     foreign = _foreign_names(target, namespace)
     if not prefix:
@@ -213,7 +219,7 @@ def plan_export(
         text = _rewrite_header(text, renames, raw_reference)
         wanted[location.as_posix()] = text.encode("utf-8")
     for item in raw:
-        wanted[RAW_KEY + item[len(RAW_DIR) + 1:]] = (source / item).read_bytes()
+        wanted[RAW_KEY + item[len(RAW_DIR) + 1 :]] = (source / item).read_bytes()
     wanted[f"{plan.index_name}.md"] = _namespace_index(
         pages, renames, namespace, scope, languages
     ).encode("utf-8")
@@ -249,26 +255,34 @@ def plan_export(
 
 
 def _namespace_index(
-    pages: Sequence[Page], renames: Mapping[str, str], namespace: str, scope: str,
+    pages: Sequence[Page],
+    renames: Mapping[str, str],
+    namespace: str,
+    scope: str,
     languages: Sequence[str],
 ) -> str:
     """Return the catalog page of the exported folder, with a header LLM-wiki tools accept."""
     renamed = [
-        Page(**{**{name: getattr(page, name) for name in Page.__slots__},
-                "name": renames.get(page.name.casefold(), page.name)})
+        Page(
+            **{
+                **{name: getattr(page, name) for name in Page.__slots__},
+                "name": renames.get(page.name.casefold(), page.name),
+            }
+        )
         for page in pages
     ]
     stamp: Any = date.today()
-    header = dump_header({
-        "type": "synthesis",
-        "title": f"{namespace} wiki ({scope})",
-        "tags": ["index", namespace],
-        "sources": [],
-        "created": stamp,
-        "updated": stamp,
-    }).strip()
-    return f"---\n{header}\n---\n" + render_index(renamed, f"{scope}, from {namespace}",
-                                                 languages)
+    header = dump_header(
+        {
+            "type": "synthesis",
+            "title": f"{namespace} wiki ({scope})",
+            "tags": ["index", namespace],
+            "sources": [],
+            "created": stamp,
+            "updated": stamp,
+        }
+    ).strip()
+    return f"---\n{header}\n---\n" + render_index(renamed, f"{scope}, from {namespace}", languages)
 
 
 def _read_manifest(folder: Path) -> dict[str, str]:
@@ -294,12 +308,14 @@ def _append_once(path: Path, line: str, *, marker: str) -> bool:
     return True
 
 
-def apply_export(plan: ExportPlan, *, project: str, log: bool = True,
-                 link_index: bool = True) -> list[str]:
+def apply_export(
+    plan: ExportPlan, *, project: str, log: bool = True, link_index: bool = True
+) -> list[str]:
     """Carry out *plan*; return what was done, one line each. Refuses while names clash."""
     if plan.collisions:
         raise ValueError(
-            "the target already has pages named " + ", ".join(plan.collisions)
+            "the target already has pages named "
+            + ", ".join(plan.collisions)
             + "; pass --prefix to rename the exported pages"
         )
     done: list[str] = []
@@ -329,17 +345,19 @@ def apply_export(plan: ExportPlan, *, project: str, log: bool = True,
     ):
         done.append(f"link {INDEX_NAME}")
     if log and (plan.writes or plan.removes):
-        pages = sum(1 for key in plan.writes if key.endswith(".md") and not
-                    key.startswith(RAW_KEY))
-        line = (f"## [{date.today().isoformat()}] import | {project}: {pages} page file(s) "
-                f"into {plan.namespace}/, {len(plan.removes)} removed")
+        pages = sum(1 for key in plan.writes if key.endswith(".md") and not key.startswith(RAW_KEY))
+        line = (
+            f"## [{date.today().isoformat()}] import | {project}: {pages} page file(s) "
+            f"into {plan.namespace}/, {len(plan.removes)} removed"
+        )
         if _append_once(plan.target / LOG_NAME, "\n" + line, marker=line):
             done.append(f"log {LOG_NAME}")
     return done
 
 
-def bundle(pages: Sequence[Page], *, project: str, scope: str,
-           raw: Sequence[str] = ()) -> dict[str, Any]:
+def bundle(
+    pages: Sequence[Page], *, project: str, scope: str, raw: Sequence[str] = ()
+) -> dict[str, Any]:
     """Return the wiki as one JSON document, for an API push (n8n, a wiki's REST API)."""
     return {
         "format": "kdx-wiki/1",

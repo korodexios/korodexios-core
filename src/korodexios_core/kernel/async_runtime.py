@@ -50,6 +50,7 @@ class AsyncRuntime:
     def start(self) -> AsyncRuntime:
         """Create the loop and start serving it on a daemon thread."""
         import asyncio
+
         with self._lock:
             if self._thread is not None and self._thread.is_alive():
                 return self
@@ -65,6 +66,7 @@ class AsyncRuntime:
     def _serve(self) -> None:
         """Run the loop until stop() asks it to exit."""
         import asyncio
+
         loop = self._loop
         if loop is None:  # pragma: no cover - start() always sets the loop
             return
@@ -74,6 +76,7 @@ class AsyncRuntime:
     def stop(self, timeout: float | None = None) -> None:
         """Cancel pending work, stop the loop, join the thread, close the loop."""
         import asyncio
+
         with self._lock:
             loop = self._loop
             thread = self._thread
@@ -115,12 +118,9 @@ class AsyncRuntime:
         through its own child tasks and never finish.
         """
         import asyncio
+
         current = asyncio.current_task()
-        pending = [
-            task
-            for task in asyncio.all_tasks()
-            if not task.done() and task is not current
-        ]
+        pending = [task for task in asyncio.all_tasks() if not task.done() and task is not current]
         for task in pending:
             task.cancel()
         if pending:
@@ -140,6 +140,7 @@ class AsyncRuntime:
     def submit(self, coro: Any, *, name: str | None = None) -> Any:
         """Schedule *coro* on the chassis loop; return a concurrent Future."""
         import asyncio
+
         loop = self._loop
         if loop is None or not self.running:
             raise ChassisError(
@@ -167,9 +168,7 @@ class AsyncRuntime:
             if self._logger is not None and future.cancelled() is False:
                 error = future.exception()
                 if error is not None:
-                    self._logger.error(
-                        "async task failed", task=label, error=str(error)
-                    )
+                    self._logger.error("async task failed", task=label, error=str(error))
 
         future.add_done_callback(_tally)
         return future

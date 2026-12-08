@@ -29,10 +29,12 @@ if TYPE_CHECKING:  # pragma: no cover - typing only; loaded on first use to keep
 VAULT_NAME = "kdx.local.vault"
 SCHEMA = 1
 NONCE_BYTES = 12
-MOVED_HINT = ("the vault opens only with its master key '{name}'. On a new machine copy "
-              "~/.config/kdx/{name}.key from the old one (a .cred key cannot move: on the old "
-              "machine run 'kdx secrets unseal' first), or start over with 'kdx secrets reset' "
-              "and set the secrets again")
+MOVED_HINT = (
+    "the vault opens only with its master key '{name}'. On a new machine copy "
+    "~/.config/kdx/{name}.key from the old one (a .cred key cannot move: on the old "
+    "machine run 'kdx secrets unseal' first), or start over with 'kdx secrets reset' "
+    "and set the secrets again"
+)
 
 
 class VaultError(KorodexiosError):
@@ -42,8 +44,9 @@ class VaultError(KorodexiosError):
 class Vault:
     """One vault file; values are decrypted only when asked for."""
 
-    def __init__(self, path: Path, *, wanted: str = "auto",
-                 environ: Mapping[str, str] | None = None) -> None:
+    def __init__(
+        self, path: Path, *, wanted: str = "auto", environ: Mapping[str, str] | None = None
+    ) -> None:
         self.path = Path(path)
         self._wanted = wanted
         self._environ = environ
@@ -75,8 +78,10 @@ class Vault:
         except KeyStoreError as exc:
             raise VaultError(exc.message, hint=MOVED_HINT.format(name=name)) from exc
         if found is None:
-            raise VaultError(f"the master key '{name}' of {self.path.name} is missing",
-                             hint=MOVED_HINT.format(name=name))
+            raise VaultError(
+                f"the master key '{name}' of {self.path.name} is missing",
+                hint=MOVED_HINT.format(name=name),
+            )
         return AESGCM(found.key)
 
     def values(self) -> dict[str, Any]:
@@ -97,8 +102,10 @@ class Vault:
                 blob = base64.b64decode(str(sealed), validate=True)
                 plain = cipher.decrypt(blob[:NONCE_BYTES], blob[NONCE_BYTES:], key.encode())
             except (ValueError, InvalidTag) as exc:
-                raise VaultError(f"{key} in {self.path.name} does not open with the key "
-                                 f"'{name}'", hint=MOVED_HINT.format(name=name)) from exc
+                raise VaultError(
+                    f"{key} in {self.path.name} does not open with the key '{name}'",
+                    hint=MOVED_HINT.format(name=name),
+                ) from exc
             opened[key] = json.loads(plain)
         return opened
 
@@ -128,13 +135,15 @@ class Vault:
 
     def _save(self, document: dict[str, Any]) -> None:
         temporary = self.path.with_name(f".{self.path.name}.{os.getpid()}.tmp")
-        private_file(temporary).write_text(json.dumps(document, indent=1, sort_keys=True),
-                                           encoding="utf-8")
+        private_file(temporary).write_text(
+            json.dumps(document, indent=1, sort_keys=True), encoding="utf-8"
+        )
         os.replace(temporary, self.path)
 
 
-def sealed_layer(local_values: Mapping[str, Any],
-                 beside: Path | None) -> tuple[dict[str, Any], str]:
+def sealed_layer(
+    local_values: Mapping[str, Any], beside: Path | None
+) -> tuple[dict[str, Any], str]:
     """Return the local layer with the vault's values on top, and what went wrong if anything.
 
     The vault sits next to *beside* (the local layer, else the config file). A vault that

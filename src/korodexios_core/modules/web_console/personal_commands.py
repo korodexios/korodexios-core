@@ -34,8 +34,12 @@ StoreFn = Callable[[], PrefsStore]
 UserFn = Callable[[CliRequest], "str | None"]
 PREFS_ARGS = (
     CliArgument(("--json",), dest="as_json", action="store_true", help="Emit JSON."),
-    CliArgument(("--user",), dest="user", metavar="NAME",
-                help="Whose preferences (default: the signed-in user, else 'default')."),
+    CliArgument(
+        ("--user",),
+        dest="user",
+        metavar="NAME",
+        help="Whose preferences (default: the signed-in user, else 'default').",
+    ),
 )
 LOOK_KEYS = ("accent", "density", "font_size", "start_area")
 ACCENT_CONTRAST = 3.0  # WCAG 2 for UI parts and large text; the accent marks, it is not body text
@@ -43,8 +47,9 @@ ACCENT_CONTRAST = 3.0  # WCAG 2 for UI parts and large text; the accent marks, i
 
 def accent_contrast(accent: str) -> dict[str, float]:
     """Return the accent's contrast ratio on the background of each built-in theme."""
-    return {name: round(contrast_ratio(accent, tokens["bg"]), 2)
-            for name, tokens in BUILTIN.items()}
+    return {
+        name: round(contrast_ratio(accent, tokens["bg"]), 2) for name, tokens in BUILTIN.items()
+    }
 
 
 def pane_list(value: Any) -> list[str]:
@@ -107,20 +112,25 @@ class Personal:
         try:
             current = self._store().load(self._user(request))["layout"]
             change: dict[str, Any] = {}
-            sizes = {pane: int(request.option(pane)) for pane in PANE_LIMITS
-                     if request.option(pane) is not None}
+            sizes = {
+                pane: int(request.option(pane))
+                for pane in PANE_LIMITS
+                if request.option(pane) is not None
+            }
             if sizes:
                 change["sizes"] = sizes
             hidden, shown = pane_list(request.option("hide")), pane_list(request.option("show"))
             if hidden or shown:
                 # hide first, then show: "--hide all --show side" leaves only the side list
                 change["hidden"] = [
-                    pane for pane in PANES
+                    pane
+                    for pane in PANES
                     if (pane in current.get("hidden", []) or pane in hidden) and pane not in shown
                 ]
                 # a pane shown by name stays on screen even while it holds nothing
                 change["shown"] = [
-                    pane for pane in AUTO_PANES
+                    pane
+                    for pane in AUTO_PANES
                     if (pane in current.get("shown", []) or pane in shown) and pane not in hidden
                 ]
         except ValueError as exc:
@@ -134,8 +144,10 @@ class Personal:
             if request.option(name):
                 change[name] = str(request.option(name))
         if not change:
-            write_line(f"{TAG_ERROR} nothing to change: give --side, --bottom, --inspector, "
-                       "--hide, --show, --ribbon, --split, --tabs, --dock or --undock")
+            write_line(
+                f"{TAG_ERROR} nothing to change: give --side, --bottom, --inspector, "
+                "--hide, --show, --ribbon, --split, --tabs, --dock or --undock"
+            )
             return int(ExitCode.USAGE_ERROR)
         prefs = self._patch(request, {"layout": change})
         return int(ExitCode.USAGE_ERROR) if prefs is None else self._done(request, prefs["layout"])
@@ -176,11 +188,17 @@ class Personal:
         look: dict[str, Any] = {name: prefs["settings"].get(name, "") for name in LOOK_KEYS}
         if change.get("accent"):
             look["accent_contrast"] = ratios = accent_contrast(look["accent"])
-            weak = [f"{name} {ratio}:1" for name, ratio in ratios.items()
-                    if ratio < ACCENT_CONTRAST]
+            weak = [
+                f"{name} {ratio}:1" for name, ratio in ratios.items() if ratio < ACCENT_CONTRAST
+            ]
             if weak and not request.flag("as_json"):
-                write_line(tr("{note} the accent is hard to see on: {themes} (3:1 is needed).",
-                              note=TAG_NOTE, themes=", ".join(weak)))
+                write_line(
+                    tr(
+                        "{note} the accent is hard to see on: {themes} (3:1 is needed).",
+                        note=TAG_NOTE,
+                        themes=", ".join(weak),
+                    )
+                )
         return self._done(request, look)
 
     # -- menu ------------------------------------------------------------------------
@@ -208,19 +226,29 @@ class Personal:
         current = self._store().load(self._user(request))
         change = self._menu_change(request, list(current["layout"].get("favorites", [])))
         if not change:
-            shown = {"nav": current["nav"], "panels": current["panels"],
-                     "favorites": current["layout"].get("favorites", [])}
+            shown = {
+                "nav": current["nav"],
+                "panels": current["panels"],
+                "favorites": current["layout"].get("favorites", []),
+            }
             if request.flag("as_json"):
                 dump_json(shown)
             else:
-                print_key_values([(k, json.dumps(v, ensure_ascii=False) if v else "-")
-                                  for k, v in shown.items()])
+                print_key_values(
+                    [(k, json.dumps(v, ensure_ascii=False) if v else "-") for k, v in shown.items()]
+                )
             return int(ExitCode.SUCCESS)
         prefs = self._patch(request, change)
         if prefs is None:
             return int(ExitCode.USAGE_ERROR)
-        return self._done(request, {"nav": prefs["nav"], "panels": prefs["panels"],
-                                    "favorites": prefs["layout"].get("favorites", [])})
+        return self._done(
+            request,
+            {
+                "nav": prefs["nav"],
+                "panels": prefs["panels"],
+                "favorites": prefs["layout"].get("favorites", []),
+            },
+        )
 
 
 def _pixels(pane: str, what: str) -> CliArgument:
@@ -232,45 +260,112 @@ LAYOUT_ARGS = (
     _pixels("side", N_("Width of the side list in pixels.")),
     _pixels("bottom", N_("Height of the bottom panel in pixels.")),
     _pixels("inspector", N_("Width of the inspector in pixels.")),
-    CliArgument(("--hide",), dest="hide", metavar="PANES",
-                help="Comma list to hide: " + ", ".join(PANES) + " (or 'all')."),
-    CliArgument(("--show",), dest="show", metavar="PANES",
-                help="Comma list to show (or 'all'); a shown bottom panel or inspector stays "
-                     "even when empty."),
-    CliArgument(("--dock",), dest="dock", action="append", metavar="AREA/PANEL",
-                help="Pin a screen to the bottom panel (repeatable), e.g. activity/logs."),
-    CliArgument(("--undock",), dest="undock", action="append", metavar="AREA/PANEL",
-                help="Take a screen out of the bottom panel (repeatable)."),
-    CliArgument(("--ribbon",), dest="ribbon", choices=RIBBON_MODES,
-                help="Ribbon with icons only or with labels."),
-    CliArgument(("--split",), dest="split", choices=SPLIT_MODES,
-                help="Main surface in one pane (off) or two panes side by side or stacked."),
-    CliArgument(("--tabs",), dest="tabs", choices=TAB_MODES,
-                help="Keep opened screens as tabs (on) or show one screen at a time (off)."),
+    CliArgument(
+        ("--hide",),
+        dest="hide",
+        metavar="PANES",
+        help="Comma list to hide: " + ", ".join(PANES) + " (or 'all').",
+    ),
+    CliArgument(
+        ("--show",),
+        dest="show",
+        metavar="PANES",
+        help="Comma list to show (or 'all'); a shown bottom panel or inspector stays "
+        "even when empty.",
+    ),
+    CliArgument(
+        ("--dock",),
+        dest="dock",
+        action="append",
+        metavar="AREA/PANEL",
+        help="Pin a screen to the bottom panel (repeatable), e.g. activity/logs.",
+    ),
+    CliArgument(
+        ("--undock",),
+        dest="undock",
+        action="append",
+        metavar="AREA/PANEL",
+        help="Take a screen out of the bottom panel (repeatable).",
+    ),
+    CliArgument(
+        ("--ribbon",),
+        dest="ribbon",
+        choices=RIBBON_MODES,
+        help="Ribbon with icons only or with labels.",
+    ),
+    CliArgument(
+        ("--split",),
+        dest="split",
+        choices=SPLIT_MODES,
+        help="Main surface in one pane (off) or two panes side by side or stacked.",
+    ),
+    CliArgument(
+        ("--tabs",),
+        dest="tabs",
+        choices=TAB_MODES,
+        help="Keep opened screens as tabs (on) or show one screen at a time (off).",
+    ),
 )
 LOOK_ARGS = (
-    CliArgument(("--accent",), dest="accent", metavar="COLOUR",
-                help="Accent colour like #5b3fd1 ('none': the theme's own)."),
-    CliArgument(("--density",), dest="density", choices=(*DENSITIES, "none"),
-                help="Room between lines."),
-    CliArgument(("--font-size",), dest="font_size", choices=(*FONT_SIZES, "none"),
-                help="Size of the text."),
-    CliArgument(("--start",), dest="start_area", metavar="AREA",
-                help="Area the shell opens on: home, an area id, or last."),
+    CliArgument(
+        ("--accent",),
+        dest="accent",
+        metavar="COLOUR",
+        help="Accent colour like #5b3fd1 ('none': the theme's own).",
+    ),
+    CliArgument(
+        ("--density",), dest="density", choices=(*DENSITIES, "none"), help="Room between lines."
+    ),
+    CliArgument(
+        ("--font-size",), dest="font_size", choices=(*FONT_SIZES, "none"), help="Size of the text."
+    ),
+    CliArgument(
+        ("--start",),
+        dest="start_area",
+        metavar="AREA",
+        help="Area the shell opens on: home, an area id, or last.",
+    ),
 )
 MENU_ARGS = (
-    CliArgument(("--order",), dest="order", metavar="AREAS",
-                help="Comma list of area ids in the order the ribbon shows them."),
-    CliArgument(("--hide",), dest="hide", metavar="TARGETS",
-                help="Comma list of areas (or AREA/PANEL) to hide."),
-    CliArgument(("--show",), dest="show", metavar="TARGETS",
-                help="Comma list of areas (or AREA/PANEL) to show again."),
-    CliArgument(("--rename",), dest="rename", action="append", metavar="TARGET=LABEL",
-                help="Give an area or AREA/PANEL your own name (empty label: the original)."),
-    CliArgument(("--favorite",), dest="favorite", action="append", metavar="AREA/PANEL",
-                help="Pin a panel to Home."),
-    CliArgument(("--unfavorite",), dest="unfavorite", action="append", metavar="AREA/PANEL",
-                help="Take a panel off Home."),
+    CliArgument(
+        ("--order",),
+        dest="order",
+        metavar="AREAS",
+        help="Comma list of area ids in the order the ribbon shows them.",
+    ),
+    CliArgument(
+        ("--hide",),
+        dest="hide",
+        metavar="TARGETS",
+        help="Comma list of areas (or AREA/PANEL) to hide.",
+    ),
+    CliArgument(
+        ("--show",),
+        dest="show",
+        metavar="TARGETS",
+        help="Comma list of areas (or AREA/PANEL) to show again.",
+    ),
+    CliArgument(
+        ("--rename",),
+        dest="rename",
+        action="append",
+        metavar="TARGET=LABEL",
+        help="Give an area or AREA/PANEL your own name (empty label: the original).",
+    ),
+    CliArgument(
+        ("--favorite",),
+        dest="favorite",
+        action="append",
+        metavar="AREA/PANEL",
+        help="Pin a panel to Home.",
+    ),
+    CliArgument(
+        ("--unfavorite",),
+        dest="unfavorite",
+        action="append",
+        metavar="AREA/PANEL",
+        help="Take a panel off Home.",
+    ),
 )
 
 
@@ -278,25 +373,48 @@ def personal_commands(module: str, store: StoreFn, user: UserFn) -> tuple[CliCom
     """Return ``kdx ui layout``, ``kdx ui look`` and ``kdx ui menu``."""
     handlers = Personal(store, user)
 
-    def command(name: str, text: str, handler: Any,
-                args: tuple[CliArgument, ...] = ()) -> CliCommand:
-        return CliCommand(name=name, help=text, module_name=module, handler=handler,
-                          show_in_wizard=False, args=(*args, *PREFS_ARGS))
+    def command(
+        name: str, text: str, handler: Any, args: tuple[CliArgument, ...] = ()
+    ) -> CliCommand:
+        return CliCommand(
+            name=name,
+            help=text,
+            module_name=module,
+            handler=handler,
+            show_in_wizard=False,
+            args=(*args, *PREFS_ARGS),
+        )
 
     return (
         CliCommand(
-            name="layout", module_name=module, show_in_wizard=False,
+            name="layout",
+            module_name=module,
+            show_in_wizard=False,
             help="Show or change the shape of the window: pane sizes, hidden panes, ribbon mode.",
             subcommands=(
                 command("show", N_("Show the stored window layout."), handlers.layout_show),
-                command("set", N_("Change pane sizes, hide or show panes, pick the ribbon mode."),
-                        handlers.layout_set, LAYOUT_ARGS),
+                command(
+                    "set",
+                    N_("Change pane sizes, hide or show panes, pick the ribbon mode."),
+                    handlers.layout_set,
+                    LAYOUT_ARGS,
+                ),
                 command("reset", N_("Forget the stored window layout."), handlers.layout_reset),
             ),
         ),
-        command("look", N_("Show or change the look: accent colour, density, font size, "
-                           "start area."),
-                handlers.look, LOOK_ARGS),
-        command("menu", N_("Show or change the menu: order, hidden or renamed areas and panels, "
-                   "favourites on Home."), handlers.menu, MENU_ARGS),
+        command(
+            "look",
+            N_("Show or change the look: accent colour, density, font size, start area."),
+            handlers.look,
+            LOOK_ARGS,
+        ),
+        command(
+            "menu",
+            N_(
+                "Show or change the menu: order, hidden or renamed areas and panels, "
+                "favourites on Home."
+            ),
+            handlers.menu,
+            MENU_ARGS,
+        ),
     )

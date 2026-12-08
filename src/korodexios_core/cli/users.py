@@ -26,10 +26,15 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 
 JSON_ARG = CliArgument(("--json",), dest="as_json", action="store_true", help="Emit JSON.")
 NAME_ARG = CliArgument(("name",), metavar="NAME", help="User name (a-z, 0-9, '.', '_', '-').")
-GRACE_ARG = CliArgument(("--grace",), dest="grace", metavar="DURATION",
-                        help="How long the old token keeps working, e.g. 7d, 12h [by level].")
-NOW_ARG = CliArgument(("--now",), dest="now", action="store_true",
-                      help="Stop the old token at once (it leaked).")
+GRACE_ARG = CliArgument(
+    ("--grace",),
+    dest="grace",
+    metavar="DURATION",
+    help="How long the old token keeps working, e.g. 7d, 12h [by level].",
+)
+NOW_ARG = CliArgument(
+    ("--now",), dest="now", action="store_true", help="Stop the old token at once (it leaked)."
+)
 
 
 def users_command() -> CliCommand:
@@ -41,21 +46,52 @@ def users_command() -> CliCommand:
         help="Manage named control-plane users and their roles.",
         group="core",
         subcommands=(
-            CliCommand(name="list", help="List users and their roles.", handler=_list,
-                       group="core", args=(JSON_ARG,)),
-            CliCommand(name="add", help="Create a user; prints the new token once.",
-                       handler=_add, group="core", args=(NAME_ARG, role, JSON_ARG)),
-            CliCommand(name="remove", help="Delete a user; their token stops working at once.",
-                       handler=_remove, group="core", args=(NAME_ARG,)),
-            CliCommand(name="rotate", help="Issue a new token for a user; the old one keeps "
-                       "working for the grace period.", handler=_rotate, group="core",
-                       args=(NAME_ARG, GRACE_ARG, NOW_ARG, JSON_ARG)),
-            CliCommand(name="enable", help="Wake a token switched off for being unused; now "
-                       "counts as its last use.", handler=_enable, group="core",
-                       args=(NAME_ARG,)),
-            CliCommand(name="role", help="Change a user's role.", handler=_role, group="core",
-                       args=(NAME_ARG, CliArgument(("role",), metavar="ROLE", choices=ROLES,
-                                                   help=role_help))),
+            CliCommand(
+                name="list",
+                help="List users and their roles.",
+                handler=_list,
+                group="core",
+                args=(JSON_ARG,),
+            ),
+            CliCommand(
+                name="add",
+                help="Create a user; prints the new token once.",
+                handler=_add,
+                group="core",
+                args=(NAME_ARG, role, JSON_ARG),
+            ),
+            CliCommand(
+                name="remove",
+                help="Delete a user; their token stops working at once.",
+                handler=_remove,
+                group="core",
+                args=(NAME_ARG,),
+            ),
+            CliCommand(
+                name="rotate",
+                help="Issue a new token for a user; the old one keeps "
+                "working for the grace period.",
+                handler=_rotate,
+                group="core",
+                args=(NAME_ARG, GRACE_ARG, NOW_ARG, JSON_ARG),
+            ),
+            CliCommand(
+                name="enable",
+                help="Wake a token switched off for being unused; now counts as its last use.",
+                handler=_enable,
+                group="core",
+                args=(NAME_ARG,),
+            ),
+            CliCommand(
+                name="role",
+                help="Change a user's role.",
+                handler=_role,
+                group="core",
+                args=(
+                    NAME_ARG,
+                    CliArgument(("role",), metavar="ROLE", choices=ROLES, help=role_help),
+                ),
+            ),
         ),
     )
 
@@ -69,12 +105,16 @@ def audit_command() -> CliCommand:
         group="core",
         args=(
             CliArgument(
-                ("-n", "--lines"), dest="lines", type="int", default=50,
+                ("-n", "--lines"),
+                dest="lines",
+                type="int",
+                default=50,
                 help="How many records to show [50].",
             ),
             CliArgument(("--user",), dest="user", help="Only this user's records."),
             CliArgument(
-                ("--action",), dest="action",
+                ("--action",),
+                dest="action",
                 choices=("rpc", "job", "reload", "shutdown"),
                 help="Only this kind of action.",
             ),
@@ -121,26 +161,50 @@ def _list(request: CliRequest) -> int:
             return usage.old_at if usage is not None else 0.0
 
         if request.flag("as_json"):
-            dump_json({"users": [{**user.as_dict(), "last_used": round(last(user.name)[0], 3),
-                                  "last_from": last(user.name)[1],
-                                  "old_last_used": round(old_use(user.name), 3),
-                                  "asleep": asleep(store, user, days)} for user in users]})
+            dump_json(
+                {
+                    "users": [
+                        {
+                            **user.as_dict(),
+                            "last_used": round(last(user.name)[0], 3),
+                            "last_from": last(user.name)[1],
+                            "old_last_used": round(old_use(user.name), 3),
+                            "asleep": asleep(store, user, days),
+                        }
+                        for user in users
+                    ]
+                }
+            )
             return 0
         if not users:
             write_line(f"{TAG_NOTE} no named users yet; the shared core.ipc.token is the owner")
             write_line(f"{TAG_NOTE} add one with: kdx users add NAME --role operator")
             return 0
         print_table(
-            [[user.name, user.role, _when(user.created_at), _when(last(user.name)[0]),
-              last(user.name)[1] or "-", "asleep" if asleep(store, user, days) else "active"]
-             for user in users],
+            [
+                [
+                    user.name,
+                    user.role,
+                    _when(user.created_at),
+                    _when(last(user.name)[0]),
+                    last(user.name)[1] or "-",
+                    "asleep" if asleep(store, user, days) else "active",
+                ]
+                for user in users
+            ],
             headers=("name", "role", "created", "last used", "from", "state"),
         )
         for user in users:
             if user.old_until > time.time():
-                write_line(f"{TAG_NOTE} " + tr(
-                    "{name}: the old token works until {until} (last used {used})",
-                    name=user.name, until=_when(user.old_until), used=_when(old_use(user.name))))
+                write_line(
+                    f"{TAG_NOTE} "
+                    + tr(
+                        "{name}: the old token works until {until} (last used {used})",
+                        name=user.name,
+                        until=_when(user.old_until),
+                        used=_when(old_use(user.name)),
+                    )
+                )
         write_line(f"{TAG_NOTE} the shared core.ipc.token is the built-in admin 'owner'")
         return 0
 
@@ -175,10 +239,7 @@ def _remove(request: CliRequest) -> int:
     def act() -> int:
         name = str(request.option("name"))
         _store(request).remove(name)
-        write_line(
-            f"{TAG_OK} "
-            + tr("user {name} removed; their token no longer works", name=name)
-        )
+        write_line(f"{TAG_OK} " + tr("user {name} removed; their token no longer works", name=name))
         return 0
 
     return _run(act)
@@ -205,13 +266,24 @@ def _rotate(request: CliRequest) -> int:
         user = store.get(name)
         until = user.old_until if user else 0.0
         if request.flag("as_json"):
-            dump_json({"name": name, "role": user.role if user else "-", "token": token,
-                       "old_until": round(until, 3)})
+            dump_json(
+                {
+                    "name": name,
+                    "role": user.role if user else "-",
+                    "token": token,
+                    "old_until": round(until, 3),
+                }
+            )
             return 0
         _show_token(request, name, user.role if user else "-", token, "new token issued")
         if until:
-            write_line(f"{TAG_NOTE} " + tr("the old token works until {when}; switch n8n and "
-                                           "scripts to the new one", when=_when(until)))
+            write_line(
+                f"{TAG_NOTE} "
+                + tr(
+                    "the old token works until {when}; switch n8n and scripts to the new one",
+                    when=_when(until),
+                )
+            )
         else:
             write_line(f"{TAG_NOTE} " + tr("the old token stopped working"))
         return 0

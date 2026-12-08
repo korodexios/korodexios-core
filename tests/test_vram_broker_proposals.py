@@ -182,7 +182,10 @@ def test_a_seeded_project_is_format_clean(tmp_path: Path, name: str, ui: str) ->
     for command in (["check"], ["format", "--check"]):
         result = subprocess.run(
             [PY, "-m", "ruff", *command, "src", "tests"],
-            cwd=tmp_path, capture_output=True, text=True, check=False,
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            check=False,
         )
         assert result.returncode == 0, result.stdout + result.stderr
 
@@ -241,7 +244,7 @@ def test_failures_stay_warnings_and_bad_options_are_refused() -> None:
 
 
 # -- 003 ------------------------------------------------------------------------------
-MODULE = '''
+MODULE = """
 from korodexios_core import Module
 
 class Thing(Module):
@@ -251,7 +254,7 @@ class Thing(Module):
     {extra}
 
 MODULE = Thing()
-'''
+"""
 
 
 def project(root: Path, package: str, version: str = "0.1.0", extra: str = "seen = 0") -> Path:
@@ -259,9 +262,7 @@ def project(root: Path, package: str, version: str = "0.1.0", extra: str = "seen
     home.mkdir(parents=True, exist_ok=True)
     (root / "src" / package / "__init__.py").write_text("", encoding="utf-8")
     (home / "__init__.py").write_text("from .module import MODULE\n", encoding="utf-8")
-    (home / "module.py").write_text(
-        MODULE.format(version=version, extra=extra), encoding="utf-8"
-    )
+    (home / "module.py").write_text(MODULE.format(version=version, extra=extra), encoding="utf-8")
     (root / "kdx.yml").write_text(
         f"core: {{modules: {{extra_paths: [src/{package}/modules]}}}}\n", encoding="utf-8"
     )
@@ -271,7 +272,10 @@ def project(root: Path, package: str, version: str = "0.1.0", extra: str = "seen
 def boot(root: Path) -> Chassis:
     return Chassis.create(
         ChassisOptions(
-            home=root, environ={}, install_signals=False, instance_lock=False,
+            home=root,
+            environ={},
+            install_signals=False,
+            instance_lock=False,
             cli_overrides={"core.log.file_enabled": False, "core.ipc.enabled": False},
         )
     )

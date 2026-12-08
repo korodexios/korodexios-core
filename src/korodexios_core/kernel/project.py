@@ -98,4 +98,3 @@ __all__ = [
     "installed_version",
     "project_identity",
 ]
-

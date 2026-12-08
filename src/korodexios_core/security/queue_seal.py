@@ -39,8 +39,10 @@ class QueueSealer:
     def seal(self, value: Any, key: str = "") -> Any:
         """Return *value* with every secret-keyed leaf replaced by its sealed form."""
         if isinstance(value, dict):
-            return {name: self._leaf(name, item) if is_secret_key(name) else
-                    self.seal(item, name) for name, item in value.items()}
+            return {
+                name: self._leaf(name, item) if is_secret_key(name) else self.seal(item, name)
+                for name, item in value.items()
+            }
         if isinstance(value, list):
             return [self.seal(item, key) for item in value]
         return value
@@ -51,8 +53,9 @@ class QueueSealer:
         import json
 
         nonce = secrets.token_bytes(NONCE_BYTES)
-        sealed = self._cipher().encrypt(nonce, json.dumps(item, default=str).encode(),
-                                        str(name).encode())
+        sealed = self._cipher().encrypt(
+            nonce, json.dumps(item, default=str).encode(), str(name).encode()
+        )
         return {MARK: base64.b64encode(nonce + sealed).decode()}
 
     def open(self, value: Any) -> Any:
@@ -66,8 +69,9 @@ class QueueSealer:
             for name, item in value.items():
                 if isinstance(item, dict) and set(item) == {MARK}:
                     blob = base64.b64decode(str(item[MARK]))
-                    plain = self._cipher().decrypt(blob[:NONCE_BYTES], blob[NONCE_BYTES:],
-                                                   str(name).encode())
+                    plain = self._cipher().decrypt(
+                        blob[:NONCE_BYTES], blob[NONCE_BYTES:], str(name).encode()
+                    )
                     opened[name] = json.loads(plain)
                 else:
                     opened[name] = self.open(item)

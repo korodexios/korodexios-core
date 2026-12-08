@@ -24,8 +24,9 @@ from ...kernel.ui_tiers import DEFAULT_TIER, PACKAGE_MANAGERS, guide, probe_envi
 
 Handler = Callable[[CliRequest], int]
 _JSON = CliArgument(("--json",), dest="as_json", action="store_true", help="Emit JSON.")
-_PATH = CliArgument(("--path",), dest="path", metavar="DIR",
-                    help="Project root [the chassis root].")
+_PATH = CliArgument(
+    ("--path",), dest="path", metavar="DIR", help="Project root [the chassis root]."
+)
 
 
 def _root(request: CliRequest) -> Path:
@@ -79,8 +80,11 @@ def doctor_command(request: CliRequest) -> int:
         + [
             ("browsers", ", ".join(b["name"] for b in report["browsers"]) or "none found"),
             ("playwright browsers", "yes" if report["playwright_browsers"] else "no"),
-            ("display", f"{'yes' if report['display']['available'] else 'no'} "
-             f"({report['display']['reason']})"),
+            (
+                "display",
+                f"{'yes' if report['display']['available'] else 'no'} "
+                f"({report['display']['reason']})",
+            ),
             ("container engines", ", ".join(report["container"]["engines"]) or "none found"),
             ("running inside", report["container"]["inside"] or "no container"),
         ]
@@ -93,21 +97,28 @@ def _doctor_verdicts(report: dict[str, Any]) -> None:
     testing = report["testing"]
     write_line(
         f"{TAG_OK if testing['headless_browser'] else TAG_NOTE} "
-        + tr("headless browser tests: {state}",
-             state="yes" if testing["headless_browser"] else "no (API and HTML tests only)")
+        + tr(
+            "headless browser tests: {state}",
+            state="yes" if testing["headless_browser"] else "no (API and HTML tests only)",
+        )
     )
     write_line(
         f"{TAG_OK if testing['headed_browser'] else TAG_NOTE} "
         + tr("headed browser tests: {state}", state="yes" if testing["headed_browser"] else "no")
     )
     for setting, value in testing["recommended"].items():
-        write_line(f"{TAG_NOTE} " + tr("for browser tests: {setting}={value}", setting=setting,
-                                       value=value))
+        write_line(
+            f"{TAG_NOTE} "
+            + tr("for browser tests: {setting}={value}", setting=setting, value=value)
+        )
     for name, tier in report["tiers"].items():
         write_line(
             f"{TAG_OK if tier['ready'] else TAG_ERROR} "
-            + tr("tier {name}: {state}", name=name,
-                 state="ready" if tier["ready"] else "missing " + ", ".join(tier["missing"]))
+            + tr(
+                "tier {name}: {state}",
+                name=name,
+                state="ready" if tier["ready"] else "missing " + ", ".join(tier["missing"]),
+            )
         )
 
 
@@ -132,16 +143,18 @@ def add_command(request: CliRequest) -> int:
         dump_json({"ok": True, **result.as_dict()})
         return int(ExitCode.SUCCESS)
     if result.dry_run:
-        line = tr("tier {tier}: would write {count} files", tier=result.tier,
-                  count=len(result.files))
+        line = tr(
+            "tier {tier}: would write {count} files", tier=result.tier, count=len(result.files)
+        )
     else:
         line = tr("tier {tier}: wrote {count} files", tier=result.tier, count=len(result.files))
     write_line(f"{TAG_OK} {line}")
     for path in result.files:
         write_line(f"    {path}")
     if result.ignore_rules:
-        write_line(f"{TAG_NOTE} " + tr(".gitignore gains: {rules}",
-                                       rules=", ".join(result.ignore_rules)))
+        write_line(
+            f"{TAG_NOTE} " + tr(".gitignore gains: {rules}", rules=", ".join(result.ignore_rules))
+        )
     print_section("next")
     for step in result.next_steps:
         write_line(f"  {step}")
@@ -184,8 +197,7 @@ def types_command(request: CliRequest) -> int:
         if current == text:
             write_line(f"{TAG_OK} " + tr("{path}: up to date", path=out))
             return int(ExitCode.SUCCESS)
-        write_line(f"{TAG_ERROR} " + tr("{path}: stale; run without --check to write it",
-                                        path=out))
+        write_line(f"{TAG_ERROR} " + tr("{path}: stale; run without --check to write it", path=out))
         return int(ExitCode.ERROR)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(text, encoding="utf-8")
@@ -194,31 +206,67 @@ def types_command(request: CliRequest) -> int:
 
 
 _TEST_ARGS = (
-    CliArgument(("--headed",), dest="headed", action="store_true",
-                help="Also run the e2e tests with a visible browser window (needs a display)."),
-    CliArgument(("--install",), dest="install", action="store_true",
-                help="Run the package manager's install if node_modules is missing."),
-    CliArgument(("--pm",), dest="pm", metavar="MANAGER",
-                help="npm | bun | pnpm [from the lockfile, else npm]."),
-    _PATH, _JSON,
+    CliArgument(
+        ("--headed",),
+        dest="headed",
+        action="store_true",
+        help="Also run the e2e tests with a visible browser window (needs a display).",
+    ),
+    CliArgument(
+        ("--install",),
+        dest="install",
+        action="store_true",
+        help="Run the package manager's install if node_modules is missing.",
+    ),
+    CliArgument(
+        ("--pm",),
+        dest="pm",
+        metavar="MANAGER",
+        help="npm | bun | pnpm [from the lockfile, else npm].",
+    ),
+    _PATH,
+    _JSON,
 )
 _ADD_ARGS = (
-    CliArgument(("tier",), choices=tuple(name for name in tier_names() if name != DEFAULT_TIER),
-                help="The GUI tier to add."),
-    CliArgument(("--pm",), dest="pm", choices=PACKAGE_MANAGERS,
-                help="Package manager of an app tier's web/ [npm]."),
-    CliArgument(("--dry-run",), dest="dry_run", action="store_true",
-                help="List the files without writing them."),
-    _PATH, _JSON,
+    CliArgument(
+        ("tier",),
+        choices=tuple(name for name in tier_names() if name != DEFAULT_TIER),
+        help="The GUI tier to add.",
+    ),
+    CliArgument(
+        ("--pm",),
+        dest="pm",
+        choices=PACKAGE_MANAGERS,
+        help="Package manager of an app tier's web/ [npm].",
+    ),
+    CliArgument(
+        ("--dry-run",),
+        dest="dry_run",
+        action="store_true",
+        help="List the files without writing them.",
+    ),
+    _PATH,
+    _JSON,
 )
 _TYPES_ARGS = (
-    CliArgument(("--out",), dest="out", metavar="FILE",
-                help="Write here, e.g. web/src/kdx/schema.ts [print to stdout]."),
-    CliArgument(("--check",), dest="check", action="store_true",
-                help="Exit 1 when --out differs from the daemon's contract."),
-    CliArgument(("--from",), dest="source", metavar="FILE",
-                help="Read the contract from a file ('kdx api schema --json') instead of a "
-                "daemon."),
+    CliArgument(
+        ("--out",),
+        dest="out",
+        metavar="FILE",
+        help="Write here, e.g. web/src/kdx/schema.ts [print to stdout].",
+    ),
+    CliArgument(
+        ("--check",),
+        dest="check",
+        action="store_true",
+        help="Exit 1 when --out differs from the daemon's contract.",
+    ),
+    CliArgument(
+        ("--from",),
+        dest="source",
+        metavar="FILE",
+        help="Read the contract from a file ('kdx api schema --json') instead of a daemon.",
+    ),
     *TARGET_ARGS,
 )
 
@@ -227,20 +275,47 @@ def tier_commands(module: str, test: Handler) -> tuple[CliCommand, ...]:
     """Return the 'kdx ui' subcommands about a project's own GUI tier."""
     common: dict[str, Any] = {"module_name": module, "show_in_wizard": False}
     return (
-        CliCommand(name="doctor", handler=doctor_command, args=(_JSON,), **common,
-                   help="Report what this machine can run for a GUI: Node, Bun, browsers, a "
-                   "display, headless testing."),
-        CliCommand(name="test", handler=test, remote=False, args=_TEST_ARGS, **common,
-                   help="Run the GUI tests this machine can run: manifest, then the web app's "
-                   "type check, component tests and headless e2e (--headed adds a window)."),
-        CliCommand(name="guide", handler=guide_command, args=(_JSON,), **common,
-                   help="Explain the GUI tiers a project can choose and when to pick each."),
-        CliCommand(name="add", handler=add_command, remote=False, args=_ADD_ARGS, **common,
-                   help="Give an existing project a GUI tier (the files 'kdx init --ui' "
-                   "writes); never overwrites a file."),
-        CliCommand(name="types", handler=types_command, remote=False, args=_TYPES_ARGS,
-                   **common, help="Generate TypeScript route types from a daemon's "
-                   "/api/v1/schema."),
+        CliCommand(
+            name="doctor",
+            handler=doctor_command,
+            args=(_JSON,),
+            **common,
+            help="Report what this machine can run for a GUI: Node, Bun, browsers, a "
+            "display, headless testing.",
+        ),
+        CliCommand(
+            name="test",
+            handler=test,
+            remote=False,
+            args=_TEST_ARGS,
+            **common,
+            help="Run the GUI tests this machine can run: manifest, then the web app's "
+            "type check, component tests and headless e2e (--headed adds a window).",
+        ),
+        CliCommand(
+            name="guide",
+            handler=guide_command,
+            args=(_JSON,),
+            **common,
+            help="Explain the GUI tiers a project can choose and when to pick each.",
+        ),
+        CliCommand(
+            name="add",
+            handler=add_command,
+            remote=False,
+            args=_ADD_ARGS,
+            **common,
+            help="Give an existing project a GUI tier (the files 'kdx init --ui' "
+            "writes); never overwrites a file.",
+        ),
+        CliCommand(
+            name="types",
+            handler=types_command,
+            remote=False,
+            args=_TYPES_ARGS,
+            **common,
+            help="Generate TypeScript route types from a daemon's /api/v1/schema.",
+        ),
     )
 
 

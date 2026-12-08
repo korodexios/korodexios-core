@@ -85,9 +85,7 @@ def module_of(key: str) -> str:
 
 def _near_namespace(head: str) -> str:
     """Return the chassis namespace *head* almost spells, or an empty string."""
-    found = difflib.get_close_matches(
-        head, _CHASSIS_NAMESPACES, n=1, cutoff=_NEAR_NAMESPACE_CUTOFF
-    )
+    found = difflib.get_close_matches(head, _CHASSIS_NAMESPACES, n=1, cutoff=_NEAR_NAMESPACE_CUTOFF)
     return str(found[0]) if found else ""
 
 
@@ -200,4 +198,3 @@ def unknown_keys(
 def project_key_names(keys: Iterable[str]) -> tuple[str, ...]:
     """Return the project-owned keys among *keys*, sorted."""
     return tuple(sorted({key for key in keys if is_project_key(key)}))
-

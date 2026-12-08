@@ -19,9 +19,10 @@ def test_a_delegated_output_line_stays_as_the_command_wrote_it(
     chassis = ipc_chassis(tmp_path)
     chassis.initialize()
     chassis.registry.get("heartbeat").commands.append(  # type: ignore[union-attr]
-        CliCommand(name="probe", subcommands=(
-            CliCommand(name="state", handler=lambda r: (print("running"), 0)[1]),
-        ))
+        CliCommand(
+            name="probe",
+            subcommands=(CliCommand(name="state", handler=lambda r: (print("running"), 0)[1]),),
+        )
     )
     chassis.start()
     try:
@@ -35,8 +36,17 @@ def test_a_delegated_output_line_stays_as_the_command_wrote_it(
 def test_a_printed_document_is_not_translated(
     project_root: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    main(["--home", str(project_root), "--no-log-file", "--no-color", "--locale", "sk",
-          "conventions"])
+    main(
+        [
+            "--home",
+            str(project_root),
+            "--no-log-file",
+            "--no-color",
+            "--locale",
+            "sk",
+            "conventions",
+        ]
+    )
     sk = capsys.readouterr().out
     main(["--home", str(project_root), "--no-log-file", "--no-color", "conventions"])
     assert sk == capsys.readouterr().out

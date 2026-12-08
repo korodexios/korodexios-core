@@ -39,8 +39,7 @@ class PlainErrors:
         """Return the Server header: the product name, no Python version (nuclei tech-detect)."""
         return str(getattr(self, "server_version", "korodexios"))
 
-    def send_error(self, code: int, message: str | None = None,
-                   explain: str | None = None) -> None:
+    def send_error(self, code: int, message: str | None = None, explain: str | None = None) -> None:
         if code == HTTPStatus.NOT_IMPLEMENTED:  # no do_<METHOD>
             code = HTTPStatus.METHOD_NOT_ALLOWED
         status = HTTPStatus(code)
@@ -49,9 +48,12 @@ class PlainErrors:
         handler: Any = self
         try:
             handler.send_response(int(status), status.phrase)
-            for key, value in (*SECURITY_HEADERS, ("Connection", "close"),
-                               ("Content-Type", "application/json"),
-                               ("Content-Length", str(len(body)))):
+            for key, value in (
+                *SECURITY_HEADERS,
+                ("Connection", "close"),
+                ("Content-Type", "application/json"),
+                ("Content-Length", str(len(body))),
+            ):
                 handler.send_header(key, value)
             if status == HTTPStatus.METHOD_NOT_ALLOWED:
                 handler.send_header("Allow", ALLOWED_METHODS)

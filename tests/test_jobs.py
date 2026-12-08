@@ -144,14 +144,19 @@ def test_jobs_over_the_control_plane(project_root) -> None:
         discovery = chassis.ipc.discovery  # type: ignore[union-attr]
         base, token = discovery.base_url(), discovery.token
         code, payload = http_call(
-            base, RPC_PATH, method="POST", token=token,
+            base,
+            RPC_PATH,
+            method="POST",
+            token=token,
             payload={"command": "heartbeat status", "background": True},
         )
         assert code == 202
         job_id = payload["job"]["id"]  # type: ignore[index]
         wait_for(
-            lambda: http_call(base, f"{JOBS_PATH}?id={job_id}", token=token)[1]["state"]  # type: ignore[index]
-            != "running"
+            lambda: (
+                http_call(base, f"{JOBS_PATH}?id={job_id}", token=token)[1]["state"]  # type: ignore[index]
+                != "running"
+            )
         )
         code, job = http_call(base, f"{JOBS_PATH}?id={job_id}", token=token)
         assert code == 200
@@ -165,7 +170,10 @@ def test_jobs_over_the_control_plane(project_root) -> None:
         assert http_call(base, JOBS_PATH, method="POST", token=token, payload={})[0] == 400
         assert http_call(base, JOBS_PATH, method="DELETE", token=token)[0] == 405
         code, refused = http_call(
-            base, RPC_PATH, method="POST", token=token,
+            base,
+            RPC_PATH,
+            method="POST",
+            token=token,
             payload={"command": "backup configure", "background": True},
         )
         assert code == 403

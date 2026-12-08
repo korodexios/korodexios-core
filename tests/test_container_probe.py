@@ -29,8 +29,13 @@ LXC_MAP = "         0     100000      65536\n"
 
 
 def files(**contents: str):  # type: ignore[no-untyped-def]
-    table = {"/proc/self/uid_map": HOST_MAP, "/etc/passwd": PASSWD, "/etc/group": GROUP,
-             "/etc/subuid": "", "/etc/subgid": ""}
+    table = {
+        "/proc/self/uid_map": HOST_MAP,
+        "/etc/passwd": PASSWD,
+        "/etc/group": GROUP,
+        "/etc/subuid": "",
+        "/etc/subgid": "",
+    }
     table.update({key.replace("__", "/"): value for key, value in contents.items()})
     return lambda path: table.get(path)
 
@@ -39,7 +44,11 @@ def probe(read, *, engines=("podman",), ids=(1000, 1000), user="alice", tun=True
     return probe_container_host(
         read=read,
         which=lambda name: f"/bin/{name}" if name in engines else None,
-        environ={}, platform="linux", ids=ids, user=user, has_tun=lambda: tun,
+        environ={},
+        platform="linux",
+        ids=ids,
+        user=user,
+        has_tun=lambda: tun,
     )
 
 
@@ -67,8 +76,13 @@ def test_the_ids_are_read_not_assumed() -> None:
 
 
 def test_an_lxc_host_with_an_unmapped_range_gets_a_free_proposal() -> None:
-    read = files(**{"__proc__self__uid_map": LXC_MAP, "__etc__subuid": "alice:100000:65536\n",
-                    "__etc__subgid": "alice:100000:65536\n"})
+    read = files(
+        **{
+            "__proc__self__uid_map": LXC_MAP,
+            "__etc__subuid": "alice:100000:65536\n",
+            "__etc__subgid": "alice:100000:65536\n",
+        }
+    )
     report = probe(read)
     assert report["rootless_ready"] is False and report["namespace"]["restricted"] is True
     assert "outside the ids this user namespace maps" in report["problems"][0]
@@ -87,11 +101,13 @@ def test_an_lxc_host_with_an_unmapped_range_gets_a_free_proposal() -> None:
 
 
 def test_a_range_another_service_owns_is_never_proposed() -> None:
-    read = files(**{
-        "__proc__self__uid_map": LXC_MAP,
-        "__etc__subuid": "svc:1001:40000\nalice:100000:65536\n",
-        "__etc__passwd": PASSWD + "svc:x:999:999::/:/x\n",
-    })
+    read = files(
+        **{
+            "__proc__self__uid_map": LXC_MAP,
+            "__etc__subuid": "svc:1001:40000\nalice:100000:65536\n",
+            "__etc__passwd": PASSWD + "svc:x:999:999::/:/x\n",
+        }
+    )
     advice = probe(read)["advice"]
     first, count = advice["subuid"]["first"], advice["subuid"]["count"]
     assert first >= 41001 or first + count <= 1001  # disjoint from svc's 1001-41000
@@ -115,8 +131,13 @@ def test_docker_only_hosts_need_no_subordinate_ids() -> None:
 
 
 def test_windows_has_no_uid() -> None:
-    report = probe_container_host(read=lambda path: None, which=lambda name: None,
-                                  environ={"USERNAME": "Alice"}, platform="win32", ids=(-1, -1))
+    report = probe_container_host(
+        read=lambda path: None,
+        which=lambda name: None,
+        environ={"USERNAME": "Alice"},
+        platform="win32",
+        ids=(-1, -1),
+    )
     assert report["user"]["uid"] == -1 and report["rootless_ready"] is True
     assert report["container_user"] == {"uid": 10001, "gid": 10001}
 
@@ -134,7 +155,7 @@ def test_the_terminal_reports_and_env_never_overwrites(project_root, capsys) -> 
     args = base_args(project_root)
     assert main([*args, "container", "doctor", "--json"]) in (0, 1)
     out = capsys.readouterr().out
-    report = json.loads(out[out.index("{"):out.rindex("}") + 1])
+    report = json.loads(out[out.index("{") : out.rindex("}") + 1])
     assert {"user", "namespace", "engines", "rootless_ready", "container_user"} <= set(report)
     assert main([*args, "container", "doctor"]) in (0, 1)
     assert "container user" in capsys.readouterr().out
@@ -143,20 +164,23 @@ def test_the_terminal_reports_and_env_never_overwrites(project_root, capsys) -> 
     env_file.write_text("KDX_TOKEN=secret\nKDX_UID=4242", encoding="utf-8")  # no trailing newline
     assert main([*args, "container", "env", "--write", "--json"]) == 0
     out = capsys.readouterr().out
-    assert json.loads(out[out.index("{"):out.rindex("}") + 1])["written"] == ["KDX_GID"]
+    assert json.loads(out[out.index("{") : out.rindex("}") + 1])["written"] == ["KDX_GID"]
     text = env_file.read_text(encoding="utf-8")
     assert "KDX_UID=4242" in text and text.count("KDX_UID") == 1  # existing key untouched
     assert "KDX_TOKEN=secret" in text and text.count("KDX_GID=") == 1
     assert main([*args, "container", "env", "--write", "--json"]) == 0
     out = capsys.readouterr().out
-    assert json.loads(out[out.index("{"):out.rindex("}") + 1])["written"] == []
+    assert json.loads(out[out.index("{") : out.rindex("}") + 1])["written"] == []
     assert main([*args, "container", "env"]) == 0
     assert "KDX_UID=" in capsys.readouterr().out
     assert Path(project_root / ".env").read_text(encoding="utf-8") == text  # second run no-op
 
 
 def test_a_missing_tun_device_is_noted_for_podman_only() -> None:
-    assert probe(files(), tun=False)["notes"] and "--network=host" in probe(files(), tun=False)["notes"][0]
+    assert (
+        probe(files(), tun=False)["notes"]
+        and "--network=host" in probe(files(), tun=False)["notes"][0]
+    )
     assert probe(files(), tun=True)["notes"] == []
     assert probe(files(), engines=("docker",), tun=False)["notes"] == []
 
@@ -166,15 +190,22 @@ def test_a_missing_tun_device_is_noted_for_podman_only() -> None:
 
 from korodexios_core.cli import container_doctor
 
-STEPS = [["sudo", "sed", "-i", "s/^alice:1:2$/alice:10000:55534/", "/etc/subuid"],
-         ["sudo", "sed", "-i", "s/^alice:1:2$/alice:10000:55534/", "/etc/subgid"]]
+STEPS = [
+    ["sudo", "sed", "-i", "s/^alice:1:2$/alice:10000:55534/", "/etc/subuid"],
+    ["sudo", "sed", "-i", "s/^alice:1:2$/alice:10000:55534/", "/etc/subgid"],
+]
 
 
 def broken(*, root: bool = False, steps=STEPS, engines=("podman",)):  # type: ignore[no-untyped-def]
-    return {"rootless_ready": False, "problems": ["range outside the namespace"],
-            "advice": {"steps": steps, "command": "x", "note": "n"} if steps else {},
-            "user": {"root": root, "name": "alice", "uid": 1000, "gid": 1000},
-            "engines": list(engines), "notes": ["tun note"], "container_user": {"uid": 1, "gid": 1}}
+    return {
+        "rootless_ready": False,
+        "problems": ["range outside the namespace"],
+        "advice": {"steps": steps, "command": "x", "note": "n"} if steps else {},
+        "user": {"root": root, "name": "alice", "uid": 1000, "gid": 1000},
+        "engines": list(engines),
+        "notes": ["tun note"],
+        "container_user": {"uid": 1, "gid": 1},
+    }
 
 
 def ready():  # type: ignore[no-untyped-def]
@@ -189,9 +220,14 @@ class Harness:
         self.codes = codes or {}
         monkeypatch.setattr(container_doctor, "probe_container_host", lambda: self.reports.pop(0))
         monkeypatch.setattr(container_doctor, "run_step", self.run)
-        monkeypatch.setattr(container_doctor.shutil, "which", lambda name: "/bin/sudo" if sudo else None)
-        monkeypatch.setattr(UserExperience, "confirm",
-                            lambda ux, label, default=True: self.asked.append(label) or answer)
+        monkeypatch.setattr(
+            container_doctor.shutil, "which", lambda name: "/bin/sudo" if sudo else None
+        )
+        monkeypatch.setattr(
+            UserExperience,
+            "confirm",
+            lambda ux, label, default=True: self.asked.append(label) or answer,
+        )
 
     def run(self, argv):  # type: ignore[no-untyped-def]
         self.ran.append(argv)
@@ -204,7 +240,9 @@ def test_fix_does_nothing_when_nothing_is_wrong(project_root, monkeypatch, capsy
     assert "nothing to fix" in capsys.readouterr().out and harness.ran == [] and harness.asked == []
 
 
-def test_fix_explains_asks_and_changes_nothing_when_declined(project_root, monkeypatch, capsys) -> None:
+def test_fix_explains_asks_and_changes_nothing_when_declined(
+    project_root, monkeypatch, capsys
+) -> None:
     harness = Harness(monkeypatch, [broken()], answer=False)
     assert main([*base_args(project_root), "container", "fix"]) == 1
     out = capsys.readouterr().out
@@ -213,7 +251,9 @@ def test_fix_explains_asks_and_changes_nothing_when_declined(project_root, monke
     assert harness.ran == [] and harness.asked == ["Run these commands now?"]
 
 
-def test_fix_runs_the_steps_then_verifies_and_migrates_podman(project_root, monkeypatch, capsys) -> None:
+def test_fix_runs_the_steps_then_verifies_and_migrates_podman(
+    project_root, monkeypatch, capsys
+) -> None:
     harness = Harness(monkeypatch, [broken(), ready()])
     assert main([*base_args(project_root), "container", "fix"]) == 0
     assert harness.ran == [*STEPS, ["podman", "system", "migrate"]]

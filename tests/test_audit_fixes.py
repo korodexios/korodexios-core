@@ -144,9 +144,10 @@ def test_the_local_token_is_never_sent_to_a_remote_target(capsys) -> None:
 
     chassis: Any = FakeChassis()
     assert core_commands.target_token(request(target_token=None), chassis, "") == "local-admin"
-    assert core_commands.target_token(
-        request(target_token=None), chassis, "http://127.0.0.1:18123"
-    ) == "local-admin"
+    assert (
+        core_commands.target_token(request(target_token=None), chassis, "http://127.0.0.1:18123")
+        == "local-admin"
+    )
     assert core_commands.target_token(request(target_token=None), chassis, "nas.lan:1") == ""
     assert "not sent to nas.lan" in capsys.readouterr().out
     assert core_commands.target_token(request(target_token="t"), chassis, "nas.lan") == "t"
@@ -259,8 +260,9 @@ def test_locale_extract_writes_lf_catalogues(
 
     seen: list[tuple[str, Any]] = []
 
-    def spy(self: Path, data: str, encoding: Any = None, errors: Any = None,
-            newline: Any = None) -> int:
+    def spy(
+        self: Path, data: str, encoding: Any = None, errors: Any = None, newline: Any = None
+    ) -> int:
         seen.append((self.name, newline))
         return len(data)
 
@@ -292,7 +294,9 @@ def test_own_host_names_never_ask_dns(monkeypatch: pytest.MonkeyPatch) -> None:
         assert {"mac-mini.local", "mac-mini"} <= names
         started = time.monotonic()
         server = IpcServer(
-            status_fn=dict, shutdown_fn=lambda: None, state_fn=lambda: "running",
+            status_fn=dict,
+            shutdown_fn=lambda: None,
+            state_fn=lambda: "running",
             options=IpcOptions(host="0.0.0.0", port=0),
         )
         assert server.cross_origin_refusal("nas.lan:18123", None)

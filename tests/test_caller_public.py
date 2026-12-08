@@ -82,8 +82,12 @@ def test_background_jobs_keep_their_own_caller(daemon) -> None:
         assert code == 202
         ids.append(body["job"]["id"])  # type: ignore[index]
     for job_id in ids:
-        wait_for(lambda job_id=job_id: daemon.chassis.jobs.get(job_id).state  # type: ignore[union-attr]
-                 not in ("running", "cancelling"))
+        wait_for(
+            lambda job_id=job_id: (
+                daemon.chassis.jobs.get(job_id).state  # type: ignore[union-attr]
+                not in ("running", "cancelling")
+            )
+        )
     names = [daemon.chassis.jobs.get(i).as_dict() for i in ids]  # type: ignore[union-attr]
     assert [("caller=" + job["user"]) in job["output"] for job in names] == [True] * 3
     assert [job["user"] for job in names] == ["alice", "bob", "alice"]

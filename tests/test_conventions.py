@@ -35,9 +35,7 @@ def test_kdx_conventions_prints_the_shipped_text(capsys, project_root: Path) -> 
     assert out.startswith("# Project conventions")
 
 
-def test_kdx_conventions_write_creates_the_file(
-    capsys, project_root: Path, tmp_path: Path
-) -> None:
+def test_kdx_conventions_write_creates_the_file(capsys, project_root: Path, tmp_path: Path) -> None:
     write_root(project_root)
     target = tmp_path / "docs" / "CONVENTIONS.md"
     code, _, _ = run(project_root, capsys, "conventions", "--write", str(target))

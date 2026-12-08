@@ -512,10 +512,7 @@ def test_a_keep_alive_client_does_not_hang_on_the_control_plane(tmp_path: Path) 
         host = str(parsed.hostname)
         port = int(parsed.port or 80)
         request = (
-            f"GET {HEALTH_PATH} HTTP/1.1\r\n"
-            f"Host: {host}\r\n"
-            "Connection: keep-alive\r\n"
-            "\r\n"
+            f"GET {HEALTH_PATH} HTTP/1.1\r\nHost: {host}\r\nConnection: keep-alive\r\n\r\n"
         ).encode()
         with socket.create_connection((host, port), timeout=2.0) as connection:
             connection.sendall(request)
@@ -581,10 +578,21 @@ def request_health(port: int) -> bytes:
     """Send one raw health request and return whatever the control plane sent back."""
     with socket.create_connection(("127.0.0.1", port), timeout=2.0) as connection:
         connection.sendall(
-            ("GET " + HEALTH_PATH + " HTTP/1.1" + chr(13) + chr(10)
-             + "Host: 127.0.0.1" + chr(13) + chr(10)
-             + "Connection: close" + chr(13) + chr(10)
-             + chr(13) + chr(10)).encode("utf-8")
+            (
+                "GET "
+                + HEALTH_PATH
+                + " HTTP/1.1"
+                + chr(13)
+                + chr(10)
+                + "Host: 127.0.0.1"
+                + chr(13)
+                + chr(10)
+                + "Connection: close"
+                + chr(13)
+                + chr(10)
+                + chr(13)
+                + chr(10)
+            ).encode("utf-8")
         )
         return connection.recv(65536)
 

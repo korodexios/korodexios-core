@@ -56,12 +56,14 @@ def _whoami(request: CliRequest) -> int:
     if request.flag("as_json"):
         dump_json(payload)
         return int(ExitCode.SUCCESS)
-    print_key_values([
-        ("name", str(payload.get("name") or "-")),
-        ("role", str(payload.get("role") or "-")),
-        ("source", str(payload.get("source") or "-")),
-        ("can", ", ".join(str(item) for item in payload.get("can") or []) or "-"),
-    ])
+    print_key_values(
+        [
+            ("name", str(payload.get("name") or "-")),
+            ("role", str(payload.get("role") or "-")),
+            ("source", str(payload.get("source") or "-")),
+            ("can", ", ".join(str(item) for item in payload.get("can") or []) or "-"),
+        ]
+    )
     return int(ExitCode.SUCCESS)
 
 
@@ -75,8 +77,13 @@ def _schema(request: CliRequest) -> int:
     routes = [*payload.get("routes", []), *payload.get("module_routes", [])]
     print_table(
         [
-            [item.get("method", "GET"), item.get("path", ""), item.get("role") or "-",
-             item.get("module") or "core", item.get("summary", "")]
+            [
+                item.get("method", "GET"),
+                item.get("path", ""),
+                item.get("role") or "-",
+                item.get("module") or "core",
+                item.get("summary", ""),
+            ]
             for item in routes
         ],
         headers=("method", "route", "role", "module", "summary"),
@@ -95,8 +102,12 @@ def _publish(request: CliRequest) -> int:
     discovery = connect(request)
     # The name travels as one encoded query value: a space, an '&' or a '#' in it
     # must not split the query string or inject a second parameter.
-    reply = None if discovery is None else _call(
-        discovery, f"{INBOUND_PATH}?event={quote(name, safe='')}", method="POST", payload=body
+    reply = (
+        None
+        if discovery is None
+        else _call(
+            discovery, f"{INBOUND_PATH}?event={quote(name, safe='')}", method="POST", payload=body
+        )
     )
     if reply is None:
         return int(ExitCode.ERROR)
@@ -188,8 +199,16 @@ def _daemon_audit(request: CliRequest) -> int:
         dump_json(payload)
         return int(ExitCode.SUCCESS)
     print_table(
-        [[e.get("at", ""), e.get("who") or e.get("user") or "-", e.get("action", ""),
-          e.get("outcome", ""), e.get("command") or ""] for e in entries],
+        [
+            [
+                e.get("at", ""),
+                e.get("who") or e.get("user") or "-",
+                e.get("action", ""),
+                e.get("outcome", ""),
+                e.get("command") or "",
+            ]
+            for e in entries
+        ],
         headers=("at", "who", "action", "outcome", "command"),
     )
     return int(ExitCode.SUCCESS)
@@ -198,19 +217,27 @@ def _daemon_audit(request: CliRequest) -> int:
 def whoami_command() -> CliCommand:
     """Return 'kdx whoami': who the token belongs to and what it may do."""
     return CliCommand(
-        name="whoami", help="Show who a daemon sees you as, and what that role may do.",
-        handler=_whoami, group="core", args=(JSON_ARG, *TARGET_ARGS),
+        name="whoami",
+        help="Show who a daemon sees you as, and what that role may do.",
+        handler=_whoami,
+        group="core",
+        args=(JSON_ARG, *TARGET_ARGS),
     )
 
 
 def api_command() -> CliCommand:
     """Return 'kdx api': the contract of a daemon's control plane."""
     return CliCommand(
-        name="api", help="Read a daemon's HTTP API contract.", group="core",
+        name="api",
+        help="Read a daemon's HTTP API contract.",
+        group="core",
         subcommands=(
             CliCommand(
-                name="schema", help="List every route the daemon serves, with its role.",
-                handler=_schema, group="core", args=(JSON_ARG, *TARGET_ARGS),
+                name="schema",
+                help="List every route the daemon serves, with its role.",
+                handler=_schema,
+                group="core",
+                args=(JSON_ARG, *TARGET_ARGS),
             ),
         ),
     )
@@ -219,12 +246,18 @@ def api_command() -> CliCommand:
 def publish_command() -> CliCommand:
     """Return 'kdx publish': drop an event on a daemon's bus as 'inbound.NAME'."""
     return CliCommand(
-        name="publish", help="Publish an 'inbound.NAME' event on the daemon's bus.",
-        handler=_publish, group="core",
+        name="publish",
+        help="Publish an 'inbound.NAME' event on the daemon's bus.",
+        handler=_publish,
+        group="core",
         args=(
             CliArgument(("name",), metavar="NAME", help="Event name, for example order.paid."),
-            CliArgument(("--payload",), dest="payload", metavar="JSON",
-                        help="The event's payload as a JSON value [{}]."),
+            CliArgument(
+                ("--payload",),
+                dest="payload",
+                metavar="JSON",
+                help="The event's payload as a JSON value [{}].",
+            ),
             JSON_ARG,
             *TARGET_ARGS,
         ),
@@ -236,32 +269,63 @@ def daemon_command() -> CliCommand:
     lines = CliArgument(("-n", "--lines"), dest="lines", type="int", help="How many [50].")
     key = CliArgument(("key",), metavar="KEY", help="Configuration key, for example core.locale.")
     return CliCommand(
-        name="daemon", help="Read a running daemon's logs, configuration and audit log.",
+        name="daemon",
+        help="Read a running daemon's logs, configuration and audit log.",
         group="core",
         subcommands=(
-            CliCommand(name="logs", help="Print the newest log lines of the daemon.",
-                       handler=_daemon_logs, group="core", args=(lines, JSON_ARG, *TARGET_ARGS)),
-            CliCommand(name="audit", help="Print the daemon's audit records (admin).",
-                       handler=_daemon_audit, group="core", args=(lines, JSON_ARG, *TARGET_ARGS)),
             CliCommand(
-                name="config", help="Read or change the daemon's configuration.", group="core",
+                name="logs",
+                help="Print the newest log lines of the daemon.",
+                handler=_daemon_logs,
+                group="core",
+                args=(lines, JSON_ARG, *TARGET_ARGS),
+            ),
+            CliCommand(
+                name="audit",
+                help="Print the daemon's audit records (admin).",
+                handler=_daemon_audit,
+                group="core",
+                args=(lines, JSON_ARG, *TARGET_ARGS),
+            ),
+            CliCommand(
+                name="config",
+                help="Read or change the daemon's configuration.",
+                group="core",
                 subcommands=(
                     CliCommand(
-                        name="show", help="Print the daemon's resolved configuration.",
-                        handler=_daemon_config_show, group="core",
-                        args=(CliArgument(("key",), nargs="?", default="", metavar="PREFIX",
-                                          help="Only keys starting with this."),
-                              JSON_ARG, *TARGET_ARGS),
+                        name="show",
+                        help="Print the daemon's resolved configuration.",
+                        handler=_daemon_config_show,
+                        group="core",
+                        args=(
+                            CliArgument(
+                                ("key",),
+                                nargs="?",
+                                default="",
+                                metavar="PREFIX",
+                                help="Only keys starting with this.",
+                            ),
+                            JSON_ARG,
+                            *TARGET_ARGS,
+                        ),
                     ),
                     CliCommand(
-                        name="set", help="Change one setting on the daemon (admin).",
-                        handler=_daemon_config_set, group="core",
-                        args=(key, CliArgument(("value",), metavar="VALUE", help="The new value."),
-                              JSON_ARG, *TARGET_ARGS),
+                        name="set",
+                        help="Change one setting on the daemon (admin).",
+                        handler=_daemon_config_set,
+                        group="core",
+                        args=(
+                            key,
+                            CliArgument(("value",), metavar="VALUE", help="The new value."),
+                            JSON_ARG,
+                            *TARGET_ARGS,
+                        ),
                     ),
                     CliCommand(
-                        name="unset", help="Remove one setting from the daemon's local layer.",
-                        handler=_daemon_config_unset, group="core",
+                        name="unset",
+                        help="Remove one setting from the daemon's local layer.",
+                        handler=_daemon_config_unset,
+                        group="core",
                         args=(key, JSON_ARG, *TARGET_ARGS),
                     ),
                 ),
@@ -273,6 +337,11 @@ def daemon_command() -> CliCommand:
 def remote_commands() -> list[CliCommand]:
     """Return every terminal client of a running daemon, in the order 'kdx --help' lists."""
     return [
-        jobs_command(), events_command(), stop_command(),
-        whoami_command(), api_command(), publish_command(), daemon_command(),
+        jobs_command(),
+        events_command(),
+        stop_command(),
+        whoami_command(),
+        api_command(),
+        publish_command(),
+        daemon_command(),
     ]

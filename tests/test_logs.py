@@ -24,8 +24,7 @@ from korodexios_core.logging.engine import (
 def make_log(tmp_path: Path, lines: int = 120) -> Path:
     target = tmp_path / "kdx.log"
     body = "".join(
-        f"2026-10-20 12:00:0{i % 10} [INFO   ] kdx.probe: line {i}\n"
-        for i in range(1, lines + 1)
+        f"2026-10-20 12:00:0{i % 10} [INFO   ] kdx.probe: line {i}\n" for i in range(1, lines + 1)
     )
     target.write_text(body, encoding="utf-8")
     return target

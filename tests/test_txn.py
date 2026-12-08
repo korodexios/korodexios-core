@@ -283,8 +283,10 @@ def test_concurrent_transactions_are_serialised_and_both_undo(tree: Path) -> Non
         time.sleep(delay)
         ids[name] = mgr.run([TxnOp.write("a.txt", name)], label=name).txn_id
 
-    threads = [threading.Thread(target=run, args=("A", 0.0)),
-               threading.Thread(target=run, args=("B", 0.1))]
+    threads = [
+        threading.Thread(target=run, args=("A", 0.0)),
+        threading.Thread(target=run, args=("B", 0.1)),
+    ]
     for thread in threads:
         thread.start()
     for thread in threads:

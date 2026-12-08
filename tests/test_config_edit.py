@@ -87,9 +87,10 @@ def test_a_batch_is_all_or_nothing(tmp_path: Path) -> None:
 
 
 def test_list_values_accept_commas_and_json() -> None:
-    assert plan_edits(declared(), sets={"modules.demo.tags": "a, b"}).sets[
-        "modules.demo.tags"
-    ] == ["a", "b"]
+    assert plan_edits(declared(), sets={"modules.demo.tags": "a, b"}).sets["modules.demo.tags"] == [
+        "a",
+        "b",
+    ]
     assert plan_edits(declared(), sets={"modules.demo.tags": '["x", "y"]'}).sets[
         "modules.demo.tags"
     ] == ["x", "y"]
@@ -180,9 +181,7 @@ def test_config_set_refuses_with_a_usage_error_and_writes_nothing(
     assert code == int(ExitCode.USAGE_ERROR) and ".env" in out, "basic keeps the refusal"
 
 
-def test_config_unset_and_schema(
-    project_root: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_config_unset_and_schema(project_root: Path, capsys: pytest.CaptureFixture[str]) -> None:
     run(project_root, capsys, "config", "set", "core.cli.width", "90")
     code, out = run(project_root, capsys, "config", "unset", "core.cli.width", "--json")
     assert code == 0

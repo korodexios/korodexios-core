@@ -47,8 +47,12 @@ class Step:
     def as_dict(self) -> dict[str, Any]:
         """Return the JSON view."""
         return {
-            "name": self.name, "status": self.status, "detail": self.detail,
-            "seconds": round(self.seconds, 2), "exit_code": self.exit_code, "output": self.output,
+            "name": self.name,
+            "status": self.status,
+            "detail": self.detail,
+            "seconds": round(self.seconds, 2),
+            "exit_code": self.exit_code,
+            "output": self.output,
         }
 
 
@@ -84,8 +88,15 @@ def run_command(
     """Run *command*; return (exit code, combined output). A timeout is exit code 124."""
     try:
         done = subprocess.run(
-            command, cwd=cwd, env=dict(env), capture_output=True, text=True,
-            timeout=timeout, check=False, encoding="utf-8", errors="replace",
+            command,
+            cwd=cwd,
+            env=dict(env),
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
+            encoding="utf-8",
+            errors="replace",
         )
     except subprocess.TimeoutExpired as exc:
         out = exc.stdout if isinstance(exc.stdout, str) else ""
@@ -129,8 +140,11 @@ def run_gui_tests(
             _install(report, executable, web, env, runner)
         else:
             report.steps.append(
-                Step("install", "skipped", f"node_modules is missing: run '{manager} install' "
-                     "or pass --install")
+                Step(
+                    "install",
+                    "skipped",
+                    f"node_modules is missing: run '{manager} install' or pass --install",
+                )
             )
             return report
     if not report.ok:
@@ -147,14 +161,24 @@ def run_gui_tests(
         _run(report, "e2e (headless)", [executable, "run", "e2e"], web, e2e_env, runner)
     else:
         report.steps.append(
-            Step("e2e (headless)", "skipped",
-                 "no browser found; run '" + recommended.get("install", "npx playwright install "
-                                                              "chromium") + "' first")
+            Step(
+                "e2e (headless)",
+                "skipped",
+                "no browser found; run '"
+                + recommended.get("install", "npx playwright install chromium")
+                + "' first",
+            )
         )
     if headed:
         if testing.get("headed_browser"):
-            _run(report, "e2e (headed)", [executable, "run", "e2e"],
-                 web, {**e2e_env, "PW_HEADED": "1"}, runner)
+            _run(
+                report,
+                "e2e (headed)",
+                [executable, "run", "e2e"],
+                web,
+                {**e2e_env, "PW_HEADED": "1"},
+                runner,
+            )
         else:
             reason = _display_reason(environment)
             report.steps.append(Step("e2e (headed)", "skipped", reason))
@@ -192,7 +216,11 @@ def _install(
 
 
 def _run(
-    report: GuiTestReport, name: str, command: list[str], cwd: Path, env: Mapping[str, str],
+    report: GuiTestReport,
+    name: str,
+    command: list[str],
+    cwd: Path,
+    env: Mapping[str, str],
     runner: Runner,
 ) -> None:
     step = Step(name)

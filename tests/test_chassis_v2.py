@@ -122,9 +122,7 @@ class V2Module:
         ]
         if self.bad_diagnostics:
             checks.append(
-                DiagnosticCheck(
-                    name="broken", message="probe is broken", severity="error"
-                )
+                DiagnosticCheck(name="broken", message="probe is broken", severity="error")
             )
         return checks
 
@@ -471,7 +469,15 @@ def test_commands_exist_without_a_cli_surface(project_root: Path) -> None:
     try:
         names = [command.name for command in chassis.registry.commands()]
         assert names == [
-            "system", "queue", "heartbeat", "backup", "ui", "metrics", "mcp", "webhooks", "wiki",
+            "system",
+            "queue",
+            "heartbeat",
+            "backup",
+            "ui",
+            "metrics",
+            "mcp",
+            "webhooks",
+            "wiki",
             "module-reload",
         ]
         result = chassis.dispatch_rpc("heartbeat status")
@@ -500,9 +506,12 @@ def test_ipc_routes_are_collected_and_registrable(project_root: Path) -> None:
         assert [route.path for route in chassis.ipc_routes].count("/api/v1/late") == 1
         assert chassis.unregister_ipc_route("/api/v1/late") is True
         assert chassis.unregister_ipc_route("/api/v1/late") is False
-        assert chassis.context.register_ipc_route(
-            IpcRoute(path="/api/v1/ctx", handler=lambda request: {}, module="ctx")
-        ) is True
+        assert (
+            chassis.context.register_ipc_route(
+                IpcRoute(path="/api/v1/ctx", handler=lambda request: {}, module="ctx")
+            )
+            is True
+        )
         assert "/api/v1/ctx" in [route.path for route in chassis.ipc_routes]
         assert module.ipc_routes()[0].module == "v2probe"
     finally:

@@ -41,8 +41,9 @@ class Usage:
 
 def _parse(item: Any) -> Usage | None:
     try:
-        return Usage(float(item.get("at", 0)), str(item.get("from", "")),
-                     float(item.get("old_at", 0)))
+        return Usage(
+            float(item.get("at", 0)), str(item.get("from", "")), float(item.get("old_at", 0))
+        )
     except (AttributeError, TypeError, ValueError):
         return None
 
@@ -57,8 +58,13 @@ def _newer(one: Usage | None, other: Usage | None) -> Usage:
 class UsageLog:
     """The in-memory notes of one users file, and their batched write."""
 
-    def __init__(self, path: Path, *, clock: Callable[[], float] = time.time,
-                 flush_seconds: float = FLUSH_SECONDS) -> None:
+    def __init__(
+        self,
+        path: Path,
+        *,
+        clock: Callable[[], float] = time.time,
+        flush_seconds: float = FLUSH_SECONDS,
+    ) -> None:
         self.path = Path(path)
         self._clock = clock
         self._flush_seconds = flush_seconds
@@ -73,8 +79,11 @@ class UsageLog:
         now = self._clock()
         with self._lock:
             known = self._pending.get(name) or Usage()
-            self._pending[name] = (Usage(known.at, known.address, now) if old
-                                   else Usage(now, str(address or ""), known.old_at))
+            self._pending[name] = (
+                Usage(known.at, known.address, now)
+                if old
+                else Usage(now, str(address or ""), known.old_at)
+            )
             if self._timer is None:
                 self._timer = threading.Timer(self._flush_seconds, self.flush)
                 self._timer.daemon = True
@@ -96,8 +105,7 @@ class UsageLog:
         """Return the file's notes, read again only when the file changed (not per request)."""
         try:
             status = self.path.stat()
-            stamp: tuple[int, int, int] | None = (status.st_ino, status.st_mtime_ns,
-                                                   status.st_size)
+            stamp: tuple[int, int, int] | None = (status.st_ino, status.st_mtime_ns, status.st_size)
         except OSError:
             stamp = None
         if stamp is None or stamp != self._cache[0]:
@@ -118,8 +126,9 @@ class UsageLog:
             merged[name] = _newer(merged.get(name), usage)
         payload = {"schema": 1, "users": {name: u.as_dict() for name, u in sorted(merged.items())}}
         with contextlib.suppress(OSError):
-            atomic_write_text(self.path, json.dumps(payload, indent=2) + "\n", private=True,
-                              fsync=False)
+            atomic_write_text(
+                self.path, json.dumps(payload, indent=2) + "\n", private=True, fsync=False
+            )
 
     def last(self, name: str) -> float:
         """Return when *name* was last used (either token), or 0.0 when never."""

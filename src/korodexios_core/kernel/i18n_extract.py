@@ -27,14 +27,38 @@ from typing import Final
 from .i18n import CORE_DOMAIN, PoEntry, parse_po, placeholders
 
 PLACEHOLDER_VALUES: Final[tuple[str, ...]] = (
-    "(empty)", "(none)", "(free)", "(not running)", "(none: defaults only)",
+    "(empty)",
+    "(none)",
+    "(free)",
+    "(not running)",
+    "(none: defaults only)",
 )
 """Values a report shows for "nothing here"; the renderer translates exactly these."""
 DATA_LABELS: Final[tuple[str, ...]] = (
-    "config_file", "local_config_file", "env_file", "state_dir", "log_dir", "data_dir",
-    "durable_dir", "lock_file", "locks_dir", "builtin_modules_dir", "extra_module_dirs",
-    "logger", "handlers", "color", "log_file", "installed", "received", "count", "clean_stop",
-    "reload_count", "reload_enabled", "reload_requested", "reload_signals", "shutdown_requested",
+    "config_file",
+    "local_config_file",
+    "env_file",
+    "state_dir",
+    "log_dir",
+    "data_dir",
+    "durable_dir",
+    "lock_file",
+    "locks_dir",
+    "builtin_modules_dir",
+    "extra_module_dirs",
+    "logger",
+    "handlers",
+    "color",
+    "log_file",
+    "installed",
+    "received",
+    "count",
+    "clean_stop",
+    "reload_count",
+    "reload_enabled",
+    "reload_requested",
+    "reload_signals",
+    "shutdown_requested",
 )
 """Keys of data a report prints as labels ('kdx doctor': paths, logging, signals)."""
 FIXED_WORDS: Final[tuple[str, ...]] = ("yes", "no", "(empty)")
@@ -110,8 +134,10 @@ def _first_strings(call: ast.Call) -> Iterator[ast.expr]:
         for keyword in call.keywords:
             if keyword.arg == "help":
                 yield keyword.value
-    elif name in _UX_CALLS and isinstance(call.func, ast.Attribute) and (
-        _name(call.func.value) in ("ux", "_ux")
+    elif (
+        name in _UX_CALLS
+        and isinstance(call.func, ast.Attribute)
+        and (_name(call.func.value) in ("ux", "_ux"))
     ):
         yield from args[:1]
     if name in _HELP_OWNERS:
@@ -325,8 +351,11 @@ def compose_po(
         stale = msgid not in applied and previous is not None and previous.fuzzy
         flag = ["#, fuzzy"] if stale else []
         lines += [
-            f"#: {entry.where}", *flag,
-            f"msgid {_quote(msgid)}", f"msgstr {_quote(text)}", "",
+            f"#: {entry.where}",
+            *flag,
+            f"msgid {_quote(msgid)}",
+            f"msgstr {_quote(text)}",
+            "",
         ]
     kept = {**old, **{k: e.msgstr for k, e in have.items() if k not in wanted and e.msgstr}}
     for msgid in sorted(kept):
@@ -337,9 +366,7 @@ def compose_po(
 
 def parse_obsolete(text: str) -> dict[str, str]:
     """Return {msgid: msgstr} for the obsolete (``#~``) entries of gettext *text*."""
-    body = "\n".join(
-        line[2:].lstrip() for line in text.splitlines() if line.startswith("#~")
-    )
+    body = "\n".join(line[2:].lstrip() for line in text.splitlines() if line.startswith("#~"))
     return {entry.msgid: entry.msgstr for entry in parse_po(body) if entry.msgstr}
 
 

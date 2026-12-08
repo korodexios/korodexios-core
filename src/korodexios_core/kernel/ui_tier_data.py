@@ -82,18 +82,29 @@ TIERS: dict[str, dict[str, Any]] = {
     "vue": {
         "summary": N_("Vite + Vue 3 + TypeScript app in web/ that draws the module manifest."),
         "choose_when": [
-            N_("the product needs its own screens and the team prefers Vue's single-file "
-               "components"),
-            N_("you want component tests (Vitest + @vue/test-utils) and end-to-end tests "
-               "(Playwright)"),
+            N_(
+                "the product needs its own screens and the team prefers Vue's single-file "
+                "components"
+            ),
+            N_(
+                "you want component tests (Vitest + @vue/test-utils) and end-to-end tests "
+                "(Playwright)"
+            ),
         ],
         "avoid_when": [
             N_("a module [ui] table or one static page is enough (less to build and maintain)"),
             N_("neither Node nor Bun can be installed on the build host"),
         ],
         "needs": ["node-or-bun"],
-        "dependencies": ["vue", "vite", "typescript", "vue-tsc", "vitest", "@vue/test-utils",
-                         "playwright"],
+        "dependencies": [
+            "vue",
+            "vite",
+            "typescript",
+            "vue-tsc",
+            "vitest",
+            "@vue/test-utils",
+            "playwright",
+        ],
         "how": (
             "kdx init NAME --ui vue [--pm npm|bun|pnpm] (or 'kdx ui add vue' in an existing "
             "project) seeds web/ and the web_app module that serves web/dist at /app/. Same "
@@ -113,65 +124,81 @@ NOTES: list[dict[str, str]] = [
     {
         "id": "app-shares-prefs",
         "applies_to": "app",
-        "text": N_("An app tier (react, vue) draws the same frame as the built-in shell (areas, "
-        "side list, Home, Settings, status bar) and shares its saved GUI choices: its Settings "
-        "change theme, accent, density, text size, language and the areas' names, order and "
-        "visibility. Hiding single panels, favourites and own buttons are edited in 'kdx ui' or "
-        "with 'kdx ui menu'; the app shows them."),
+        "text": N_(
+            "An app tier (react, vue) draws the same frame as the built-in shell (areas, "
+            "side list, Home, Settings, status bar) and shares its saved GUI choices: its Settings "
+            "change theme, accent, density, text size, language and the areas' names, order and "
+            "visibility. Hiding single panels, favourites and own buttons are edited in "
+            "'kdx ui' or with 'kdx ui menu'; the app shows them."
+        ),
     },
     {
         "id": "package-managers",
         "applies_to": "app",
-        "text": N_("npm, pnpm 12 and bun 1.4 were each verified by hand on Linux with both app "
-        "tiers (install, typecheck, component tests); npm also end to end. The chassis tests "
-        "run none of them, so run '<pm> run typecheck && <pm> run test' first. With pnpm the "
-        "seeded web/pnpm-workspace.yaml allows esbuild's build script (newer pnpm refuses it)."),
+        "text": N_(
+            "npm, pnpm 12 and bun 1.4 were each verified by hand on Linux with both app "
+            "tiers (install, typecheck, component tests); npm also end to end. The chassis tests "
+            "run none of them, so run '<pm> run typecheck && <pm> run test' first. With pnpm the "
+            "seeded web/pnpm-workspace.yaml allows esbuild's build script (newer pnpm refuses it)."
+        ),
     },
     {
         "id": "npm-install-scripts",
         "applies_to": "app",
-        "text": N_("Newer npm versions may block the esbuild install script. The build normally "
-        "works anyway; if vite fails with an esbuild error, approve it ('npm install-scripts "
-        "approve esbuild') and reinstall."),
+        "text": N_(
+            "Newer npm versions may block the esbuild install script. The build normally "
+            "works anyway; if vite fails with an esbuild error, approve it ('npm install-scripts "
+            "approve esbuild') and reinstall."
+        ),
     },
     {
         "id": "e2e-needs-project-env",
         "applies_to": "app",
-        "text": N_("'<pm> run e2e' starts the project's own daemon with 'uv run <script> run': run "
-        "'uv sync --extra dev' in the project first, so the chassis dependency resolves."),
+        "text": N_(
+            "'<pm> run e2e' starts the project's own daemon with 'uv run <script> run': run "
+            "'uv sync --extra dev' in the project first, so the chassis dependency resolves."
+        ),
     },
     {
         "id": "browser-for-e2e",
         "applies_to": "app",
-        "text": N_("Playwright needs a browser: 'kdx ui doctor' prints the recommended setting "
-        "(PW_CHANNEL=chrome|msedge for an installed browser, or 'npx playwright install "
-        "chromium'). Headed runs (PW_HEADED=1) need a display; doctor says if there is one."),
+        "text": N_(
+            "Playwright needs a browser: 'kdx ui doctor' prints the recommended setting "
+            "(PW_CHANNEL=chrome|msedge for an installed browser, or 'npx playwright install "
+            "chromium'). Headed runs (PW_HEADED=1) need a display; doctor says if there is one."
+        ),
     },
     {
         "id": "container-engines",
         "applies_to": "container",
-        "text": N_("The container files are verified with Docker running Linux containers: "
-        "on Debian "
-        "and with Docker Desktop on Windows (Linux engine), and with rootless Podman 5.4 on "
-        "Debian 13 inside an LXC (build and run with --network=host, ids from 'kdx container "
-        "fix'). Podman compose providers were not tried; Windows containers (the Windows "
-        "engine) are not supported - the image is Linux. The build stage needs network "
-        "access (package index, and git for the default git chassis source)."),
+        "text": N_(
+            "The container files are verified with Docker running Linux containers: "
+            "on Debian "
+            "and with Docker Desktop on Windows (Linux engine), and with rootless Podman 5.4 on "
+            "Debian 13 inside an LXC (build and run with --network=host, ids from 'kdx container "
+            "fix'). Podman compose providers were not tried; Windows containers (the Windows "
+            "engine) are not supported - the image is Linux. The build stage needs network "
+            "access (package index, and git for the default git chassis source)."
+        ),
     },
     {
         "id": "container-state",
         "applies_to": "container",
-        "text": N_("State lives in the app-var and app-data volumes: 'docker compose down -v' "
-        "deletes "
-        "it. The control plane needs KDX_TOKEN and is published on 127.0.0.1 only; put TLS in "
-        "front of it before widening the bind."),
+        "text": N_(
+            "State lives in the app-var and app-data volumes: 'docker compose down -v' "
+            "deletes "
+            "it. The control plane needs KDX_TOKEN and is published on 127.0.0.1 only; put TLS in "
+            "front of it before widening the bind."
+        ),
     },
     {
         "id": "static-same-origin",
         "applies_to": "static",
-        "text": N_("The seeded web_app module serves the static tier's web/ at /app/ on the "
-        "daemon's own port. Call /api/v1/* from that page; the control plane refuses other "
-        "origins, so a separate dev server cannot reach it."),
+        "text": N_(
+            "The seeded web_app module serves the static tier's web/ at /app/ on the "
+            "daemon's own port. Call /api/v1/* from that page; the control plane refuses other "
+            "origins, so a separate dev server cannot reach it."
+        ),
     },
 ]
 """Known limits of each tier, shown by 'kdx ui guide' so an agent plans around them."""

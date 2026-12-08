@@ -59,17 +59,24 @@ def _boot(root: Path, *probes: Probe) -> Any:
     write_root(root, "modules:\n  first:\n    limit: 1\n  second:\n    limit: 1\n")
     chassis = make_chassis(root)
     for priority, probe in enumerate(probes):
-        chassis.registry.register(probe, ModuleSpec(
-            name=probe.name, description="probe", version="0.1.0", priority=10 + priority,
-            origin="test"))
+        chassis.registry.register(
+            probe,
+            ModuleSpec(
+                name=probe.name,
+                description="probe",
+                version="0.1.0",
+                priority=10 + priority,
+                origin="test",
+            ),
+        )
     chassis.initialize()
     return chassis
 
 
 def _set(root: Path, limit: int) -> None:
     (root / "kdx.yml").write_text(
-        f"modules:\n  first:\n    limit: {limit}\n  second:\n    limit: {limit}\n",
-        encoding="utf-8")
+        f"modules:\n  first:\n    limit: {limit}\n  second:\n    limit: {limit}\n", encoding="utf-8"
+    )
 
 
 def test_a_refusal_in_the_check_changes_nothing(project_root: Path) -> None:

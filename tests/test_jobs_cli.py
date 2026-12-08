@@ -133,8 +133,13 @@ def test_only_the_owner_or_an_admin_may_cancel(daemon) -> None:
     users = daemon.chassis.users
     jana, oto = users.add("jana", "operator"), users.add("oto", "operator")
     base = daemon.chassis.ipc.discovery.base_url()
-    code, started = http_call(base, "/api/v1/rpc", method="POST", token=jana,
-                              payload={"command": "probe wait", "background": True})
+    code, started = http_call(
+        base,
+        "/api/v1/rpc",
+        method="POST",
+        token=jana,
+        payload={"command": "probe wait", "background": True},
+    )
     assert code == 202
     job_id = started["job"]["id"]
     assert started["job"]["command"] == "probe wait"
@@ -143,8 +148,10 @@ def test_only_the_owner_or_an_admin_may_cancel(daemon) -> None:
     code, job = http_call(base, JOBS_PATH, method="POST", token=jana, payload=cancel)
     assert code == 200
     assert job["state"] == "cancelling"
-    assert http_call(base, JOBS_PATH, method="POST", token=jana,
-                     payload={"cancel": "job-99"})[0] == 404
+    assert (
+        http_call(base, JOBS_PATH, method="POST", token=jana, payload={"cancel": "job-99"})[0]
+        == 404
+    )
     viewer = users.add("vera", "viewer")
     assert http_call(base, JOBS_PATH, method="POST", token=viewer, payload=cancel)[0] == 403
     with acting_as(Caller("ada", "admin")):
@@ -159,8 +166,9 @@ def test_events_and_stop_in_the_terminal(daemon, capsys) -> None:
 
     reader = threading.Thread(target=follow)
     reader.start()
-    wait_for(lambda: any(sub.name == "core.events.feed"
-                         for sub in daemon.chassis.bus._subscriptions))
+    wait_for(
+        lambda: any(sub.name == "core.events.feed" for sub in daemon.chassis.bus._subscriptions)
+    )
     daemon.chassis.bus.publish("demo.hello", {"n": 1}, source="test")
     reader.join(timeout=10)
     assert printed == {"code": 0}
@@ -192,8 +200,9 @@ def test_a_backup_stops_between_files(tmp_path: Path) -> None:
         return asked["n"] > 5
 
     progress: list[int] = []
-    result = execute_plan(plan, should_stop=stop_after_five,
-                          progress=lambda running, total: progress.append(total))
+    result = execute_plan(
+        plan, should_stop=stop_after_five, progress=lambda running, total: progress.append(total)
+    )
     assert result.cancelled is True
     assert result.copied == 5
     assert result.as_dict()["cancelled"] is True

@@ -37,9 +37,7 @@ from .owner_only import private_dir
 _PACKAGE_DIR = Path(__file__).resolve().parent
 
 _MAX_LOCK_NAME = 64
-_LOCK_CHARACTERS = frozenset(
-    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-. "
-)
+_LOCK_CHARACTERS = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-. ")
 
 
 def _coerce_path(value: str | os.PathLike[str]) -> Path:
@@ -84,9 +82,7 @@ def is_lock_file_name(name: str) -> bool:
 
 
 _MAX_ID = 128
-_ID_CHARACTERS = frozenset(
-    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-."
-)
+_ID_CHARACTERS = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-.")
 _WINDOWS_DEVICE_NAMES = frozenset(
     {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"}
     | {f"COM{number}" for number in range(1, 10)}

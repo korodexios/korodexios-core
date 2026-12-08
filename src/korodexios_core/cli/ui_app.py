@@ -156,5 +156,12 @@ def app_skill(project: ProjectTemplate) -> tuple[str, list[str]]:
     )
 
 
-__all__ = ["APP_ROOT", "APP_TIERS", "PM_COMMANDS", "app_files", "app_skill", "app_tree_lines",
-           "web_app_module"]
+__all__ = [
+    "APP_ROOT",
+    "APP_TIERS",
+    "PM_COMMANDS",
+    "app_files",
+    "app_skill",
+    "app_tree_lines",
+    "web_app_module",
+]

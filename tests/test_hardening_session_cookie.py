@@ -67,8 +67,8 @@ def test_a_forged_or_altered_session_is_refused(chassis) -> None:  # type: ignor
     name, _, value = pair.partition("=")
     parts = value.split(".")
     for altered in (
-        ".".join([*parts[:-1], "0" * len(parts[-1])]),          # wrong signature
-        ".".join([parts[0], "alice", *parts[2:]]),               # another name, same signature
+        ".".join([*parts[:-1], "0" * len(parts[-1])]),  # wrong signature
+        ".".join([parts[0], "alice", *parts[2:]]),  # another name, same signature
         ".".join([parts[0], parts[1], "9999999999", *parts[3:]]),  # a later expiry
         "garbage",
     ):

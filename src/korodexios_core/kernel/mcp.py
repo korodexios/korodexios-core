@@ -232,8 +232,8 @@ class McpServer:
 
     def _initialize(self, params: Mapping[str, Any]) -> dict[str, Any]:
         asked = str(params.get("protocolVersion") or "")
-        self.protocol_version = asked if asked in SUPPORTED_PROTOCOL_VERSIONS else (
-            MCP_PROTOCOL_VERSION
+        self.protocol_version = (
+            asked if asked in SUPPORTED_PROTOCOL_VERSIONS else (MCP_PROTOCOL_VERSION)
         )
         result: dict[str, Any] = {
             "protocolVersion": self.protocol_version,
@@ -357,8 +357,10 @@ def _is_flag(argument: CliArgument) -> bool:
 
 
 def _is_list(argument: CliArgument) -> bool:
-    return argument.nargs in ("*", "+") or isinstance(argument.nargs, int) or (
-        argument.action == "append"
+    return (
+        argument.nargs in ("*", "+")
+        or isinstance(argument.nargs, int)
+        or (argument.action == "append")
     )
 
 
@@ -388,9 +390,7 @@ def _argument_required(argument: CliArgument) -> bool:
         return False
     if argument.required:
         return True
-    return argument.is_positional and argument.default is None and argument.nargs not in (
-        "?", "*"
-    )
+    return argument.is_positional and argument.default is None and argument.nargs not in ("?", "*")
 
 
 def input_schema(arguments: Iterable[CliArgument]) -> dict[str, Any]:
@@ -464,9 +464,7 @@ CommandRunner = Callable[[str, list[str]], ToolResult]
 """Runs a command path with argv tokens and returns the tool result."""
 
 
-def _bound_call(
-    run: CommandRunner, path: str, arguments: Sequence[CliArgument]
-) -> ToolCall:
+def _bound_call(run: CommandRunner, path: str, arguments: Sequence[CliArgument]) -> ToolCall:
     """Return the tool callable for one command path (a closure per path, not per loop)."""
 
     def call(values: Mapping[str, Any]) -> ToolResult:

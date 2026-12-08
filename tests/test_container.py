@@ -12,8 +12,21 @@ from korodexios_core.kernel.ui_tiers import probe_environment
 
 from .test_ipc import base_args
 
-INSTRUCTIONS = {"FROM", "RUN", "COPY", "ENV", "WORKDIR", "USER", "EXPOSE", "VOLUME",
-                "HEALTHCHECK", "CMD", "ARG", "LABEL", "ENTRYPOINT"}
+INSTRUCTIONS = {
+    "FROM",
+    "RUN",
+    "COPY",
+    "ENV",
+    "WORKDIR",
+    "USER",
+    "EXPOSE",
+    "VOLUME",
+    "HEALTHCHECK",
+    "CMD",
+    "ARG",
+    "LABEL",
+    "ENTRYPOINT",
+}
 
 
 def instructions(dockerfile: str) -> list[str]:
@@ -95,8 +108,14 @@ def test_the_container_files_are_written_only_when_asked(tmp_path: Path) -> None
 
 
 def _probe(**kwargs):  # type: ignore[no-untyped-def]
-    defaults = {"which": lambda name: None, "run": lambda command: "v1", "environ": {},
-                "platform": "linux", "exists": lambda path: False, "home": Path("/home/x")}
+    defaults = {
+        "which": lambda name: None,
+        "run": lambda command: "v1",
+        "environ": {},
+        "platform": "linux",
+        "exists": lambda path: False,
+        "home": Path("/home/x"),
+    }
     defaults.update(kwargs)
     return probe_environment(**defaults)
 
@@ -105,13 +124,15 @@ def test_doctor_knows_container_engines_and_whether_it_runs_inside_one() -> None
     assert _probe()["container"] == {"inside": "", "engines": []}
     both = _probe(which={"docker": "/bin/docker", "podman": "/bin/podman"}.get)
     assert both["container"]["engines"] == ["docker", "podman"]
+
     def inside(target: str):  # type: ignore[no-untyped-def]
         return lambda path: path.as_posix() == target
 
     assert _probe(exists=inside("/.dockerenv"))["container"]["inside"] == "docker"
     assert _probe(exists=inside("/run/.containerenv"))["container"]["inside"] == "podman"
     assert _probe(environ={"KUBERNETES_SERVICE_HOST": "10.0.0.1"})["container"]["inside"] == (
-        "kubernetes")
+        "kubernetes"
+    )
     assert _probe(environ={"container": "lxc"})["container"]["inside"] == "lxc"
 
 

@@ -202,9 +202,11 @@ def _hint(declared: Declared) -> str:
 def _resolve(key: str, module: str, declared: Mapping[str, Declared]) -> Declared:
     text = str(key).strip()
     scope = str(module or "").strip()
-    full = f"{MODULE_SCOPE}.{scope}.{text}" if scope and not text.startswith(
-        (f"{MODULE_SCOPE}.", "core.")
-    ) else text
+    full = (
+        f"{MODULE_SCOPE}.{scope}.{text}"
+        if scope and not text.startswith((f"{MODULE_SCOPE}.", "core."))
+        else text
+    )
     found = declared.get(full)
     if found is not None:
         return found
@@ -212,8 +214,9 @@ def _resolve(key: str, module: str, declared: Mapping[str, Declared]) -> Declare
     hint = "see 'kdx config schema' for every key that can be set"
     if near:
         hint = "did you mean " + ", ".join(near[:3]) + "?"
-    raise ConfigEditError(f"{full} is not a key the chassis or a loaded module declares",
-                          key=full, hint=hint)
+    raise ConfigEditError(
+        f"{full} is not a key the chassis or a loaded module declares", key=full, hint=hint
+    )
 
 
 def plan_edits(

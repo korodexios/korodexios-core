@@ -40,19 +40,30 @@ def console_of(chassis: Chassis) -> WebConsoleModule:
 
 
 def request_for(path: str, **query: str) -> IpcRequest:
-    return IpcRequest(
-        method="GET", path=path, query={key: [value] for key, value in query.items()}
-    )
+    return IpcRequest(method="GET", path=path, query={key: [value] for key, value in query.items()})
 
 
 def test_static_files_ship_with_the_module() -> None:
-    for name in ("shell.html", "shell.js", "shell-builtin.js", "shell-help.js",
-                 "shell-settings.js", "shell-frame.js", "shell.css", "console.html"):
+    for name in (
+        "shell.html",
+        "shell.js",
+        "shell-builtin.js",
+        "shell-help.js",
+        "shell-settings.js",
+        "shell-frame.js",
+        "shell.css",
+        "console.html",
+    ):
         assert (STATIC_DIR / name).is_file(), name
     for name in ("app.js", "modules.js", "app.css"):  # the classic console is part of the shell
         assert not (STATIC_DIR / name).exists(), name
-    for name in ("shell.js", "shell-builtin.js", "shell-help.js", "shell-settings.js",
-                 "shell-frame.js"):
+    for name in (
+        "shell.js",
+        "shell-builtin.js",
+        "shell-help.js",
+        "shell-settings.js",
+        "shell-frame.js",
+    ):
         script = (STATIC_DIR / name).read_text(encoding="utf-8")
         assert "innerHTML" not in script and "eval(" not in script, name
 
@@ -302,8 +313,12 @@ def test_the_browser_language_is_used_only_when_nobody_chose_one(project_root) -
 
     def accepted(chassis: Chassis, **query: str) -> str:
         request = request_for(I18N_PATH, **query)
-        request = IpcRequest(method="GET", path=I18N_PATH, query=request.query,
-                             headers={"accept-language": "de-DE,de;q=0.9"})
+        request = IpcRequest(
+            method="GET",
+            path=I18N_PATH,
+            query=request.query,
+            headers={"accept-language": "de-DE,de;q=0.9"},
+        )
         route = next(r for r in console_of(chassis).ipc_routes() if r.path == I18N_PATH)
         assert route.auth is False  # the sign-in page needs its words before a token
         return str(console_of(chassis)._i18n_route(request)["locale"])
@@ -318,10 +333,19 @@ def test_the_browser_language_is_used_only_when_nobody_chose_one(project_root) -
     finally:
         chassis.shutdown()
     paths = AppPaths.discover(root=str(project_root), environ={})
-    chassis = Chassis.create(ChassisOptions(
-        home=paths.root, environ={}, install_signals=False,
-        cli_overrides={"core.log.file_enabled": False, "core.ipc.enabled": True,
-                       "core.ipc.port": 0, "core.locale": "cs"}))
+    chassis = Chassis.create(
+        ChassisOptions(
+            home=paths.root,
+            environ={},
+            install_signals=False,
+            cli_overrides={
+                "core.log.file_enabled": False,
+                "core.ipc.enabled": True,
+                "core.ipc.port": 0,
+                "core.locale": "cs",
+            },
+        )
+    )
     chassis.initialize()
     try:
         assert accepted(chassis) == "cs"  # someone set core.locale: the browser does not win
@@ -355,14 +379,19 @@ def test_every_text_the_shell_and_the_app_tiers_draw_has_a_message() -> None:
 
     known = {e.msgid for e in parse_po((WEB_LOCALES_DIR / "korodexios-web.pot").read_text("utf-8"))}
     quoted = r'"((?:[^"\\]|\\.)+)"'
-    shell = [re.compile(r"\b(?:K\.)?tf?\(\s*" + quoted),
-             re.compile(r'\b(?:text|title|label|placeholder|"aria-label")\s*:\s*' + quoted),
-             re.compile(r"\btile\(\s*" + quoted)]
+    shell = [
+        re.compile(r"\b(?:K\.)?tf?\(\s*" + quoted),
+        re.compile(r'\b(?:text|title|label|placeholder|"aria-label")\s*:\s*' + quoted),
+        re.compile(r"\btile\(\s*" + quoted),
+    ]
     app = [re.compile(r"\bt\(\s*" + quoted), re.compile(r"\bt\(\s*'([^']+)'")]
     sources = [(path, shell) for path in STATIC_DIR.glob("shell*.js")]
     app_root = STATIC_DIR.parents[2] / "resources" / "app"
-    sources += [(path, app) for path in app_root.rglob("*")
-                if path.suffix in (".ts", ".tsx", ".vue") and "test" not in path.name]
+    sources += [
+        (path, app)
+        for path in app_root.rglob("*")
+        if path.suffix in (".ts", ".tsx", ".vue") and "test" not in path.name
+    ]
     missing = set()
     for path, patterns in sources:
         text = path.read_text(encoding="utf-8")

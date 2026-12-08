@@ -366,8 +366,12 @@ class LayeredConfig:
         file_values = load_config_file(config_file) if config_file else {}
         local_values = load_config_file(local_config_file) if local_config_file else {}
         local_values = sealed_layer(local_values, local_config_file or config_file)[0]
-        resolved_prefix = (prefix or _prefix_from(local_values) or _prefix_from(file_values)
-                           or str(CORE_DEFAULTS["core.env.prefix"]))
+        resolved_prefix = (
+            prefix
+            or _prefix_from(local_values)
+            or _prefix_from(file_values)
+            or str(CORE_DEFAULTS["core.env.prefix"])
+        )
         aliases = aliases_from(
             cli_overrides, local_values, file_values, env, prefix=resolved_prefix
         )
@@ -487,18 +491,20 @@ class LayeredConfig:
             return True, self._inherited(dotted, value, origin, sentinel)
         if sentinel is not None:
             return True, ConfigEntry(
-                dotted, None, ConfigSource.INHERIT,
+                dotted,
+                None,
+                ConfigSource.INHERIT,
                 f"{ConfigSource.INHERIT.label()} {sentinel.value!r} from {sentinel.origin}",
             )
         return False, None
 
     @staticmethod
-    def _inherited(
-        dotted: str, value: Any, origin: str, sentinel: ConfigEntry
-    ) -> ConfigEntry:
+    def _inherited(dotted: str, value: Any, origin: str, sentinel: ConfigEntry) -> ConfigEntry:
         """Return the entry a sentinel defers to, naming both layers in the origin."""
         return ConfigEntry(
-            dotted, value, ConfigSource.INHERIT,
+            dotted,
+            value,
+            ConfigSource.INHERIT,
             f"{ConfigSource.INHERIT.label()} {sentinel.value!r} from "
             f"{sentinel.origin} falls through to {origin}",
         )
@@ -545,16 +551,14 @@ class LayeredConfig:
             values: Any = None
             for layer in reversed(self._layers):
                 if "core.config.sentinels" in layer.values:
-                    values = layer.values['core.config.sentinels']
+                    values = layer.values["core.config.sentinels"]
                     break
             items: list[Any] = []
             if isinstance(values, str):
                 items = list(split_list_value(values))
             elif isinstance(values, (list, tuple, set, frozenset)):
                 items = list(values)
-            cached = tuple(
-                sorted({str(item).strip() for item in items if str(item).strip()})
-            )
+            cached = tuple(sorted({str(item).strip() for item in items if str(item).strip()}))
             self._sentinel_cache = cached
         return cached
 

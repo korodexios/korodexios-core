@@ -11,12 +11,46 @@ from ..version import __version__
 
 MODULE_NAME_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
 PACKAGE_MODULES_DIR = "korodexios_core/modules"
-RESERVED_VERBS = frozenset({
-    "version", "doctor", "logs", "init", "status", "reload", "rpc", "modules", "module", "config",
-    "run", "contracts", "wizard", "tls", "users", "audit", "jobs", "events", "stop", "service",
-    "locale", "playbook", "agents", "conventions", "docs", "brief", "proposal", "reset", "txn",
-    "limiter", "db", "container", "whoami", "api", "publish", "daemon",
-})
+RESERVED_VERBS = frozenset(
+    {
+        "version",
+        "doctor",
+        "logs",
+        "init",
+        "status",
+        "reload",
+        "rpc",
+        "modules",
+        "module",
+        "config",
+        "run",
+        "contracts",
+        "wizard",
+        "tls",
+        "users",
+        "audit",
+        "jobs",
+        "events",
+        "stop",
+        "service",
+        "locale",
+        "playbook",
+        "agents",
+        "conventions",
+        "docs",
+        "brief",
+        "proposal",
+        "reset",
+        "txn",
+        "limiter",
+        "db",
+        "container",
+        "whoami",
+        "api",
+        "publish",
+        "daemon",
+    }
+)
 """Top-level commands the chassis owns: a module of that name would shadow or be shadowed."""
 
 LINE_LENGTH = 100

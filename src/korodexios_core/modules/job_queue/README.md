@@ -9,7 +9,7 @@ retry with exponential backoff, so long work survives a restart.
 
 ```python
 queue = context.job_queue()
-queue.handle("render", render_handler)      # handler(task) -> JSON-able result
+queue.handle("render", render_handler)  # handler(task) -> JSON-able result
 queue.submit("render", {"id": 7}, max_attempts=3)
 ```
 

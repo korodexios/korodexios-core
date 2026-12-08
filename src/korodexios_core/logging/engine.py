@@ -373,8 +373,9 @@ def build_logger(
             logger.addHandler(file_handler)
         except (OSError, PathDiscoveryError) as exc:
             fields = {"path": str(log_file or paths.log_dir), "error": str(exc)}
-            logger.warning("file logging disabled; continuing with stderr only",
-                           extra={"kdx_fields": fields})
+            logger.warning(
+                "file logging disabled; continuing with stderr only", extra={"kdx_fields": fields}
+            )
             log_file = None
 
     factory = LoggerFactory(

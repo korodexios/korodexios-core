@@ -8,8 +8,16 @@ from typing import Any
 from korodexios_core.kernel.i18n_extract import scan_tree
 from korodexios_core.kernel.ui_manifest import build_manifest
 
-PANELS = [{"id": "loans", "type": "table", "source": "/api/v1/library/loans", "path": "rows",
-           "terminal": "kdx library loans --json", "heading": "Reports"}]
+PANELS = [
+    {
+        "id": "loans",
+        "type": "table",
+        "source": "/api/v1/library/loans",
+        "path": "rows",
+        "terminal": "kdx library loans --json",
+        "heading": "Reports",
+    }
+]
 
 
 def one(**extra: Any) -> dict[str, Any]:
@@ -22,10 +30,21 @@ def messages(manifest: dict[str, Any]) -> list[str]:
 
 
 def test_cards_help_icon_terminal_and_heading_reach_the_entry() -> None:
-    manifest = one(icon="folder", help="Your books: search, borrow, return.",
-                   cards=[{"id": "overdue", "label": "Books overdue",
-                           "source": "/api/v1/library/stats", "path": "overdue",
-                           "kind": "number", "tones": {"0": "ok"}, "opens": "loans"}])
+    manifest = one(
+        icon="folder",
+        help="Your books: search, borrow, return.",
+        cards=[
+            {
+                "id": "overdue",
+                "label": "Books overdue",
+                "source": "/api/v1/library/stats",
+                "path": "overdue",
+                "kind": "number",
+                "tones": {"0": "ok"},
+                "opens": "loans",
+            }
+        ],
+    )
     assert manifest["issues"] == []
     (entry,) = manifest["modules"]
     assert (entry["icon"], entry["help"]) == ("folder", "Your books: search, borrow, return.")

@@ -29,8 +29,19 @@ def test_a_json_command_without_a_daemon_answers_in_json(
 def test_a_json_answer_stays_english_under_another_locale(
     project_root: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    code = main(["--home", str(project_root), "--no-log-file", "--no-color", "--locale", "sk",
-                 "jobs", "list", "--json"])
+    code = main(
+        [
+            "--home",
+            str(project_root),
+            "--no-log-file",
+            "--no-color",
+            "--locale",
+            "sk",
+            "jobs",
+            "list",
+            "--json",
+        ]
+    )
     assert code == 1
     assert json.loads(capsys.readouterr().out)["error"] == "no daemon is answering"
 
@@ -38,7 +49,8 @@ def test_a_json_answer_stays_english_under_another_locale(
 def test_brief_check_json_reports_a_missing_brief(
     project_root: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    code = main(["--home", str(project_root), "--no-log-file", "--no-color", "brief",
-                 "--check", "--json"])
+    code = main(
+        ["--home", str(project_root), "--no-log-file", "--no-color", "brief", "--check", "--json"]
+    )
     payload = json.loads(capsys.readouterr().out)
     assert code == 1 and payload["complete"] is False and payload["exists"] is False

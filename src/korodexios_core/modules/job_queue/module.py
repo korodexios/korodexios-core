@@ -353,8 +353,13 @@ class JobQueueModule(Module):
 def _queue_samples(queue: JobQueue) -> list[Sample]:
     """Return the durable queue as metrics: tasks per state."""
     return [
-        Sample("kdx_queue_tasks", float(count), {"state": state}, "gauge",
-               "Durable queue tasks by state.")
+        Sample(
+            "kdx_queue_tasks",
+            float(count),
+            {"state": state},
+            "gauge",
+            "Durable queue tasks by state.",
+        )
         for state, count in queue.stats().items()
     ]
 

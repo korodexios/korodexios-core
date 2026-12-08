@@ -18,8 +18,12 @@ def started(project_root: Path, **overrides: Any) -> Chassis:
         ChassisOptions(
             home=paths.root,
             environ={},
-            cli_overrides={"core.log.file_enabled": False, "core.ipc.enabled": True,
-                           "core.ipc.port": 0, **overrides},
+            cli_overrides={
+                "core.log.file_enabled": False,
+                "core.ipc.enabled": True,
+                "core.ipc.port": 0,
+                **overrides,
+            },
             install_signals=False,
         )
     )
@@ -42,8 +46,7 @@ def test_the_shared_admin_token_gets_no_danger_tools_by_default(project_root: Pa
         assert "backup_run" not in names
         base = chassis.ipc.discovery.base_url()  # type: ignore[union-attr]
         token = chassis.ipc.discovery_token  # type: ignore[union-attr]
-        _, reply = post(base, rpc("tools/call", {"name": "backup_run",
-                                                 "arguments": {}}), token)
+        _, reply = post(base, rpc("tools/call", {"name": "backup_run", "arguments": {}}), token)
         assert "error" in reply or reply["result"]["isError"]
     finally:
         chassis.shutdown()

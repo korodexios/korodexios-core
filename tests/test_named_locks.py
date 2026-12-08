@@ -210,9 +210,7 @@ def test_an_unsafe_name_is_rejected_at_the_call_site(tmp_path: Path) -> None:
 
 def test_the_chassis_sheds_every_named_lock_on_shutdown(project_root: Path) -> None:
     write_root(project_root)
-    chassis = Chassis.create(
-        ChassisOptions(home=project_root, environ={}, install_signals=False)
-    )
+    chassis = Chassis.create(ChassisOptions(home=project_root, environ={}, install_signals=False))
     chassis.start(ipc=False)
     try:
         assert chassis.locks is not None
@@ -233,9 +231,7 @@ def test_the_chassis_sheds_every_named_lock_on_shutdown(project_root: Path) -> N
 
 def test_a_second_process_isolates_only_its_own_name(project_root: Path) -> None:
     write_root(project_root)
-    chassis = Chassis.create(
-        ChassisOptions(home=project_root, environ={}, install_signals=False)
-    )
+    chassis = Chassis.create(ChassisOptions(home=project_root, environ={}, install_signals=False))
     chassis.start(ipc=False)
     try:
         index = chassis.acquire_lock("index")
@@ -255,9 +251,7 @@ def test_a_second_process_isolates_only_its_own_name(project_root: Path) -> None
 def write_root(root: Path) -> None:
     """Write a throwaway root with the control plane switched off."""
     (root / "kdx.yml").write_text(
-        root.joinpath("kdx.yml").read_text(encoding="utf-8").replace(
-            "ipc:", "ipc:", 1
-        ),
+        root.joinpath("kdx.yml").read_text(encoding="utf-8").replace("ipc:", "ipc:", 1),
         encoding="utf-8",
     )
 

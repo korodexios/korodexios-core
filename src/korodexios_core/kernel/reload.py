@@ -129,8 +129,11 @@ def notify_modules(chassis: Chassis, new: LayeredConfig, old: LayeredConfig) -> 
                 try:
                     back(old.child(f"modules.{back_name}"))
                 except Exception as again:  # keep restoring the others
-                    chassis.logger.error(f"module {back_name} did not take the old view back: "
-                                         f"{type(again).__name__}: {again}", module=back_name)
+                    chassis.logger.error(
+                        f"module {back_name} did not take the old view back: "
+                        f"{type(again).__name__}: {again}",
+                        module=back_name,
+                    )
             raise ConfigurationError(
                 f"module {name} could not apply the new configuration "
                 f"({type(exc).__name__}: {exc}); every module has the previous one again",

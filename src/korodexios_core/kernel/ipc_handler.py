@@ -164,8 +164,10 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
         ipc.count_request()
         refusal = ipc.cross_origin_refusal(self.headers.get("Host"), self.headers.get("Origin"))
         if refusal is not None:
-            hint = ("call the control plane from the CLI, curl, or a page the daemon serves "
-                    "itself; list a separate web app's origin in core.ipc.cors_origins")
+            hint = (
+                "call the control plane from the CLI, curl, or a page the daemon serves "
+                "itself; list a separate web app's origin in core.ipc.cors_origins"
+            )
             self._reply(403, {"error": refusal, "hint": hint})
             return
         self._cors = ipc.cors_origin(self.headers.get("Origin"))
@@ -183,18 +185,27 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
             self._route_as(ipc, method, caller)
 
     def _refuse(
-        self, ipc: IpcServer, path: str, caller: Caller | None, required: str,
-        *, acting: bool = False,
+        self,
+        ipc: IpcServer,
+        path: str,
+        caller: Caller | None,
+        required: str,
+        *,
+        acting: bool = False,
     ) -> None:
         """Answer 401 (who are you?) or 403 (not allowed), and audit an attempt to act."""
         acting = acting or path in ACTING_ROUTES
         if caller is None:
             if acting:
                 ipc.audit_event(path, None, "unauthenticated", address=self._address())
-            self._reply(401, {
-                "error": f"{TOKEN_HEADER} header missing or invalid for {path}",
-                "hint": "present core.ipc.token or a user token from 'kdx users add'; "
-                "core.ipc.auth: false opens status reads only"})
+            self._reply(
+                401,
+                {
+                    "error": f"{TOKEN_HEADER} header missing or invalid for {path}",
+                    "hint": "present core.ipc.token or a user token from 'kdx users add'; "
+                    "core.ipc.auth: false opens status reads only",
+                },
+            )
             return
         if acting:
             # A known caller may say what they tried to run; an unknown one is not read.
@@ -204,12 +215,19 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
                 if isinstance(payload, Mapping):
                     command = str(payload.get("command") or "")
             ipc.audit_event(
-                path, caller, f"denied: needs {required}", command=command,
+                path,
+                caller,
+                f"denied: needs {required}",
+                command=command,
                 address=self._address(),
             )
-        self._reply(403, {
-            "error": f"{path} needs the {required} role; {caller.name} is {caller.role}",
-            "hint": "an admin can change it with 'kdx users role NAME ROLE'"})
+        self._reply(
+            403,
+            {
+                "error": f"{path} needs the {required} role; {caller.name} is {caller.role}",
+                "hint": "an admin can change it with 'kdx users role NAME ROLE'",
+            },
+        )
 
     def _address(self) -> str:
         return str(self.client_address[0]) if self.client_address else ""
@@ -254,8 +272,13 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
                 self._reply(405, {"error": "reload expects POST"})
                 return
             answer = ipc.request_reload()
-            ipc.audit_event(RELOAD_PATH, caller, "refused" if "error" in answer else "ok",
-                            detail=answer.get("changed"), address=self._address())
+            ipc.audit_event(
+                RELOAD_PATH,
+                caller,
+                "refused" if "error" in answer else "ok",
+                detail=answer.get("changed"),
+                address=self._address(),
+            )
             self._reply(422 if "error" in answer else 200, answer)  # 422: old config still runs
             return
         if path == RPC_PATH:
@@ -278,8 +301,9 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
                 outcome = f"refused {status}: {answer.get('error', '')}"
             action = "job" if isinstance(payload, Mapping) and payload.get("background") else "rpc"
             args = payload.get("args") if isinstance(payload, Mapping) else None
-            ipc.audit_event(action, caller, outcome, command=command, detail=args,
-                            address=self._address())
+            ipc.audit_event(
+                action, caller, outcome, command=command, detail=args, address=self._address()
+            )
             self._reply(status, answer)
             return
         if path == JOBS_PATH:
@@ -293,12 +317,12 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
                     return
                 job_id = payload.get("cancel") if isinstance(payload, Mapping) else None
                 if not job_id:
-                    self._reply(400, {"error": "POST /api/v1/jobs expects {\"cancel\": \"job-N\"}"})
+                    self._reply(400, {"error": 'POST /api/v1/jobs expects {"cancel": "job-N"}'})
                     return
                 self._reply(*ipc.handle_cancel(str(job_id)))
                 return
             if method != "GET":
-                self._reply(405, {"error": "jobs expects GET, or POST {\"cancel\": id}"})
+                self._reply(405, {"error": 'jobs expects GET, or POST {"cancel": id}'})
                 return
             query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
             self._reply(*ipc.handle_jobs(str(query.get("id", [""])[0])))
@@ -330,7 +354,10 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
             if caller is None or not caller.allows(required):
                 # A refused write, or a call to a named-role route, is an attempt to act.
                 self._refuse(
-                    ipc, route.path, caller, required,
+                    ipc,
+                    route.path,
+                    caller,
+                    required,
                     acting=bool(route.role) or method not in ("GET", "HEAD"),
                 )
                 return
@@ -357,8 +384,10 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
                 )
             # An anonymous caller (an 'auth=False' route) learns that it failed, not why:
             # exception text can carry paths, hosts, and query fragments.
-            detail = f"{type(exc).__name__}: {exc}" if caller is not None else (
-                f"{type(exc).__name__}; the daemon log has the details"
+            detail = (
+                f"{type(exc).__name__}: {exc}"
+                if caller is not None
+                else (f"{type(exc).__name__}; the daemon log has the details")
             )
             self._reply(500, {"error": detail, "route": route.path, "module": route.module})
             return
@@ -490,15 +519,18 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
         if upgrade != "websocket" or "upgrade" not in connection or not key:
             self._send(
                 426,
-                json.dumps({"error": "this route speaks WebSocket; send an Upgrade request"})
-                .encode("utf-8"),
+                json.dumps(
+                    {"error": "this route speaks WebSocket; send an Upgrade request"}
+                ).encode("utf-8"),
                 CONTENT_JSON,
                 (("Upgrade", "websocket"), ("Sec-WebSocket-Version", "13")),
             )
             return
         if version != "13":
             self._send(
-                426, b'{"error": "WebSocket version 13 only"}', CONTENT_JSON,
+                426,
+                b'{"error": "WebSocket version 13 only"}',
+                CONTENT_JSON,
                 (("Sec-WebSocket-Version", "13"),),
             )
             return
@@ -522,7 +554,9 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
             with contextlib.suppress(OSError):
                 self.connection.settimeout(None)
             socket_ = WebSocket(
-                cast("Any", self.rfile), cast("Any", self.wfile), self.connection,
+                cast("Any", self.rfile),
+                cast("Any", self.wfile),
+                self.connection,
                 subprotocol=chosen,
             )
             try:

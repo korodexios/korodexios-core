@@ -48,8 +48,9 @@ def _data(project_root: Path) -> Path:
 def test_strict_encrypts_and_restores_by_key_and_by_phrase(
     project_root: Path, capsys: pytest.CaptureFixture[str], tmp_path: Path
 ) -> None:
-    (project_root / "kdx.local.yml").write_text("core:\n  security:\n    level: strict\n",
-                                                encoding="utf-8")
+    (project_root / "kdx.local.yml").write_text(
+        "core:\n  security:\n    level: strict\n", encoding="utf-8"
+    )
     _data(project_root)
     copy = _backup(project_root, capsys, tmp_path / "backups")
     stored = [path for path in copy.rglob("*") if path.is_file() and path.name != ".kdx-incomplete"]
@@ -61,19 +62,30 @@ def test_strict_encrypts_and_restores_by_key_and_by_phrase(
     key_file = next(Path(word) for word in out.split() if word.endswith(".backup.key"))
     for how, value in (("--phrase", phrase), ("--key", str(key_file))):
         target = tmp_path / f"restored{how}"
-        code, out = _kdx(project_root, capsys, "backup", "restore", str(copy), str(target),
-                         how, value)
+        code, out = _kdx(
+            project_root, capsys, "backup", "restore", str(copy), str(target), how, value
+        )
         assert code == 0, out
         assert (target / "notes" / "plan.txt").read_bytes() == NOTE
         assert (target / "notes" / "empty.txt").read_bytes() == b""
     typo = phrase[:-1] + ("1" if phrase[-1] == "0" else "0")  # always a different last letter
-    code, out = _kdx(project_root, capsys, "backup", "restore", str(copy),
-                     str(tmp_path / "bad"), "--phrase", typo)
+    code, out = _kdx(
+        project_root,
+        capsys,
+        "backup",
+        "restore",
+        str(copy),
+        str(tmp_path / "bad"),
+        "--phrase",
+        typo,
+    )
     assert code != 0 and "typo" in out
     if AGE.exists():
-        opened = subprocess.run([str(AGE), "-d", "-i", str(key_file),
-                                 str(copy / "notes" / "plan.txt.age")], capture_output=True,
-                                check=False)
+        opened = subprocess.run(
+            [str(AGE), "-d", "-i", str(key_file), str(copy / "notes" / "plan.txt.age")],
+            capture_output=True,
+            check=False,
+        )
         assert opened.returncode == 0 and opened.stdout == NOTE
 
 
@@ -95,8 +107,9 @@ def test_standard_keeps_plain_copies(
 def test_doctor_asks_for_the_phrase_until_it_was_shown(
     project_root: Path, capsys: pytest.CaptureFixture[str], tmp_path: Path
 ) -> None:
-    (project_root / "kdx.local.yml").write_text("core:\n  security:\n    level: strict\n",
-                                                encoding="utf-8")
+    (project_root / "kdx.local.yml").write_text(
+        "core:\n  security:\n    level: strict\n", encoding="utf-8"
+    )
     _data(project_root)
     _backup(project_root, capsys, tmp_path / "backups")
     assert "kdx backup key" in _kdx(project_root, capsys, "doctor")[1]

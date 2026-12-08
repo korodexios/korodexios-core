@@ -394,9 +394,7 @@ class IpcStaticMount:
             object.__setattr__(self, "index_names", ("index.html",))
 
     @classmethod
-    def create(
-        cls, route_prefix: str, directory: str | Path, **options: Any
-    ) -> IpcStaticMount:
+    def create(cls, route_prefix: str, directory: str | Path, **options: Any) -> IpcStaticMount:
         """Build a mount from keyword options; ``index`` may be one name or several."""
         index = options.pop("index", "index.html")
         names = (str(index),) if isinstance(index, str) else tuple(str(item) for item in index)

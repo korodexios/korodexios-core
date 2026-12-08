@@ -47,7 +47,10 @@ def build(project_root: Path, **overrides: Any) -> Chassis:
 
 
 def call(
-    chassis: Chassis, method: str, path: str, headers: dict[str, str] | None = None,
+    chassis: Chassis,
+    method: str,
+    path: str,
+    headers: dict[str, str] | None = None,
     body: Any = None,
 ) -> tuple[int, dict[str, Any], http.client.HTTPResponse]:
     assert chassis.ipc is not None and chassis.ipc.discovery is not None

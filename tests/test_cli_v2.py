@@ -99,9 +99,9 @@ def test_config_show_masks_secrets_by_default(capsys, project_root) -> None:
     assert "supersecret" in revealed.out
     assert "***redacted***" not in revealed.out
 
-    assert main(
-        [*base_args(project_root), "config", "show", "--key", "core.ipc", "--json"]
-    ) == int(ExitCode.SUCCESS)
+    assert main([*base_args(project_root), "config", "show", "--key", "core.ipc", "--json"]) == int(
+        ExitCode.SUCCESS
+    )
     payload = json.loads(capsys.readouterr().out)
     assert payload["core.ipc.token"]["value"] == "***redacted***"
 
@@ -206,9 +206,9 @@ def test_rpc_needs_a_command_and_valid_args(capsys, project_root) -> None:
     captured = capsys.readouterr()
     assert "not valid JSON" in captured.out
 
-    assert main(
-        [*base_args(project_root), "rpc", "heartbeat", "--args", "[1, 2]"]
-    ) == int(ExitCode.USAGE_ERROR)
+    assert main([*base_args(project_root), "rpc", "heartbeat", "--args", "[1, 2]"]) == int(
+        ExitCode.USAGE_ERROR
+    )
     assert "must be a JSON object" in capsys.readouterr().out
 
 
@@ -245,9 +245,7 @@ def test_doctor_renders_the_new_sections(capsys, project_root) -> None:
 def test_rpc_and_reload_against_a_live_daemon(project_root: Path) -> None:
     """The daemon answers rpc, reload, and --remote without any client booting a loop."""
     write_root(project_root)
-    daemon = Chassis.create(
-        ChassisOptions(home=project_root, environ={}, install_signals=False)
-    )
+    daemon = Chassis.create(ChassisOptions(home=project_root, environ={}, install_signals=False))
     daemon.start()  # no CLI surface: initialize() collected the command tree
     try:
         discovery = project_root / "var" / "chassis.ipc"

@@ -161,19 +161,28 @@ def agents_command() -> CliCommand:
                 remote=False,
                 args=(
                     CliArgument(
-                        ("--check",), dest="check", action="store_true",
+                        ("--check",),
+                        dest="check",
+                        action="store_true",
                         help="Change nothing; exit 1 when a file is missing or stale (for CI).",
                     ),
                     CliArgument(
-                        ("--force",), dest="force", action="store_true",
+                        ("--force",),
+                        dest="force",
+                        action="store_true",
                         help="Also overwrite a rule file a person wrote.",
                     ),
                     CliArgument(
-                        ("--only",), dest="only", metavar="AGENTS",
+                        ("--only",),
+                        dest="only",
+                        metavar="AGENTS",
                         help="Comma-separated subset: " + ", ".join(t.key for t in TARGETS) + ".",
                     ),
                     CliArgument(
-                        ("--json",), dest="as_json", action="store_true", help="Emit JSON.",
+                        ("--json",),
+                        dest="as_json",
+                        action="store_true",
+                        help="Emit JSON.",
                     ),
                 ),
             ),

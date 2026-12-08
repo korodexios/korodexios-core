@@ -57,8 +57,13 @@ def test_a_missing_key_says_how_to_recover(_own_config_home: Path) -> None:
 def _creds_work() -> bool:
     if shutil.which("systemd-creds") is None:
         return False
-    probe = subprocess.run(["systemd-creds", "--user", "encrypt", "--name=kdx-probe", "-", "-"],
-                           input=b"x", capture_output=True, check=False, timeout=20)
+    probe = subprocess.run(
+        ["systemd-creds", "--user", "encrypt", "--name=kdx-probe", "-", "-"],
+        input=b"x",
+        capture_output=True,
+        check=False,
+        timeout=20,
+    )
     return probe.returncode == 0
 
 

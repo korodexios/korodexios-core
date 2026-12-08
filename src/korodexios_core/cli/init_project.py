@@ -156,7 +156,10 @@ def default_author() -> str:
         try:
             completed = subprocess.run(
                 [git, "config", "--get", "user.name"],
-                capture_output=True, text=True, timeout=5, check=False,
+                capture_output=True,
+                text=True,
+                timeout=5,
+                check=False,
             )
         except (OSError, subprocess.SubprocessError):
             completed = None
@@ -231,7 +234,8 @@ def project_from_inputs(
     if tier and tier not in tier_names():
         raise ProjectError(
             f"unknown ui tier {ui!r}",
-            hint="choose " + " or ".join(repr(name) for name in tier_names())
+            hint="choose "
+            + " or ".join(repr(name) for name in tier_names())
             + "; 'kdx ui guide' explains when to pick each",
         )
     if tier and key == "python" and ecosystem and tier != "none":
@@ -618,8 +622,7 @@ def _readme(project: ProjectTemplate) -> str:
         f"KDX_LOCALE=$LOCALE {project.script} doctor",
         fence,
         "",
-        "Without a catalogue the source string comes back, so nothing is"
-        " blocked on translation.",
+        "Without a catalogue the source string comes back, so nothing is blocked on translation.",
         "",
         "## Configuration precedence",
         "",
@@ -1313,7 +1316,7 @@ def _i18n_source(project: ProjectTemplate) -> str:
             "SERVICE: Final[I18n] = I18n()",
             "SERVICE.register(PACKAGE, LOCALE_DIR)",
             "",
-            "_configured: str = \"\"",
+            '_configured: str = ""',
             '"""core.locale as the chassis resolved it; empty until use_locale() runs."""',
             "",
             "",
@@ -1361,14 +1364,14 @@ def _locales_template(project: ProjectTemplate) -> str:
         "",
         f"#: src/{package}/cli.py",
         'msgid "kdx.yml not found next to the package; using {cwd}"',
-        "msgstr \"\"",
+        'msgstr ""',
         "",
     ]
     if not project.minimal:
         lines += [
             f"#: src/{package}/modules/app/module.py",
             'msgid "Hello from {title}"',
-            "msgstr \"\"",
+            'msgstr ""',
             "",
         ]
     return "\n".join(lines)
@@ -1397,7 +1400,7 @@ def _cli_source(project: ProjectTemplate) -> str:
             '        if (candidate / "kdx.yml").is_file():',
             "            return candidate",
             "    print(",
-            '        translate(',
+            "        translate(",
             '            "kdx.yml not found next to the package; using {cwd}",',
             "            cwd=str(Path.cwd()),",
             "        ),",
