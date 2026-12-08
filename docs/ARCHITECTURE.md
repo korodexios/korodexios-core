@@ -366,8 +366,8 @@ three diagnostic sets, and the routes `/api/v1/backup/plan` and
 The package root `__all__` is the frozen public surface (core API `v2`): the module
 contract, the declarative CLI contract, layered configuration, the event bus, chassis
 lifecycle, paths, logging, exceptions, and the control plane. Additive changes are
-allowed inside `v2`; anything that breaks an import or a signature moves the major
-version. `korodexios_core.__version__` is the single version source; `pyproject.toml`
+allowed inside `v2`; anything that breaks an import or a signature moves `CORE_API_VERSION`
+and the package's MINOR version while it is `0.x` (MAJOR from `1.0.0` on). `korodexios_core.__version__` is the single version source; `pyproject.toml`
 reads it dynamically.
 
 The freeze policy is mechanical:
@@ -375,7 +375,7 @@ The freeze policy is mechanical:
 | Change | Effect |
 | --- | --- |
 | New export, new optional keyword, new command | additive: `v2` keeps going |
-| Renamed or removed export, changed signature | breaking: the major version moves |
+| Renamed or removed export, changed signature | breaking: `CORE_API_VERSION` and MINOR move (MAJOR from `1.0.0`) |
 | `korodexios_core.CORE_API_VERSION` | the string a module can assert against |
 
 The wheel ships a `py.typed` marker, so type information travels with the package. A patch

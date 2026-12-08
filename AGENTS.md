@@ -58,6 +58,22 @@ kdx logs -n 50    # the rotating log file, no POSIX tail required
    validation loops, `[✓] [?] [!] [i]` tags, `--yes` plus non-TTY detection.
 7. **Stdlib first.** A new dependency needs a paragraph of justification, not a line.
 
+## Versioning
+
+`MAJOR.MINOR.PATCH`, applied for real, so a number says what changed:
+
+- **PATCH** - bug fixes and hardening only: nothing new to learn, nothing to change downstream.
+- **MINOR** - a new capability (command, flag, config key, export, route), or, while the
+  version is `0.x`, anything that breaks a downstream project.
+- **MAJOR** - only by the owner's decision. `1.0.0` comes once other people use the core and
+  nobody objects; from then on a breaking change moves MAJOR.
+- **While `0.x`, no backward compatibility:** a rename is complete (ids, folders, routes,
+  config keys, metadata); no old alias, no deprecation shim. `CHANGELOG.md` lists it under
+  "Changed" with **Breaking:** and the one-line migration.
+- **One release per request.** The phases of one piece of work are commits on its branch; the
+  version moves once, when the whole request is done. A change to docs, tests or CI alone
+  makes no release. Several fixes in one release are still one PATCH step.
+
 ## Verification
 
 Coverage is a ratchet, not a report: `make check` runs `pytest --cov` with

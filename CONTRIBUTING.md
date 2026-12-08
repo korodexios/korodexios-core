@@ -52,8 +52,10 @@ To try the change inside the project that needed it, install your checkout there
 
 The rules are the ones in [AGENTS.md](AGENTS.md): stdlib first (a new dependency needs a
 paragraph of justification), every capability usable from the CLI, tests for every branch,
-the coverage floor never lowered, user-facing text through `tr()`, CHANGELOG updated. Open
-the pull request with "Implements #NNN"; CI runs the full matrix.
+the coverage floor never lowered, user-facing text through the language service
+(`context.translate()`, `kdx locale extract`), CHANGELOG `[Unreleased]` updated (the
+maintainer picks the version, see AGENTS.md "Versioning"). Open the pull request with
+"Implements #NNN"; CI runs the full matrix.
 
 ## 5. Bugs
 

@@ -1140,10 +1140,26 @@ def _agents(project: ProjectTemplate) -> str:
         "",
         "@BT@git push@BT@, tags, merges to @BT@main@BT@, a new dependency,",
         "@BT@service install@BT@, changing tokens or roles, deleting what you did not create.",
-        "One yes covers one action.",
+        "One yes covers one action, unless the owner writes a standing permission here;",
+        "it covers only what it names.",
         "",
+        *_versioning_lines(),
     ]
     return "\n".join(lines).replace("@BT@", chr(96))
+
+
+def _versioning_lines() -> list[str]:
+    """Return the Versioning section of the seeded AGENTS.md."""
+    return [
+        "## Versioning",
+        "",
+        "@BT@MAJOR.MINOR.PATCH@BT@, applied for real: PATCH for fixes only, MINOR for a new",
+        "capability, MAJOR for a break. While the version is @BT@0.x@BT@ a break moves MINOR,",
+        "a rename is complete (no old alias left) and @BT@CHANGELOG.md@BT@ gives the migration;",
+        "@BT@1.0.0@BT@ is the owner's decision. One release per request: the phases of one piece",
+        "of work stay commits on its branch, and docs, tests or CI alone make no release.",
+        "",
+    ]
 
 
 def _mcp_json(project: ProjectTemplate) -> str:

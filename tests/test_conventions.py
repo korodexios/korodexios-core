@@ -71,3 +71,17 @@ def test_init_scaffold_points_at_the_conventions_and_the_spec_template() -> None
     assert "docs/CONVENTIONS.md" in files["AGENTS.md"]
     assert "docs/CONVENTIONS.md" in files["README.md"]
     assert "`docs/CONVENTIONS.md`" in files["AGENT_PLAYBOOK.md"]
+
+
+def test_the_seeded_agents_file_carries_the_versioning_rule() -> None:
+    agents = build_files(project_from_inputs("versioning_check"))["AGENTS.md"]  # type: ignore[arg-type]
+    assert "## Versioning" in agents
+    assert "One release per request" in agents
+    assert "standing permission" in agents
+
+
+def test_the_conventions_release_once_per_request_and_drop_aliases_in_0x() -> None:
+    text = conventions_text()
+    assert "One release per request" in text
+    assert "no old alias kept" in text
+    assert "(breaking, feature, fix)" not in text

@@ -20,7 +20,7 @@ ARGUMENTS = 5
 FILES: dict[str, int] = {
     "cli/commands.py": 1705,
     "cli/entry.py": 722,
-    "cli/init_project.py": 1759,
+    "cli/init_project.py": 1775,
     "cli/language.py": 617,
     "cli/proposal.py": 501,
     "cli/service.py": 469,
@@ -82,7 +82,7 @@ FUNCTIONS: dict[str, int] = {
     "cli/entry.py::_add_global_flags": 264,
     "cli/entry.py::_cli_overrides": 92,
     "cli/entry.py::main": 116,
-    "cli/init_project.py::_agents": 87,
+    "cli/init_project.py::_agents": 89,
     "cli/init_project.py::_cli_source": 45,
     "cli/init_project.py::_config_yml": 58,
     "cli/init_project.py::_docs_agents_guide": 211,

@@ -109,7 +109,9 @@ Stop and ask before any of: `git push`, creating a tag/release, merging to `main
 deleting or overwriting files you did not create, adding a dependency, changing
 credentials/permissions/roles, installing a service or scheduled task on the machine,
 running anything with admin rights, calling an outside service with project data,
-spending money, rewriting history. One approval covers only that one action.
+spending money, rewriting history. One approval covers only that one action, unless the
+owner wrote a standing permission into `AGENTS.md` (or `CLAUDE.md`); it covers only what it
+names. Version numbers follow `docs/CONVENTIONS.md` section 10: one release per request.
 
 ## 7. User-facing text (CLI first)
 
@@ -129,7 +131,8 @@ spending money, rewriting history. One approval covers only that one action.
 - One huge file or function "for now". Cross-module imports. Global mutable state.
 - Fixing a failing test by weakening it. Mocking the thing under test.
 - "Improving" unrelated code in the same change. Reformatting files you did not need to
-  touch. Renaming public things without a deprecation note.
+  touch. Renaming a public thing halfway: in `0.x` a rename is complete (no old alias left)
+  and `CHANGELOG.md` names it as breaking with the migration.
 - Fixing what you found on the way but the task did not ask for: record it in
   `docs/BACKLOG.md`, move on. A bug that blocks the task gets its own small fix, at most
   three attempts, then stop and ask; afterwards update `docs/STATUS.md` and, after a long

@@ -14,9 +14,9 @@ help:
 	@echo "  make install     install the project with dev extras into .venv (needs uv)"
 	@echo "  make test        run the pytest suite"
 	@echo "  make coverage    run the suite and enforce the coverage floor"
-	@echo "  make lint        run ruff checks"
+	@echo "  make lint        run ruff checks and the format check"
 	@echo "  make typecheck   run mypy"
-	@echo "  make check       lint + typecheck + coverage"
+	@echo "  make check       lint (and format) + typecheck + coverage"
 	@echo "  make run         boot the chassis (Ctrl+C for a clean abort)"
 	@echo "  make doctor      print the environment inspection report"
 	@echo "  make modules     list discovered modules"
@@ -43,6 +43,7 @@ coverage:
 
 lint:
 	$(RUN)ruff check src tests
+	$(RUN)ruff format --check src tests
 
 typecheck:
 	$(RUN)mypy

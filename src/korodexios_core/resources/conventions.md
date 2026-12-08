@@ -131,7 +131,8 @@ A change is done only when **all** of these are true:
 - [ ] It works from the CLI (and `--json` where a script would use it).
 - [ ] Help text and messages are clear, say what to do next, and are translatable.
 - [ ] No secret, token, password, or personal data is in the code, logs, or git.
-- [ ] Docs and `CHANGELOG.md` are updated; the version is bumped only when releasing.
+- [ ] Docs and `CHANGELOG.md` (`[Unreleased]`) are updated; the version moves only at the
+      release that closes the request (section 10).
 
 ## 6. Security rules
 
@@ -155,6 +156,12 @@ AI agents must stop and ask before: `git push`, tagging a release, merging to `m
 deleting files or data, changing credentials or permissions, installing a service on the
 machine, adding a dependency, spending money, or sending data to an outside service.
 Approval for one thing is not approval for the next.
+
+The owner may give a standing permission for some of these (for example "when the work I
+asked for is done and `make check` passes, merge, tag, push and release"). It counts only
+when it is written in the project's `AGENTS.md` (or the agent's own file, such as
+`CLAUDE.md`), it covers only what it names, and force pushes, deleting published tags or
+branches and changing CI or release rules always need a fresh yes.
 
 ## 8. Working with AI agents
 
@@ -192,7 +199,12 @@ Approval for one thing is not approval for the next.
 - One feature = one branch (`feature/short-name`); `main` always passes `make check`.
 - Commit messages start with a verb: `add:`, `fix:`, `change:`, `docs:`, `release:`.
 - Small commits that each pass the checks. Never commit `var/`, `.env`, or build output.
-- Versions follow semantic versioning: `MAJOR.MINOR.PATCH` (breaking, feature, fix).
+- Versions follow semantic versioning, `MAJOR.MINOR.PATCH`, applied for real: PATCH for
+  fixes only, MINOR for a new capability, MAJOR for a break. While the version is `0.x`, a
+  break moves MINOR and `1.0.0` is the owner's decision (once other people use the project).
+- **One release per request, not per commit.** The phases of one piece of work stay commits on
+  the branch; the version moves once, when the whole request is done. A change to docs,
+  tests or CI alone makes no release.
 
 ## 11. The core is never edited from a project
 
@@ -290,8 +302,10 @@ agent, with identical results.
   a log, and another module can all react without knowing each other.
 - **Terminal first, GUI as an extra.** A feature is not done until it works from `kdx`; the
   GUI may only be a nicer way to reach the same thing.
-- **Version the contract.** Changing an existing route or JSON field is a breaking change:
-  add a new field or a new version instead, and note it in `CHANGELOG.md`.
+- **Version the contract.** Changing an existing route or JSON field is a breaking change.
+  While the project is `0.x`, make the change complete (no old alias kept beside the new
+  name), move MINOR, and write the migration in `CHANGELOG.md`. From `1.0.0` on, add a new
+  field or a new version instead and move MAJOR only when the old one is removed.
 
 ## 15. Found a bug? Park it, keep the direction
 
