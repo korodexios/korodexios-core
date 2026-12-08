@@ -24,16 +24,25 @@ def _sharing_violation() -> PermissionError:
 def test_a_sharing_violation_is_waited_out(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     real = os.replace
     attempts = {"count": 0}
+    target = tmp_path / "state.json"
 
-    def flaky(source: str, target: str) -> None:
+    def flaky(source: str, destination: str) -> None:
+        if Path(destination).resolve() != target.resolve():  # another file: not counted
+            real(source, destination)
+            return
         attempts["count"] += 1
         if attempts["count"] < 4:
             raise _sharing_violation()
-        real(source, target)
+        real(source, destination)
 
     monkeypatch.setattr(fsio.os, "replace", flaky)
-    target = tmp_path / "state.json"
+    # os.replace is patched for the whole process: a daemon thread left by an earlier test
+    # may write its own file meanwhile (seen on Windows CI). Do the same on purpose.
     atomic_write_text(target, "new")
+    (tmp_path / "other.tmp").write_text("x", encoding="utf-8")
+    other = threading.Thread(target=os.replace, args=(tmp_path / "other.tmp", tmp_path / "other"))
+    other.start()
+    other.join()
     assert target.read_text(encoding="utf-8") == "new"
     assert attempts["count"] == 4
     assert not list(tmp_path.glob("*.tmp.*")), "no sibling is left behind"
