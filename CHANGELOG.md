@@ -5,6 +5,22 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.9.25] - 2026-12-09
+
+### Changed
+
+- Versioning rule, in `AGENTS.md`, `docs/CONVENTIONS.md` and the `AGENTS.md` that `kdx init`
+  seeds: `MAJOR.MINOR.PATCH` applied for real (PATCH fixes only, MINOR a new capability or,
+  while `0.x`, a break; `1.0.0` is the owner's decision) and one release per request, not
+  per phase; docs, tests or CI alone make no release.
+- While `0.x` a rename is complete: the conventions and the playbook no longer ask for a
+  deprecation alias; `CHANGELOG.md` names the break and its migration.
+- "Ask first" allows a standing permission the owner writes into `AGENTS.md`; it covers only
+  what it names.
+- `make lint` (and so `make check`) also runs `ruff format --check`; the code base is
+  formatted with `ruff format`, and the size ratchet got a one-time new baseline for it.
+- The coverage floor rises from 90 to 91 (measured 92.1%).
+
 ## [0.9.24] - 2026-12-08
 
 ### Fixed
