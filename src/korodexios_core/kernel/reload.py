@@ -153,6 +153,8 @@ def switch_config(chassis: Chassis, reloaded: LayeredConfig, changed: list[str])
     except BaseException:
         _restore(chassis, old, changed)
         raise
+    for module in chassis.registry.ordered():  # a check may read what the reload changed
+        module.forget_checks()
     return record
 
 

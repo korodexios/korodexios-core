@@ -5,6 +5,16 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-12-09
+
+### Fixed
+
+- A daemon no longer shows a module's diagnostics as they were at the first read for the
+  rest of its life: collected checks are kept 30 seconds, and are forgotten at once when the
+  module takes a lifecycle step (init, start, stop, a reload), is marked failed, or the
+  configuration is reloaded. A ticker that parks while its module keeps running now shows
+  in `kdx doctor` and `kdx_health` within that time.
+
 ## [0.10.1] - 2026-12-09
 
 ### Fixed

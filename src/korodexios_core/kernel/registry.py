@@ -96,8 +96,8 @@ class RegisteredModule:
 
     @property
     def checks(self) -> tuple[DiagnosticCheck, ...]:
-        """Return the module's diagnostic checks; the first read runs its `diagnostics()`."""
-        return self.check_cache.read(self.module, self.spec.name)
+        """Return the module's checks, collected again once its state or error changed."""
+        return self.check_cache.read(self.module, self.spec.name, (self.state, self.error))
 
     def forget_checks(self) -> None:
         """Drop the collected checks; the next read of `checks` runs the hook again."""

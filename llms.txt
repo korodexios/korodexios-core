@@ -127,7 +127,7 @@ opportunities, never requirements - the chassis `getattr`s them and moves on:
 | --- | --- | --- |
 | `config_schema()` | `ConfigSchema`, fields, or a mapping | `kdx config check` and boot validate the module's scoped keys |
 | `ipc_routes()` | `IpcRoute` sequence | the control plane answers the module's paths, token-gated per route |
-| `diagnostics()` | `DiagnosticCheck` sequence | run when first read (`kdx doctor`, `kdx status`, `kdx modules`, `/api/v1/status`, MCP `kdx_health`), once per process; `kdx doctor` prints them and exits `1` when one is an error |
+| `diagnostics()` | `DiagnosticCheck` sequence | run when first read (`kdx doctor`, `kdx status`, `kdx modules`, `/api/v1/status`, MCP `kdx_health`), kept 30 s and forgotten on a lifecycle step or a configuration reload; `kdx doctor` prints them and exits `1` when one is an error |
 | `workers()` | name -> `Thread` mapping or pairs | supervision watches them; a dead worker marks the module `failed` |
 | `check_config_reload(config)` | accept | phase 1 of a reload: return a reason (or raise) to refuse the new scoped config; nothing switches |
 | `on_config_reload(config)` | nothing | phase 2: runs with the module's scoped config after `kdx reload` or SIGHUP; raising undoes the reload for every module |
@@ -144,9 +144,10 @@ opportunities, never requirements - the chassis `getattr`s them and moves on:
   the first pass - `()`, never an exception - and its real findings appear in `kdx doctor`,
   `kdx config check`, and the control plane after initialization. Registration-time failures
   are logged at debug level for exactly that reason.
-- `diagnostics()` is not run while the chassis loads: the first reader of the checks runs it,
-  once per process, so a command that never shows them never pays for them. A check may read
-  files or a database; a failure in it is logged when it is read, not at boot.
+- `diagnostics()` is not run while the chassis loads: the first reader of the checks runs it
+  and the answer is kept 30 seconds (forgotten at once on a lifecycle step, a failure or a
+  configuration reload), so a command that never shows them never pays for them. A check
+  may read files or a database; a failure in it is logged when it is read, not at boot.
 - `kdx doctor` and `kdx modules show` initialize the discovered modules before asking for
   `diagnostics()` or `health()`: an inspection command never queries a module that has only
   been discovered. `kdx modules show` still records a hook failure as `health_error` rather than

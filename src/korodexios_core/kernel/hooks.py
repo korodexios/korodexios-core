@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import threading
+import time
+from collections.abc import Callable
 from dataclasses import replace
 from typing import Any
 
@@ -80,13 +82,21 @@ class _Unlogged:
         """Drop an error line."""
 
 
+CHECKS_MAX_AGE: float = 30.0
+"""Seconds collected checks stay current; a later reader collects them again."""
+
+
 class CheckCache:
-    """One module's diagnostic checks, collected the first time someone reads them.
+    """One module's diagnostic checks, collected when someone reads them.
 
     A module's checks may read files, a database or the network, and most commands never
     show them, so the chassis does not run them while it loads: the first reader pays
-    ('kdx doctor', 'kdx status', 'kdx modules', the status route, MCP kdx_health), once per
-    process. `forget()` makes the next reader collect them again.
+    ('kdx doctor', 'kdx status', 'kdx modules', the status route, MCP kdx_health). The
+    answer is kept for *max_age* seconds, so a daemon polled every second runs them at most
+    that often and still sees a state that changed later; `forget()` makes the next reader
+    collect them at once (a configuration reload calls it). A reader that passes the
+    module's state has them collected again as soon as that state changes: a lifecycle
+    step or a failure.
 
     The hook runs outside the lock: a slow check holds up only the readers that wait for
     its answer, never `forget()`. A hook that reads its own module's checks while they are
@@ -94,17 +104,35 @@ class CheckCache:
     `forget()` are handed to their reader but not kept.
     """
 
-    def __init__(self, logger: Any = None) -> None:
+    def __init__(
+        self,
+        logger: Any = None,
+        *,
+        max_age: float = CHECKS_MAX_AGE,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
         self._logger = logger if logger is not None else _Unlogged()
+        self._max_age = max_age
+        self._clock = clock
+        self._collected_at = 0.0
+        self._state: Any = None
         self._changed = threading.Condition(threading.Lock())
         self._checks: tuple[DiagnosticCheck, ...] | None = None
         self._collector: int | None = None
         self._generation = 0
 
-    def read(self, module: Any, name: str) -> tuple[DiagnosticCheck, ...]:
-        """Return the checks of *module*, running its `diagnostics()` hook on first read."""
+    def read(self, module: Any, name: str, state: Any = None) -> tuple[DiagnosticCheck, ...]:
+        """Return the checks of *module*, running its `diagnostics()` hook when needed.
+
+        They are collected again once older than the cache's age, or when *state* (the
+        module's lifecycle state and error) differs from the one they were collected in.
+        """
         me = threading.get_ident()
         with self._changed:
+            if self._checks is not None and (
+                self._clock() - self._collected_at > self._max_age or state != self._state
+            ):
+                self._checks = None
             while self._checks is None and self._collector is not None:
                 if self._collector == me:
                     return ()
@@ -121,6 +149,8 @@ class CheckCache:
                 self._collector = None
                 if generation == self._generation:
                     self._checks = checks
+                    self._collected_at = self._clock()
+                    self._state = state
                 self._changed.notify_all()
         return checks
 

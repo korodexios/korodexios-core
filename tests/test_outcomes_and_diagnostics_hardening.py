@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import threading
 from collections.abc import Iterator
+from pathlib import Path
 from typing import Any
 
 import pytest
 
+from korodexios_core import Chassis, ChassisOptions
 from korodexios_core.kernel.cli_contract import CliCommand
 from korodexios_core.kernel.contract import Module, ModuleSpec
 from korodexios_core.kernel.diagnostics import DiagnosticCheck
@@ -15,6 +17,16 @@ from korodexios_core.kernel.hooks import CheckCache, collect_diagnostics
 from korodexios_core.kernel.mcp import command_tools
 from korodexios_core.kernel.mcp_outcomes import outcomes_by_path
 from korodexios_core.kernel.registry import RegisteredModule
+
+
+def quiet_chassis(project_root: Path) -> Chassis:
+    return Chassis.create(
+        ChassisOptions(
+            home=project_root,
+            environ={},
+            cli_overrides={"core.log.file_enabled": False, "core.ipc.enabled": False},
+        )
+    )
 
 
 def handler(_request: Any) -> int:
@@ -164,3 +176,63 @@ def test_a_slow_diagnostics_hook_does_not_block_forget() -> None:
     release.set()
     reader.join(timeout=5)
     assert not blocked, "forget() waited for a running diagnostics hook"
+
+
+# -- stale diagnostics ---------------------------------------------------------------------
+
+
+class Counting(Module):
+    """A module whose diagnostics count their runs."""
+
+    name = "counting"
+    description = "Counts its diagnostics."
+    version = "0.1.0"
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.runs = 0
+
+    def diagnostics(self) -> tuple[DiagnosticCheck, ...]:
+        self.runs += 1
+        return (DiagnosticCheck("runs", str(self.runs), severity="info"),)
+
+
+def test_collected_checks_go_stale_after_their_age() -> None:
+    now = [100.0]
+    cache = CheckCache(max_age=30.0, clock=lambda: now[0])
+    module = Counting()
+    assert cache.read(module, "counting")[0].message == "1"
+    now[0] += 29.0
+    assert cache.read(module, "counting")[0].message == "1"
+    now[0] += 2.0
+    assert cache.read(module, "counting")[0].message == "2"
+
+
+def test_a_lifecycle_step_or_a_failure_forgets_the_checks(project_root: Path) -> None:
+    chassis = quiet_chassis(project_root)
+    module = Counting()
+    chassis.registry.register(module, ModuleSpec(name="counting"))
+    chassis.initialize()
+    try:
+        record = chassis.registry.require("counting")
+        assert record.checks[0].message == "1"
+        chassis.registry._run(record, "stop", module.stop)
+        assert record.checks[0].message == "2"
+        chassis.registry.mark_failed("counting", "the ticker parked")
+        assert record.checks[0].message == "3"
+    finally:
+        chassis.shutdown()
+
+
+def test_a_configuration_reload_forgets_every_module_s_checks(project_root: Path) -> None:
+    chassis = quiet_chassis(project_root)
+    module = Counting()
+    chassis.registry.register(module, ModuleSpec(name="counting"))
+    chassis.initialize()
+    try:
+        record = chassis.registry.require("counting")
+        assert record.checks[0].message == "1"
+        chassis.reload_config()
+        assert record.checks[0].message == "2"
+    finally:
+        chassis.shutdown()
