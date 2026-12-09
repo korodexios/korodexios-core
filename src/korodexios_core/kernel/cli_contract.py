@@ -8,12 +8,15 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
+from ..constants import SIGNAL_EXIT_BASE, ExitCode
 from .users import ROLES, Caller
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from .context import CoreContext
 
 CliHandler = Callable[["CliRequest"], int]
+# Outcome codes start above the chassis's own failures (1-3) and stay below the signal codes.
+FIRST_OUTCOME_CODE: int = int(ExitCode.CONFIG_ERROR) + 1
 _FLAG_ACTIONS: tuple[str, ...] = (
     "store_true",
     "store_false",
@@ -177,19 +180,32 @@ class CliCommand:
     'danger' is set. A group's role covers its children; the strongest one wins."""
     outcome_codes: Mapping[int, str] = field(default_factory=dict, hash=False)
     """Non-zero exit codes that are a normal result, not a failure, with their names:
-    ``{10: "NO_WORK", 30: "HELD"}``. An MCP tool reports such a code without isError and
-    names it as ``outcome``. A group's codes cover its children; a child may add or rename."""
+    ``{10: "NO_WORK", 30: "HELD"}``, each 4-127. An MCP tool reports such a code without
+    isError and names it as ``outcome``. A group's codes cover its children; a child may add
+    or rename."""
 
     def __post_init__(self) -> None:
         if not self.name.strip():
             raise ValueError("a CLI command needs a name")
-        for code, label in dict(self.outcome_codes).items():
-            if isinstance(code, bool) or not isinstance(code, int) or not 0 < code < 256:
+        if not isinstance(self.outcome_codes, Mapping):
+            raise ValueError(
+                f"command {self.name!r} gives outcome_codes as "
+                f"{type(self.outcome_codes).__name__}; use a mapping of exit code to name"
+            )
+        for code, label in self.outcome_codes.items():
+            if (
+                isinstance(code, bool)
+                or not isinstance(code, int)
+                or not FIRST_OUTCOME_CODE <= code < SIGNAL_EXIT_BASE
+            ):
                 raise ValueError(
-                    f"command {self.name!r} lists outcome code {code!r}; use an exit code 1-255"
+                    f"command {self.name!r} lists outcome code {code!r}; use an exit code "
+                    f"{FIRST_OUTCOME_CODE}-{SIGNAL_EXIT_BASE - 1} (1-3 are the chassis's own "
+                    f"failures, {SIGNAL_EXIT_BASE} and above a signal)"
                 )
             if not isinstance(label, str) or not label.strip():
                 raise ValueError(f"command {self.name!r} gives outcome code {code} no name")
+        object.__setattr__(self, "outcome_codes", dict(self.outcome_codes))
         if self.role and self.role not in ROLES:
             raise ValueError(
                 f"command {self.name!r} asks for role {self.role!r}; use one of {', '.join(ROLES)}"

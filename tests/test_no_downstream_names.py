@@ -8,6 +8,7 @@ hyphen-joined form (``sha256("some-name")``) or of an address's first three octe
 
 from __future__ import annotations
 
+import fnmatch
 import hashlib
 import re
 import subprocess
@@ -39,8 +40,11 @@ GUARDED = frozenset(
     }
 )
 
-WORD = re.compile(r"[a-z0-9]+(?:[-_][a-z0-9]+)*")
-ADDRESS = re.compile(r"\b(\d{1,3}\.\d{1,3}\.\d{1,3})\.\d{1,3}\b")
+WORD = re.compile(r"[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*")
+# A camelCase hump starts a new part: 'someName' is checked as 'some-name' and 'name'.
+PART = re.compile(r"[-_]|(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
+# A host address, or a network written as '10.1.2.x' or '10.1.2.*'.
+ADDRESS = re.compile(r"\b(\d{1,3}\.\d{1,3}\.\d{1,3})\.(?:\d{1,3}\b|[x*](?![a-z0-9]))")
 SKIPPED_DIRS = {
     ".git",
     ".venv",
@@ -64,14 +68,39 @@ def _digest(text: str) -> str:
 
 def candidates(line: str) -> Iterator[str]:
     """Yield every word, every hyphen-joined run of a compound word, and every /24 prefix."""
-    lowered = line.lower()
-    for match in WORD.finditer(lowered):
-        parts = re.split(r"[-_]", match.group())
+    for match in WORD.finditer(line):
+        parts = [part.lower() for part in PART.split(match.group()) if part]
         for start in range(len(parts)):
             for end in range(start + 1, len(parts) + 1):
                 yield "-".join(parts[start:end])
-    for match in ADDRESS.finditer(lowered):
+    for match in ADDRESS.finditer(line.lower()):
         yield match.group(1)
+
+
+def ignored_patterns() -> list[str]:
+    """Return the plain patterns of .gitignore: what a checkout without git must skip too."""
+    try:
+        lines = (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return []
+    return [
+        line.strip().rstrip("/")
+        for line in lines
+        if line.strip() and not line.lstrip().startswith(("#", "!"))
+    ]
+
+
+def is_ignored(relative: Path, patterns: list[str]) -> bool:
+    """Return True when *relative* or one of its folders matches a .gitignore pattern."""
+    posix = relative.as_posix()
+    for raw in patterns:
+        pattern = raw.strip("/")
+        if "/" in pattern:
+            if fnmatch.fnmatch(posix, pattern):
+                return True
+        elif any(fnmatch.fnmatch(part, pattern) for part in relative.parts):
+            return True
+    return False
 
 
 def shipped_files() -> list[Path]:
@@ -81,10 +110,13 @@ def shipped_files() -> list[Path]:
             ["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True, timeout=30
         ).stdout.decode("utf-8")
     except (OSError, subprocess.SubprocessError):
+        patterns = ignored_patterns()
         return [
             path
             for path in ROOT.rglob("*")
-            if path.is_file() and not SKIPPED_DIRS.intersection(path.relative_to(ROOT).parts)
+            if path.is_file()
+            and not SKIPPED_DIRS.intersection(path.relative_to(ROOT).parts)
+            and not is_ignored(path.relative_to(ROOT), patterns)
         ]
     return [ROOT / name for name in listed.split("\0") if name and (ROOT / name).is_file()]
 
@@ -112,3 +144,22 @@ def test_the_guard_finds_words_compounds_and_addresses() -> None:
     assert {"seed", "kdx-one-two", "one-two", "kdx", "10.1.2"} <= words
     assert "10.1.2" in set(candidates("host 10.1.2.3"))
     assert not set(candidates("version 10.4.0")) & {"10.4.0"}
+
+
+def test_the_guard_splits_camel_case_and_finds_written_out_networks() -> None:
+    words = set(candidates("const someNameDemo = parseHTTPHeader(x)"))
+    assert {"some", "some-name", "name-demo", "some-name-demo", "http", "header"} <= words
+    assert "10.1.2" in set(candidates("dev net 10.1.2.x, lab 10.1.3.*"))
+    assert "10.1.3" in set(candidates("dev net 10.1.2.x, lab 10.1.3.*"))
+    assert "10.1.2" not in set(candidates("see 10.1.2.xyz"))
+
+
+def test_without_git_the_guard_skips_what_git_ignores() -> None:
+    patterns = ["CLAUDE.local.md", ".env", "kdx.local.*", "var/", "data/users.json"]
+    assert is_ignored(Path("CLAUDE.local.md"), patterns)
+    assert is_ignored(Path("kdx.local.toml"), patterns)
+    assert is_ignored(Path("var/logs/core.log"), patterns)
+    assert is_ignored(Path("data/users.json"), patterns)
+    assert not is_ignored(Path("CLAUDE.md"), patterns)
+    assert not is_ignored(Path("data/seed.json"), patterns)
+    assert "CLAUDE.local.md" in ignored_patterns()

@@ -12,8 +12,13 @@ if TYPE_CHECKING:
 
 
 def outcomes_by_path(commands: Iterable[CliCommand]) -> dict[str, dict[int, str]]:
-    """Return each command path's outcome codes, a group's codes merged into its children."""
+    """Return each command path's outcome codes, a group's codes merged into its children.
+
+    When two modules declare the same top-level name, the first one is the command that
+    runs (the registry shadows the rest), so only its codes count.
+    """
     found: dict[str, dict[int, str]] = {}
+    seen: set[str] = set()
 
     def visit(command: CliCommand, path: str, inherited: Mapping[int, str]) -> None:
         codes = {**inherited, **command.outcome_codes}
@@ -22,6 +27,9 @@ def outcomes_by_path(commands: Iterable[CliCommand]) -> dict[str, dict[int, str]
             visit(child, f"{path} {child.name}", codes)
 
     for top in commands:
+        if top.name in seen:
+            continue
+        seen.add(top.name)
         visit(top, top.name, {})
     return found
 

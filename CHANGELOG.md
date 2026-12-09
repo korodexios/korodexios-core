@@ -5,6 +5,27 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-09
+
+### Fixed
+
+- MCP takes a command's outcome codes from the module that runs it: when two modules
+  declare the same top-level name, the shadowed one no longer turns the served one's
+  failure into a result.
+- A module's `diagnostics()` that breaks while its answer is read (a generator that raises,
+  or an answer that is not iterable) is logged and reports no checks, once; it no longer
+  breaks `kdx doctor`, `kdx status`, `kdx_health` or a command result on every read.
+- Reading a module's checks no longer holds a lock while its `diagnostics()` runs: a hook
+  that reads the chassis report (and so its own checks) gets no checks instead of hanging
+  the process, and a slow check no longer blocks `forget_checks()`.
+- `CliCommand.outcome_codes` accepts only a mapping, kept as a copy, of codes 4-127: 1-3
+  are the chassis's own failures and 128 and up are signals, so neither can be declared a
+  result. A list of pairs, which emptied the whole MCP tool list, is refused when the
+  command is built.
+- `tests/test_no_downstream_names.py` also splits camelCase words and finds networks written
+  as `a.b.c.x` or `a.b.c.*`; without git it skips what `.gitignore` names, such as
+  `CLAUDE.local.md`.
+
 ## [0.10.0] - 2026-12-09
 
 ### Added
@@ -25,6 +46,11 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 - A module's `diagnostics()` no longer runs while the chassis loads (it ran twice per module
   on every command): the first reader of the checks runs it, once per process. A failure in
   a check is logged when it is read, not at boot (#3).
+- **Breaking:** `RegisteredModule.checks` is a read-only property backed by `check_cache`,
+  and `collect_diagnostics` moved from `korodexios_core.kernel.registry` to
+  `korodexios_core.kernel.hooks`. Migration: build a record without `checks=`, call
+  `record.forget_checks()` instead of assigning `record.checks`, and import
+  `collect_diagnostics` from `korodexios_core.kernel.hooks`.
 
 ## [0.9.25] - 2026-12-09
 

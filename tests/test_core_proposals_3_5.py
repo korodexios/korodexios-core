@@ -109,9 +109,9 @@ def handler(_request: Any) -> int:
 @pytest.mark.parametrize(
     ("codes", "fragment"),
     [
-        ({0: "DONE"}, "1-255"),
-        ({256: "BIG"}, "1-255"),
-        ({True: "YES"}, "1-255"),
+        ({0: "DONE"}, "4-127"),
+        ({256: "BIG"}, "4-127"),
+        ({True: "YES"}, "4-127"),
         ({30: " "}, "name"),
     ],
 )

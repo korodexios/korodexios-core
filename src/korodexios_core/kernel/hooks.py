@@ -50,14 +50,23 @@ def collect_diagnostics(module: Any, name: str, logger: Any) -> tuple[Diagnostic
     if isinstance(declared, DiagnosticCheck):
         declared = (declared,)
     checks: list[DiagnosticCheck] = []
-    for candidate in declared:
-        if isinstance(candidate, DiagnosticCheck):
-            checks.append(candidate if candidate.module else replace(candidate, module=name))
-        else:
-            logger.error(
-                f"module {name} reported {candidate!r}, which is not a diagnostic check",
-                module=name,
-            )
+    try:
+        # A generator runs the module's code while it is iterated, and a hook may return
+        # something that is not iterable at all: neither may break a status read.
+        for candidate in declared:
+            if isinstance(candidate, DiagnosticCheck):
+                checks.append(candidate if candidate.module else replace(candidate, module=name))
+            else:
+                logger.error(
+                    f"module {name} reported {candidate!r}, which is not a diagnostic check",
+                    module=name,
+                )
+    except Exception as exc:
+        logger.error(
+            f"module hook diagnostics failed: {type(exc).__name__}: {exc}",
+            module=name,
+        )
+        return ()
     return tuple(checks)
 
 
@@ -78,21 +87,45 @@ class CheckCache:
     show them, so the chassis does not run them while it loads: the first reader pays
     ('kdx doctor', 'kdx status', 'kdx modules', the status route, MCP kdx_health), once per
     process. `forget()` makes the next reader collect them again.
+
+    The hook runs outside the lock: a slow check holds up only the readers that wait for
+    its answer, never `forget()`. A hook that reads its own module's checks while they are
+    collected gets none instead of waiting for itself, and checks collected across a
+    `forget()` are handed to their reader but not kept.
     """
 
     def __init__(self, logger: Any = None) -> None:
         self._logger = logger if logger is not None else _Unlogged()
-        self._lock = threading.Lock()
+        self._changed = threading.Condition(threading.Lock())
         self._checks: tuple[DiagnosticCheck, ...] | None = None
+        self._collector: int | None = None
+        self._generation = 0
 
     def read(self, module: Any, name: str) -> tuple[DiagnosticCheck, ...]:
         """Return the checks of *module*, running its `diagnostics()` hook on first read."""
-        with self._lock:
-            if self._checks is None:
-                self._checks = collect_diagnostics(module, name, self._logger)
-            return self._checks
+        me = threading.get_ident()
+        with self._changed:
+            while self._checks is None and self._collector is not None:
+                if self._collector == me:
+                    return ()
+                self._changed.wait()
+            if self._checks is not None:
+                return self._checks
+            self._collector = me
+            generation = self._generation
+        checks: tuple[DiagnosticCheck, ...] = ()
+        try:
+            checks = collect_diagnostics(module, name, self._logger)
+        finally:
+            with self._changed:
+                self._collector = None
+                if generation == self._generation:
+                    self._checks = checks
+                self._changed.notify_all()
+        return checks
 
     def forget(self) -> None:
         """Drop the collected checks; the next `read()` runs the hook again."""
-        with self._lock:
+        with self._changed:
             self._checks = None
+            self._generation += 1
