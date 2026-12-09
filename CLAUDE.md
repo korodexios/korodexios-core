@@ -55,20 +55,19 @@ Version lives in `src/korodexios_core/version.py` (single source of truth).
 
 ## Current state (2026-12-09)
 
-- Latest release: see `CHANGELOG.md`. Per-release notes up to v0.9.24 are in the private repo
-  `korodexios-core-private`, `docs-dev/STATE-HISTORY.md`.
+- Latest release: see `CHANGELOG.md`.
 - Open, owner decides: macOS back as a release bar (`docs/ROADMAP.md`, "Open: macOS as a
   release bar"; job `portability` runs macOS and Windows but holds no release); publishing to
-  PyPI; local CI in Proxmox is only an idea (`docs-dev/IDEA-local-ci.md`).
+  PyPI; local CI on own hardware is only an idea.
 - Not done on purpose: a lazy package `__init__` (would speed only `--version`-like calls).
 - Decided: a viewer keeps seeing bus events; the CLI's PyYAML import coupling stays.
 
 ## Environment notes
 
-- Development happens in the Debian 13 LXC `korodexios-core` (10.70.70.10,
-  `~/projects/korodexios-core`); `uv` is in `~/.local/bin`. Internal notes (`docs-dev/`,
-  reviews, proofs of concept) live in the private repo `korodexios-core-private` beside it,
-  never in this repository. Other projects install the core from GitHub, never from here.
+- Where the development machine is and where the internal notes live is in
+  `CLAUDE.local.md`, which git ignores: no host, address or private repository is named in
+  this repository (`tests/test_no_downstream_names.py` guards it). Other projects install
+  the core from GitHub, never from a development checkout.
 - The repo has a local git identity "Korodexios Engineering" (`.git/config`).
 - Lessons: run `mypy` and the tests on Linux before a release (`make typecheck` also checks
   win32 and darwin); Windows-only code is type-checked, not run - say so. On a shared test

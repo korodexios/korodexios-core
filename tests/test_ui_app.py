@@ -98,7 +98,7 @@ def test_the_client_and_the_shell_speak_embed_protocol_v1() -> None:
     assert "state.token ? { [TOKEN_HEADER]: state.token } : {}" in auth
 
 
-def _project(tmp_path: Path, name: str = "sonus_demo") -> Path:
+def _project(tmp_path: Path, name: str = "shop_demo") -> Path:
     root = tmp_path / name
     assert (
         main([*base_args(tmp_path), "init", name, "--path", str(root), "--yes", "--ui", "none"])
@@ -121,8 +121,8 @@ def test_ui_add_gives_an_existing_project_an_app_tier_once(tmp_path, capsys) -> 
     out = capsys.readouterr().out
     assert "bun install" in out and "ui types" in out
     assert (root / "web" / "src" / "kdx" / "auth.ts").is_file()
-    assert (root / "src" / "sonus_demo" / "modules" / "web_app" / "kdx_module.toml").is_file()
-    assert "sonus-demo-web" in (root / "web" / "package.json").read_text(encoding="utf-8")
+    assert (root / "src" / "shop_demo" / "modules" / "web_app" / "kdx_module.toml").is_file()
+    assert "shop-demo-web" in (root / "web" / "package.json").read_text(encoding="utf-8")
     ignore = (root / ".gitignore").read_text(encoding="utf-8").splitlines()
     assert ignore.count("node_modules/") == 1 and "web/dist/" in ignore
 
@@ -135,7 +135,7 @@ def test_ui_add_gives_an_existing_project_an_app_tier_once(tmp_path, capsys) -> 
 def test_ui_add_matches_what_init_seeds_and_refuses_what_it_cannot(tmp_path) -> None:
     root = _project(tmp_path)
     result = add_tier(root, "static")
-    seeded = tier_files(project_from_inputs("sonus_demo", ui="static"))
+    seeded = tier_files(project_from_inputs("shop_demo", ui="static"))
     assert result.files == sorted(seeded)
     for path, text in seeded.items():
         assert (root / path).read_text(encoding="utf-8") == text

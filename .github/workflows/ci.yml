@@ -316,17 +316,25 @@ jobs:
         run: |
           set -euo pipefail
           tag="${GITHUB_REF_NAME}"
-          notes="$(git tag -l --format='%(contents:subject)' "$tag" | head -1)"
-          if [ -z "$notes" ]; then
-            notes="korodexios-core $tag"
+          # The notes are the tag's own section of CHANGELOG.md ("## [X.Y.Z] - date" up to
+          # the next "## ["); without one, the tag's subject line.
+          mkdir -p build
+          awk -v head="## [${tag#v}]" '
+            index($0, head) == 1 { on = 1; next }
+            on && /^## \[/ { exit }
+            on { print }
+          ' CHANGELOG.md > build/release-notes.md
+          if ! grep -q '[^[:space:]]' build/release-notes.md; then
+            git tag -l --format='%(contents:subject)' "$tag" | head -1 > build/release-notes.md
           fi
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" dist/*.whl dist/*.tar.gz --clobber
+            gh release edit "$tag" --notes-file build/release-notes.md
           else
             gh release create "$tag" dist/*.whl dist/*.tar.gz \
               --verify-tag \
               --target "${GITHUB_SHA}" \
               --title "korodexios-core $tag" \
-              --notes "$notes"
+              --notes-file build/release-notes.md
           fi
           gh release view "$tag" | head -12

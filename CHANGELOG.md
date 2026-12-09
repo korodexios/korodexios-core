@@ -451,7 +451,7 @@ and modules that look at home in it without front-end code.
 
 ## [0.8.2] - 2026-11-30
 
-Downstream proposals 001-005 of kdx-vram-broker.
+Downstream proposals 001-005.
 
 ### Added
 

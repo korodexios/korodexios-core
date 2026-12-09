@@ -534,11 +534,7 @@ def test_shell_files_stay_project_neutral_and_have_palette_split_and_language() 
         assert needle in page, needle
     for needle in ("openPalette", "setSplit", "loadI18n", "/api/v1/ui/i18n"):
         assert needle in script, needle
-    # the core ships tools; it names no project that uses them
-    for name in ("shell.html", "shell.js", "shell.css"):
-        text = (STATIC_DIR / name).read_text(encoding="utf-8").lower()
-        for word in ("assay", "sonus", "dosage"):
-            assert word not in text, (name, word)
+    # that the core names no project using it is guarded in test_no_downstream_names.py
 
 
 def test_shell_script_has_no_shorthand_property_for_an_undefined_variable() -> None:

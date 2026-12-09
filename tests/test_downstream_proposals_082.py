@@ -1,4 +1,4 @@
-"""Downstream proposals 001-005 of kdx-vram-broker."""
+"""Downstream proposals 001-005 (v0.8.2)."""
 
 from __future__ import annotations
 
@@ -169,7 +169,7 @@ def test_json_after_a_double_dash_is_data(capsys: pytest.CaptureFixture[str]) ->
 
 # -- 002 ------------------------------------------------------------------------------
 @pytest.mark.parametrize("ui", ["none", "static", "react", "vue"])
-@pytest.mark.parametrize("name", ["ab", "kdx-vram-broker", "a-project-with-quite-a-long-name"])
+@pytest.mark.parametrize("name", ["ab", "kdx-device-pool", "a-project-with-quite-a-long-name"])
 def test_a_seeded_project_is_format_clean(tmp_path: Path, name: str, ui: str) -> None:
     files = build_files(project_from_inputs(name, ui=ui))
     for relative, text in files.items():

@@ -26,6 +26,7 @@ var/
 *.log
 
 # Local overrides
+CLAUDE.local.md
 .env
 .env.local
 kdx.local.*
