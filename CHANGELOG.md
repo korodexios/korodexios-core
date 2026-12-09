@@ -5,6 +5,27 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-09
+
+### Added
+
+- `CliCommand.outcome_codes` (`{10: "NO_WORK", 30: "HELD"}`): exit codes that are a normal
+  result, not a failure. The MCP tool lists them in its description, reports such a code
+  without `isError`, and adds `outcome` to the structured result; a group's codes cover its
+  children (#4).
+- MCP `kdx_health` takes `module` (one module in full) and `detail` (the whole report) (#5).
+- `ModuleRegistry.failed()` and `RegisteredModule.forget_checks()`.
+
+### Changed
+
+- **Breaking:** MCP `kdx_health` returns a short summary by default (version, modules by
+  state, daemon on or off, only the checks that are not ok) instead of the whole report,
+  which was about 81 000 characters in a 29-module project. Migration: pass
+  `{"detail": true}` for the old answer; `kdx doctor` and `/api/v1/status` are unchanged (#5).
+- A module's `diagnostics()` no longer runs while the chassis loads (it ran twice per module
+  on every command): the first reader of the checks runs it, once per process. A failure in
+  a check is logged when it is read, not at boot (#3).
+
 ## [0.9.25] - 2026-12-09
 
 ### Changed

@@ -208,6 +208,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 71 | `v0.9.23`: security level, encryption at rest (vault, sealed queue, age backups), browser safety headers, device permissions for modules | done |
 | 72 | `v0.9.24`: no response header may hold a line break (CodeQL finding) | done |
 | 73 | `v0.9.25`: versioning rule (real MAJOR.MINOR.PATCH, one release per request), ruff format guarded by `make check` | done |
+| 74 | `v0.10.0`: core proposals #3-#5 - diagnostics run when read, MCP outcome codes, a short `kdx_health` | done |
 
 ## Next
 
