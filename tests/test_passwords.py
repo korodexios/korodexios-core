@@ -5,9 +5,9 @@ import time
 import pytest
 
 from korodexios_core.kernel.passwords import (
-    DUMMY_HASH,
     PasswordError,
     check_strength,
+    dummy_hash,
     hash_password,
     verify_password,
 )
@@ -55,9 +55,34 @@ def test_a_malformed_stored_value_never_verifies():
         assert verify_password("anything", stored) is False
 
 
-def test_the_dummy_hash_is_valid_and_rejects_guesses():
-    assert DUMMY_HASH.startswith("scrypt$")
-    assert verify_password("anything", DUMMY_HASH) is False
+def test_the_dummy_hash_is_valid_cached_and_rejects_guesses():
+    assert dummy_hash().startswith("scrypt$")
+    assert dummy_hash() is dummy_hash()
+    assert verify_password("anything", dummy_hash()) is False
+
+
+_SALT = "AAAAAAAAAAAAAAAAAAAAAA=="
+_HASH32 = "A" * 43 + "="
+
+
+@pytest.mark.parametrize(
+    "stored",
+    [
+        f"scrypt${2**20}$8$1${_SALT}${_HASH32}",
+        f"scrypt$32768$1024$1${_SALT}${_HASH32}",
+        f"scrypt$32768$8$1000${_SALT}${_HASH32}",
+        f"scrypt$32768$8$1${_SALT}$" + "A" * 120,
+        f"scrypt$32768$8$1${_SALT}$AAAA",
+    ],
+)
+def test_out_of_bounds_stored_values_fail_fast(stored):
+    start = time.perf_counter()
+    assert verify_password("anything", stored) is False
+    assert time.perf_counter() - start < 0.5
+
+
+def test_a_decomposed_password_matches_its_composed_hash():
+    assert verify_password("e\u0301" * 5, hash_password("\u00e9" * 5))
 
 
 def test_one_verify_is_slow_enough_but_not_too_slow():

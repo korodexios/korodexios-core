@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+import functools
 import hashlib
 import hmac
 import secrets
@@ -24,9 +25,10 @@ _R: Final = 8
 _P: Final = 1
 _SALT_BYTES: Final = 16
 _DKLEN: Final = 32
-_MAX_N: Final = 2**20
-_MAX_R: Final = 32
-_MAX_P: Final = 16
+_MAX_BLOCK_BYTES: Final = 64 * 2**20
+_MAX_WORK: Final = 4 * _N * _R * _P
+_MIN_DKLEN: Final = 16
+_MAX_DKLEN: Final = 64
 
 
 class PasswordError(ValueError):
@@ -38,6 +40,13 @@ def _derive(password: str, salt: bytes, cost: tuple[int, int, int], dklen: int) 
     data = unicodedata.normalize("NFC", password).encode("utf-8")
     maxmem = 128 * r * (n + p + 2) + 2**20
     return hashlib.scrypt(data, salt=salt, n=n, r=r, p=p, dklen=dklen, maxmem=maxmem)
+
+
+def _cost_allowed(n: int, r: int, p: int) -> bool:
+    """Power-of-two n and costs a tampered store cannot use to stall or exhaust memory."""
+    if n < 2 or n & (n - 1) or r < 1 or p < 1:
+        return False
+    return 128 * r * n <= _MAX_BLOCK_BYTES and n * r * p <= _MAX_WORK
 
 
 def _b64(raw: bytes) -> str:
@@ -60,9 +69,9 @@ def verify_password(password: str, stored: str) -> bool:
         n, r, p = int(parts[1]), int(parts[2]), int(parts[3])
         salt = base64.b64decode(parts[4], validate=True)
         expected = base64.b64decode(parts[5], validate=True)
-        if not (1 < n <= _MAX_N and n & (n - 1) == 0 and 0 < r <= _MAX_R and 0 < p <= _MAX_P):
+        if not _cost_allowed(n, r, p) or not salt:
             return False
-        if not salt or not expected:
+        if not _MIN_DKLEN <= len(expected) <= _MAX_DKLEN:
             return False
         actual = _derive(password, salt, (n, r, p), len(expected))
     except (ValueError, binascii.Error, MemoryError):
@@ -79,4 +88,7 @@ def check_strength(password: str) -> str:
     return password
 
 
-DUMMY_HASH: Final = hash_password(secrets.token_urlsafe(24))
+@functools.cache
+def dummy_hash() -> str:
+    """A valid hash of a random value, built on first use, for equal timing on unknown names."""
+    return hash_password(secrets.token_urlsafe(24))
