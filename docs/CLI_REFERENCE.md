@@ -480,6 +480,8 @@ kdx status --target http://HOST:18123 --token my-static-lan-key
 | Console token memory | `core.ipc.ui_token_store` (`always` default, `ttl`, `tab`, `none`) | `KDX_CORE__IPC__UI_TOKEN_STORE` | `kdx config set` |
 | Console token lifetime | `core.ipc.ui_token_ttl` (`""` = no expiry, or `45m`, `12h`, `7d`) | `KDX_CORE__IPC__UI_TOKEN_TTL` | `kdx config set` |
 | Console session cookie | `core.ipc.ui_token_cookie` (default `false`) | `KDX_CORE__IPC__UI_TOKEN_COOKIE` | `kdx config set` |
+| Reverse proxies believed for `X-Forwarded-*` (IP addresses or CIDRs) | `core.ipc.trusted_proxies` (default `[]`) | `KDX_CORE__IPC__TRUSTED_PROXIES` | - |
+| Public address of the console (`""` or an http(s) URL) | `core.ui.public_url` (default `""`) | `KDX_CORE__UI__PUBLIC_URL` | - |
 
 A wildcard bind (`0.0.0.0`, `::`) is announced as `127.0.0.1` in `var/chassis.ipc`, so
 local clients need no change; remote clients pass `--target`. On a LAN bind, list the

@@ -43,6 +43,8 @@ CORE_DEFAULTS: Final[dict[str, Any]] = {
     "core.ipc.ui_token_store": "always",
     "core.ipc.ui_token_ttl": "",
     "core.ipc.ui_token_cookie": True,
+    "core.ipc.trusted_proxies": [],
+    "core.ui.public_url": "",
     "core.security.level": "standard",
     "core.ipc.tls": False,
     "core.ipc.tls_cert": "",
