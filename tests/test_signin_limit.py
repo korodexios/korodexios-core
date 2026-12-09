@@ -69,3 +69,18 @@ def test_table_is_bounded() -> None:
     for i in range(5000):
         limiter.failed(f"user{i}", f"addr{i}")
     assert limiter.tracked() == 4096
+
+
+def test_quiet_hour_restarts_the_count() -> None:
+    clock = Clock()
+    limiter = SignInLimiter(clock)
+    _fail(limiter, FREE_TRIES + 1)
+    clock.now += 3601
+    _fail(limiter, 1)
+    assert limiter.wait("ann", "1.1.1.1") == 0
+
+
+def test_many_failures_stay_capped_and_fast() -> None:
+    limiter = SignInLimiter(Clock())
+    _fail(limiter, 10_000)
+    assert limiter.wait("ann", "1.1.1.1") == 900
