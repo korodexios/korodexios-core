@@ -12,7 +12,9 @@ A session slides: each use, at most once a day, moves its end to now + the idle 
 (``core.security.level``: 30 days, strict 7; *span*, the Max-Age the person chose, when
 shorter; 0 is a browser-session cookie whose server side lives 12 hours). It never passes
 ``core.ipc.ui_token_ttl`` counted from *started*, the sign-in.
-rotating a user's token, or a new shared token, ends every session it signed. The name carries
+Rotating a user's token, a new password, or a new static shared token ends every session it
+signed; the owner's sessions are keyed by data/owner.key (owner_secret.py), so a restart
+keeps them. The name carries
 the port the browser dialled (``kdx_session_<port>``), so two daemons on one host keep their
 sessions apart. Stdlib only; nothing here opens a socket.
 
@@ -36,8 +38,9 @@ from typing import Any
 from ..security.level import policy_for
 from ..validate import parse_duration
 from .ipc_wire import presented_token
+from .owner_secret import shared_base
 from .session_keys import ring
-from .users import OWNER_NAME, Caller, UserStore, hash_token
+from .users import OWNER_NAME, Caller, UserStore
 
 COOKIE_PREFIX = "kdx_session"
 VERSION = "v2"
@@ -132,7 +135,7 @@ def _fields(value: str | None) -> tuple[str, int, int, int] | None:
 
 
 def signing_keys(
-    name: str, shared_token: str, users: UserStore | None, limits: Limits | None = None
+    name: str, shared: str, users: UserStore | None, limits: Limits | None = None
 ) -> list[str]:
     """Return the keys that verify *name*'s sessions, the signing one first.
 
@@ -140,10 +143,10 @@ def signing_keys(
     signed, and users.json alone (a backup) mints nothing.
     """
     if name == OWNER_NAME:
-        base = hash_token(shared_token) if shared_token else ""
+        base = shared
     else:
         user = users.get(name) if users is not None else None
-        base = user.token_hash if user is not None else ""
+        base = f"{user.token_hash}:{user.password_hash}" if user is not None else ""
     if not base:
         return []
     return [
@@ -153,14 +156,14 @@ def signing_keys(
 
 
 def signing_key(
-    name: str, shared_token: str, users: UserStore | None, limits: Limits | None = None
+    name: str, shared: str, users: UserStore | None, limits: Limits | None = None
 ) -> str:
     """Return the key that signs *name*'s new sessions now; '' for nobody."""
-    keys = signing_keys(name, shared_token, users, limits)
+    keys = signing_keys(name, shared, users, limits)
     return keys[0] if keys else ""
 
 
-def caller_for(value: str | None, shared_token: str, users: UserStore | None) -> Caller | None:
+def caller_for(value: str | None, shared: str, users: UserStore | None) -> Caller | None:
     """Return who a session value belongs to, or None when it is forged, altered or expired."""
     fields = _fields(value)
     if fields is None:
@@ -169,7 +172,7 @@ def caller_for(value: str | None, shared_token: str, users: UserStore | None) ->
     signed, _, signature = str(value).partition(".")[2].rpartition(".")
     if expires < time.time():
         return None
-    keys = signing_keys(name, shared_token, users)
+    keys = signing_keys(name, shared, users)
     matches = [hmac.compare_digest(signature, _signature(key, signed)) for key in keys]
     if not any(matches):  # every key is tried: the answer takes as long either way
         return None
@@ -180,7 +183,7 @@ def caller_for(value: str | None, shared_token: str, users: UserStore | None) ->
 
 
 def renewed(
-    value: str, shared_token: str, users: UserStore | None, limits: Limits
+    value: str, shared: str, users: UserStore | None, limits: Limits
 ) -> tuple[str, int] | None:
     """Return (new value, Max-Age) extending a valid session in use, or None when not yet due.
 
@@ -188,7 +191,7 @@ def renewed(
     day at most (sooner for a short window), so most answers carry no new cookie.
     """
     fields = _fields(value)
-    if fields is None or caller_for(value, shared_token, users) is None:
+    if fields is None or caller_for(value, shared, users) is None:
         return None
     name, started, expires, span = fields
     idle, cap, _ = limits
@@ -196,7 +199,7 @@ def renewed(
     if now - (expires - life) < min(DAY, max(60, life // 7)):
         return None
     ending = min(now + life, started + cap) if cap else now + life
-    key = signing_key(name, shared_token, users, limits)  # the newest key, replaced when due
+    key = signing_key(name, shared, users, limits)  # the newest key, replaced when due
     if ending <= expires or not key:
         return None
     return _value(key, name, started, ending, span), (ending - now if span else 0)
@@ -230,7 +233,7 @@ def renewal_header(
     """Return the Set-Cookie that extends *session* on this answer; nothing when not due."""
     found = renewed(
         session,
-        str(getattr(server, "discovery_token", "") or ""),
+        shared_base(server),
         getattr(server, "users", None),
         server.session_limits,
     )

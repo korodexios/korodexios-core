@@ -17,6 +17,7 @@ from typing import Any
 from ...config.layered import LayeredConfig
 from ...kernel.context import CoreContext
 from ...kernel.ipc import TOKEN_HEADER, IpcRequest, IpcResponse, IpcRoute
+from ...kernel.owner_secret import shared_base
 from ...kernel.ui_session import cookie_line, cookie_name, mint, session_limits, signing_key
 from ...validate import parse_duration
 
@@ -100,7 +101,7 @@ def _session(request: IpcRequest, policy: dict[str, Any], context: CoreContext) 
     server = getattr(context.chassis, "ipc", None)
     key = signing_key(
         request.caller.name,
-        str(getattr(server, "discovery_token", "") or ""),
+        shared_base(server),
         getattr(server, "users", None),
         limits,
     )

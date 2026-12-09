@@ -21,6 +21,7 @@ from typing import Any, Final
 from ...kernel.context import CoreContext
 from ...kernel.ipc import IpcRequest, IpcResponse, IpcRoute
 from ...kernel.ipc_wire import presented_token
+from ...kernel.owner_secret import shared_base
 from ...kernel.ui_session import cookie_line, cookie_name, mint, session_limits, signing_key
 from ...kernel.users import OWNER_NAME
 from .token_session import cookie_seconds, token_policy
@@ -102,7 +103,7 @@ def _login_route(request: IpcRequest, codes: LoginCodes, context: CoreContext) -
     key = (
         signing_key(
             name or "",
-            str(getattr(server, "discovery_token", "") or ""),
+            shared_base(server),
             getattr(server, "users", None),
             limits,
         )

@@ -15,6 +15,7 @@ from collections import deque
 from typing import Any
 from weakref import WeakKeyDictionary
 
+from .owner_secret import shared_base
 from .ui_session import caller_for as session_caller
 from .users import OWNER_NAME, Caller, UserRecord, UserStore
 
@@ -83,7 +84,7 @@ def identify(
     if caller is None and presented:
         _guessed(server, address)
     if caller is None and session:
-        caller = session_caller(session, server.discovery_token, users)
+        caller = session_caller(session, shared_base(server), users)
     if caller is not None and caller.source == "user" and users is not None:
         record = users.get(caller.name)
         if record is not None and asleep(users, record, int(server.token_sleep_days)):
