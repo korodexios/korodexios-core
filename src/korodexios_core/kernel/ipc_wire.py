@@ -21,10 +21,7 @@ from .http_files import (
     range_headers,
     read_window,
 )
-from .users import (
-    ROLES,
-    Caller,
-)
+from .users import ROLES, Caller
 from .websocket import protocol_token
 
 DISCOVERY_NAME = "chassis.ipc"
@@ -110,6 +107,8 @@ class IpcRequest:
     headers: Mapping[str, str] | None = None
     caller: Caller | None = None
     """The authenticated identity, as 'identify' returned it; None on an 'auth=False' route."""
+    peer: str = ""
+    """The socket address the request came from (not what a header claims)."""
 
     def argument(self, name: str, default: Any = None) -> Any:
         """Return one query argument, then a body field, then *default*."""

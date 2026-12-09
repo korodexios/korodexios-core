@@ -7,9 +7,8 @@ command catalog (built from the declarative CLI contract, so a new module's comm
 appear as forms with no GUI code), the log tail, the configuration, and a live feed of
 bus events - plus 'kdx ui' to open it.
 
-The page's files carry no secret and are served without a token; every call that
-reads state or acts presents the shared token, which 'kdx ui' hands the browser in the
-URL fragment (a fragment never reaches the server, a proxy, or a log line).
+The page's files carry no secret and are served without a token; every call that reads state
+or acts presents the shared token or the session cookie that a sign-in link or a password gives.
 """
 
 from __future__ import annotations
@@ -71,8 +70,9 @@ from ...logging.engine import tail_lines
 from .caller_rules import prefs_user, refuse_over_rpc
 from .describe import describe_argument
 from .login_cli import UI_PREFIX, announce_link, daemon_link, link_command, local_link
-from .login_link import LoginCodes, login_routes
+from .login_link import LoginCodes
 from .page_i18n import WEB_DOMAIN, WEB_LOCALES_DIR, accept_language, page_locale, page_messages
+from .password_login import sign_in_routes
 from .personal_commands import personal_commands
 from .tier_commands import tier_commands
 from .token_session import token_routes
@@ -238,7 +238,7 @@ class WebConsoleModule(Module):
                 summary="the caller's own GUI preferences: read, replace, merge, reset",
             ),
             *token_routes(self.name, self.require_context),
-            *login_routes(self.name, self.require_context, self.login_codes),
+            *sign_in_routes(self.name, self.require_context, self.login_codes),
             IpcRoute(
                 path=THEME_PATH,
                 handler=self._theme_route,

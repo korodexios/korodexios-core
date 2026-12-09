@@ -31,7 +31,7 @@ FILES: dict[str, int] = {
     "kernel/instance_lock.py": 424,
     "kernel/ipc.py": 881,
     "kernel/ipc_handler.py": 686,
-    "kernel/ipc_wire.py": 525,
+    "kernel/ipc_wire.py": 524,
     "kernel/limiter.py": 439,
     "kernel/locks.py": 561,
     "kernel/mcp.py": 530,

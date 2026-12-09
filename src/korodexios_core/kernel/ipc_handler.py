@@ -349,7 +349,6 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
             )
             return
         if route.auth:
-            # A read needs a viewer; a write needs an operator unless the route names a role.
             required = route.role or ("viewer" if method in ("GET", "HEAD") else "operator")
             if caller is None or not caller.allows(required):
                 # A refused write, or a call to a named-role route, is an attempt to act.
@@ -372,6 +371,7 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
             payload=body,
             headers=dict(self.headers.items()),
             caller=caller,
+            peer=self._address(),
         )
         try:
             result = route.handler(request)

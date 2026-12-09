@@ -20,6 +20,7 @@ from ...kernel.ipc import TOKEN_HEADER, IpcRequest, IpcResponse, IpcRoute
 from ...kernel.owner_secret import shared_base
 from ...kernel.ui_session import cookie_line, cookie_name, mint, session_limits, signing_key
 from ...validate import parse_duration
+from .sign_in_settings import allows
 
 TOKEN_POLICY_PATH = "/api/v1/ui/token-policy"
 SESSION_PATH = "/api/v1/ui/session"
@@ -71,6 +72,12 @@ def cookie_seconds(policy: dict[str, Any], wanted: int, *, persistent: bool, idl
     return min(seconds, cap) if cap else seconds
 
 
+def _key(name: str, context: CoreContext, limits: tuple[int, int, int]) -> str:
+    """Return the key that signs *name*'s session."""
+    server = getattr(context.chassis, "ipc", None)
+    return signing_key(name, shared_base(server), getattr(server, "users", None), limits)
+
+
 def _session(request: IpcRequest, policy: dict[str, Any], context: CoreContext) -> Any:
     """Check, set or clear the session cookie that stands in for the token."""
     if not policy["cookie"]:
@@ -87,6 +94,8 @@ def _session(request: IpcRequest, policy: dict[str, Any], context: CoreContext) 
         return 401, {"error": "a valid token is needed first"}
     if request.method == "GET":
         return {"authenticated": True, "user": request.caller.name}
+    if not allows(context.config, "token"):
+        return 403, {"error": "signing in with a token is off", "hint": "core.ui.sign_in"}
     header = str((request.headers or {}).get(TOKEN_HEADER) or "").strip()
     if not header:
         return 400, {"error": f"send the token in the {TOKEN_HEADER} header"}
@@ -98,14 +107,9 @@ def _session(request: IpcRequest, policy: dict[str, Any], context: CoreContext) 
         idle=idle,
         persistent=bool(request.argument("persistent", True)),
     )
-    server = getattr(context.chassis, "ipc", None)
-    key = signing_key(
-        request.caller.name,
-        shared_base(server),
-        getattr(server, "users", None),
-        limits,
+    value = mint(
+        request.caller.name, _key(request.caller.name, context, limits), seconds, idle=idle, cap=cap
     )
-    value = mint(request.caller.name, key, seconds, idle=idle, cap=cap)
     return IpcResponse.text(
         json.dumps({"authenticated": True, "max_age": seconds}),
         content_type="application/json",

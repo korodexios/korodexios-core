@@ -24,6 +24,7 @@ from ...kernel.ipc_wire import presented_token
 from ...kernel.owner_secret import shared_base
 from ...kernel.ui_session import cookie_line, cookie_name, mint, session_limits, signing_key
 from ...kernel.users import OWNER_NAME
+from .sign_in_settings import allows
 from .token_session import cookie_seconds, token_policy
 
 CODE_SECONDS: Final[int] = 60
@@ -78,6 +79,8 @@ def _code_route(request: IpcRequest, codes: LoginCodes, context: CoreContext) ->
     """Issue a code for the caller, or (admin) for another user."""
     if not token_policy(context.config)["cookie"]:
         return 403, {"error": "cookie sessions are off", "hint": "core.ipc.ui_token_cookie: true"}
+    if not allows(context.config, "link"):
+        return 403, {"error": "sign-in links are off", "hint": "core.ui.sign_in"}
     caller = request.caller
     if caller is None:
         return 401, {"error": "a valid token is needed first"}
@@ -98,6 +101,8 @@ def _login_route(request: IpcRequest, codes: LoginCodes, context: CoreContext) -
     policy = token_policy(context.config)
     if not policy["cookie"]:
         return 403, {"error": "cookie sessions are off", "hint": "core.ipc.ui_token_cookie: true"}
+    if not allows(context.config, "link"):
+        return 403, {"error": "sign-in links are off", "hint": "core.ui.sign_in"}
     name = codes.redeem(str(request.argument("code", "") or ""))
     server, limits = _server(context), session_limits(context.config)
     key = (
