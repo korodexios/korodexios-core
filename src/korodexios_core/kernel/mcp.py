@@ -24,6 +24,7 @@ from dataclasses import dataclass, field
 from typing import Any, Final
 
 from .cli_contract import CliArgument, CliCommand
+from .mcp_outcomes import describe_outcomes, outcomes_by_path, reporting_outcomes
 from .users import ROLES, role_rank
 
 __all__ = [
@@ -464,41 +465,13 @@ CommandRunner = Callable[[str, list[str]], ToolResult]
 """Runs a command path with argv tokens and returns the tool result."""
 
 
-def _bound_call(
-    run: CommandRunner,
-    path: str,
-    arguments: Sequence[CliArgument],
-    outcomes: Mapping[int, str],
-) -> ToolCall:
+def _bound_call(run: CommandRunner, path: str, arguments: Sequence[CliArgument]) -> ToolCall:
     """Return the tool callable for one command path (a closure per path, not per loop)."""
 
     def call(values: Mapping[str, Any]) -> ToolResult:
-        return with_outcome(run(path, argv_for(arguments, values)), outcomes)
+        return run(path, argv_for(arguments, values))
 
     return call
-
-
-def with_outcome(result: ToolResult, outcomes: Mapping[int, str]) -> ToolResult:
-    """Return *result* with a declared outcome code named and not reported as an error.
-
-    Only a result that carries the command's ``exit_code`` qualifies: a call the chassis
-    refused, or one the daemon never answered, stays an error whatever its number.
-    """
-    text, structured, _is_error = result
-    if not outcomes or not isinstance(structured, Mapping):
-        return result
-    code = structured.get("exit_code")
-    if isinstance(code, bool) or not isinstance(code, int) or code not in outcomes:
-        return result
-    return (text, {**structured, "outcome": outcomes[code]}, False)
-
-
-def describe_outcomes(outcomes: Mapping[int, str]) -> str:
-    """Return the description fragment that lists a command's outcome codes."""
-    if not outcomes:
-        return ""
-    listed = ", ".join(f"{code} {outcomes[code]}" for code in sorted(outcomes))
-    return f"; exit codes that are results, not errors: {listed}"
 
 
 def command_tools(
@@ -517,20 +490,15 @@ def command_tools(
     skipped = set(skip)
     tools: list[McpTool] = []
 
-    def visit(
-        command: CliCommand,
-        path: str,
-        remote: bool,
-        danger: bool,
-        role: str,
-        outcomes: Mapping[int, str],
-    ) -> None:
+    commands = [top for top in commands if top.name not in skipped]
+    outcomes = outcomes_by_path(commands)
+
+    def visit(command: CliCommand, path: str, remote: bool, danger: bool, role: str) -> None:
         if not command.show_in_wizard:
             return
         remote = remote and command.remote
         danger = danger or command.danger
         role = required_role(command, role)
-        outcomes = {**outcomes, **command.outcome_codes}
         if command.handler is not None and remote and (allow_danger or not danger):
             module = command.module_name or path.split(" ", 1)[0]
             summary = str(command.help or "").strip() or f"Run 'kdx {path}'."
@@ -542,26 +510,21 @@ def command_tools(
                     description=(
                         f"{summary} (kdx {path}; module {module}; needs the {role} role"
                         + ("; changes state" if danger else "")
-                        + describe_outcomes(outcomes)
+                        + describe_outcomes(outcomes[path])
                         + ")"
                     ),
                     input_schema=input_schema(arguments),
-                    call=_bound_call(run, path, arguments, outcomes),
+                    call=reporting_outcomes(_bound_call(run, path, arguments), outcomes[path]),
                     role=role if role in ROLES else "operator",
                     destructive=danger,
                 )
             )
         for child in command.subcommands:
-            visit(child, f"{path} {child.name}", remote, danger, role, outcomes)
+            visit(child, f"{path} {child.name}", remote, danger, role)
 
     for top in commands:
-        if top.name in skipped:
-            continue
-        visit(top, top.name, True, False, "viewer", {})
-    seen: set[str] = set()
-    unique: list[McpTool] = []
+        visit(top, top.name, True, False, "viewer")
+    unique: dict[str, McpTool] = {}
     for tool in tools:
-        if tool.name not in seen:
-            seen.add(tool.name)
-            unique.append(tool)
-    return unique
+        unique.setdefault(tool.name, tool)
+    return list(unique.values())

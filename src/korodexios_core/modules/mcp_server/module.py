@@ -46,6 +46,7 @@ from ...kernel.users import AGENT_NAME, ROLES, Caller, acting_as, current_caller
 from ...logging.engine import tail_lines
 from ...version import __version__
 from .agents_view import agents_route
+from .health import HEALTH_SCHEMA, health_tool, json_result
 
 MCP_PATH = "/api/v1/mcp"
 COMMAND_NAME = "mcp"
@@ -232,10 +233,9 @@ class McpServerModule(Module):
                 title="Project health",
                 description=(
                     "Short chassis report: version, modules by state, whether a daemon runs, "
-                    "and only the checks that are not ok. Call it first. 'module' gives one "
-                    "module in full; 'detail' the whole report (large)."
+                    "the checks that are not ok. Call it first; 'module' or 'detail' for more."
                 ),
-                input_schema=_HEALTH_SCHEMA,
+                input_schema=HEALTH_SCHEMA,
                 call=lambda values: health_tool(health(), values),
                 role="viewer",
                 read_only=True,
@@ -283,7 +283,7 @@ class McpServerModule(Module):
                         "disk, queue, jobs, module counters), as on GET /metrics."
                     ),
                     input_schema=_NO_ARGUMENTS,
-                    call=lambda _values: _json_result(reader()),
+                    call=lambda _values: json_result(reader()),
                     role="viewer",
                     read_only=True,
                 )
@@ -586,92 +586,11 @@ _PROPOSAL_SCHEMA: dict[str, Any] = {
 }
 
 
-_HEALTH_SCHEMA: dict[str, Any] = {
-    "type": "object",
-    "properties": {
-        "detail": {
-            "type": "boolean",
-            "description": "Return the whole report, every module and check [false].",
-            "default": False,
-        },
-        "module": {
-            "type": "string",
-            "description": "Return this one module in full, with its checks.",
-        },
-    },
-    "additionalProperties": False,
-}
-
-
-def health_tool(report: Any, values: Mapping[str, Any]) -> ToolResult:
-    """Answer kdx_health: a summary by default, one module, or the whole report."""
-    if values.get("detail") is True or not isinstance(report, Mapping) or "app" not in report:
-        return _json_result(report)
-    name = str(values.get("module") or "").strip()
-    if not name:
-        return _json_result(health_summary(report))
-    modules = report.get("modules") or {}
-    for entry in modules.get("modules") or ():
-        if isinstance(entry, Mapping) and entry.get("name") == name:
-            return _json_result(entry)
-    known = ", ".join(
-        str(entry.get("name"))
-        for entry in modules.get("modules") or ()
-        if isinstance(entry, Mapping)
-    )
-    return (f"no module {name!r}; loaded: {known or '(none)'}", {"error": "unknown module"}, True)
-
-
-def health_summary(report: Mapping[str, Any]) -> dict[str, Any]:
-    """Return the few hundred characters of a health report an agent needs first."""
-    app = report.get("app") or {}
-    modules = report.get("modules") or {}
-    diagnostics = report.get("diagnostics") or {}
-    ipc = report.get("ipc") or {}
-    instance = report.get("instance") or {}
-    problems = [
-        {
-            "module": check.get("module") or "core",
-            "name": check.get("name"),
-            "severity": check.get("severity"),
-            "message": _first_line(check.get("message")),
-        }
-        for check in diagnostics.get("checks") or ()
-        if isinstance(check, Mapping) and check.get("severity") in ("warning", "error")
-    ]
-    config = report.get("config") or {}
-    return {
-        "app": app.get("name"),
-        "version": app.get("version"),
-        "core_api": app.get("core_api"),
-        "state": app.get("state"),
-        "daemon": bool(ipc.get("running") or instance.get("daemon")),
-        "modules": {
-            "total": modules.get("total"),
-            **{state: count for state, count in (modules.get("by_state") or {}).items() if count},
-        },
-        "failed": list(modules.get("failed") or ()),
-        "unknown_config_keys": len(config.get("unknown") or ()),
-        "problems": problems,
-        "more": "kdx_health with module=NAME for one module, detail=true for everything",
-    }
-
-
-def _first_line(value: Any) -> str:
-    lines = str(value or "").strip().splitlines()
-    return lines[0] if lines else ""
-
-
 def _reader(path: Path) -> Callable[[], str]:
     def read() -> str:
         return path.read_text(encoding="utf-8")
 
     return read
-
-
-def _json_result(payload: Any) -> ToolResult:
-    structured = payload if isinstance(payload, Mapping) else {"value": payload}
-    return (json.dumps(payload, indent=2, default=str), structured, False)
 
 
 def _rpc_result(answer: Mapping[str, Any]) -> ToolResult:

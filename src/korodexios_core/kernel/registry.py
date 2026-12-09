@@ -22,6 +22,7 @@ from .contract import ModuleSpec, ModuleState, check_contract
 from .contracts import ContractRow, contract_rows
 from .diagnostics import DiagnosticCheck
 from .discovery import DiscoveryReport
+from .hooks import CheckCache, call_hook
 from .ipc import IpcRoute, IpcStaticMount
 from .shutdown import Budget
 
@@ -65,19 +66,6 @@ def _call_init(record: RegisteredModule, context: CoreContext) -> None:
     record.module.init(context)
 
 
-class _Unlogged:
-    """The logger of a record built outside a registry: it keeps nothing."""
-
-    def debug(self, message: str, **fields: Any) -> None:
-        """Drop a debug line."""
-
-    def error(self, message: str, **fields: Any) -> None:
-        """Drop an error line."""
-
-
-_UNLOGGED = _Unlogged()
-
-
 @dataclass(slots=True)
 class RegisteredModule:
     """One module plus everything the chassis learned while driving it."""
@@ -94,10 +82,7 @@ class RegisteredModule:
     schema: ConfigSchema | None = None
     routes: tuple[IpcRoute, ...] = ()
     statics: tuple[IpcStaticMount, ...] = ()
-    _checks: tuple[DiagnosticCheck, ...] | None = field(default=None, repr=False, compare=False)
-    """The collected diagnostics, or None until someone reads `checks`."""
-    _checks_lock: threading.Lock = field(default_factory=threading.Lock, repr=False, compare=False)
-    _logger: Any = field(default=None, repr=False, compare=False)
+    check_cache: CheckCache = field(default_factory=CheckCache, repr=False, compare=False)
     declarations_after_init: bool = False
     """True once the declarative hooks were read with the module context in hand."""
     settings_collisions: tuple[str, ...] = ()
@@ -111,23 +96,12 @@ class RegisteredModule:
 
     @property
     def checks(self) -> tuple[DiagnosticCheck, ...]:
-        """Return the module's diagnostic checks, running its `diagnostics()` hook on first read.
-
-        A module's checks may read files, a database or the network, and most commands never
-        show them, so the chassis does not run them while it loads: the first reader pays
-        ('kdx doctor', 'kdx status', 'kdx modules', the status route, MCP kdx_health), once
-        per process. `forget_checks()` makes the next reader collect them again.
-        """
-        with self._checks_lock:
-            if self._checks is None:
-                logger = self._logger if self._logger is not None else _UNLOGGED
-                self._checks = collect_diagnostics(self.module, self.spec.name, logger)
-            return self._checks
+        """Return the module's diagnostic checks; the first read runs its `diagnostics()`."""
+        return self.check_cache.read(self.module, self.spec.name)
 
     def forget_checks(self) -> None:
         """Drop the collected checks; the next read of `checks` runs the hook again."""
-        with self._checks_lock:
-            self._checks = None
+        self.check_cache.forget()
 
     def declared_keys(self) -> tuple[str, ...]:
         """Return the configuration keys this module declared."""
@@ -258,38 +232,10 @@ def _dependency_cycles(records: list[RegisteredModule]) -> list[str]:
     return sorted(set(edges))
 
 
-def _call_hook(module: Any, name: str, logger: Any) -> Any:
-    """Call an optional module hook, isolating a broken one from the boot.
-
-    The chassis collects the declarative hooks when a module registers, which is before
-    `init(context)` has run: a module that reads its configuration, paths, or logger in
-    `ipc_routes()` or `diagnostics()` therefore raises `ModuleContractError` on the first
-    pass. That is not a boot failure - the hooks are collected again once `init()` ran - so
-    the expected case is logged at debug level and the module keeps its baseline report.
-    """
-    hook = getattr(module, name, None)
-    if not callable(hook):
-        return None
-    try:
-        return hook()
-    except ModuleContractError as exc:
-        logger.debug(
-            f"module hook {name} ran before init(context): {exc}",
-            module=getattr(module, "name", "?"),
-        )
-        return None
-    except Exception as exc:
-        logger.error(
-            f"module hook {name} failed: {type(exc).__name__}: {exc}",
-            module=getattr(module, "name", "?"),
-        )
-        return None
-
-
 def collect_schema(module: Any, name: str, logger: Any) -> ConfigSchema | None:
     """Normalize whatever config_schema() returns into a ConfigSchema."""
     declare_loaded_modules([name])
-    schema = _normalize_schema(_call_hook(module, "config_schema", logger), name, logger)
+    schema = _normalize_schema(call_hook(module, "config_schema", logger), name, logger)
     if schema is not None:
         declare_secret_keys(f"modules.{name}.{key}" for key in schema.secrets())
     return schema
@@ -316,7 +262,7 @@ def _normalize_schema(declared: Any, name: str, logger: Any) -> ConfigSchema | N
 
 def collect_ipc_routes(module: Any, name: str, logger: Any) -> tuple[IpcRoute, ...]:
     """Return the control-plane routes a module declares, skipping bad ones."""
-    declared = _call_hook(module, "ipc_routes", logger)
+    declared = call_hook(module, "ipc_routes", logger)
     if declared is None:
         return ()
     if isinstance(declared, IpcRoute):
@@ -347,7 +293,7 @@ def collect_static_dirs(module: Any, name: str, logger: Any) -> tuple[IpcStaticM
     optional hook. Directories that no longer exist are reported and dropped, so
     an uninstalled UI costs a warning at boot instead of a broken control plane.
     """
-    declared = _call_hook(module, "static_dirs", logger)
+    declared = call_hook(module, "static_dirs", logger)
     if declared is None:
         return ()
     if isinstance(declared, IpcStaticMount):
@@ -369,36 +315,6 @@ def _static_for_module(mount: IpcStaticMount, name: str) -> IpcStaticMount:
     from dataclasses import replace
 
     return replace(mount, module=name)
-
-
-def collect_diagnostics(module: Any, name: str, logger: Any) -> tuple[DiagnosticCheck, ...]:
-    """Return the diagnostic checks a module contributes to 'kdx doctor'.
-
-    A module queried before `init(context)` that raised `ModuleContractError` contributes no
-    checks on that pass; the chassis asks again after `init()` ran.
-    """
-    declared = _call_hook(module, "diagnostics", logger)
-    if declared is None:
-        return ()
-    if isinstance(declared, DiagnosticCheck):
-        declared = (declared,)
-    checks: list[DiagnosticCheck] = []
-    for candidate in declared:
-        if isinstance(candidate, DiagnosticCheck):
-            checks.append(candidate if candidate.module else _check_for_module(candidate, name))
-        else:
-            logger.error(
-                f"module {name} reported {candidate!r}, which is not a diagnostic check",
-                module=name,
-            )
-    return tuple(checks)
-
-
-def _check_for_module(check: DiagnosticCheck, name: str) -> DiagnosticCheck:
-    """Return *check* attributed to module *name*."""
-    from dataclasses import replace
-
-    return replace(check, module=name)
 
 
 def _settings_collisions(declared: tuple[str, ...], name: str, logger: Any) -> tuple[str, ...]:
@@ -426,7 +342,7 @@ def collect_contracts(module: Any, name: str, logger: Any) -> tuple[ContractRow,
     A row that declares no hash is not a mistake: it states only that the file must
     exist, which is what a project says about a file it expects the operator to fill in.
     """
-    declared = _call_hook(module, "contracts", logger)
+    declared = call_hook(module, "contracts", logger)
     if declared is None:
         return ()
     rows = contract_rows(declared)
@@ -487,7 +403,9 @@ class ModuleRegistry:
                     f"module name {spec.name!r} is already registered",
                     hint="Rename the module directory or disable the duplicate.",
                 )
-            record = RegisteredModule(spec=spec, module=module, _logger=self._logger)
+            record = RegisteredModule(
+                spec=spec, module=module, check_cache=CheckCache(self._logger)
+            )
             record.schema = collect_schema(module, spec.name, self._logger)
             record.routes = collect_ipc_routes(module, spec.name, self._logger)
             record.statics = collect_static_dirs(module, spec.name, self._logger)

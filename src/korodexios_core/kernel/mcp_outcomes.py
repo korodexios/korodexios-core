@@ -1,0 +1,60 @@
+"""Exit codes a command declares as results: how an MCP tool reports them."""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping
+from typing import TYPE_CHECKING, Any
+
+from .cli_contract import CliCommand
+
+if TYPE_CHECKING:
+    from .mcp import ToolCall, ToolResult
+
+
+def outcomes_by_path(commands: Iterable[CliCommand]) -> dict[str, dict[int, str]]:
+    """Return each command path's outcome codes, a group's codes merged into its children."""
+    found: dict[str, dict[int, str]] = {}
+
+    def visit(command: CliCommand, path: str, inherited: Mapping[int, str]) -> None:
+        codes = {**inherited, **command.outcome_codes}
+        found[path] = codes
+        for child in command.subcommands:
+            visit(child, f"{path} {child.name}", codes)
+
+    for top in commands:
+        visit(top, top.name, {})
+    return found
+
+
+def describe_outcomes(outcomes: Mapping[int, str]) -> str:
+    """Return the description fragment that lists a command's outcome codes."""
+    if not outcomes:
+        return ""
+    listed = ", ".join(f"{code} {outcomes[code]}" for code in sorted(outcomes))
+    return f"; exit codes that are results, not errors: {listed}"
+
+
+def with_outcome(result: ToolResult, outcomes: Mapping[int, str]) -> ToolResult:
+    """Return *result* with a declared outcome code named and not reported as an error.
+
+    Only a result that carries the command's ``exit_code`` qualifies: a call the chassis
+    refused, or one the daemon never answered, stays an error whatever its number.
+    """
+    text, structured, _is_error = result
+    if not outcomes or not isinstance(structured, Mapping):
+        return result
+    code = structured.get("exit_code")
+    if isinstance(code, bool) or not isinstance(code, int) or code not in outcomes:
+        return result
+    return (text, {**structured, "outcome": outcomes[code]}, False)
+
+
+def reporting_outcomes(call: ToolCall, outcomes: Mapping[int, str]) -> ToolCall:
+    """Return *call* reporting the declared *outcomes* as results; unchanged without any."""
+    if not outcomes:
+        return call
+
+    def wrapped(values: Mapping[str, Any]) -> ToolResult:
+        return with_outcome(call(values), outcomes)
+
+    return wrapped

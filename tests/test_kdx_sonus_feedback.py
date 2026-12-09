@@ -15,6 +15,7 @@ from korodexios_core.kernel.cli_contract import CliArgument, CliCommand, add_com
 from korodexios_core.kernel.i18n import parse_po
 from korodexios_core.kernel.i18n_extract import compose_po, parse_obsolete, render_pot, tidy_po
 from korodexios_core.kernel.process import ProcessError
+from korodexios_core.version import __version__
 
 PY = sys.executable
 
@@ -100,7 +101,8 @@ def test_scaffold_pins_core_and_writes_project_test(tmp_path: Path) -> None:
     modules = tmp_path / "src" / "acme" / "modules"
     result = scaffold_module(modules, "orders", project_root=tmp_path)
     manifest = (modules / "orders" / "kdx_module.toml").read_text(encoding="utf-8")
-    assert 'requires_core = ">=0.9,<1.0"' in manifest
+    major, minor = __version__.split(".")[:2]
+    assert f'requires_core = ">={major}.{minor},<1.0"' in manifest
     assert "def config_schema" in (modules / "orders" / "module.py").read_text(encoding="utf-8")
     assert result.test_file is not None
     assert "from acme.modules.orders.module import MODULE" in result.test_file.read_text(
