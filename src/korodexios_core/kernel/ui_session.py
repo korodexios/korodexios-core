@@ -19,8 +19,10 @@ the port the browser dialled (``kdx_session_<port>``), so two daemons on one hos
 sessions apart. Stdlib only; nothing here opens a socket.
 
 The signing key mixes the daemon's own random secret (``data/session.key``, owner-only, a key
-ring replaced on its own: ``session_keys.py``) with that token hash. ``users.json`` alone - a
-backup, a copied data directory - mints nothing; a restart keeps every session; deleting the
+ring replaced on its own: ``session_keys.py``) with what the session belongs to: for a user,
+the token hash and the password hash; for the owner, ``data/owner.key`` (``owner_secret.py``),
+plus the token hash only when the token is static. ``users.json`` alone - a backup, a copied
+data directory - mints nothing; a restart keeps every session; deleting the
 file (then restarting) signs all out.
 """
 
@@ -139,8 +141,9 @@ def signing_keys(
 ) -> list[str]:
     """Return the keys that verify *name*'s sessions, the signing one first.
 
-    Each is a daemon secret over the token's hash, so a new token ends every session it
-    signed, and users.json alone (a backup) mints nothing.
+    Each is a daemon secret over *shared* (the owner) or the user's token and password
+    hashes, so a new token or password ends every session it signed, and users.json alone
+    (a backup) mints nothing.
     """
     if name == OWNER_NAME:
         base = shared

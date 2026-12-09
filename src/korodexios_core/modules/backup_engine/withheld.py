@@ -1,8 +1,9 @@
 """Files a backup never copies, whatever its include and exclude lists say.
 
-``data/session.key`` keys the console's session cookies. Next to ``users.json`` in a stolen
-backup it would mint a valid session, so it never leaves the machine: after a restore people
-simply sign in again (the daemon makes a new secret). ``users.json`` itself stays in the
+``data/session.key`` and ``data/owner.key`` key the console's session cookies. Next to
+``users.json`` in a stolen backup they would mint a valid session, so they never leave the
+machine: after a restore people simply sign in again (the daemon makes new secrets).
+``users.json`` itself stays in the
 backup, so people and roles survive a restore.
 """
 
@@ -13,12 +14,14 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
+from ...kernel.owner_secret import OWNER_FILE
 from ...kernel.ui_session import SECRET_FILE
 
 
 def withheld_files(paths: Any) -> tuple[Path, ...]:
     """Return the absolute paths no backup may carry, for the project *paths* describe."""
-    return (Path(paths.durable_dir) / SECRET_FILE,)
+    base = Path(paths.durable_dir)
+    return (base / SECRET_FILE, base / OWNER_FILE)
 
 
 def withhold(exclude: Iterable[str], source: Path, files: Iterable[Path]) -> tuple[str, ...]:

@@ -26,6 +26,7 @@ from ..fsio import atomic_write_bytes
 SECRET_BYTES = 32
 DAY = 86_400
 _LOCK = threading.Lock()
+_SECRETS: dict[str, tuple[tuple[int, int, int] | None, bytes]] = {}
 _RINGS: dict[str, tuple[tuple[int, int, int] | None, list[tuple[float, bytes]]]] = {}
 Reader = Callable[[Path], bytes | None]
 Writer = Callable[[Path, bytes], None]
@@ -51,6 +52,7 @@ def use_io(read: Reader, write: Writer) -> None:
     with _LOCK:
         _IO["read"], _IO["write"] = read, write
         _RINGS.clear()
+        _SECRETS.clear()
 
 
 def _decode(raw: bytes | None) -> list[tuple[float, bytes]]:
@@ -114,7 +116,31 @@ def ring(
         return tuple(key for _, key in keys)
 
 
+def lasting_secret(path: Path) -> bytes:
+    """Return the random secret kept in *path*; make it (private, sealed like the ring) if absent.
+
+    When the file cannot be written the secret lives for this process only, and is cached so
+    every call in it agrees.
+    """
+    with _LOCK:
+        stamp = _stamp(path)
+        known = _SECRETS.get(str(path))
+        if known is not None and known[0] == stamp:
+            return known[1]
+        secret = _IO["read"](path)
+        if not secret or len(secret) < SECRET_BYTES:
+            secret = secrets.token_bytes(SECRET_BYTES)
+            try:
+                _IO["write"](path, secret)
+                secret = _IO["read"](path) or secret  # the file on disk wins a race
+            except OSError:
+                pass  # unwritable: kept in memory below, for this process only
+        _SECRETS[str(path)] = (_stamp(path), secret)
+        return secret  # type: ignore[no-any-return]
+
+
 def forget() -> None:
-    """Drop every cached ring (tests, and a level change that reseals the file)."""
+    """Drop every cached ring and secret (tests, and a level change that reseals the files)."""
     with _LOCK:
         _RINGS.clear()
+        _SECRETS.clear()

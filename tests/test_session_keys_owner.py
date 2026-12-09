@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
+from korodexios_core.kernel import session_keys
 from korodexios_core.kernel.owner_secret import owner_secret, shared_base
 from korodexios_core.kernel.ui_session import caller_for, mint, signing_key
 from korodexios_core.kernel.user_passwords import set_password
@@ -62,3 +66,30 @@ def test_deleting_owner_key_signs_the_owner_out(tmp_path: Path) -> None:
 
 def test_without_a_store_the_secret_lives_with_the_process() -> None:
     assert owner_secret(None) == owner_secret(None)
+
+
+def test_an_unwritable_data_dir_keeps_one_secret_for_the_process(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def refuse(path: Path, data: bytes) -> None:
+        raise OSError("read-only")
+
+    monkeypatch.setitem(session_keys._IO, "write", refuse)
+    session_keys.forget()
+    users = UserStore(tmp_path / "users.json")
+    assert owner_secret(users) == owner_secret(users)
+    assert not (tmp_path / "owner.key").exists()
+
+
+def test_forgetting_the_keys_forgets_the_cached_owner_secret(tmp_path: Path) -> None:
+    users = UserStore(tmp_path / "users.json")
+    first = owner_secret(users)
+    (tmp_path / "owner.key").write_bytes(b"x" * 32)
+    session_keys.forget()
+    assert owner_secret(users) == b"x" * 32 != first
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX modes")
+def test_owner_key_is_private(tmp_path: Path) -> None:
+    owner_secret(UserStore(tmp_path / "users.json"))
+    assert (tmp_path / "owner.key").stat().st_mode & 0o777 == 0o600
