@@ -60,7 +60,8 @@ INSTRUCTIONS = (
     "resource kdx://playbook before changing the project and kdx://conventions for its "
     "rules. Call kdx_health first to see what is loaded and whether a daemon runs. A tool "
     "whose description says 'changes state' acts on the running system: confirm with the "
-    "user before calling it. A failing tool returns isError with the command's own output. "
+    "user before calling it. A failing tool returns isError with the command's own output; "
+    "an exit code its description lists as a result (such as HELD) is not an error. "
     "Project knowledge lives in the wiki: read kdx://wiki/public (and kdx://wiki/internal) "
     "and use wiki_search before asking. When the korodexios core itself lacks something "
     "many projects would need, call kdx_proposal_draft instead of editing the core; it only "
@@ -230,11 +231,12 @@ class McpServerModule(Module):
                 name="kdx_health",
                 title="Project health",
                 description=(
-                    "Chassis report: version, loaded modules and their state, configuration "
-                    "findings, and whether a daemon is running. Call it first."
+                    "Short chassis report: version, modules by state, whether a daemon runs, "
+                    "and only the checks that are not ok. Call it first. 'module' gives one "
+                    "module in full; 'detail' the whole report (large)."
                 ),
-                input_schema={"type": "object", "properties": {}, "additionalProperties": False},
-                call=lambda _values: _json_result(health()),
+                input_schema=_HEALTH_SCHEMA,
+                call=lambda values: health_tool(health(), values),
                 role="viewer",
                 read_only=True,
             ),
@@ -582,6 +584,82 @@ _PROPOSAL_SCHEMA: dict[str, Any] = {
     "required": ["title", "problem", "change", "why"],
     "additionalProperties": False,
 }
+
+
+_HEALTH_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "detail": {
+            "type": "boolean",
+            "description": "Return the whole report, every module and check [false].",
+            "default": False,
+        },
+        "module": {
+            "type": "string",
+            "description": "Return this one module in full, with its checks.",
+        },
+    },
+    "additionalProperties": False,
+}
+
+
+def health_tool(report: Any, values: Mapping[str, Any]) -> ToolResult:
+    """Answer kdx_health: a summary by default, one module, or the whole report."""
+    if values.get("detail") is True or not isinstance(report, Mapping) or "app" not in report:
+        return _json_result(report)
+    name = str(values.get("module") or "").strip()
+    if not name:
+        return _json_result(health_summary(report))
+    modules = report.get("modules") or {}
+    for entry in modules.get("modules") or ():
+        if isinstance(entry, Mapping) and entry.get("name") == name:
+            return _json_result(entry)
+    known = ", ".join(
+        str(entry.get("name"))
+        for entry in modules.get("modules") or ()
+        if isinstance(entry, Mapping)
+    )
+    return (f"no module {name!r}; loaded: {known or '(none)'}", {"error": "unknown module"}, True)
+
+
+def health_summary(report: Mapping[str, Any]) -> dict[str, Any]:
+    """Return the few hundred characters of a health report an agent needs first."""
+    app = report.get("app") or {}
+    modules = report.get("modules") or {}
+    diagnostics = report.get("diagnostics") or {}
+    ipc = report.get("ipc") or {}
+    instance = report.get("instance") or {}
+    problems = [
+        {
+            "module": check.get("module") or "core",
+            "name": check.get("name"),
+            "severity": check.get("severity"),
+            "message": _first_line(check.get("message")),
+        }
+        for check in diagnostics.get("checks") or ()
+        if isinstance(check, Mapping) and check.get("severity") in ("warning", "error")
+    ]
+    config = report.get("config") or {}
+    return {
+        "app": app.get("name"),
+        "version": app.get("version"),
+        "core_api": app.get("core_api"),
+        "state": app.get("state"),
+        "daemon": bool(ipc.get("running") or instance.get("daemon")),
+        "modules": {
+            "total": modules.get("total"),
+            **{state: count for state, count in (modules.get("by_state") or {}).items() if count},
+        },
+        "failed": list(modules.get("failed") or ()),
+        "unknown_config_keys": len(config.get("unknown") or ()),
+        "problems": problems,
+        "more": "kdx_health with module=NAME for one module, detail=true for everything",
+    }
+
+
+def _first_line(value: Any) -> str:
+    lines = str(value or "").strip().splitlines()
+    return lines[0] if lines else ""
 
 
 def _reader(path: Path) -> Callable[[], str]:

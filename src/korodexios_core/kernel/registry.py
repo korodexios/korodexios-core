@@ -65,6 +65,19 @@ def _call_init(record: RegisteredModule, context: CoreContext) -> None:
     record.module.init(context)
 
 
+class _Unlogged:
+    """The logger of a record built outside a registry: it keeps nothing."""
+
+    def debug(self, message: str, **fields: Any) -> None:
+        """Drop a debug line."""
+
+    def error(self, message: str, **fields: Any) -> None:
+        """Drop an error line."""
+
+
+_UNLOGGED = _Unlogged()
+
+
 @dataclass(slots=True)
 class RegisteredModule:
     """One module plus everything the chassis learned while driving it."""
@@ -81,7 +94,10 @@ class RegisteredModule:
     schema: ConfigSchema | None = None
     routes: tuple[IpcRoute, ...] = ()
     statics: tuple[IpcStaticMount, ...] = ()
-    checks: tuple[DiagnosticCheck, ...] = ()
+    _checks: tuple[DiagnosticCheck, ...] | None = field(default=None, repr=False, compare=False)
+    """The collected diagnostics, or None until someone reads `checks`."""
+    _checks_lock: threading.Lock = field(default_factory=threading.Lock, repr=False, compare=False)
+    _logger: Any = field(default=None, repr=False, compare=False)
     declarations_after_init: bool = False
     """True once the declarative hooks were read with the module context in hand."""
     settings_collisions: tuple[str, ...] = ()
@@ -92,6 +108,26 @@ class RegisteredModule:
     """Why `register_cli` failed, when it did; the module then contributed no commands."""
     cli_claimed: tuple[str, ...] = ()
     """Top-level command names the module tried to register, even when the surface refused."""
+
+    @property
+    def checks(self) -> tuple[DiagnosticCheck, ...]:
+        """Return the module's diagnostic checks, running its `diagnostics()` hook on first read.
+
+        A module's checks may read files, a database or the network, and most commands never
+        show them, so the chassis does not run them while it loads: the first reader pays
+        ('kdx doctor', 'kdx status', 'kdx modules', the status route, MCP kdx_health), once
+        per process. `forget_checks()` makes the next reader collect them again.
+        """
+        with self._checks_lock:
+            if self._checks is None:
+                logger = self._logger if self._logger is not None else _UNLOGGED
+                self._checks = collect_diagnostics(self.module, self.spec.name, logger)
+            return self._checks
+
+    def forget_checks(self) -> None:
+        """Drop the collected checks; the next read of `checks` runs the hook again."""
+        with self._checks_lock:
+            self._checks = None
 
     def declared_keys(self) -> tuple[str, ...]:
         """Return the configuration keys this module declared."""
@@ -451,11 +487,10 @@ class ModuleRegistry:
                     f"module name {spec.name!r} is already registered",
                     hint="Rename the module directory or disable the duplicate.",
                 )
-            record = RegisteredModule(spec=spec, module=module)
+            record = RegisteredModule(spec=spec, module=module, _logger=self._logger)
             record.schema = collect_schema(module, spec.name, self._logger)
             record.routes = collect_ipc_routes(module, spec.name, self._logger)
             record.statics = collect_static_dirs(module, spec.name, self._logger)
-            record.checks = collect_diagnostics(module, spec.name, self._logger)
             record.contracts = collect_contracts(module, spec.name, self._logger)
             record.settings_collisions = _settings_collisions(
                 record.declared_keys(), spec.name, self._logger
@@ -542,13 +577,14 @@ class ModuleRegistry:
         inspects configuration, paths, or its logger can only answer truthfully here. The
         hooks are declarative, so collecting them twice is idempotent - and this second
         pass is what `kdx doctor`, `kdx config check`, and the control plane end up using.
+        Diagnostics are the exception: they are only forgotten here, and run when read.
         """
         record = self.require(name)
         label = record.spec.name
         record.schema = collect_schema(record.module, label, self._logger)
         record.routes = collect_ipc_routes(record.module, label, self._logger)
         record.statics = collect_static_dirs(record.module, label, self._logger)
-        record.checks = collect_diagnostics(record.module, label, self._logger)
+        record.forget_checks()
         record.contracts = collect_contracts(record.module, label, self._logger)
         record.settings_collisions = _settings_collisions(
             record.declared_keys(), label, self._logger
@@ -767,6 +803,10 @@ class ModuleRegistry:
         for record in self.ordered():
             counts[record.state.value] = counts.get(record.state.value, 0) + 1
         return counts
+
+    def failed(self) -> list[str]:
+        """Return the names of the failed modules, without running any diagnostics."""
+        return [record.spec.name for record in self.ordered() if record.state is ModuleState.FAILED]
 
     def health(self) -> dict[str, Any]:
         """Return the module health block shown by 'kdx doctor'."""

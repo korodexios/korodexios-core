@@ -127,7 +127,7 @@ opportunities, never requirements - the chassis `getattr`s them and moves on:
 | --- | --- | --- |
 | `config_schema()` | `ConfigSchema`, fields, or a mapping | `kdx config check` and boot validate the module's scoped keys |
 | `ipc_routes()` | `IpcRoute` sequence | the control plane answers the module's paths, token-gated per route |
-| `diagnostics()` | `DiagnosticCheck` sequence | `kdx doctor` prints them and exits `1` when one is an error |
+| `diagnostics()` | `DiagnosticCheck` sequence | run when first read (`kdx doctor`, `kdx status`, `kdx modules`, `/api/v1/status`, MCP `kdx_health`), once per process; `kdx doctor` prints them and exits `1` when one is an error |
 | `workers()` | name -> `Thread` mapping or pairs | supervision watches them; a dead worker marks the module `failed` |
 | `check_config_reload(config)` | accept | phase 1 of a reload: return a reason (or raise) to refuse the new scoped config; nothing switches |
 | `on_config_reload(config)` | nothing | phase 2: runs with the module's scoped config after `kdx reload` or SIGHUP; raising undoes the reload for every module |
@@ -144,6 +144,9 @@ opportunities, never requirements - the chassis `getattr`s them and moves on:
   the first pass - `()`, never an exception - and its real findings appear in `kdx doctor`,
   `kdx config check`, and the control plane after initialization. Registration-time failures
   are logged at debug level for exactly that reason.
+- `diagnostics()` is not run while the chassis loads: the first reader of the checks runs it,
+  once per process, so a command that never shows them never pays for them. A check may read
+  files or a database; a failure in it is logged when it is read, not at boot.
 - `kdx doctor` and `kdx modules show` initialize the discovered modules before asking for
   `diagnostics()` or `health()`: an inspection command never queries a module that has only
   been discovered. `kdx modules show` still records a hook failure as `health_error` rather than
@@ -434,7 +437,13 @@ key is `cli.collisions`). Pick another name; the full current list is `kdx --hel
 
 `CliCommand` fields: `name`, `help`, `args` (tuple of `CliArgument`), `handler`
 (`CliRequest -> int`), `subcommands` (tuple), `module_name`, `group`, `show_in_wizard`,
-`remote`, `danger`.
+`remote`, `danger`, `role`, `outcome_codes`.
+
+- `outcome_codes={10: "NO_WORK", 30: "HELD"}` names the non-zero exit codes that are a
+  normal result, not a failure. The MCP tool for the command lists them in its description,
+  reports such a code without `isError`, and adds `outcome: "HELD"` to the structured
+  result. A group's codes cover its children; a child may add or rename one. Codes are
+  1-255; a call the chassis refused stays an error.
 
 - `remote=False` keeps a command on the daemon's own terminal: `POST /api/v1/rpc` answers
   `403` and the web console shows it as "terminal" only. Use it for interactive wizards and

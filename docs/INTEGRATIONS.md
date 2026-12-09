@@ -59,6 +59,12 @@ writes a local note for the owner and sends nothing. Resources: `kdx://playbook`
 has them. A command marked `danger` is a tool only for the admin role and is annotated
 `destructiveHint`; a command marked `remote=False` is never a tool.
 
+`kdx_health` answers with a short summary: version, modules by state, whether a daemon runs,
+and only the checks that are not ok, one line each. `module: NAME` returns one module in
+full, `detail: true` the whole `kdx doctor` report. A tool fails (`isError`) on a non-zero
+exit code, except the codes its command declares in `outcome_codes`: those come back as a
+normal result with `outcome` set to their name, and the tool's description lists them.
+
 Every agent is capped at `modules.mcp.role` (default `operator`), over stdio and over HTTP: a
 token's role counts only up to that ceiling, so an agent connected with the shared admin token
 gets no `danger` tools. Set `modules.mcp.role: admin` to open them on purpose.

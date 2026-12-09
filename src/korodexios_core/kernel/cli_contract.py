@@ -175,10 +175,21 @@ class CliCommand:
     role: str = ""
     """The least role a control-plane caller needs: '' means operator, or admin when
     'danger' is set. A group's role covers its children; the strongest one wins."""
+    outcome_codes: Mapping[int, str] = field(default_factory=dict, hash=False)
+    """Non-zero exit codes that are a normal result, not a failure, with their names:
+    ``{10: "NO_WORK", 30: "HELD"}``. An MCP tool reports such a code without isError and
+    names it as ``outcome``. A group's codes cover its children; a child may add or rename."""
 
     def __post_init__(self) -> None:
         if not self.name.strip():
             raise ValueError("a CLI command needs a name")
+        for code, label in dict(self.outcome_codes).items():
+            if isinstance(code, bool) or not isinstance(code, int) or not 0 < code < 256:
+                raise ValueError(
+                    f"command {self.name!r} lists outcome code {code!r}; use an exit code 1-255"
+                )
+            if not isinstance(label, str) or not label.strip():
+                raise ValueError(f"command {self.name!r} gives outcome code {code} no name")
         if self.role and self.role not in ROLES:
             raise ValueError(
                 f"command {self.name!r} asks for role {self.role!r}; use one of {', '.join(ROLES)}"

@@ -354,9 +354,12 @@ and commands a module declares before anything starts - and they are collected a
 those hooks therefore returns an empty or baseline report on the first pass instead of
 raising, and its real declarations appear after initialization; `kdx doctor`, `kdx config check`,
 and the control plane read the post-initialization set, and `modules[].declarations_after_init`
-says which of the two the chassis is showing. Inspection commands ask `health()` and
-`diagnostics()` only after `ensure_initialized()`, so a command never queries a module that has only
-been discovered. Since `v0.2.2` the three built-in proof modules declare those hooks
+says which of the two the chassis is showing. `diagnostics()` is the exception: the chassis
+runs it the first time something reads the checks (`kdx doctor`, `kdx status`, `kdx modules`,
+`/api/v1/status`, MCP `kdx_health`) and keeps the answer for the rest of the process, so a
+command that never shows them - a search, a write - never pays for them. Inspection commands
+ask `health()` and `diagnostics()` only after `ensure_initialized()`, so a command never
+queries a module that has only been discovered. Since `v0.2.2` the three built-in proof modules declare those hooks
 themselves - `backup_engine`, `heartbeat`, and `system_info` together declare twelve scoped keys,
 three diagnostic sets, and the routes `/api/v1/backup/plan` and
 `/api/v1/system/snapshot` - so the contract is proven inside the package that ships it.

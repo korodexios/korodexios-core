@@ -464,13 +464,41 @@ CommandRunner = Callable[[str, list[str]], ToolResult]
 """Runs a command path with argv tokens and returns the tool result."""
 
 
-def _bound_call(run: CommandRunner, path: str, arguments: Sequence[CliArgument]) -> ToolCall:
+def _bound_call(
+    run: CommandRunner,
+    path: str,
+    arguments: Sequence[CliArgument],
+    outcomes: Mapping[int, str],
+) -> ToolCall:
     """Return the tool callable for one command path (a closure per path, not per loop)."""
 
     def call(values: Mapping[str, Any]) -> ToolResult:
-        return run(path, argv_for(arguments, values))
+        return with_outcome(run(path, argv_for(arguments, values)), outcomes)
 
     return call
+
+
+def with_outcome(result: ToolResult, outcomes: Mapping[int, str]) -> ToolResult:
+    """Return *result* with a declared outcome code named and not reported as an error.
+
+    Only a result that carries the command's ``exit_code`` qualifies: a call the chassis
+    refused, or one the daemon never answered, stays an error whatever its number.
+    """
+    text, structured, _is_error = result
+    if not outcomes or not isinstance(structured, Mapping):
+        return result
+    code = structured.get("exit_code")
+    if isinstance(code, bool) or not isinstance(code, int) or code not in outcomes:
+        return result
+    return (text, {**structured, "outcome": outcomes[code]}, False)
+
+
+def describe_outcomes(outcomes: Mapping[int, str]) -> str:
+    """Return the description fragment that lists a command's outcome codes."""
+    if not outcomes:
+        return ""
+    listed = ", ".join(f"{code} {outcomes[code]}" for code in sorted(outcomes))
+    return f"; exit codes that are results, not errors: {listed}"
 
 
 def command_tools(
@@ -489,12 +517,20 @@ def command_tools(
     skipped = set(skip)
     tools: list[McpTool] = []
 
-    def visit(command: CliCommand, path: str, remote: bool, danger: bool, role: str) -> None:
+    def visit(
+        command: CliCommand,
+        path: str,
+        remote: bool,
+        danger: bool,
+        role: str,
+        outcomes: Mapping[int, str],
+    ) -> None:
         if not command.show_in_wizard:
             return
         remote = remote and command.remote
         danger = danger or command.danger
         role = required_role(command, role)
+        outcomes = {**outcomes, **command.outcome_codes}
         if command.handler is not None and remote and (allow_danger or not danger):
             module = command.module_name or path.split(" ", 1)[0]
             summary = str(command.help or "").strip() or f"Run 'kdx {path}'."
@@ -506,21 +542,22 @@ def command_tools(
                     description=(
                         f"{summary} (kdx {path}; module {module}; needs the {role} role"
                         + ("; changes state" if danger else "")
+                        + describe_outcomes(outcomes)
                         + ")"
                     ),
                     input_schema=input_schema(arguments),
-                    call=_bound_call(run, path, arguments),
+                    call=_bound_call(run, path, arguments, outcomes),
                     role=role if role in ROLES else "operator",
                     destructive=danger,
                 )
             )
         for child in command.subcommands:
-            visit(child, f"{path} {child.name}", remote, danger, role)
+            visit(child, f"{path} {child.name}", remote, danger, role, outcomes)
 
     for top in commands:
         if top.name in skipped:
             continue
-        visit(top, top.name, True, False, "viewer")
+        visit(top, top.name, True, False, "viewer", {})
     seen: set[str] = set()
     unique: list[McpTool] = []
     for tool in tools:

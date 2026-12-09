@@ -460,15 +460,17 @@ def test_stdio_serves_tools_in_process(monkeypatch, capsys, project_root: Path) 
             rpc("tools/list", None, 2),
             rpc("tools/call", {"name": "heartbeat_status", "arguments": {}}, 3),
             rpc("tools/call", {"name": "kdx_health"}, 4),
+            rpc("tools/call", {"name": "kdx_health", "arguments": {"detail": True}}, 5),
         ],
         "--in-process",
     )
-    assert [reply["id"] for reply in replies] == [1, 2, 3, 4]
+    assert [reply["id"] for reply in replies] == [1, 2, 3, 4, 5]
     assert replies[0]["result"]["protocolVersion"] == "2024-11-05"
     names = {tool["name"] for tool in replies[1]["result"]["tools"]}
     assert "heartbeat_status" in names and "backup_run" not in names  # danger needs admin
     assert replies[2]["result"]["isError"] is False
-    assert replies[3]["result"]["structuredContent"]["schema"]
+    assert replies[3]["result"]["structuredContent"]["daemon"] is False  # the short summary
+    assert replies[4]["result"]["structuredContent"]["schema"]  # detail: the whole report
 
 
 def test_stdio_role_admin_opens_danger_tools(monkeypatch, capsys, project_root: Path) -> None:
@@ -486,10 +488,12 @@ def test_stdio_delegates_to_a_live_daemon(monkeypatch, capsys, live: Chassis) ->
             rpc("tools/call", {"name": "heartbeat_status"}, 1),
             rpc("tools/call", {"name": "kdx_health"}, 2),
             rpc("tools/call", {"name": "system_info", "arguments": {"as_json": "yes"}}, 3),
+            rpc("tools/call", {"name": "kdx_health", "arguments": {"detail": True}}, 4),
         ],
     )
     assert replies[0]["result"]["isError"] is False
-    assert "ipc" in replies[1]["result"]["structuredContent"]
+    assert replies[1]["result"]["structuredContent"]["daemon"] is True
+    assert "ipc" in replies[3]["result"]["structuredContent"]
     assert replies[2]["result"]["isError"] is True
 
 

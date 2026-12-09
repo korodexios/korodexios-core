@@ -1663,7 +1663,7 @@ def _run_command(request: CliRequest) -> int:
         chassis.config = chassis.config.with_cli_overrides(overrides)
     chassis.ensure_initialized()
     if chassis.state.value == "failed":
-        for name in chassis.registry.health()["failed"]:
+        for name in chassis.registry.failed():
             write_line(f"{TAG_ERROR} module {name} failed to initialize", stream=sys.stderr)
     chassis.start(ipc=not request.flag("once"))
     try:

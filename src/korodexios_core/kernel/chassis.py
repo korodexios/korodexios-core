@@ -370,7 +370,7 @@ class Chassis:
 
         log.child(QUIET).info(
             f"{TAG_OK} chassis prepared",
-            modules=registry.health()["total"],
+            modules=len(registry.names()),
             ready=len(discovery.candidates),
             failed=len(discovery.failures),
             config_file=str(paths.config_file or "(defaults only)"),
@@ -1496,7 +1496,7 @@ class Chassis:
         )
 
     def _failed_modules(self) -> list[str]:
-        return list(self.registry.health()["failed"])
+        return self.registry.failed()
 
     def _require_state(self, *allowed: ChassisState) -> None:
         if self.state not in allowed:
