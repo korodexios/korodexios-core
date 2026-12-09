@@ -9,7 +9,7 @@ password answer alike and do the same work; repeated failures wait (``kernel/sig
 from __future__ import annotations
 
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import Any, Final
 
 from ...kernel.client_origin import client_address, is_local, is_secure
@@ -24,6 +24,13 @@ from .login_link import login_routes
 from .sign_in_settings import SignInSettings, sign_in_settings
 from .token_session import cookie_seconds, token_policy
 
+__all__ = [
+    "PASSWORD_LOGIN_PATH",
+    "SIGN_IN_INFO_PATH",
+    "SignInLimiter",
+    "password_routes",
+    "sign_in_routes",
+]
 SIGN_IN_INFO_PATH: Final[str] = "/api/v1/ui/sign-in"
 PASSWORD_LOGIN_PATH: Final[str] = "/api/v1/ui/password-login"
 WRONG: Final[str] = "wrong name or password"
@@ -50,7 +57,7 @@ def _facts(request: IpcRequest, context: CoreContext, found: SignInSettings) -> 
 
 
 def _info_route(request: IpcRequest, context: CoreContext) -> dict[str, Any]:
-    found = sign_in_settings(context.config)
+    found = sign_in_settings(context.config, context.logs)
     facts = _facts(request, context, found)
     users = getattr(getattr(context.chassis, "ipc", None), "users", None)
     needed = users is not None and not has_admin(users)
@@ -71,18 +78,15 @@ def _record(context: CoreContext, user: str, address: str, ok: bool) -> None:
     context.bus.publish("ui.sign_in", {"user": user, "address": address, "ok": ok}, source="ui")
     server = getattr(context.chassis, "ipc", None)
     if server is not None:
-        server.audit_event(
-            "ui.sign_in",
-            None,
-            "ok" if ok else "wrong name or password",
-            detail={"user": user},
-            address=address,
-        )
+        outcome = "ok" if ok else "wrong name or password"
+        server.audit_event("ui.sign_in", None, outcome, detail={"user": user}, address=address)
 
 
-def _refusal(found: SignInSettings, facts: dict[str, Any]) -> Any:
+def _refusal(context: CoreContext, found: SignInSettings, facts: dict[str, Any]) -> Any:
     if "password" not in found.methods:
         return 403, {"error": "password sign-in is off", "hint": "core.ui.sign_in"}
+    if not token_policy(context.config)["cookie"]:
+        return 403, {"error": "cookie sessions are off", "hint": "core.ipc.ui_token_cookie: true"}
     if facts["strict_refuses_http"]:
         return 403, {
             "error": "strict security level: sign in over https only",
@@ -92,19 +96,37 @@ def _refusal(found: SignInSettings, facts: dict[str, Any]) -> Any:
     return None
 
 
+def _fields(request: IpcRequest) -> tuple[str, str, bool] | None:
+    """Return (name, password, remember) from the body only, None when the request is malformed.
+
+    The query string is never read: it reaches request logs, a body does not.
+    """
+    if "password" in request.query:
+        return None
+    body = request.payload if isinstance(request.payload, Mapping) else {}
+    remember = body.get("remember", False)
+    name, password = body.get("name", ""), body.get("password", "")
+    if not isinstance(remember, bool):
+        return None
+    return (
+        name.strip()[:MAX_FIELD] if isinstance(name, str) else "",
+        password if isinstance(password, str) else "",
+        remember,
+    )
+
+
 def _login_route(request: IpcRequest, limiter: SignInLimiter, context: CoreContext) -> Any:
-    found = sign_in_settings(context.config)
+    found = sign_in_settings(context.config, context.logs)
     facts = _facts(request, context, found)
-    refused = _refusal(found, facts)
+    refused = _refusal(context, found, facts)
     if refused is not None:
         return refused
-    headers = request.headers or {}
-    name, password = request.argument("name", ""), request.argument("password", "")
-    name = name.strip() if isinstance(name, str) else ""
-    password = password if isinstance(password, str) else ""
-    address = client_address(request.peer, headers, found.trusted)
-    key = name[:MAX_FIELD]
-    wait = limiter.wait(key, address)
+    fields = _fields(request)
+    if fields is None:
+        return 400, {"error": "send name, password and remember (true or false) in the JSON body"}
+    name, password, remember = fields
+    address = client_address(request.peer, request.headers or {}, found.trusted)
+    wait = limiter.begin(name, address)
     if wait > 0:
         return IpcResponse.text(
             json.dumps({"error": "too many wrong tries", "retry_after": wait}),
@@ -112,19 +134,28 @@ def _login_route(request: IpcRequest, limiter: SignInLimiter, context: CoreConte
             content_type="application/json",
             headers=(("Retry-After", str(wait)),),
         )
-    server = getattr(context.chassis, "ipc", None)
-    users = getattr(server, "users", None)
-    user = check_password(users, key, password[:MAX_FIELD]) if users is not None else None
+    users = getattr(getattr(context.chassis, "ipc", None), "users", None)
+    user = check_password(users, name, password[:MAX_FIELD]) if users is not None else None
     if user is None or len(password) > MAX_FIELD:
-        limiter.failed(key, address)
-        _record(context, key, address, False)
+        _record(
+            context,
+            name if user is not None or (users and users.get(name)) else "?",
+            address,
+            False,
+        )
+        limiter.settle(name, address, ok=False)
         return 401, {"error": WRONG}
-    limiter.succeeded(key, address)
-    return _cookie_answer(request, context, user.name, facts["secure"], address)
+    limiter.settle(name, address, ok=True)
+    _record(context, user.name, address, True)
+    return _cookie_answer(request, context, user.name, facts["secure"], remember)
 
 
 def _cookie_answer(
-    request: IpcRequest, context: CoreContext, user: str, secure: bool, address: str
+    request: IpcRequest,
+    context: CoreContext,
+    user: str,
+    secure: bool,
+    remember: bool,
 ) -> Any:
     """Mint the session cookie for *user* and answer with it."""
     limits, policy = session_limits(context.config), token_policy(context.config)
@@ -134,12 +165,9 @@ def _cookie_answer(
         return 403, {"error": "cookie sessions are off", "hint": "core.ipc.ui_token_cookie: true"}
     headers = request.headers or {}
     idle, cap, _ = limits
-    seconds = cookie_seconds(
-        policy, 0, persistent=bool(request.argument("remember", False)), idle=idle
-    )
+    seconds = cookie_seconds(policy, 0, persistent=remember, idle=idle)
     value = mint(user, skey, seconds, idle=idle, cap=cap)
     line = cookie_line(cookie_name(headers), value, seconds, secure=secure)
-    _record(context, user, address, True)
     return IpcResponse.text(
         json.dumps({"authenticated": True, "user": user}),
         content_type="application/json",
@@ -173,10 +201,10 @@ def password_routes(
 
 
 def sign_in_routes(
-    module: str, context: Callable[[], CoreContext], codes: Any
+    module: str, context: Callable[[], CoreContext], codes: Any, limiter: SignInLimiter
 ) -> tuple[IpcRoute, ...]:
     """Return every way into the console: the link routes and the password routes."""
     return (
         *login_routes(module, context, codes),
-        *password_routes(module, context, SignInLimiter()),
+        *password_routes(module, context, limiter),
     )

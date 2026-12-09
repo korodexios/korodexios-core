@@ -94,7 +94,7 @@ def _session(request: IpcRequest, policy: dict[str, Any], context: CoreContext) 
         return 401, {"error": "a valid token is needed first"}
     if request.method == "GET":
         return {"authenticated": True, "user": request.caller.name}
-    if not allows(context.config, "token"):
+    if not allows(context, "token"):
         return 403, {"error": "signing in with a token is off", "hint": "core.ui.sign_in"}
     header = str((request.headers or {}).get(TOKEN_HEADER) or "").strip()
     if not header:

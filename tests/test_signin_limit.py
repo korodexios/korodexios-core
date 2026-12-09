@@ -84,3 +84,20 @@ def test_many_failures_stay_capped_and_fast() -> None:
     limiter = SignInLimiter(Clock())
     _fail(limiter, 10_000)
     assert limiter.wait("ann", "1.1.1.1") == 900
+
+
+def test_begin_counts_the_attempt_at_once_and_blocks_the_seventh() -> None:
+    limiter = SignInLimiter(Clock())
+    assert [limiter.begin("ann", "1.1.1.1") for _ in range(FREE_TRIES + 1)] == [0] * 6
+    assert limiter.begin("ann", "1.1.1.1") == 30
+
+
+def test_settle_ok_clears_the_name_and_withdraws_the_attempt_from_the_address() -> None:
+    limiter = SignInLimiter(Clock())
+    _fail(limiter, FREE_TRIES, "other", "1.1.1.1")
+    assert limiter.begin("ann", "1.1.1.1") == 0  # the address is now at six, blocked
+    limiter.settle("ann", "1.1.1.1", ok=True)
+    assert limiter.wait("ann", "1.1.1.1") == 0
+    assert limiter.begin("other", "1.1.1.1") == 0
+    limiter.settle("other", "1.1.1.1", ok=False)
+    assert limiter.wait("zed", "1.1.1.1") == 30, "failures stay counted"

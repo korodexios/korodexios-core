@@ -44,24 +44,62 @@ class SignInLimiter:
 
     def failed(self, name: str, address: str) -> None:
         """Count a wrong password against *name* and *address*."""
+        with self._lock:
+            self._count(name, address, self._clock(), 1)
+
+    def begin(self, name: str, address: str) -> int:
+        """Start one attempt atomically: return the wait, or 0 after counting it as a failure.
+
+        Counting before the password is checked lets no parallel burst slip past the wait;
+        ``settle`` takes the count back when the attempt turns out right.
+        """
         now = self._clock()
         with self._lock:
-            for key in self._keys(name, address):
-                old, _, last = self._table.pop(key, (0, 0.0, 0.0))
-                count = (old if now - last <= QUIET_RESET else 0) + 1
+            until = max(
+                (self._table.get(key, (0, 0.0, 0.0))[1] for key in self._keys(name, address)),
+                default=0.0,
+            )
+            if until > now:
+                return math.ceil(until - now)
+            self._count(name, address, now, 1)
+        return 0
+
+    def settle(self, name: str, address: str, *, ok: bool) -> None:
+        """End an attempt from ``begin``: a right password clears the name, frees the address."""
+        if not ok:
+            return
+        with self._lock:
+            self._table.pop(f"n:{name}", None)
+            self._count(name, address, self._clock(), -1, only_address=True)
+
+    def _count(
+        self, name: str, address: str, now: float, step: int, *, only_address: bool = False
+    ) -> None:
+        for key in self._keys(name, address)[1 if only_address else 0 :]:
+            old, until, last = self._table.pop(key, (0, 0.0, 0.0))
+            count = max(0, (old if now - last <= QUIET_RESET else 0) + step)
+            if step > 0:
                 until = 0.0
                 if count > FREE_TRIES:
                     exponent = min(count - FREE_TRIES - 1, _EXPONENT_CAP)
                     until = now + min(BASE_WAIT * 2**exponent, MAX_WAIT)
-                self._table[key] = (count, until, now)
-                while len(self._table) > _TRACKED:
-                    self._table.popitem(last=False)  # the oldest key makes room
+            elif count <= FREE_TRIES:
+                until = 0.0
+            if count:
+                self._table[key] = (count, until, last if step < 0 else now)
+            while len(self._table) > _TRACKED:
+                self._table.popitem(last=False)  # the oldest key makes room
 
     def succeeded(self, name: str, address: str) -> None:
         """Forget the failures of *name*; the failures of *address* stay."""
         # Deliberate: the address key stays, so signing in to an own account resets nothing.
         with self._lock:
             self._table.pop(f"n:{name}", None)
+
+    def clear(self) -> None:
+        """Forget every failure (a new chassis starts clean)."""
+        with self._lock:
+            self._table.clear()
 
     def tracked(self) -> int:
         """Return how many keys are remembered."""

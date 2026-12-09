@@ -79,7 +79,7 @@ def _code_route(request: IpcRequest, codes: LoginCodes, context: CoreContext) ->
     """Issue a code for the caller, or (admin) for another user."""
     if not token_policy(context.config)["cookie"]:
         return 403, {"error": "cookie sessions are off", "hint": "core.ipc.ui_token_cookie: true"}
-    if not allows(context.config, "link"):
+    if not allows(context, "link"):
         return 403, {"error": "sign-in links are off", "hint": "core.ui.sign_in"}
     caller = request.caller
     if caller is None:
@@ -101,7 +101,7 @@ def _login_route(request: IpcRequest, codes: LoginCodes, context: CoreContext) -
     policy = token_policy(context.config)
     if not policy["cookie"]:
         return 403, {"error": "cookie sessions are off", "hint": "core.ipc.ui_token_cookie: true"}
-    if not allows(context.config, "link"):
+    if not allows(context, "link"):
         return 403, {"error": "sign-in links are off", "hint": "core.ui.sign_in"}
     name = codes.redeem(str(request.argument("code", "") or ""))
     server, limits = _server(context), session_limits(context.config)

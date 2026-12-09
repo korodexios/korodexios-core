@@ -3,9 +3,8 @@
 The GUI is a thin client like every other: it reads '/api/v1/status', runs module
 commands through '/api/v1/rpc', and asks for reload or shutdown on the core's own
 routes. This module only ships the page and the read-only helpers the page needs - the
-command catalog (built from the declarative CLI contract, so a new module's commands
-appear as forms with no GUI code), the log tail, the configuration, and a live feed of
-bus events - plus 'kdx ui' to open it.
+command catalog (built from the declarative CLI contract, so new commands appear as forms),
+the log tail, the configuration and a live feed of bus events - plus 'kdx ui' to open it.
 
 The page's files carry no secret and are served without a token; every call that reads state
 or acts presents the shared token or the session cookie that a sign-in link or a password gives.
@@ -72,7 +71,7 @@ from .describe import describe_argument
 from .login_cli import UI_PREFIX, announce_link, daemon_link, link_command, local_link
 from .login_link import LoginCodes
 from .page_i18n import WEB_DOMAIN, WEB_LOCALES_DIR, accept_language, page_locale, page_messages
-from .password_login import sign_in_routes
+from .password_login import SignInLimiter, sign_in_routes
 from .personal_commands import personal_commands
 from .tier_commands import tier_commands
 from .token_session import token_routes
@@ -127,11 +126,12 @@ class WebConsoleModule(Module):
         self._closing = threading.Event()
         self._feeds: set[queue.Queue[Event | None]] = set()
         self._feeds_lock = threading.Lock()
-        self.login_codes = LoginCodes()  # one-time sign-in codes, in memory only
+        self.login_codes, self.sign_limiter = LoginCodes(), SignInLimiter()  # in memory
 
     def init(self, context: CoreContext) -> None:
         """Register the page's own message domain with the language service."""
         super().init(context)
+        self.sign_limiter.clear()
         context.i18n.register(WEB_DOMAIN, WEB_LOCALES_DIR)
 
     def start(self) -> None:
@@ -238,7 +238,7 @@ class WebConsoleModule(Module):
                 summary="the caller's own GUI preferences: read, replace, merge, reset",
             ),
             *token_routes(self.name, self.require_context),
-            *sign_in_routes(self.name, self.require_context, self.login_codes),
+            *sign_in_routes(self.name, self.require_context, self.login_codes, self.sign_limiter),
             IpcRoute(
                 path=THEME_PATH,
                 handler=self._theme_route,

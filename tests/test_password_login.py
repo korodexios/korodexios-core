@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import threading
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -11,7 +12,9 @@ import pytest
 
 from korodexios_core.kernel.chassis import Chassis
 from korodexios_core.kernel.ipc import TOKEN_HEADER
+from korodexios_core.kernel.signin_limit import SignInLimiter
 from korodexios_core.kernel.user_passwords import set_password
+from korodexios_core.modules.web_console import password_login
 from korodexios_core.modules.web_console.login_link import LOGIN_CODE_PATH, LOGIN_PATH
 from korodexios_core.modules.web_console.password_login import (
     PASSWORD_LOGIN_PATH,
@@ -23,6 +26,7 @@ from korodexios_core.modules.web_console.token_session import SESSION_PATH
 from .test_console_token import TOKEN, build, call
 
 PASSWORD = "correct horse battery"
+QUOTED = PASSWORD.replace(" ", "%20")
 WRONG = "not-the-password-xyz"
 
 
@@ -159,33 +163,145 @@ def test_without_token_the_token_cookie_is_refused_but_the_header_works(
         built.shutdown()
 
 
-def test_the_password_reaches_no_log_and_no_event(
-    chassis: Chassis, caplog: pytest.LogCaptureFixture
-) -> None:
+class Tap(logging.Handler):
+    """Collect everything the daemon logs, fields included."""
+
+    def __init__(self) -> None:
+        super().__init__(logging.DEBUG)
+        self.lines: list[str] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        self.lines.append(f"{record.getMessage()} {record.__dict__}")
+
+
+@pytest.fixture
+def tap() -> Iterator[Tap]:
+    handler = Tap()
+    yield handler
+    for name in ("kdx", "kdx.audit"):
+        logging.getLogger(name).removeHandler(handler)
+
+
+def attach(handler: Tap) -> None:
+    """Listen to the daemon's own loggers; the chassis resets them while it is built."""
+    for name in ("kdx", "kdx.audit"):
+        logging.getLogger(name).addHandler(handler)
+
+
+def test_the_password_reaches_no_log_no_audit_and_no_event(project_root: Path, tap: Tap) -> None:
+    built = _daemon(project_root, **{"core.log.level": "DEBUG", "core.log.file_enabled": True})
+    try:
+        attach(tap)
+        seen: list[Any] = []
+        built.context.bus.subscribe("*", seen.append, name="t")
+        _login(built, "alice", WRONG)
+        _login(built, "alice", PASSWORD)
+        status, _, _ = call(
+            built, "POST", PASSWORD_LOGIN_PATH + "?password=" + QUOTED + "&name=alice", {}, {}
+        )
+        assert status == 400
+        built.context.logs.root_logger.handlers[0].flush()
+        files = [p for p in Path(built.context.paths.root).rglob("*") if p.is_file()]
+        text = "\n".join(tap.lines) + repr(seen)
+        text += "".join(
+            p.read_text(errors="ignore") for p in files if p.suffix in (".log", ".jsonl")
+        )
+        assert any("ipc" in line for line in tap.lines), "the tap sees the daemon's own log"
+        assert WRONG not in text and PASSWORD not in text
+        events = [e for e in seen if e.name == "ui.sign_in"]
+        assert [e.payload["ok"] for e in events] == [False, True]
+    finally:
+        built.shutdown()
+
+
+def test_the_password_is_read_from_the_body_only(chassis: Chassis) -> None:
+    url = PASSWORD_LOGIN_PATH + "?name=alice&password=" + QUOTED
+    assert call(chassis, "POST", url, {}, {})[0] == 400
+    assert call(chassis, "POST", url, {}, {"name": "alice", "password": PASSWORD})[0] == 400
+    assert (
+        call(
+            chassis,
+            "POST",
+            PASSWORD_LOGIN_PATH + "?name=x",
+            {},
+            {"name": "alice", "password": PASSWORD},
+        )[0]
+        == 200
+    )
+    assert call(chassis, "POST", PASSWORD_LOGIN_PATH, {}, ["alice", PASSWORD])[0] == 401
+
+
+def test_remember_must_be_a_boolean(chassis: Chassis) -> None:
+    for bad in ("yes", 1, None):
+        assert _login(chassis, "alice", PASSWORD, remember=bad)[0] == 400
+
+
+def test_unknown_names_are_recorded_as_a_question_mark(chassis: Chassis) -> None:
     seen: list[Any] = []
     chassis.context.bus.subscribe("*", seen.append, name="t")
-    with caplog.at_level(logging.DEBUG):
-        _login(chassis, "alice", WRONG)
-        _login(chassis, "alice", PASSWORD)
-    assert WRONG not in caplog.text and PASSWORD not in caplog.text
-    events = [e for e in seen if e.name == "ui.sign_in"]
-    assert [e.payload["ok"] for e in events] == [False, True]
-    assert events[0].payload["user"] == "alice" and events[0].payload["address"]
-    assert WRONG not in repr(seen) and PASSWORD not in repr(seen)
+    _login(chassis, "nobody-here", WRONG)
+    _login(chassis, "alice", WRONG)
+    assert [e.payload["user"] for e in seen if e.name == "ui.sign_in"] == ["?", "alice"]
 
 
-def test_bad_proxy_settings_are_reported_not_fatal(
-    project_root: Path, caplog: pytest.LogCaptureFixture
+def test_cookies_off_refuses_before_any_work(project_root: Path, monkeypatch: Any) -> None:
+    built = _daemon(project_root, **{"core.ipc.ui_token_cookie": False})
+    calls: list[int] = []
+    monkeypatch.setattr(password_login, "check_password", lambda *a: calls.append(1))
+    monkeypatch.setattr(SignInLimiter, "begin", lambda *a: calls.append(2))
+    try:
+        assert _login(built, "alice", PASSWORD)[0] == 403
+        assert not calls
+    finally:
+        built.shutdown()
+
+
+def test_parallel_wrong_tries_cannot_outrun_the_limiter(chassis: Chassis, monkeypatch: Any) -> None:
+    real, verified = password_login.check_password, []
+
+    def counting(*args: Any) -> Any:
+        verified.append(1)
+        return real(*args)
+
+    monkeypatch.setattr(password_login, "check_password", counting)
+    codes: list[int] = []
+    gate = threading.Barrier(50)
+
+    def attempt() -> None:
+        gate.wait()
+        codes.append(_login(chassis, "alice", WRONG)[0])
+
+    threads = [threading.Thread(target=attempt) for _ in range(50)]
+    [t.start() for t in threads]
+    [t.join() for t in threads]
+    assert len(verified) <= 6 and codes.count(429) >= 44
+
+
+def test_bad_settings_are_reported_once_each_through_the_daemon_log(
+    project_root: Path, tap: Tap
 ) -> None:
     built = _daemon(
-        project_root, **{"core.ipc.trusted_proxies": ["nonsense"], "core.ui.public_url": "ftp://x"}
+        project_root,
+        **{
+            "core.ipc.trusted_proxies": ["nonsense"],
+            "core.ui.public_url": "ftp://x",
+            "core.ui.sign_in": "password",
+        },
     )
     try:
-        with caplog.at_level(logging.WARNING):
-            settings = sign_in_settings(built.context.config)
-            sign_in_settings(built.context.config)
+        attach(tap)
+        config = built.context.config
+        for _ in range(2):
+            settings = sign_in_settings(config, built.context.logs)
         assert settings.trusted == () and settings.public_url == "" and not settings.proxied
-        assert caplog.text.count("trusted_proxies") == 1
+        assert settings.methods == ("password", "link", "token")
+        for word in ("core.ipc.trusted_proxies:", "core.ui.public_url:", "core.ui.sign_in:"):
+            assert sum(word in line for line in tap.lines) == 1, word
         assert _login(built, "alice", PASSWORD)[0] == 200
+        fixed = config.with_cli_overrides({"core.ipc.trusted_proxies": ["127.0.0.1"]})
+        sign_in_settings(fixed, built.context.logs)
+        broken = config.with_cli_overrides({"core.ipc.trusted_proxies": ["again-bad"]})
+        sign_in_settings(broken, built.context.logs)
+        assert sum("again-bad" in line for line in tap.lines) == 1
     finally:
         built.shutdown()

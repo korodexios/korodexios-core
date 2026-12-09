@@ -7,8 +7,8 @@ An invalid proxy value is logged once and read as empty, never a crash and never
 
 from __future__ import annotations
 
-import logging
 import threading
+import weakref
 from dataclasses import dataclass
 from typing import Any, Final
 
@@ -16,7 +16,7 @@ from ...config.layered import LayeredConfig
 from ...kernel.client_origin import clean_public_url, clean_trusted_proxies
 
 METHODS: Final[tuple[str, ...]] = ("password", "link", "token")
-_reported: set[str] = set()
+_reported: weakref.WeakKeyDictionary[Any, dict[str, str]] = weakref.WeakKeyDictionary()
 _lock = threading.Lock()
 
 
@@ -34,35 +34,51 @@ class SignInSettings:
         return bool(self.public_url or self.trusted)
 
 
-def _report(problem: str) -> None:
+def _check(logs: Any, key: str, problem: str) -> None:
+    """Log *problem* for config *key* once; it is reported again when the value changes."""
     with _lock:
-        if problem in _reported:
-            return
-        _reported.add(problem)
-    logging.getLogger("korodexios.sign_in").warning("%s; read as empty", problem)
+        seen = _reported.setdefault(logs, {})
+        if not problem:
+            seen.pop(key, None)
+        elif seen.get(key) != problem:
+            seen[key] = problem
+            logs.get("web_console.sign_in").warning(problem)
 
 
-def _list(value: Any) -> list[Any]:
-    return list(value) if isinstance(value, list | tuple) else []
+def _list(value: Any) -> list[Any] | None:
+    return list(value) if isinstance(value, list | tuple) else None
 
 
-def sign_in_settings(config: LayeredConfig) -> SignInSettings:
-    """Return the sign-in settings; an unusable proxy value is reported and read as empty."""
-    raw = config.get("core.ui.sign_in", list(METHODS))
-    methods = tuple(m for m in METHODS if m in [str(x).strip().lower() for x in _list(raw)])
+def sign_in_settings(config: LayeredConfig, logs: Any) -> SignInSettings:
+    """Return the sign-in settings; an unusable value is reported once and read as empty."""
+    raw = _list(config.get("core.ui.sign_in", list(METHODS)))
+    names = [str(x).strip().lower() for x in (METHODS if raw is None else raw)]
+    bad = raw is None or any(name not in METHODS for name in names)
+    _check(
+        logs,
+        "sign_in",
+        f"core.ui.sign_in: {raw!r} is not a list of {METHODS}; unknown entries are ignored"
+        if bad
+        else "",
+    )
+    methods = tuple(m for m in METHODS if m in names)
     trusted: tuple[str, ...] = ()
     public_url = ""
+    problem = ""
     try:
-        trusted = clean_trusted_proxies(_list(config.get("core.ipc.trusted_proxies", [])))
+        trusted = clean_trusted_proxies(_list(config.get("core.ipc.trusted_proxies", [])) or [])
     except ValueError as exc:
-        _report(str(exc))
+        problem = str(exc)
+    _check(logs, "trusted_proxies", problem)
+    problem = ""
     try:
         public_url = clean_public_url(config.get_str("core.ui.public_url", ""))
     except ValueError as exc:
-        _report(str(exc))
+        problem = str(exc)
+    _check(logs, "public_url", problem)
     return SignInSettings(methods, trusted, public_url)
 
 
-def allows(config: LayeredConfig, method: str) -> bool:
+def allows(context: Any, method: str) -> bool:
     """True when *method* is listed in ``core.ui.sign_in``."""
-    return method in sign_in_settings(config).methods
+    return method in sign_in_settings(context.config, context.logs).methods
