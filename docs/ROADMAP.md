@@ -210,6 +210,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 73 | `v0.9.25`: versioning rule (real MAJOR.MINOR.PATCH, one release per request), ruff format guarded by `make check` | done |
 | 74 | `v0.10.0`: core proposals #3-#5 - diagnostics run when read, MCP outcome codes, a short `kdx_health` | done |
 | 75 | `v0.10.1`: review fixes - outcome codes from the served command, diagnostics that cannot break a status read or deadlock | done |
+| 76 | `v0.10.2`: diagnostics stay current in a running daemon (30 s age, new state, config reload) | done |
 
 ## Next
 
