@@ -27,7 +27,6 @@ import contextlib
 import hashlib
 import hmac
 import json
-import re
 import secrets
 import threading
 import time
@@ -41,13 +40,26 @@ from typing import Any, Final
 from .. import jsonio
 from ..fsio import atomic_write_text
 from .locks import NamedLock
+from .passwords import check_strength, hash_password
 from .token_usage import USAGE_FILE_NAME, UsageLog
-
-ROLES: Final[tuple[str, ...]] = ("viewer", "contributor", "operator", "admin")
-"""Every role, weakest first; a role holds every right of the roles before it."""
-
-OWNER_NAME: Final[str] = "owner"
-"""The name the shared core.ipc.token answers to; it always holds the admin role."""
+from .user_names import (
+    NAME_PATTERN as NAME_PATTERN,
+)
+from .user_names import (
+    OWNER_NAME as OWNER_NAME,
+)
+from .user_names import (
+    ROLES as ROLES,
+)
+from .user_names import (
+    UserError as UserError,
+)
+from .user_names import (
+    validate_name as validate_name,
+)
+from .user_names import (
+    validate_role as validate_role,
+)
 
 AGENT_NAME: Final[str] = "mcp-agent"
 """The name an AI agent is audited under, when it acts through the shared token."""
@@ -59,11 +71,6 @@ USERS_FILE_NAME: Final[str] = "users.json"
 WRITE_LOCK_TIMEOUT: Final[float] = 10.0
 """Seconds a writer waits for another process editing the same users file."""
 TOKEN_BYTES: Final[int] = 32
-NAME_PATTERN: Final[re.Pattern[str]] = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,31}$")
-
-
-class UserError(ValueError):
-    """Raised for a bad user name, an unknown role, or a user that does not exist."""
 
 
 def role_rank(role: str) -> int:
@@ -184,6 +191,8 @@ class UserRecord:
     old_hash: str = ""
     old_until: float = 0.0
     """The token a rotation replaced keeps working until then (0: it stopped at once)."""
+    password_hash: str = ""
+    """The scrypt hash of the console password; empty when the user has none."""
 
     def as_dict(self, *, secret: bool = False) -> dict[str, Any]:
         payload: dict[str, Any] = {
@@ -195,8 +204,12 @@ class UserRecord:
             payload["enabled_at"] = round(self.enabled_at, 3)
         if self.old_until:
             payload["old_until"] = round(self.old_until, 3)
+        if not secret:
+            payload["has_password"] = bool(self.password_hash)
         if secret:
             payload["token_sha256"] = self.token_hash
+            if self.password_hash:
+                payload["password_scrypt"] = self.password_hash
             if self.old_hash:
                 payload["old_token_sha256"] = self.old_hash
         return payload
@@ -231,17 +244,20 @@ class UserStore:
             self._refresh()
             return self._users.get(str(name))
 
-    def add(self, name: str, role: str) -> str:
+    def add(self, name: str, role: str, password: str = "") -> str:
         """Create *name* with *role*; return the new token, which is never stored in clear."""
         clean = validate_name(name)
         validate_role(role)
+        hashed = hash_password(check_strength(password)) if password else ""
         with self._editing():
             if clean in self._users:
                 raise UserError(
                     f"user {clean!r} already exists; 'kdx users rotate {clean}' issues a new token"
                 )
             token = secrets.token_urlsafe(TOKEN_BYTES)
-            self._users[clean] = UserRecord(clean, role, hash_token(token), time.time())
+            self._users[clean] = UserRecord(
+                clean, role, hash_token(token), time.time(), password_hash=hashed
+            )
             self._write()
         return token
 
@@ -276,6 +292,16 @@ class UserStore:
                 raise UserError(f"no user named {name!r}")
             updated = replace(user, role=role)
             self._users[user.name] = updated
+            self._write()
+        return updated
+
+    def update(self, name: str, **changes: Any) -> UserRecord:
+        """Replace fields of the stored user *name*; UserError when there is no such user."""
+        with self._editing():
+            user = self._users.get(str(name))
+            if user is None:
+                raise UserError(f"no user named {name!r}")
+            self._users[user.name] = updated = replace(user, **changes)
             self._write()
         return updated
 
@@ -351,6 +377,7 @@ class UserStore:
                     enabled_at=float(item.get("enabled_at", 0.0)),
                     old_hash=str(item.get("old_token_sha256", "")),
                     old_until=float(item.get("old_until", 0.0)),
+                    password_hash=str(item.get("password_scrypt", "")),
                 )
             except (KeyError, TypeError, ValueError):
                 continue
@@ -368,24 +395,3 @@ class UserStore:
         )
         stat = self.path.stat()
         self._stamp = (stat.st_ino, stat.st_mtime_ns, stat.st_size)
-
-
-def validate_name(name: Any) -> str:
-    """Return *name* when it is a lower-case user name of 1-32 characters."""
-    text = str(name or "").strip()
-    if text == OWNER_NAME:
-        raise UserError(f"{OWNER_NAME!r} is the shared token's name; pick another")
-    if not NAME_PATTERN.match(text):
-        raise UserError(
-            f"user name {text!r} must be 1-32 characters: a-z, 0-9, '.', '_', '-', "
-            "starting with a letter or digit"
-        )
-    return text
-
-
-def validate_role(role: Any) -> str:
-    """Return *role* when it is one of ROLES."""
-    text = str(role or "").strip()
-    if text not in ROLES:
-        raise UserError(f"role {text!r} is not one of {', '.join(ROLES)}")
-    return text
