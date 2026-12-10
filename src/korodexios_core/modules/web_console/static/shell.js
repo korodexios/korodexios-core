@@ -507,9 +507,17 @@
   }
 
   // the bubbles beside the menu items (shell-status.js): drawn again only when a count changed
+  // asleep while the sign-in page shows or the tab is hidden; once more when the tab comes back
   async function refreshCounts() {
-    if (await K.status.refresh()) { renderRibbon(); renderSide(); }
+    if (!$("token-gate").hidden || document.hidden) return;
+    try {
+      if (await K.status.refresh()) { renderRibbon(); renderSide(); }
+    } catch (error) {
+      if (error instanceof AuthError) K.status.forget();
+      throw error;
+    }
   }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshCounts().catch(() => {}); });
 
   function selectArea(id) {
     state.area = id;
@@ -1651,6 +1659,8 @@
     forgetMedia();
     $("token-gate").hidden = false;
     behindGate(true);
+    K.status.forget(); // the next person never sees this one's bubbles
+    if (state.manifest) { renderRibbon(); renderSide(); }
     // the words need no token: the browser's language (or core.locale) even before sign-in
     const words = Object.keys(i18n.messages).length ? Promise.resolve() : loadI18n().then(fillKeep).catch(() => undefined);
     $("state-pill").textContent = t("locked");

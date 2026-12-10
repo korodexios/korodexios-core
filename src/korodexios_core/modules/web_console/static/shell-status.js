@@ -25,11 +25,22 @@
   Object.assign(K.ICONS, Object.fromEntries(SHOWN.map((name) => [`state-${name}`, GLYPHS[name]])));
 
   const answers = new Map(); // route -> { counts, fails, skip }
+  let round = 0; // grows when the answers are forgotten, so a late answer of the old person is dropped
+  let busy = false;
+
+  // sign-out or a refused token: nothing of the last person stays
+  function forget() { answers.clear(); round += 1; }
+
+  // a count is a finite positive number or a plain digit string; anything else is no count
+  function countOf(value) {
+    const n = typeof value === "number" ? value : (typeof value === "string" && /^\d{1,15}$/.test(value) ? Number(value) : NaN);
+    return Number.isFinite(n) && n >= 1 ? Math.floor(n) : 0;
+  }
 
   function clean(payload) {
     const counts = {};
     SHOWN.forEach((name) => {
-      const n = Math.floor(Number(payload && payload[name]));
+      const n = countOf(payload && typeof payload === "object" ? payload[name] : 0);
       if (n > 0) counts[name] = n;
     });
     return counts;
@@ -50,11 +61,15 @@
     answers.set(route, known);
     if (known.skip > 0) { known.skip -= 1; return false; }
     const before = JSON.stringify(known.counts);
+    const mine = round;
     try {
-      known.counts = clean(await api(route));
+      const counts = clean(await api(route));
+      if (mine !== round) return false;
+      known.counts = counts;
       known.fails = 0;
     } catch (error) {
       if (error instanceof AuthError) throw error;
+      if (mine !== round) return false;
       known.counts = {};
       known.fails += 1;
       known.skip = Math.min(2 ** known.fails, MAX_SKIP) - 1;
@@ -64,8 +79,14 @@
 
   // asks every declared route once; true when something on screen would change
   async function refresh() {
-    const changed = await Promise.all(routesOf().map(ask));
-    return changed.some(Boolean);
+    if (busy) return false; // a round is still in flight: this tick skips
+    busy = true;
+    try {
+      const changed = await Promise.all(routesOf().map(ask));
+      return changed.some(Boolean);
+    } finally {
+      busy = false;
+    }
   }
 
   const countsOf = (route) => (route && answers.has(route) ? answers.get(route).counts : {});
@@ -116,5 +137,5 @@
     return node;
   }
 
-  K.status = { refresh, areaCounts, panelCounts, sideBubbles, ribbonBubble, describe };
+  K.status = { refresh, forget, areaCounts, panelCounts, sideBubbles, ribbonBubble, describe };
 });

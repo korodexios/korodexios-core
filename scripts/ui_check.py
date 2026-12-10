@@ -237,6 +237,51 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             )
             page.context.close()
 
+        def junk() -> None:
+            # numbers that are not numbers never make a bubble; a digit string does
+            page = open_page("desktop", "light")
+            body = '{"error":"x","waiting":-2,"warning":true,"running":"Infinity","ok":[3],"done":1e309}'
+            page.route(OPEN_COUNTS, lambda r: r.fulfill(body=body, content_type="application/json"))
+            page.goto(url)
+            page.wait_for_selector("#ribbon .ribbon-item[data-area=tickets]", timeout=30000)
+            page.locator("#ribbon [data-area=tickets]").click()
+            page.wait_for_selector("#side-body .tree-node[data-panel=open]")
+            page.wait_for_timeout(500)
+            report.expect(
+                page.locator("#side-body .tree-node[data-panel=open] .bubble").count() == 0,
+                "junk values (text, negative, true, Infinity, array) make no bubble",
+            )
+            page.unroute(OPEN_COUNTS)
+            page.route(OPEN_COUNTS, lambda r: r.fulfill(json={"waiting": "4"}))
+            page.reload()
+            page.wait_for_selector("#side-body .tree-node[data-panel=open] .bubble", timeout=10000)
+            report.expect(
+                page.locator("#side-body .tree-node[data-panel=open] .bubble .n").first.inner_text()
+                == "4",
+                'a plain digit string "4" shows 4',
+            )
+            page.context.close()
+
+        def signed_out() -> None:
+            # after sign-out: no bubbles of the last person, and no counts requests at all
+            page = open_page("desktop", "light")
+            page.goto(url)
+            page.wait_for_selector("#ribbon [data-area=tickets] .bubble", timeout=30000)
+            page.click("#state-pill")
+            page.click("#conn button:has-text('Sign out')")
+            page.wait_for_selector("#token-gate", state="visible", timeout=10000)
+            report.expect(
+                page.locator("#ribbon .bubble").count() == 0,
+                "signed out: the last person's bubbles are gone",
+            )
+            asked: list[str] = []
+            page.on("request", lambda r: asked.append(r.url) if "/counts" in r.url else None)
+            page.wait_for_timeout(31000)  # two ticks of the 15 s timer
+            report.expect(
+                not asked, f"signed out: no counts request in 31 s with the sign-in page up ({len(asked)})"
+            )
+            page.context.close()
+
         try:
             sign_in()
         except Exception as error:  # nothing else can run without a page
@@ -253,6 +298,11 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             backoff()
         except Exception as error:
             report.expect(False, f"backoff stopped: {str(error).splitlines()[0]}")
+        for extra in (junk, signed_out):
+            try:
+                extra()
+            except Exception as error:
+                report.expect(False, f"{extra.__name__} stopped: {str(error).splitlines()[0]}")
         browser.close()
     return report.problems
 

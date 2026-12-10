@@ -64,6 +64,8 @@ def test_the_shell_draws_bubbles_by_severity_and_never_for_ok_or_done() -> None:
     assert names == [name for name in STATES if name not in ("ok", "done")]  # severity order
     shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
     assert "refreshCounts" in shell
+    assert "document.hidden" in shell and '"visibilitychange"' in shell  # asleep when unseen
+    assert "K.status.forget()" in shell  # sign-out forgets the last person's counts
     assert "refreshBadges" not in shell and "state.badges" not in shell and '"badge"' not in shell
 
 
