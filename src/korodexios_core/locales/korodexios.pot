@@ -216,6 +216,10 @@ msgstr ""
 msgid "Brief file to use."
 msgstr ""
 
+#: modules/web_console/status_look.py
+msgid "Bubbles show a number or a dot."
+msgstr ""
+
 #: cli/entry.py
 msgid "Budget for module stop() hooks [5.0]."
 msgstr ""
@@ -324,6 +328,10 @@ msgstr ""
 msgid "Collect translatable strings into the template and update translations."
 msgstr ""
 
+#: modules/web_console/status_look.py
+msgid "Colour of a status word, like waiting=#b45309; several, comma-separated ('waiting=none': the core's colour). Needs 3:1 on every scheme."
+msgstr ""
+
 #: modules/web_console/view_commands.py
 msgid "Colour the rows of that table by their state (off by default)."
 msgstr ""
@@ -338,6 +346,10 @@ msgstr ""
 
 #: modules/web_console/personal_commands.py
 msgid "Comma list of areas (or AREA/PANEL) to show again."
+msgstr ""
+
+#: modules/web_console/status_look.py
+msgid "Comma list of the states that show as bubbles: error, waiting, warning, running ('none': no bubbles at all)."
 msgstr ""
 
 #: modules/web_console/personal_commands.py
@@ -666,6 +678,10 @@ msgstr ""
 
 #: modules/web_console/personal_commands.py
 msgid "Forget the stored window layout."
+msgstr ""
+
+#: modules/web_console/status_look.py
+msgid "Forget your status colours, bubbles and style: back to the core's defaults."
 msgstr ""
 
 #: modules/web_console/module.py
@@ -1878,6 +1894,10 @@ msgstr ""
 
 #: modules/job_queue/kdx_module.toml
 msgid "Tasks by state"
+msgstr ""
+
+#: modules/web_console/status_look.py
+msgid "Technical fields: always open, or folded under 'Technical details'."
 msgstr ""
 
 #: cli/entry.py
@@ -4300,7 +4320,7 @@ msgstr ""
 msgid "{note} no layout stored; the shell uses its defaults."
 msgstr ""
 
-#: modules/web_console/personal_commands.py
+#: modules/web_console/status_look.py
 msgid "{note} the accent is hard to see on: {themes} (3:1 is needed)."
 msgstr ""
 

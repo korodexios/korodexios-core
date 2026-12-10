@@ -736,6 +736,8 @@ def test_look_and_menu_commands_round_trip(project_root, capsys) -> None:
         "density": "",
         "font_size": "large",
         "start_area": "",
+        "states": {},
+        "technical": "fold",
     }
     assert main([*ui, "look", "--accent", "none", "--user", "t"]) == 0
     assert (

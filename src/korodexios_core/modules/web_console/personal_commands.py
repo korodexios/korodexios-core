@@ -29,6 +29,7 @@ from ...kernel.ui_personal import (
 )
 from ...kernel.ui_prefs import PrefsStore
 from ...kernel.ui_theme import BUILTIN, contrast_ratio
+from . import status_look
 from .view_commands import VIEW_ARGS, view_change
 
 StoreFn = Callable[[], PrefsStore]
@@ -43,7 +44,6 @@ PREFS_ARGS = (
     ),
 )
 LOOK_KEYS = ("accent", "density", "font_size", "start_area")
-ACCENT_CONTRAST = 3.0  # WCAG 2 for UI parts and large text; the accent marks, it is not body text
 
 
 def accent_contrast(accent: str) -> dict[str, float]:
@@ -172,11 +172,16 @@ class Personal:
             value = request.option(name)
             if value is not None:
                 change[name] = None if str(value) in ("none", "") else str(value)
+        try:
+            stored = self._store().load(self._user(request))["settings"]
+            change.update(status_look.look_change(request, stored))
+        except ValueError as exc:
+            write_line(f"{TAG_ERROR} {exc}")
+            return int(ExitCode.USAGE_ERROR)
         if not change:
-            settings = self._store().load(self._user(request))["settings"]
-            shown = {name: settings.get(name, "") for name in LOOK_KEYS}
+            shown = {name: stored.get(name, "") for name in LOOK_KEYS}
             if request.flag("as_json"):
-                dump_json(shown)
+                dump_json({**shown, **status_look.look_view(stored)})
             else:
                 print_key_values([(name, value or "-") for name, value in shown.items()])
             return int(ExitCode.SUCCESS)
@@ -184,19 +189,12 @@ class Personal:
         if prefs is None:
             return int(ExitCode.USAGE_ERROR)
         look: dict[str, Any] = {name: prefs["settings"].get(name, "") for name in LOOK_KEYS}
+        look.update(status_look.look_view(prefs["settings"]))
         if change.get("accent"):
-            look["accent_contrast"] = ratios = accent_contrast(look["accent"])
-            weak = [
-                f"{name} {ratio}:1" for name, ratio in ratios.items() if ratio < ACCENT_CONTRAST
-            ]
-            if weak and not request.flag("as_json"):
-                write_line(
-                    tr(
-                        "{note} the accent is hard to see on: {themes} (3:1 is needed).",
-                        note=TAG_NOTE,
-                        themes=", ".join(weak),
-                    )
-                )
+            look["accent_contrast"] = accent_contrast(look["accent"])
+            note = status_look.accent_note(look["accent_contrast"])
+            if note and not request.flag("as_json"):
+                write_line(note)
         return self._done(request, look)
 
     # -- menu ------------------------------------------------------------------------
@@ -324,6 +322,7 @@ LOOK_ARGS = (
         metavar="AREA",
         help="Area the shell opens on: home, an area id, or last.",
     ),
+    *status_look.STATE_ARGS,
 )
 MENU_ARGS = (
     CliArgument(

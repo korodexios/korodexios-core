@@ -104,14 +104,20 @@ select, input[type="password"], input[type="search"] {
 .bubbles { flex: none; display: inline-flex; gap: 3px; margin-right: 10px; }
 .bubble {
   display: inline-flex; align-items: center; justify-content: center; gap: 2px; min-width: 16px; height: 16px; padding: 0 5px 0 3px;
-  border-radius: 8px; background: var(--state-error); color: var(--kdx-bg); font-size: 11px; font-weight: 700; line-height: 16px;
+  border-radius: 8px; background: var(--state-error); color: var(--bubble-ink-error, var(--kdx-bg)); font-size: 11px; font-weight: 700; line-height: 16px;
 }
+.bubble.dot { min-width: 16px; padding: 0; border-radius: 50%; }
 .bubble svg { flex: none; stroke-width: 2.4; }
 .bubble.on-ribbon { position: absolute; top: -4px; right: -5px; pointer-events: none; }
 .ribbon.labels .bubble.on-ribbon { top: 2px; right: 6px; }
-.bubble.state-waiting { background: var(--state-waiting); }
-.bubble.state-warning { background: var(--state-warning); }
-.bubble.state-running { background: var(--state-running); }
+.bubble.state-waiting { background: var(--state-waiting); color: var(--bubble-ink-waiting, var(--kdx-bg)); }
+.bubble.state-warning { background: var(--state-warning); color: var(--bubble-ink-warning, var(--kdx-bg)); }
+.bubble.state-running { background: var(--state-running); color: var(--bubble-ink-running, var(--kdx-bg)); }
+.state-look { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 10px; }
+.state-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.state-line > label:first-child { flex: none; width: 6em; }
+.state-line input[type=color] { width: 44px; height: 28px; padding: 0; }
+.state-line .chip { display: inline-flex; align-items: center; gap: 4px; min-width: 6.5em; }
 
 .side, .inspector, .bottom { background: var(--kdx-panel); display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .side { flex: none; width: var(--side-w); }

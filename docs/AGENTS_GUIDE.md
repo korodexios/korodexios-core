@@ -775,7 +775,10 @@ show = ["id"] keeps a default-technical field visible
 default patterns and the chosen fields as `technical_fields = { patterns, show }`, so a renderer
 never keeps its own list. An admin can show one field to everyone from the fold ("Show to
 everyone"), which appends `area/panel:field` to `core.ui.show_fields`; a person can keep every
-technical field open for themselves (Settings, Look: `settings.technical = "shown"`). The fold is
+technical field open for themselves (Settings, Look: `settings.technical = "shown"`). A person may recolour each state, choose which of `error`, `waiting`, `warning`, `running` show as bubbles
+(never `ok` or `done`) and whether a bubble shows a number or a dot (Settings, Look, Status colours:
+`settings.states = { colors, bubbles, bubble_style }`, `kdx ui look --state-color`; a colour needs 3:1
+on every scheme's panel, and the icon of each state stays, so colour is never the only sign). The fold is
 a native `<details>`: nothing is lost, every value in it can be selected or copied. A column or
 state that does not exist, a name in both lists or a counts route outside `/api/v1/` is listed
 under `issues`.

@@ -218,6 +218,10 @@ msgstr "Retencja kopii zapasowych"
 msgid "Brief file to use."
 msgstr "Plik briefu do użycia."
 
+#: modules/web_console/status_look.py
+msgid "Bubbles show a number or a dot."
+msgstr "Bąbelki pokazują liczbę albo kropkę."
+
 #: cli/entry.py
 msgid "Budget for module stop() hooks [5.0]."
 msgstr "Budżet na hooki stop() modułów [5.0]."
@@ -326,6 +330,10 @@ msgstr "Limit czasu klienta na odczyt płaszczyzny sterowania [2.0]."
 msgid "Collect translatable strings into the template and update translations."
 msgstr "Zbierz tłumaczone teksty do szablonu i zaktualizuj tłumaczenia."
 
+#: modules/web_console/status_look.py
+msgid "Colour of a status word, like waiting=#b45309; several, comma-separated ('waiting=none': the core's colour). Needs 3:1 on every scheme."
+msgstr "Kolor słowa stanu, np. waiting=#b45309; kilka oddzielonych przecinkami ('waiting=none': kolor rdzenia). Wymaga 3:1 na każdym schemacie."
+
 #: modules/web_console/view_commands.py
 msgid "Colour the rows of that table by their state (off by default)."
 msgstr "Koloruje wiersze tej tabeli według stanu (domyślnie wyłączone)."
@@ -341,6 +349,10 @@ msgstr "Lista obszarów (lub OBSZAR/PANEL) do ukrycia, rozdzielona przecinkami."
 #: modules/web_console/personal_commands.py
 msgid "Comma list of areas (or AREA/PANEL) to show again."
 msgstr "Lista obszarów (lub OBSZAR/PANEL) do ponownego pokazania, rozdzielona przecinkami."
+
+#: modules/web_console/status_look.py
+msgid "Comma list of the states that show as bubbles: error, waiting, warning, running ('none': no bubbles at all)."
+msgstr "Lista stanów oddzielona przecinkami, które pokazują się jako bąbelki: error, waiting, warning, running ('none': brak bąbelków)."
 
 #: modules/web_console/personal_commands.py
 msgid "Comma list to show (or 'all'); a shown bottom panel or inspector stays even when empty."
@@ -669,6 +681,10 @@ msgstr "Zapomnij zapamiętane wybory (wartości domyślne zostają, chyba że je
 #: modules/web_console/personal_commands.py
 msgid "Forget the stored window layout."
 msgstr "Zapomina zapisany układ okna."
+
+#: modules/web_console/status_look.py
+msgid "Forget your status colours, bubbles and style: back to the core's defaults."
+msgstr "Zapomina Twoje kolory stanów, bąbelki i styl: powrót do domyślnych wartości rdzenia."
 
 #: modules/web_console/module.py
 msgid "From"
@@ -1881,6 +1897,10 @@ msgstr "ID zadania (zob. 'kdx queue list')."
 #: modules/job_queue/kdx_module.toml
 msgid "Tasks by state"
 msgstr "Zadania według stanu"
+
+#: modules/web_console/status_look.py
+msgid "Technical fields: always open, or folded under 'Technical details'."
+msgstr "Pola techniczne: zawsze otwarte albo zwinięte pod „Szczegóły techniczne”."
 
 #: cli/entry.py
 msgid "Terminal table width for the CLI [100]."
@@ -4302,7 +4322,7 @@ msgstr "{name}: {count} kluczy, wymagane={required} poufne={secrets}"
 msgid "{note} no layout stored; the shell uses its defaults."
 msgstr "{note} brak zapisanego układu; powłoka używa domyślnego."
 
-#: modules/web_console/personal_commands.py
+#: modules/web_console/status_look.py
 msgid "{note} the accent is hard to see on: {themes} (3:1 is needed)."
 msgstr "{note} kolor akcentu jest słabo widoczny na: {themes} (potrzeba 3:1)."
 

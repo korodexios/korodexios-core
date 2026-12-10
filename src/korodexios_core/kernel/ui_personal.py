@@ -54,6 +54,7 @@ SETTING_KEYS = (
     "accent",
     "font_size",
     "technical",
+    "states",
 )
 _KEY = re.compile(r"^[a-z][a-z0-9_.\-]{0,95}$")
 _NODE_ID = re.compile(r"^[A-Za-z0-9_.:/\-]{1,96}$")
@@ -90,6 +91,8 @@ def setting(name: str, value: Any) -> str:
     """Return a clean look setting, or refuse an unknown name or a value it cannot take."""
     if name not in SETTING_KEYS:
         raise PrefsError(f"unknown setting {name!r}; known settings: {', '.join(SETTING_KEYS)}")
+    if name == "states":
+        raise PrefsError("settings.states is an object; see ui_state_look.validate_states")
     item = text(value, f"settings.{name}")
     if name == "accent" and not _COLOUR.match(item):
         raise PrefsError("settings.accent must be a colour like #5b3fd1")

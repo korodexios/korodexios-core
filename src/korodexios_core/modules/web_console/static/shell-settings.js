@@ -2,7 +2,8 @@
 // size, language), Menu (order, names and visibility of areas and their screens, start area,
 // ribbon labels), Home (favourites and your own buttons), Layout (panes) and Account (your own
 // password). Each change is saved on the daemon at once, and each has a terminal twin:
-// kdx ui look | menu | layout | theme, kdx users passwd.
+// kdx ui look | menu | layout | theme, kdx users passwd. Appearance also holds the status colours:
+// a colour per state, which states show as bubbles, number or dot (settings.states, kdx ui look).
 "use strict";
 
 (window.kdxShellParts = window.kdxShellParts || []).push((K) => {
@@ -24,6 +25,54 @@
     try { await K.savePrefs({ settings: change }); } catch (error) { fail(error); return; }
     if ("accent" in change && !change.accent) await K.loadTheme(); else K.applyLook();
     renderAppearance(content);
+  }
+
+  // ---- Appearance: status colours and bubbles ------------------------------------------------
+
+  const STATE_NAMES = { error: "Error", waiting: "Waiting", warning: "Warning", running: "Running", ok: "OK", done: "Done" };
+  const BUBBLE_STATES = ["error", "waiting", "warning", "running"];
+  const statesOf = () => settingsOf().states || {};
+
+  // the first theme a colour is lost on (the panel it sits on needs 3:1, as the server asks), else null
+  function weakOn(colour) {
+    const found = ((state.themes && state.themes.themes) || []).find((theme) => theme.panel && K.contrast(colour, theme.panel) < 3);
+    return found ? { scheme: found.name, ratio: K.contrast(colour, found.panel) } : null;
+  }
+
+  async function saveStates(next, content) {
+    const clean = Object.fromEntries(Object.entries(next).filter(([, value]) => (typeof value === "object" ? Object.keys(value).length : true) && value !== null));
+    try { await K.savePrefs({ settings: { states: Object.keys(clean).length ? clean : null } }); } catch (error) { fail(error); return; }
+    K.applyLook();
+    K.renderRibbon();
+    K.renderSide();
+    renderAppearance(content);
+  }
+
+  function stateRows(content) {
+    const mine = statesOf();
+    const note = el("p", { class: "contrast-note error", role: "status", hidden: true });
+    const warn = (weak) => { note.hidden = !weak; note.textContent = weak ? tf("This colour is hard to see on the {scheme} theme: contrast {ratio}:1, at least 3:1 is needed.", { scheme: weak.scheme, ratio: weak.ratio.toFixed(1) }) : ""; };
+    const lines = Object.entries(STATE_NAMES).map(([name, word]) => {
+      const now = K.status.colourOf(name) || "#808080";
+      const input = el("input", { id: `look-state-${name}`, type: "color", value: now, "aria-label": t(word) });
+      input.addEventListener("input", () => warn(weakOn(input.value)));
+      input.addEventListener("change", () => {
+        if (weakOn(input.value)) { input.value = now; return; } // refused: the colour stays as it was
+        saveStates({ ...mine, colors: { ...(mine.colors || {}), [name]: input.value } }, content);
+      });
+      const sample = el("span", { class: `chip state-${name}` }, [K.icon(BUBBLE_STATES.includes(name) ? `state-${name}` : `row-${name}`, 12), el("span", { text: word })]);
+      const shown = mine.bubbles || BUBBLE_STATES;
+      const box = el("input", { id: `look-state-bubble-${name}`, type: "checkbox", disabled: !BUBBLE_STATES.includes(name) });
+      box.checked = shown.includes(name);
+      box.addEventListener("change", () => saveStates({ ...mine, bubbles: BUBBLE_STATES.filter((item) => (item === name ? box.checked : shown.includes(item))) }, content));
+      return el("div", { class: "state-line" }, [el("label", { for: `look-state-${name}`, text: word }), input, sample,
+        ...(BUBBLE_STATES.includes(name) ? [el("label", { class: "inline" }, [box, el("span", { text: "Show as a bubble" })])] : [])]);
+    });
+    const style = select("look-bubble-style", [["number", t("Number")], ["dot", t("Dot")]], mine.bubble_style || "number", (value) => saveStates({ ...mine, bubble_style: value }, content));
+    const reset = el("button", { type: "button", class: "plain", text: "Reset to defaults", disabled: !Object.keys(mine).length, onclick: () => saveStates({}, content) });
+    return [el("h2", { text: "Status colours" }), el("div", { class: "state-look" }, lines), note, row("Bubbles show", "look-bubble-style", style), reset,
+      el("p", { class: "muted", text: "Colours must stand out on every theme (3:1). The icon of each state stays, so colour is never the only sign." }),
+      terminal("kdx ui look --state-color waiting=#b45309 --bubbles error,waiting --bubble-style dot --states-reset")];
   }
 
   // ---- Appearance ---------------------------------------------------------------------------
@@ -55,7 +104,8 @@
       row("Text size", "look-size", size), row("Language", "look-language", language),
       row("Always show technical details", "look-technical", technical),
       el("p", { class: "muted", text: "Themes are CSS token files: built in, <project>/themes/ and data/ui/themes/." }),
-      terminal("kdx ui theme set NAME · kdx ui look --accent #5b3fd1 --density compact --font-size large · kdx locale set sk"));
+      terminal("kdx ui theme set NAME · kdx ui look --accent #5b3fd1 --density compact --font-size large --technical always · kdx locale set sk"),
+      ...stateRows(content));
   }
 
   // ---- Menu ---------------------------------------------------------------------------------

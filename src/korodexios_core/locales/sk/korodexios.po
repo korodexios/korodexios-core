@@ -218,6 +218,10 @@ msgstr "Uchovávanie záloh"
 msgid "Brief file to use."
 msgstr "Súbor zadania, ktorý sa použije."
 
+#: modules/web_console/status_look.py
+msgid "Bubbles show a number or a dot."
+msgstr "Bubliny zobrazujú číslo alebo bodku."
+
 #: cli/entry.py
 msgid "Budget for module stop() hooks [5.0]."
 msgstr "Rozpočet pre hooky stop() modulov [5.0]."
@@ -326,6 +330,10 @@ msgstr "Časový limit klienta pre čítanie riadiacej roviny [2.0]."
 msgid "Collect translatable strings into the template and update translations."
 msgstr "Zbiera preložiteľné texty do šablóny a dopĺňa preklady."
 
+#: modules/web_console/status_look.py
+msgid "Colour of a status word, like waiting=#b45309; several, comma-separated ('waiting=none': the core's colour). Needs 3:1 on every scheme."
+msgstr "Farba stavového slova, napríklad waiting=#b45309; viac naraz oddelených čiarkami ('waiting=none': farba jadra). Vyžaduje 3:1 na každej schéme."
+
 #: modules/web_console/view_commands.py
 msgid "Colour the rows of that table by their state (off by default)."
 msgstr "Farebne označí riadky tej tabuľky podľa stavu (predvolene vypnuté)."
@@ -341,6 +349,10 @@ msgstr "Zoznam častí (alebo ČASŤ/PANEL) oddelený čiarkami, ktoré sa skryj
 #: modules/web_console/personal_commands.py
 msgid "Comma list of areas (or AREA/PANEL) to show again."
 msgstr "Zoznam častí (alebo ČASŤ/PANEL) oddelený čiarkami, ktoré sa znova ukážu."
+
+#: modules/web_console/status_look.py
+msgid "Comma list of the states that show as bubbles: error, waiting, warning, running ('none': no bubbles at all)."
+msgstr "Zoznam stavov oddelený čiarkami, ktoré sa zobrazia ako bubliny: error, waiting, warning, running ('none': žiadne bubliny)."
 
 #: modules/web_console/personal_commands.py
 msgid "Comma list to show (or 'all'); a shown bottom panel or inspector stays even when empty."
@@ -669,6 +681,10 @@ msgstr "Zabudnúť zapamätané voľby (predvolené hodnoty ostanú, ak ich nepo
 #: modules/web_console/personal_commands.py
 msgid "Forget the stored window layout."
 msgstr "Zabudne uložené rozloženie okna."
+
+#: modules/web_console/status_look.py
+msgid "Forget your status colours, bubbles and style: back to the core's defaults."
+msgstr "Zabudne vaše farby stavov, bubliny a štýl: späť na predvolené hodnoty jadra."
 
 #: modules/web_console/module.py
 msgid "From"
@@ -1881,6 +1897,10 @@ msgstr "ID úlohy (pozri 'kdx queue list')."
 #: modules/job_queue/kdx_module.toml
 msgid "Tasks by state"
 msgstr "Úlohy podľa stavu"
+
+#: modules/web_console/status_look.py
+msgid "Technical fields: always open, or folded under 'Technical details'."
+msgstr "Technické polia: vždy otvorené, alebo zbalené pod „Technické údaje“."
 
 #: cli/entry.py
 msgid "Terminal table width for the CLI [100]."
@@ -4302,7 +4322,7 @@ msgstr "{name}: {count} kľúčov, povinné={required} tajné={secrets}"
 msgid "{note} no layout stored; the shell uses its defaults."
 msgstr "{note} nie je uložené žiadne rozloženie; shell použije predvolené."
 
-#: modules/web_console/personal_commands.py
+#: modules/web_console/status_look.py
 msgid "{note} the accent is hard to see on: {themes} (3:1 is needed)."
 msgstr "{note} akcentová farba je zle viditeľná na: {themes} (treba aspoň 3:1)."
 

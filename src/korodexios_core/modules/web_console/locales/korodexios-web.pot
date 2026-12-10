@@ -2059,3 +2059,35 @@ msgstr ""
 #: static/shell-detail.js
 msgid "Filled in from the row."
 msgstr ""
+
+#: static/shell-settings.js
+msgid "Status colours"
+msgstr ""
+
+#: static/shell-settings.js
+msgid "Show as a bubble"
+msgstr ""
+
+#: static/shell-settings.js
+msgid "Bubbles show"
+msgstr ""
+
+#: static/shell-settings.js
+msgid "Number"
+msgstr ""
+
+#: static/shell-settings.js
+msgid "Dot"
+msgstr ""
+
+#: static/shell-settings.js
+msgid "Reset to defaults"
+msgstr ""
+
+#: static/shell-settings.js
+msgid "This colour is hard to see on the {scheme} theme: contrast {ratio}:1, at least 3:1 is needed."
+msgstr ""
+
+#: static/shell-settings.js
+msgid "Colours must stand out on every theme (3:1). The icon of each state stays, so colour is never the only sign."
+msgstr ""

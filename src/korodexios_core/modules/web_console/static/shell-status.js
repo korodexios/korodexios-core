@@ -3,12 +3,14 @@
 // {"<state>": <number>, ...}. Up to three bubbles per item, most severe first; "ok" and "done"
 // never get one, so nothing shows when all is done. A bubble is never colour alone: it carries
 // an icon and a title, and the item itself gets an aria-label that says the same in words.
+// A person may choose the colour of each state, which states get a bubble, and a number or a dot
+// (settings.states, kdx ui look); the text on a bubble is dark or light, whichever reads better.
 // A route that fails shows nothing and is asked less and less often until it answers again.
 // Everything is written with textContent, never as HTML.
 "use strict";
 
 (window.kdxShellParts = window.kdxShellParts || []).push((K) => {
-  const { el, t, tf, api, icon, AuthError } = K;
+  const { el, t, tf, api, icon, state, AuthError } = K;
 
   const SHOWN = ["error", "waiting", "warning", "running"]; // severity order; ok and done get no bubble
   const MAX_BUBBLES = 3;
@@ -24,6 +26,10 @@
   };
   Object.assign(K.ICONS, Object.fromEntries(SHOWN.map((name) => [`state-${name}`, GLYPHS[name]])));
 
+  const ALL = ["error", "waiting", "warning", "running", "ok", "done"];
+  const INK = ["#17161c", "#ffffff"]; // the two text colours a bubble can take
+  const choice = () => ((state.prefs && state.prefs.settings) || {}).states || {};
+  const bubbleStates = () => choice().bubbles || SHOWN;
   const answers = new Map(); // route -> { counts, fails, skip }
   let round = 0; // grows when the answers are forgotten, so a late answer of the old person is dropped
   let busy = false;
@@ -103,7 +109,29 @@
   }
 
   const panelCounts = (panel) => countsOf(panel.counts);
-  const shownStates = (counts) => SHOWN.filter((name) => counts[name] > 0);
+  const shownStates = (counts) => SHOWN.filter((name) => counts[name] > 0 && bubbleStates().includes(name));
+
+  // the colour a state has right now as #rrggbb, whoever set it (the core, the theme or the person)
+  function colourOf(name) {
+    const probe = el("span", { "aria-hidden": "true" });
+    probe.style.cssText = `display:none;background-color:var(--state-${name})`;
+    document.body.append(probe);
+    const rgb = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(getComputedStyle(probe).backgroundColor);
+    probe.remove();
+    return rgb ? `#${rgb.slice(1, 4).map((n) => Number(n).toString(16).padStart(2, "0")).join("")}` : "";
+  }
+
+  // the person's colours over the core's, and the text colour of each bubble: of the two inks the one
+  // that contrasts more with the bubble (called again whenever the theme or the choice changes)
+  function applyStates() {
+    const root = document.documentElement;
+    const colours = choice().colors || {};
+    ALL.forEach((name) => (colours[name] ? root.style.setProperty(`--state-${name}`, colours[name]) : root.style.removeProperty(`--state-${name}`)));
+    SHOWN.forEach((name) => {
+      const colour = colourOf(name);
+      if (colour) root.style.setProperty(`--bubble-ink-${name}`, INK.reduce((best, ink) => (K.contrast(colour, ink) > K.contrast(colour, best) ? ink : best)));
+    });
+  }
   const wordsFor = (name, n) => tf(WORDS[name], { n });
 
   // the sentence a screen reader gets: "Open tickets: Waiting for you: 3, Errors: 1"
@@ -114,7 +142,8 @@
   }
 
   function bubble(name, number, title) {
-    const node = el("span", { class: `bubble state-${name}` }, [icon(`state-${name}`, 12), el("span", { class: "n", plain: number > CAP ? `${CAP}+` : String(number) })]);
+    const dot = choice().bubble_style === "dot"; // the icon stays; the number is in the title
+    const node = el("span", { class: `bubble state-${name}${dot ? " dot" : ""}` }, [icon(`state-${name}`, 12), ...(dot ? [] : [el("span", { class: "n", plain: number > CAP ? `${CAP}+` : String(number) })])]);
     node.setAttribute("title", title);
     return node;
   }
@@ -137,5 +166,5 @@
     return node;
   }
 
-  K.status = { refresh, forget, areaCounts, panelCounts, sideBubbles, ribbonBubble, describe };
+  K.status = { refresh, forget, areaCounts, panelCounts, sideBubbles, ribbonBubble, describe, applyStates, colourOf };
 });

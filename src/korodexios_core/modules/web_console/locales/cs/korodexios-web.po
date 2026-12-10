@@ -2060,3 +2060,35 @@ msgstr "{action}: {row}"
 #: static/shell-detail.js
 msgid "Filled in from the row."
 msgstr "Vyplněno z řádku."
+
+#: static/shell-settings.js
+msgid "Status colours"
+msgstr "Barvy stavů"
+
+#: static/shell-settings.js
+msgid "Show as a bubble"
+msgstr "Zobrazit jako bublinu"
+
+#: static/shell-settings.js
+msgid "Bubbles show"
+msgstr "Bubliny zobrazují"
+
+#: static/shell-settings.js
+msgid "Number"
+msgstr "Číslo"
+
+#: static/shell-settings.js
+msgid "Dot"
+msgstr "Tečku"
+
+#: static/shell-settings.js
+msgid "Reset to defaults"
+msgstr "Obnovit výchozí"
+
+#: static/shell-settings.js
+msgid "This colour is hard to see on the {scheme} theme: contrast {ratio}:1, at least 3:1 is needed."
+msgstr "Tato barva je v motivu {scheme} špatně vidět: kontrast {ratio}:1, je třeba alespoň 3:1."
+
+#: static/shell-settings.js
+msgid "Colours must stand out on every theme (3:1). The icon of each state stays, so colour is never the only sign."
+msgstr "Barvy musí vyniknout v každém motivu (3:1). Ikona každého stavu zůstává, takže barva není nikdy jediným znamením."

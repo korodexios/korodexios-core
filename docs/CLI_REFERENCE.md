@@ -815,6 +815,14 @@ kdx ui layout set [--side PX] [--bottom PX] [--inspector PX] [--hide PANES] [--s
                   # PANES: ribbon,side,bottom,inspector,all; --show keeps an empty bottom panel or
                   # inspector on screen; --dock pins a screen (e.g. activity/logs) to the bottom panel
 kdx ui layout reset [--user NAME]
+kdx ui look [--accent COLOUR] [--density comfortable|compact] [--font-size small|normal|large] [--start AREA] [--user NAME] [--json]
+            [--state-color STATE=COLOUR[,...]] [--bubbles STATES|none] [--bubble-style number|dot]
+            [--states-reset] [--technical always|fold]
+            # the personal look; no flag shows it. A state colour (error, waiting, warning, running, ok, done)
+            # is #rgb or #rrggbb and needs 3:1 on every built-in scheme's panel, light and dark, or it is
+            # refused naming the ratio and the scheme; 'STATE=none' goes back to the core's colour.
+            # --bubbles lists only error, waiting, warning, running (ok and done never become bubbles);
+            # 'none' shows no bubbles; --states-reset forgets colours, bubbles and style at once.
 kdx ui theme list|show [NAME] [--css]|set NAME [--user NAME]   # built in + themes/ + per user
 kdx ui theme check NAME_OR_FILE [--level AA|AAA] [--json]       # contrast, exit 1 when below
 ```

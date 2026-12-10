@@ -434,6 +434,7 @@
       root.style.setProperty("--kdx-accent", look.accent);
       root.style.setProperty("--kdx-on-accent", onColour(look.accent));
     }
+    if (K.status) K.status.applyStates();
     root.classList.toggle("density-compact", look.density === "compact");
     ["small", "large"].forEach((size) => root.classList.toggle(`font-${size}`, look.font_size === size));
   }

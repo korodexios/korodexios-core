@@ -2060,3 +2060,35 @@ msgstr "{action}: {row}"
 #: static/shell-detail.js
 msgid "Filled in from the row."
 msgstr "Rellenado desde la fila."
+
+#: static/shell-settings.js
+msgid "Status colours"
+msgstr "Colores de estado"
+
+#: static/shell-settings.js
+msgid "Show as a bubble"
+msgstr "Mostrar como burbuja"
+
+#: static/shell-settings.js
+msgid "Bubbles show"
+msgstr "Las burbujas muestran"
+
+#: static/shell-settings.js
+msgid "Number"
+msgstr "Número"
+
+#: static/shell-settings.js
+msgid "Dot"
+msgstr "Punto"
+
+#: static/shell-settings.js
+msgid "Reset to defaults"
+msgstr "Restablecer valores predeterminados"
+
+#: static/shell-settings.js
+msgid "This colour is hard to see on the {scheme} theme: contrast {ratio}:1, at least 3:1 is needed."
+msgstr "Este color se ve mal con el tema {scheme}: contraste {ratio}:1, se necesita al menos 3:1."
+
+#: static/shell-settings.js
+msgid "Colours must stand out on every theme (3:1). The icon of each state stays, so colour is never the only sign."
+msgstr "Los colores deben destacar en cada tema (3:1). El icono de cada estado se mantiene, así que el color nunca es la única señal."

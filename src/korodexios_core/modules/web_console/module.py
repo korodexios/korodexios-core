@@ -55,7 +55,6 @@ from ...kernel.ui_manifest import build_manifest
 from ...kernel.ui_prefs import PrefsError, PrefsStore
 from ...kernel.ui_theme import (
     DEFAULT_THEME,
-    HIGH_CONTRAST,
     ThemeError,
     ThemeStore,
     check_theme,
@@ -66,7 +65,7 @@ from ...kernel.ui_theme import (
 from ...kernel.ui_tiers import probe_environment
 from ...kernel.users import current_caller, role_rank
 from ...logging.engine import tail_lines
-from . import technical_fields, users_screen
+from . import technical_fields, theme_choices, users_screen
 from .addresses import reachable_for
 from .caller_rules import prefs_user, refuse_over_rpc
 from .describe import describe_argument
@@ -538,10 +537,7 @@ class WebConsoleModule(Module):
         else:
             problems.append(f"theme {chosen!r} not found; using {DEFAULT_THEME}")
             chosen, theme = DEFAULT_THEME, available[DEFAULT_THEME]
-        choices = [
-            {"name": n, "source": t.source, "high_contrast": n in HIGH_CONTRAST}
-            for n, t in sorted(available.items())
-        ]
+        choices = theme_choices.choices(available)
         choices.append({"name": SYSTEM_THEME, "source": "builtin", "high_contrast": False})
         return {
             "active": chosen,

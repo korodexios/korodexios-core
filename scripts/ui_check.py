@@ -26,6 +26,10 @@ admin's "Show to everyone" keeps a field in view for all (and is removed again);
 "Always show technical details" switch keeps all in view. A form opened from a row ("Reply") is
 titled with the row's first column, asks only for what the row cannot fill (a secret is never
 filled), keeps the filled fields in a fold, and remembers nothing from one row to the next.
+Status colours: Settings, Look, Status colours refuses a pale colour live (naming the ratio) and keeps
+the old one, saves a good one, switches bubbles to dots, drops one state's bubble, keeps every bubble's
+text readable (4.5:1) on its colour, keeps the icons, survives a reload, and "Reset to defaults" leaves
+nothing stored.
 Screenshots (every mode, light and dark) go to --out [ui-check-out]; look at them.
 
 This is the maintained check; scripts/ui-check.mjs is the older node walker over every panel.
@@ -584,6 +588,127 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             )
             page.context.close()
 
+        def rgb(text: str) -> tuple[int, ...]:
+            return tuple(int(n) for n in re.findall(r"\d+", text)[:3])
+
+        def ratio(first: tuple[int, ...], second: tuple[int, ...]) -> float:
+            def lum(c: tuple[int, ...]) -> float:
+                lin = [
+                    v / 255 / 12.92 if v / 255 <= 0.03928 else ((v / 255 + 0.055) / 1.055) ** 2.4
+                    for v in c
+                ]
+                return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+            high, low = sorted((lum(first), lum(second)), reverse=True)
+            return (high + 0.05) / (low + 0.05)
+
+        def open_settings_look(page: Any) -> None:
+            page.locator("#ribbon [data-area=settings]").click()
+            if page.locator("#btn-list").is_visible():
+                page.click("#btn-list")
+            page.locator("#side-body .tree-node[data-panel=appearance]").click()
+            page.wait_for_selector("#look-state-waiting")
+
+        def set_colour(page: Any, name: str, value: str) -> None:
+            page.locator(f"#look-state-{name}").evaluate(
+                "(e, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true }));"
+                " e.dispatchEvent(new Event('change', { bubbles: true })); }",
+                value,
+            )
+
+        def bubbles_ok(page: Any, where: str) -> None:
+            for node in page.locator(".bubble").all():
+                paint = node.evaluate(
+                    "(e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e).color]"
+                )
+                report.expect(
+                    ratio(rgb(paint[0]), rgb(paint[1])) >= 4.5,
+                    f"{where}: bubble text reads on its colour ({ratio(rgb(paint[0]), rgb(paint[1])):.1f}:1)",
+                )
+
+        def states(mode: str, scheme: str) -> None:
+            where = f"states {mode} {scheme}"
+            page = open_page(mode, scheme)
+            goto_tickets(page)
+            open_settings_look(page)
+            page.locator("#look-state-waiting").scroll_into_view_if_needed()
+            report.expect(
+                page.locator("#look-bubble-style").input_value() == "number"
+                and page.locator("#look-state-bubble-ok").count() == 0,
+                f"{where}: defaults are numbers, and ok has no bubble choice",
+            )
+            page.screenshot(path=str(out / f"{mode}-{scheme}-10-states-default.png"))
+            set_colour(page, "warning", "#ffff00")
+            note = page.locator(".contrast-note:visible")
+            report.expect(
+                note.count() == 1 and "3:1" in note.inner_text(),
+                f"{where}: a pale colour is refused live, naming the ratio ({note.all_inner_texts()})",
+            )
+            page.screenshot(path=str(out / f"{mode}-{scheme}-11-states-refused.png"))
+            report.expect(
+                page.locator("#look-state-warning").input_value() != "#ffff00",
+                f"{where}: the refused colour is not kept",
+            )
+            set_colour(page, "waiting", "#b45309")
+            page.wait_for_selector("#look-bubble-style")
+            page.locator("#look-bubble-style").select_option("dot")
+            page.wait_for_timeout(500)
+            page.locator("#look-state-bubble-warning").uncheck()
+            page.wait_for_timeout(500)
+            page.locator("#look-state-waiting").scroll_into_view_if_needed()
+            page.screenshot(path=str(out / f"{mode}-{scheme}-12-states-changed.png"))
+            page.locator("#ribbon [data-area=tickets]").click()
+            if page.locator("#btn-list").is_visible():
+                page.click("#btn-list")
+            page.wait_for_selector("#side-body .tree-node[data-panel=open] .bubble")
+            row = page.locator("#side-body .tree-node[data-panel=open]")
+            kinds = [(b.get_attribute("class") or "") for b in row.locator(".bubble").all()]
+            report.expect(
+                len(kinds) == 3
+                and all("dot" in k for k in kinds)
+                and "state-warning" not in " ".join(kinds),
+                f"{where}: dots, and no warning bubble ({kinds})",
+            )
+            report.expect(
+                row.locator(".bubble .n").count() == 0 and row.locator(".bubble svg").count() == 3,
+                f"{where}: a dot has no number but keeps its icon",
+            )
+            fill = row.locator(".bubble.state-waiting").evaluate(
+                "(e) => getComputedStyle(e).backgroundColor"
+            )
+            report.expect(
+                rgb(fill) == (180, 83, 9),
+                f"{where}: the waiting bubble has the chosen colour ({fill})",
+            )
+            bubbles_ok(page, where)
+            page.screenshot(path=str(out / f"{mode}-{scheme}-13-bubbles-changed.png"))
+            page.reload()
+            page.wait_for_selector("#ribbon [data-area=tickets] .bubble", timeout=10000)
+            page.locator("#ribbon [data-area=tickets]").click()
+            if page.locator("#btn-list").is_visible():
+                page.click("#btn-list")
+            page.wait_for_selector("#side-body .tree-node[data-panel=open] .bubble")
+            after = page.locator("#side-body .tree-node[data-panel=open] .bubble.state-waiting")
+            report.expect(
+                rgb(after.evaluate("(e) => getComputedStyle(e).backgroundColor")) == (180, 83, 9),
+                f"{where}: the choice survives a reload",
+            )
+            open_settings_look(page)
+            page.get_by_role("button", name="Reset to defaults").click()
+            page.wait_for_timeout(800)
+            report.expect(
+                page.locator("#look-bubble-style").input_value() == "number"
+                and page.locator("#look-state-bubble-warning").is_checked(),
+                f"{where}: Reset to defaults brings back numbers and every bubble",
+            )
+            stored = page.evaluate("() => fetch('/api/v1/ui/prefs').then((r) => r.json())")
+            report.expect(
+                "states" not in stored.get("settings", {}),
+                f"{where}: the reset leaves nothing stored",
+            )
+            report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
+            page.context.close()
+
         POSITIVE = {
             "pos_sha256": DIGEST,
             "pos_jwt": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I1v",
@@ -788,7 +913,7 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                     )
         for mode in modes:
             for scheme in ("light", "dark"):
-                for scenario in (technical, row_form):
+                for scenario in (technical, row_form, states):
                     try:
                         scenario(mode, scheme)
                     except Exception as error:
