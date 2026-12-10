@@ -20,7 +20,7 @@ msgstr "'<pm> run e2e' spustí vlastný démon projektu cez 'uv run <script> run
 
 #: cli/container_doctor.py
 msgid "'kdx container fix' explains and runs this for you"
-msgstr "'kdx container fix' to vysvetlí a spustí za teba"
+msgstr "'kdx container fix' to vysvetlí a spustí za vás"
 
 #: cli/docs_sync.py
 msgid "'kdx docs update' rewrites them from the installed core"
@@ -664,7 +664,7 @@ msgstr "Interval čítania pre 'kdx logs' pri sledovaní [0.5]."
 
 #: cli/jobs.py
 msgid "Follow the daemon's live events (Ctrl+C to stop)."
-msgstr "Sleduje udalosti démona naživo (zastavíš ich Ctrl+C)."
+msgstr "Sleduje udalosti démona naživo (zastavíte ich Ctrl+C)."
 
 #: cli/entry.py
 msgid "Force-disable one module (repeatable)."
@@ -676,7 +676,7 @@ msgstr "Vynútene zapnúť jeden modul (opakovateľné)."
 
 #: modules/web_console/module.py
 msgid "Forget the remembered choices (defaults stay unless named)."
-msgstr "Zabudnúť zapamätané voľby (predvolené hodnoty ostanú, ak ich nepomenuješ)."
+msgstr "Zabudnúť zapamätané voľby (predvolené hodnoty ostanú, ak ich nepomenujete)."
 
 #: modules/web_console/personal_commands.py
 msgid "Forget the stored window layout."
@@ -1780,7 +1780,7 @@ msgstr "Zobrazí, preukáže a overí vyriešenú konfiguráciu."
 
 #: modules/web_console/login_cli.py
 msgid "Sign in as this user (admin only) [yourself]."
-msgstr "Prihlásiť ako tento používateľ (len admin) [ty sám]."
+msgstr "Prihlásiť ako tento používateľ (len admin) [vy sami]."
 
 #: cli/commands.py
 msgid "Signals"
@@ -2700,7 +2700,7 @@ msgstr "sledujte ju: kdx jobs show {job_id} --follow"
 
 #: cli/jobs.py
 msgid "following events at {base_url} (Ctrl+C to stop)"
-msgstr "sledujem udalosti na {base_url} (zastavíš Ctrl+C)"
+msgstr "sledujem udalosti na {base_url} (zastavíte Ctrl+C)"
 
 #: modules/web_console/tier_commands.py
 msgid "for browser tests: {setting}={value}"
@@ -2772,7 +2772,7 @@ msgstr "mapovanie id"
 
 #: cli/container_doctor.py
 msgid "if usermod refuses (the user has running processes), replace the two lines directly:"
-msgstr "ak usermod odmietne (používateľ má bežiace procesy), nahraď tie dva riadky priamo:"
+msgstr "ak usermod odmietne (používateľ má bežiace procesy), nahraďte tie dva riadky priamo:"
 
 #: modules/system_info/module.py
 msgid "inodes"
@@ -3712,7 +3712,7 @@ msgstr "zastavte ju: kdx jobs cancel {job_id}"
 
 #: cli/commands.py
 msgid "stream newly appended lines until Ctrl-C"
-msgstr "priebežne vypisuje nové riadky, kým nestlačíš Ctrl-C"
+msgstr "priebežne vypisuje nové riadky, kým nestlačíte Ctrl-C"
 
 #: cli/commands.py
 msgid "subscriptions"
@@ -4332,7 +4332,7 @@ msgstr "{n} dvojíc(e) pod {level}"
 
 #: cli/language.py
 msgid "{origin} still wins over kdx.local.yml; the new value applies once it is removed"
-msgstr "{origin} má stále prednosť pred kdx.local.yml; nová hodnota platí, až keď ho odstrániš"
+msgstr "{origin} má stále prednosť pred kdx.local.yml; nová hodnota platí, až keď ho odstránite"
 
 #: cli/language.py
 msgid "{path} already exists"
@@ -4424,7 +4424,7 @@ msgstr "{value} nie je jazyk, do ktorého sa dá prekladať"
 
 #: cli/users.py
 msgid "{verb}; this token is shown only now - hand it over privately"
-msgstr "{verb}; tento token sa zobrazí iba teraz - odovzdaj ho súkromne"
+msgstr "{verb}; tento token sa zobrazí iba teraz - odovzdajte ho súkromne"
 
 #~ msgid "Address the other device reaches this machine by [127.0.0.1]."
 #~ msgstr "Adresa, na ktorej druhé zariadenie dosiahne tento stroj [127.0.0.1]."

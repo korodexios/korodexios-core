@@ -392,7 +392,7 @@ msgstr "Kliknite znova na obnovenie"
 
 #: static/modules.js static/index.html
 msgid "this command is not available to you here"
-msgstr "tento príkaz tu nie je pre teba dostupný"
+msgstr "tento príkaz tu nie je pre vás dostupný"
 
 #: static/modules.js static/index.html
 msgid "unknown command"

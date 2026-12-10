@@ -44,8 +44,21 @@ INFORMAL = [
     "chceš",
     "budeš",
     "uvidíš",
+    "odovzdaj",
+    "nahraď",
 ]
-WORD = re.compile(r"\b(" + "|".join(INFORMAL) + r")\b", re.IGNORECASE)
+# pronouns of ty in every case
+PRONOUNS = ["ty", "teba", "tebe", "tebou", "ťa", "ti", r"tvoj\w*"]
+# a present-tense verb said to one person ends in -š (zastavíš, nepomenuješ, máš); these do not
+NOT_A_VERB = {"váš", "náš", "príliš", "kôš", "Váš", "Náš"}
+WORD = re.compile(r"\b(" + "|".join(INFORMAL + PRONOUNS) + r")\b", re.IGNORECASE)
+SECOND_SINGULAR = re.compile(r"\b\w+š\b")
+
+
+def _informal(text: str) -> bool:
+    if WORD.search(text):
+        return True
+    return any(word not in NOT_A_VERB for word in SECOND_SINGULAR.findall(text))
 
 
 def _translations(path: Path) -> list[str]:
@@ -54,5 +67,14 @@ def _translations(path: Path) -> list[str]:
 
 @pytest.mark.parametrize("path", CATALOGUES, ids=lambda path: path.name)
 def test_slovak_addresses_the_person_formally(path: Path) -> None:
-    informal = [text for text in _translations(path) if WORD.search(text)]
+    informal = [text for text in _translations(path) if _informal(text)]
     assert informal == []
+
+
+def test_the_rule_catches_verb_endings_and_pronouns_but_not_vas() -> None:
+    assert _informal("(zastavíš ich Ctrl+C)")
+    assert _informal("kým nestlačíš Ctrl-C")
+    assert _informal("pre teba dostupný")
+    assert _informal("[ty sám]")
+    assert _informal("odovzdaj ho súkromne")
+    assert not _informal("Váš token je príliš krátky; prečítajte si text")
