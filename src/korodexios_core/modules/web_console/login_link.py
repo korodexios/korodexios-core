@@ -18,6 +18,7 @@ import time
 from collections.abc import Callable
 from typing import Any, Final
 
+from ...kernel.client_origin import request_secure
 from ...kernel.context import CoreContext
 from ...kernel.ipc import IpcRequest, IpcResponse, IpcRoute
 from ...kernel.ipc_wire import presented_token
@@ -123,7 +124,7 @@ def _login_route(request: IpcRequest, codes: LoginCodes, context: CoreContext) -
     idle, cap, _ = limits
     seconds = cookie_seconds(policy, 0, persistent=True, idle=idle)
     value = mint(name, key, seconds, idle=idle, cap=cap)
-    secure = context.config.get_bool("core.ipc.tls", False)
+    secure = request_secure(_server(context), request.peer, request.headers or {})
     line = cookie_line(cookie_name(request.headers or {}), value, seconds, secure=secure)
     return IpcResponse.text(
         json.dumps({"authenticated": True, "user": name}),

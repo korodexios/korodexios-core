@@ -30,7 +30,7 @@ FILES: dict[str, int] = {
     "kernel/discovery.py": 624,
     "kernel/instance_lock.py": 424,
     "kernel/ipc.py": 881,
-    "kernel/ipc_handler.py": 685,
+    "kernel/ipc_handler.py": 683,
     "kernel/ipc_wire.py": 524,
     "kernel/limiter.py": 439,
     "kernel/locks.py": 561,

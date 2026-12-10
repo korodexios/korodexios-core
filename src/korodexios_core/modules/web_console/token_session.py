@@ -15,6 +15,7 @@ from collections.abc import Callable
 from typing import Any
 
 from ...config.layered import LayeredConfig
+from ...kernel.client_origin import request_secure
 from ...kernel.context import CoreContext
 from ...kernel.ipc import TOKEN_HEADER, IpcRequest, IpcResponse, IpcRoute
 from ...kernel.owner_secret import shared_base
@@ -83,7 +84,8 @@ def _session(request: IpcRequest, policy: dict[str, Any], context: CoreContext) 
     if not policy["cookie"]:
         return 403, {"error": "cookie sessions are off", "hint": "core.ipc.ui_token_cookie"}
     name = cookie_name(request.headers or {})
-    secure = context.config.get_bool("core.ipc.tls", False)
+    server = getattr(context.chassis, "ipc", None)
+    secure = request_secure(server, request.peer, request.headers or {})
     if request.method == "DELETE":
         return IpcResponse.text(
             json.dumps({"cleared": True}),

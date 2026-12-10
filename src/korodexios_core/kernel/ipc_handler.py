@@ -54,12 +54,7 @@ from .ipc_wire import (
 from .log_redact import redacted
 from .request_tracker import TrackedHTTPServer
 from .ui_session import credentials, renewal_header, with_renewal
-from .users import (
-    Caller,
-    acting_as,
-    from_control_plane,
-    label_agent,
-)
+from .users import Caller, acting_as, from_control_plane, label_agent
 from .websocket import IpcWebSocket, WebSocket, accept_key, offered_protocols
 
 if TYPE_CHECKING:
@@ -177,11 +172,14 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
             return
         # a listed foreign origin presents its token in a header; the cookie stays home
         token, session = credentials(self.headers, ipc.cookie_auth and not self._cors)
-        if wait := throttled(ipc, self._address()):
+        peer = self._address()
+        if wait := throttled(ipc, peer):
             self._reply(429, {"error": "too many wrong tokens", "retry_after": wait})
             return
-        caller = label_agent(ipc.identify(token, session, self._address()), self.headers)
-        self._renewal = renewal_header(ipc, session, self.headers) if caller and session else ()
+        caller = label_agent(ipc.identify(token, session, peer), self.headers)
+        self._renewal = (
+            renewal_header(ipc, session, self.headers, peer) if caller and session else ()
+        )
         with acting_as(caller), from_control_plane():
             self._route_as(ipc, method, caller)
 

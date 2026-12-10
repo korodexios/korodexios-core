@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Any, TypedDict
 
 from ..exceptions import ConfigurationError, KorodexiosError
 from ..security.level import policy_for
+from .client_origin import clean_public_url, clean_trusted_proxies
 from .contract import ModuleState
 from .ipc_hosts import clean_origins
 from .ui_session import session_limits
@@ -56,6 +57,7 @@ class IpcLists(TypedDict):
     cors_origins: tuple[str, ...]
     session_limits: tuple[int, int, int]
     token_sleep_days: int
+    front: tuple[tuple[str, ...], str]
 
 
 def ipc_lists(config: LayeredConfig) -> IpcLists:
@@ -66,7 +68,25 @@ def ipc_lists(config: LayeredConfig) -> IpcLists:
         "cors_origins": clean_origins(config.get_list("core.ipc.cors_origins", []) or []),
         "session_limits": session_limits(config),  # the level's idle window, the ttl ceiling
         "token_sleep_days": policy_for(config).token_sleep_days,
+        "front": proxy_front(config),
     }
+
+
+def proxy_front(config: LayeredConfig) -> tuple[tuple[str, ...], str]:
+    """Return (core.ipc.trusted_proxies, core.ui.public_url); an unusable value reads as empty.
+
+    The web console reports such a value in the log; here it only must not count as a proxy.
+    """
+    listed = config.get("core.ipc.trusted_proxies", [])
+    try:
+        trusted = clean_trusted_proxies(listed if isinstance(listed, list | tuple) else [])
+    except ValueError:
+        trusted = ()
+    try:
+        public_url = clean_public_url(config.get_str("core.ui.public_url", ""))
+    except ValueError:
+        public_url = ""
+    return trusted, public_url
 
 
 def apply_live_ipc(ipc: IpcServer | None, config: LayeredConfig, changed: list[str]) -> None:
@@ -81,6 +101,7 @@ def apply_live_ipc(ipc: IpcServer | None, config: LayeredConfig, changed: list[s
         ipc.set_cookie_auth(config.get_bool("core.ipc.ui_token_cookie", True))
     lists = ipc_lists(config)
     ipc.session_limits, ipc.token_sleep_days = lists["session_limits"], lists["token_sleep_days"]
+    ipc.front = lists["front"]
 
 
 LIVE_STATES = (ModuleState.INITIALIZED, ModuleState.RUNNING)

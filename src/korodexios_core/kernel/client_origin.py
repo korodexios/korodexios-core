@@ -158,6 +158,18 @@ def is_secure(
     return _origin_of(host, "https") == (url.hostname.lower(), port)
 
 
+def request_secure(server: Any, peer: str, headers: Mapping[str, str] | Any) -> bool:
+    """Return whether the browser reached the running control plane *server* over https.
+
+    The one answer for every cookie the daemon sets (sign-in, renewal, link, token): the
+    server's own TLS, or its proxy facts ``server.front`` = (core.ipc.trusted_proxies,
+    core.ui.public_url) read through :func:`is_secure`.
+    """
+    trusted, public_url = getattr(server, "front", None) or ((), "")
+    tls = bool(getattr(server, "tls", False))
+    return is_secure(peer, headers, tls=tls, trusted=trusted, public_url=public_url)
+
+
 def clean_trusted_proxies(entries: Sequence[str]) -> tuple[str, ...]:
     """Return core.ipc.trusted_proxies; ValueError for an entry that is no IP or CIDR."""
     cleaned = []

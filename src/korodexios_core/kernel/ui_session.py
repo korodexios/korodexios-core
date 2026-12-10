@@ -39,6 +39,7 @@ from typing import Any
 
 from ..security.level import policy_for
 from ..validate import parse_duration
+from .client_origin import request_secure
 from .ipc_wire import presented_token
 from .owner_secret import shared_base
 from .session_keys import ring
@@ -237,9 +238,13 @@ def session_limits(config: Any) -> Limits:
 
 
 def renewal_header(
-    server: Any, session: str, headers: Mapping[str, str] | Any
+    server: Any, session: str, headers: Mapping[str, str] | Any, peer: str
 ) -> tuple[tuple[str, str], ...]:
-    """Return the Set-Cookie that extends *session* on this answer; nothing when not due."""
+    """Return the Set-Cookie that extends *session* on this answer; nothing when not due.
+
+    Secure comes from the same decision as at sign-in (request_secure), so a session renewed
+    behind an https proxy keeps the flag it was issued with.
+    """
     found = renewed(
         session,
         shared_base(server),
@@ -248,7 +253,8 @@ def renewal_header(
     )
     if found is None:
         return ()
-    line = cookie_line(cookie_name(headers), found[0], found[1], secure=bool(server.tls))
+    secure = request_secure(server, peer, headers)
+    line = cookie_line(cookie_name(headers), found[0], found[1], secure=secure)
     return (("Set-Cookie", line),)
 
 

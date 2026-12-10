@@ -193,13 +193,13 @@ class IpcOptions:
     token_source: str = "ephemeral"
     auth: bool = True
     allow_anonymous_shutdown: bool = False
-    allowed_hosts: tuple[str, ...] = ()
-    """Host names a LAN-bound control plane answers to; empty accepts any name."""
+    allowed_hosts: tuple[str, ...] = ()  # names a LAN control plane answers; empty: any
     cookie_auth: bool = False
     """Accept the console's HttpOnly session cookie as the token (core.ipc.ui_token_cookie)."""
     cors_origins: tuple[str, ...] = ()  # web apps on other origins (core.ipc.cors_origins)
     session_limits: tuple[int, int, int] = (30 * 86_400, 0, 30)  # idle, ceiling, key days
     token_sleep_days: int = 90  # a user token unused this long is refused (0: never)
+    front: tuple[tuple[str, ...], str] = ((), "")  # trusted proxies, public_url: request_secure
     fallback_attempts: int = 5
     tls_cert: Path | None = None
     tls_key: Path | None = None
@@ -249,7 +249,7 @@ class IpcServer:
             self.add_static_dir(mount)
         self._rpc_fn, self._reload_fn = rpc_fn, reload_fn
         self._submit_fn, self._jobs_fn, self._cancel_fn = submit_fn, jobs_fn, cancel_fn
-        self.users, self.audit = users, audit
+        self.users, self.audit, self.front = users, audit, self._options.front
         self.session_limits = self._options.session_limits  # ui_session.session_limits
         self.token_sleep_days = self._options.token_sleep_days  # caller_check.asleep
 

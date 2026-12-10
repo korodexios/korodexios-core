@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any, Final
 
-from ...kernel.client_origin import is_local, is_secure
+from ...kernel.client_origin import is_local, request_secure
 from ...kernel.context import CoreContext
 from ...kernel.ipc import IpcRequest, IpcResponse
 from ...kernel.owner_secret import shared_base
@@ -33,13 +33,7 @@ def request_facts(
     """Return where this request comes from: local, secure, and whether strict refuses it."""
     headers, peer = request.headers or {}, request.peer
     local = is_local(peer, headers, proxied=found.proxied)
-    secure = is_secure(
-        peer,
-        headers,
-        tls=context.config.get_bool("core.ipc.tls", False),
-        trusted=found.trusted,
-        public_url=found.public_url,
-    )
+    secure = request_secure(getattr(context.chassis, "ipc", None), peer, headers)
     strict = configured_level(context.config) == "strict"
     return {
         "local": local,
