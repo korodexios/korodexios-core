@@ -288,16 +288,17 @@ def test_a_foreign_origin_cannot_post_sign_in_or_password_change(admin: Daemon) 
 
 def test_a_password_change_needs_the_right_old_one(admin: Daemon) -> None:
     source = _from(15)
-    _, cookie = admin.sign_in(READER, CURRENT[READER], source)
+    code, cookie = admin.sign_in(READER, CURRENT[READER], source)
+    assert code == 200 and admin.status(cookie) == 200, "the session works: a 401 is the route's"
     for old in (_secret("Bramble-Quartz-8804"), "", CURRENT[READER] + "x"):
-        code, _, _ = admin.request(
+        code, _, body = admin.request(
             "POST",
             CHANGE,
             {"old": old, "new": _secret("Tundra-Saddle-4471")},
             headers={"Cookie": cookie},
             source=source,
         )
-        assert code == 401, old
+        assert (code, json.loads(body)) == (401, {"error": "wrong password"}), old
     assert admin.sign_in(READER, CURRENT[READER], source)[0] == 200, "the password is unchanged"
 
 
