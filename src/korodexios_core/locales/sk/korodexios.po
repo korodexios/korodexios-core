@@ -3926,6 +3926,10 @@ msgstr "doba behu"
 msgid "url"
 msgstr "url"
 
+#: cli/init_command.py
+msgid "use an IP address or a host name, e.g. 0.0.0.0 or 127.0.0.1"
+msgstr "použite IP adresu alebo názov hostiteľa, napr. 0.0.0.0 alebo 127.0.0.1"
+
 #: modules/system_info/module.py
 msgid "used"
 msgstr "využité"
@@ -4109,6 +4113,10 @@ msgstr "{expired_now} kópií presahuje okno; ďalšie čistenie ich odstráni"
 #: modules/web_console/first_account.py
 msgid "{file} holds records that cannot be read; no first account is made until it is fixed"
 msgstr "{file} obsahuje záznamy, ktoré sa nedajú prečítať; kým sa to neopraví, nevytvorí sa žiadny prvý účet"
+
+#: cli/init_command.py
+msgid "{host} is not a usable address"
+msgstr "{host} nie je použiteľná adresa"
 
 #: cli/jobs.py
 msgid "{id}  {state}  {command}  (by {value}, {seconds}s)"

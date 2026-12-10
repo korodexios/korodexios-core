@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from ..constants import TAG_ERROR, TAG_NOTE, ExitCode
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
@@ -14,6 +14,7 @@ from .first_account_prompt import (
     choose_console_host,
     is_loopback,
     prompt_first_account,
+    valid_host,
 )
 from .render import print_key_values, tr, write_line, write_status
 
@@ -111,6 +112,19 @@ def _text(request: CliRequest, name: str) -> str:
     return str(request.option(name) or "").strip()
 
 
+def _console_host(ux: Any, given: str) -> str:
+    """Return the address the console listens on, refusing text that is not one."""
+    from .init_project import ProjectError
+
+    host = choose_console_host(ux, given)
+    if not valid_host(host):
+        raise ProjectError(
+            tr("{host} is not a usable address", host=host),
+            hint=tr("use an IP address or a host name, e.g. 0.0.0.0 or 127.0.0.1"),
+        )
+    return host
+
+
 def _init_command(request: CliRequest) -> int:
     """Scaffold a brand-new chassis project from a template."""
     from .init_project import ProjectError, init_project, prompt_project
@@ -130,7 +144,7 @@ def _init_command(request: CliRequest) -> int:
             pm=_text(request, "pm"),
             container=bool(request.flag("container")),
         )
-        host = choose_console_host(ux, _text(request, "ipc_host"))
+        host = _console_host(ux, _text(request, "ipc_host"))
         project = replace(project, host=host)
         target_text = _text(request, "path")
         target = Path(target_text).expanduser() if target_text else Path.cwd() / project.package

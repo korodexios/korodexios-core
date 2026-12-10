@@ -3926,6 +3926,10 @@ msgstr "durée de fonctionnement"
 msgid "url"
 msgstr "url"
 
+#: cli/init_command.py
+msgid "use an IP address or a host name, e.g. 0.0.0.0 or 127.0.0.1"
+msgstr "utilisez une adresse IP ou un nom d'hôte, p. ex. 0.0.0.0 ou 127.0.0.1"
+
 #: modules/system_info/module.py
 msgid "used"
 msgstr "utilisé"
@@ -4109,6 +4113,10 @@ msgstr "{expired_now} copie(s) dépassent la fenêtre ; le prochain nettoyage le
 #: modules/web_console/first_account.py
 msgid "{file} holds records that cannot be read; no first account is made until it is fixed"
 msgstr "{file} contient des enregistrements illisibles ; aucun premier compte n'est créé tant que ce n'est pas corrigé"
+
+#: cli/init_command.py
+msgid "{host} is not a usable address"
+msgstr "{host} n'est pas une adresse utilisable"
 
 #: cli/jobs.py
 msgid "{id}  {state}  {command}  (by {value}, {seconds}s)"

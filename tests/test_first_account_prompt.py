@@ -136,3 +136,32 @@ def test_console_choice_only_asked_when_interactive(monkeypatch) -> None:
     assert prompt.choose_console_host(Ux(True, 0), "") == "127.0.0.1"
     assert prompt.choose_console_host(Ux(True, 1), "") == "0.0.0.0"
     assert prompt.choose_console_host(Ux(True, 1), "10.0.0.5") == "10.0.0.5"
+
+
+@pytest.mark.parametrize("host", ["0.0.0.0\nauth: false", "host # x", "a b", "x-.org", "x" * 254])
+def test_a_bad_host_is_refused_and_nothing_is_written(host: str, capsys, tmp_path: Path) -> None:
+    assert main(init_args(tmp_path, "--ipc-host", host)) == int(ExitCode.ERROR)
+    assert "not a usable address" in capsys.readouterr().out
+    assert not (tmp_path / "lan_app").exists()
+
+
+@pytest.mark.parametrize("host", ["0.0.0.0", "::", "192.168.1.5", "my-host.example.org", "box"])
+def test_usable_hosts_pass(host: str) -> None:
+    assert prompt.valid_host(host)
+
+
+def test_interactive_init_end_to_end(capsys, monkeypatch, tmp_path: Path) -> None:
+    answers = iter(["2", "frank"])
+    monkeypatch.setattr("builtins.input", lambda *_: next(answers))
+    monkeypatch.setattr("sys.stdin", type("T", (io.StringIO,), {"isatty": lambda self: True})())
+    passwords = iter([PASSWORD, PASSWORD])
+    monkeypatch.setattr("getpass.getpass", lambda *_: next(passwords))
+    args = ["--home", str(tmp_path), "--no-log-file", "--no-color", "init", "lan_app",
+            "--path", str(tmp_path / "lan_app"), "--author", "Zed", "--ecosystem", "python",
+            "--minimal"]  # fmt: skip
+    assert main(args) == int(ExitCode.SUCCESS)
+    out = capsys.readouterr().out
+    assert "devices on my network" in out and WARNING in out and PASSWORD not in out
+    user = users_of(tmp_path).get("frank")
+    assert user is not None and user.role == "admin" and user.password_hash
+    assert "host: 0.0.0.0" in (tmp_path / "lan_app" / "kdx.yml").read_text(encoding="utf-8")

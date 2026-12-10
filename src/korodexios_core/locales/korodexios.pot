@@ -3924,6 +3924,10 @@ msgstr ""
 msgid "url"
 msgstr ""
 
+#: cli/init_command.py
+msgid "use an IP address or a host name, e.g. 0.0.0.0 or 127.0.0.1"
+msgstr ""
+
 #: modules/system_info/module.py
 msgid "used"
 msgstr ""
@@ -4106,6 +4110,10 @@ msgstr ""
 
 #: modules/web_console/first_account.py
 msgid "{file} holds records that cannot be read; no first account is made until it is fixed"
+msgstr ""
+
+#: cli/init_command.py
+msgid "{host} is not a usable address"
 msgstr ""
 
 #: cli/jobs.py

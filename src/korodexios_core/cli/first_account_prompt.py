@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import getpass
 import ipaddress
+import re
 from collections.abc import Sequence
 from typing import Any
 
@@ -22,6 +23,18 @@ from .render import print_key_values, tr, write_line
 LOOPBACK = "127.0.0.1"
 LAN = "0.0.0.0"
 HINT = "kdx users add NAME --role admin --password"
+_HOSTNAME = re.compile(
+    r"^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*$"
+)
+
+
+def valid_host(host: str) -> bool:
+    """True for an IP address or a host name: the only text that may reach the config file."""
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        return len(host) <= 253 and bool(_HOSTNAME.fullmatch(host))
+    return True
 
 
 def is_loopback(host: str) -> bool:
