@@ -211,7 +211,9 @@ class UserStore:
             self._refresh()
             return self._users.get(str(name))
 
-    def add(self, name: str, role: str, password: str = "", *, unless_admin: bool = False) -> str:
+    def add(
+        self, name: str, role: str, password: str | None = None, *, unless_admin: bool = False
+    ) -> str:
         """Create *name* with *role*; return the new token, which is never stored in clear."""
         clean = validate_name(name)
         validate_role(role)

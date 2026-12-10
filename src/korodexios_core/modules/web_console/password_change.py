@@ -16,7 +16,7 @@ from ...kernel.context import CoreContext
 from ...kernel.ipc import IpcRequest, IpcRoute
 from ...kernel.passwords import PasswordError
 from ...kernel.signin_limit import SignInLimiter
-from ...kernel.user_passwords import NO_PASSWORD, check_password, set_password
+from ...kernel.user_passwords import NOT_FOR_OWNER, check_password, set_password
 from ...kernel.users import OWNER_NAME, UserStore
 from .sign_in_settings import sign_in_settings
 from .sign_in_shared import (
@@ -63,7 +63,7 @@ def _change_route(request: IpcRequest, limiter: SignInLimiter, context: CoreCont
         return refused
     who = _stored_user(request, context)
     if who is None:
-        return 403, {"error": NO_PASSWORD}
+        return 403, {"error": NOT_FOR_OWNER}
     fields = _fields(request)
     if fields is None:
         return 400, {"error": "send old and new (text) in the JSON body"}

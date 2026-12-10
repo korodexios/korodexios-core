@@ -17,7 +17,7 @@ from ..kernel.audit import AUDIT_FILE_NAME, read_audit
 from ..kernel.caller_check import asleep
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ..kernel.passwords import PasswordError
-from ..kernel.user_passwords import NO_PASSWORD, set_password
+from ..kernel.user_passwords import NOT_FOR_OWNER, set_password
 from ..kernel.users import OWNER_NAME, ROLES, UserError, UserStore, validate_name
 from ..security.level import policy_for
 from ..validate import parse_duration
@@ -280,7 +280,7 @@ def _passwd(request: CliRequest) -> int:
         name = str(request.option("name"))
         store = _store(request)
         if name == OWNER_NAME:
-            raise UserError(NO_PASSWORD)
+            raise UserError(NOT_FOR_OWNER)
         if store.get(name) is None:
             raise UserError(f"no user named {name!r}")
         set_password(store, name, ask_new_password(request.flag("password_stdin")))

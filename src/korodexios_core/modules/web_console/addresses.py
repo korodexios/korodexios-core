@@ -70,7 +70,7 @@ def reachable_urls(discovery: IpcDiscovery, public_url: str, page: str = "") -> 
     urls = [f"{public_url.rstrip('/')}{UI_PREFIX}/{page}"] if public_url else []
     bound = discovery.bound_host or discovery.host
     if is_wildcard_host(bound):
-        v4_only = bound.strip() == "0.0.0.0"
+        v4_only = ":" not in bound  # 0.0.0.0, not ::
         urls += [
             console_url(discovery, page, host)
             for host in machine_addresses()

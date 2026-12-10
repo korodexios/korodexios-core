@@ -14,6 +14,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from ..constants import TAG_ASK, TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
+from ..kernel.ipc_wire import WILDCARD_HOSTS
 from ..kernel.passwords import PasswordError
 from ..kernel.user_passwords import has_admin
 from ..kernel.users import UserError, UserStore, validate_name
@@ -21,7 +22,7 @@ from .password_prompt import ask_new_password
 from .render import print_key_values, tr, write_line
 
 LOOPBACK = "127.0.0.1"
-LAN = "0.0.0.0"
+LAN = WILDCARD_HOSTS[0]  # 0.0.0.0
 HINT = "kdx users add NAME --role admin --password"
 _ZONE = re.compile(r"[A-Za-z0-9_.-]{1,64}")
 _HOSTNAME = re.compile(
