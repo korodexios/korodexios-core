@@ -559,3 +559,15 @@ def test_stdio_calls_through_a_daemon_are_audited_as_the_agent(
     entries = [json.loads(line) for line in text.splitlines()]
     users = {entry["user"] for entry in entries if entry.get("command") == "heartbeat status"}
     assert users == {"mcp-agent"}
+
+
+def test_proposal_draft_tool_is_contributor(live: Chassis, tmp_path: Path) -> None:
+    base = live.ipc.discovery.base_url()  # type: ignore[union-attr]
+    writer = live.users.add("drafter", "contributor")  # type: ignore[union-attr]
+    _, reply = post(base, rpc("tools/list"), writer)
+    tools = {tool["name"]: tool for tool in reply["result"]["tools"]}
+    assert "kdx_proposal_draft" in tools
+    assert "outside the project" in tools["kdx_proposal_draft"]["description"]
+    viewer = live.users.add("onlooker", "viewer")  # type: ignore[union-attr]
+    _, reply = post(base, rpc("tools/list"), viewer)
+    assert "kdx_proposal_draft" not in {tool["name"] for tool in reply["result"]["tools"]}

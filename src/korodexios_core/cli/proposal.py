@@ -2,8 +2,9 @@
 
 A project never edits the core. When an agent (or a person) finds that the core lacks
 something many projects would need, it writes a numbered note from the packaged template
-into ``docs/core-proposals/`` - ``kdx proposal new``, or the MCP tool ``kdx_proposal_draft``.
-The note stays on this machine.
+into this machine's proposal folder, outside the project (``core.proposals.dir``, default
+the user's data directory) - ``kdx proposal new``, or the MCP tool ``kdx_proposal_draft``.
+The note is handed to the owner and never committed; it stays on this machine.
 
 Sending is a separate, explicit step the owner takes: ``kdx proposal send NNN`` prints the
 exact text that would leave the machine (the project name only with ``--with-project``),
@@ -33,12 +34,12 @@ from ..fsio import atomic_write_text
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ..version import CORE_API_VERSION, __version__
 from .conventions import resource_text
+from .proposal_paths import guarded, proposals_dir, slugify
 from .render import dump_json, print_table, tr, write_line
 
 if TYPE_CHECKING:
     from ..kernel.chassis import Chassis
 
-PROPOSALS_DIR = "docs/core-proposals"
 CORE_REPOSITORY = "korodexios/korodexios-core"
 """Where proposals for the chassis go; '--repo owner/name' sends them elsewhere (a fork)."""
 ISSUE_TEMPLATE = "core-proposal.yml"
@@ -163,23 +164,14 @@ def _chassis(request: CliRequest) -> Chassis:
 
 
 def _directory(request: CliRequest) -> Path:
-    return proposals_dir(Path(_chassis(request).paths.root))
-
-
-def proposals_dir(root: Path) -> Path:
-    """Return the proposal folder of the project at *root*."""
-    return Path(root) / PROPOSALS_DIR
+    chassis = _chassis(request)
+    return proposals_dir(Path(chassis.paths.root), chassis.config)
 
 
 def _entries(directory: Path) -> list[Path]:
     if not directory.is_dir():
         return []
     return sorted(item for item in directory.iterdir() if NAME.match(item.name))
-
-
-def slugify(title: str) -> str:
-    """Return a file-name-safe form of *title*."""
-    return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
 
 
 def next_number(directory: Path) -> str:
@@ -189,9 +181,9 @@ def next_number(directory: Path) -> str:
 
 
 def write_proposal(
-    root: Path, title: str, sections: Mapping[str, str] | None = None
+    directory: Path, title: str, sections: Mapping[str, str] | None = None, project: str = ""
 ) -> tuple[str, Path]:
-    """Write a new proposal note under *root*; return (number, path). Nothing is sent.
+    """Write a new proposal note into *directory*; return (number, path). Nothing is sent.
 
     *sections* fills the template's sections by key (problem, where, change, why,
     impact, workaround, implementation); a missing one keeps the template's prompt.
@@ -200,14 +192,13 @@ def write_proposal(
     slug = slugify(clean)
     if not slug:
         raise ValueError("a proposal needs a title")
-    directory = proposals_dir(root)
     number = next_number(directory)
     text = (
         proposal_template()
         .replace("NNN", number)
         .replace("Title", clean, 1)
         .replace("YYYY-MM-DD", date.today().isoformat())
-        .replace("<project>", Path(root).name)
+        .replace("<project>", project)
     )
     for key, value in (sections or {}).items():
         heading = _HEADINGS.get(key)
@@ -229,6 +220,7 @@ def _fill_section(text: str, heading: str, value: str) -> str:
     return text[:body_start] + value + "\n" + ("\n" if following != -1 else "") + text[end:]
 
 
+@guarded
 def _new(request: CliRequest) -> int:
     from .ux import UserExperience
 
@@ -242,7 +234,9 @@ def _new(request: CliRequest) -> int:
         write_line(f"{TAG_ERROR} " + tr("a proposal needs a title"), stream=sys.stderr)
         return int(ExitCode.USAGE_ERROR)
     try:
-        number, path = write_proposal(Path(chassis.paths.root), title)
+        number, path = write_proposal(
+            _directory(request), title, project=Path(chassis.paths.root).name
+        )
     except OSError as exc:
         reason = tr("{path} could not be written: {reason}", path=_directory(request), reason=exc)
         write_line(f"{TAG_ERROR} {reason}", stream=sys.stderr)
@@ -268,6 +262,7 @@ def _row(path: Path) -> dict[str, str]:
     }
 
 
+@guarded
 def _list(request: CliRequest) -> int:
     rows = [_row(path) for path in _entries(_directory(request))]
     if request.flag("as_json"):
@@ -293,6 +288,7 @@ def _find(request: CliRequest) -> Path | None:
     return path
 
 
+@guarded
 def _show(request: CliRequest) -> int:
     path = _find(request)
     if path is None:
@@ -329,6 +325,7 @@ def issue_text(path: Path, *, with_project: bool = False) -> tuple[str, str]:
     return TITLE_PREFIX + row["title"], body
 
 
+@guarded
 def _export(request: CliRequest) -> int:
     path = _find(request)
     if path is None:
@@ -403,6 +400,7 @@ def _record_issue(path: Path, url: str) -> None:
     atomic_write_text(path, text)
 
 
+@guarded
 def _send(request: CliRequest) -> int:
     from .ux import UserExperience
 

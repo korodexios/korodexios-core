@@ -891,6 +891,11 @@ environment (`.env` then process env) -> CLI overrides**.
   `kdx contracts check` hashes each declared file under `core.project.contract_dir`, exits
   `3` when one drifted or was never installed, and rewrites nothing: the chassis verifies,
   the project decides what to do about it.
+- `core.proposals.dir` (string, default empty) names the folder `kdx proposal` writes to, used as
+  is (`~` expanded, no project suffix); empty means the user's data folder
+  (`$XDG_DATA_HOME/korodexios/proposals/<project>/`, the platform's equivalent on Windows and
+  macOS). A folder equal to or inside the project root, also through a symlink, is refused with
+  exit code 3: proposals are handed to the owner and never committed.
 - `core.paths.state_dir` and `core.paths.data_dir` move the writable roles off `var/`;
   `Chassis.create()` creates both before any module starts, so a module never `mkdir`s
   its own home.
@@ -1119,7 +1124,9 @@ uv run kdx status       # live report from a running daemon over the control pla
   `docs/specs/TEMPLATE.md`, `docs/BRIEF.md`.
 - `kdx brief` interviews the owner and writes `docs/BRIEF.md` (the goal); `kdx brief --check`
   exits 1 while a required answer is missing. A project never edits the core: `kdx proposal
-  new "<title>"` writes `docs/core-proposals/NNN-title.md`, `kdx proposal list` lists them.
+  new "<title>"` writes `NNN-title.md` in this machine's proposal folder (`core.proposals.dir`, default
+  `$XDG_DATA_HOME/korodexios/proposals/<project>/`, never inside the project: the note is handed to
+  the owner, not committed), `kdx proposal list` lists them.
 
 ## 13. Agent Do / Don't
 

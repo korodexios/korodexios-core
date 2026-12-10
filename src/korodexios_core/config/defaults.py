@@ -29,6 +29,7 @@ CORE_DEFAULTS: Final[dict[str, Any]] = {
     "core.project.name": None,
     "core.project.version": None,
     "core.project.contract_dir": "contracts",
+    "core.proposals.dir": "",
     "core.lifecycle.tick_interval": 1.0,
     "core.lifecycle.stop_timeout": 5.0,
     "core.ipc.enabled": True,

@@ -19,6 +19,7 @@ from korodexios_core.cli.proposal import (
     similar_issues,
     write_proposal,
 )
+from korodexios_core.cli.proposal_paths import proposals_dir
 from korodexios_core.kernel.chassis import Chassis
 from korodexios_core.kernel.cli_contract import CliRequest
 from korodexios_core.kernel.metrics import MetricsError, MetricsRegistry, Sample
@@ -339,6 +340,7 @@ def test_write_proposal_fills_sections_and_exports_without_the_project(tmp_path:
             "change": "Add registry.histogram(name, buckets).",
             "unknown": "ignored",
         },
+        tmp_path.name,
     )
     assert number == "001" and path.name == "001-histograms-in-metrics.md"
     text = path.read_text(encoding="utf-8")
@@ -399,7 +401,9 @@ def send(chassis: Chassis, gh: FakeGh | None, **options: Any) -> int:
 def test_send_shows_asks_dedupes_and_records(capsys, project_root: Path, monkeypatch) -> None:
     chassis = ipc_chassis(project_root)
     chassis.context.chassis = chassis
-    _number, path = write_proposal(project_root, "Histograms in metrics")
+    _number, path = write_proposal(
+        proposals_dir(project_root, chassis.config), "Histograms in metrics"
+    )
     listed = json.dumps(
         [
             {

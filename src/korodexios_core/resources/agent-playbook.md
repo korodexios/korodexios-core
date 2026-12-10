@@ -207,7 +207,8 @@ in plain words. If something is risky or surprising, say it first, not last.
 - **The core.** You never edit the installed `korodexios_core`. When it lacks something that
   many kinds of projects would need, draft a proposal (`kdx proposal new` or the MCP tool
   `kdx_proposal_draft`): problem, where it showed up, the contract you want, why it belongs
-  in the core, impact, workaround. Then tell the owner. Only the owner sends it
+  in the core, impact, workaround. It lands outside the project (`core.proposals.dir`); hand it
+  to the owner, never commit it. Only the owner sends it
   (`kdx proposal send NNN` shows the text, lists similar issues, and asks). A need of this
   project alone is a project module, not a proposal.
 

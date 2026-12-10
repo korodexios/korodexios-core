@@ -3,10 +3,10 @@
 Status: proposed | accepted | rejected | done     Date: YYYY-MM-DD     Raised in: <project>
 Issue: (not sent)
 
-A project does not edit the core. When the core is wrong or missing something, the
-agent writes this note and carries on with a workaround that names it:
-`WORKAROUND(core-proposal NNN)`. Nothing leaves this machine until the owner runs
-`kdx proposal send NNN`, which shows the exact text first.
+This note is handed to the owner and never committed to the project. A project does not edit
+the core: when the core is wrong or missing something, the agent writes this note and carries
+on with a workaround that names it: `WORKAROUND(core-proposal NNN)`. Nothing leaves this
+machine until the owner runs `kdx proposal send NNN`, which shows the exact text first.
 
 ## Problem
 What fails or is missing, in one or two sentences.

@@ -329,7 +329,8 @@ Outline, Confluence, MediaWiki) take the JSON bundle through an n8n flow or a sm
 
 A project never edits its installed core. When an agent finds a gap that many projects
 share, it drafts a proposal (`kdx proposal new`, or the MCP tool `kdx_proposal_draft`); the
-note stays in `docs/core-proposals/`. The owner reads it and decides:
+note is written outside the project (`core.proposals.dir`, by default the user's data folder) and
+handed to the owner, never committed. The owner reads it and decides:
 
 ```bash
 kdx proposal export 001            # the exact text (the project name is left out)

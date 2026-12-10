@@ -209,8 +209,9 @@ branches and changing CI or release rules always need a fresh yes.
 ## 11. The core is never edited from a project
 
 The core is shared by every project, so a project only uses it. When the core is wrong
-or lacks something, write a proposal (`kdx proposal new "<title>"`, saved in
-`docs/core-proposals/`) and keep going with a workaround marked
+or lacks something, write a proposal (`kdx proposal new "<title>"`, saved in this
+machine's proposal folder outside the project, `core.proposals.dir`); the note
+is handed to the owner and never committed. Keep going with a workaround marked
 `WORKAROUND(core-proposal NNN)`, so it can be found and removed once the core is fixed.
 `kdx proposal list` shows what is open.
 

@@ -121,4 +121,84 @@ def test_init_seeds_the_brief_and_points_agents_at_it() -> None:
     assert "docs/BRIEF.md" in files["AGENTS.md"]
     assert "kdx brief --check" in files["AGENTS.md"]
     assert "kdx proposal new" in files["AGENT_PLAYBOOK.md"]
-    assert "docs/core-proposals" in files["docs/CONVENTIONS.md"]
+    assert "core.proposals.dir" in files["docs/CONVENTIONS.md"]
+    assert "handed to the owner" in files["docs/CONVENTIONS.md"]
+
+
+# -- where proposals live (010) -----------------------------------------------------------
+
+NAMED_ROOT = "core:\n  name: v2cli\n  project:\n    name: Demo Shop\n  ipc:\n    enabled: false\n"
+
+
+def test_proposal_default_dir_is_outside_project(
+    capsys, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project_root = tmp_path / "project"
+    data = tmp_path / "data"
+    monkeypatch.setenv("XDG_DATA_HOME", str(data))
+    write_root(project_root, NAMED_ROOT)
+    code, out, _ = run(project_root, capsys, "proposal", "new", "Outside", "--json")
+    written = Path(json.loads(out)["file"])
+    assert code == 0
+    assert written == data / "korodexios" / "proposals" / "demo-shop" / "001-outside.md"
+    assert written.is_file()
+    assert not (project_root / "docs").exists()
+    code, out, _ = run(project_root, capsys, "proposal", "list", "--json")
+    assert [row["number"] for row in json.loads(out)["proposals"]] == ["001"]
+
+
+def test_proposal_dir_from_config(capsys, tmp_path: Path) -> None:
+    project_root = tmp_path / "project"
+    target = tmp_path / "x"
+    write_root(project_root, NAMED_ROOT + f"  proposals:\n    dir: {target}\n")
+    code, out, _ = run(project_root, capsys, "proposal", "new", "Configured", "--json")
+    assert code == 0
+    assert Path(json.loads(out)["file"]) == target / "001-configured.md"
+
+
+def test_proposal_dir_inside_project_is_refused(capsys, tmp_path: Path) -> None:
+    project_root = tmp_path / "project"
+    inside = project_root / "notes"
+    link = tmp_path / "link"
+    project_root.mkdir(parents=True, exist_ok=True)
+    link.symlink_to(project_root, target_is_directory=True)
+    for configured in (inside, project_root, link / "sub"):
+        text = NAMED_ROOT + f"  proposals:\n    dir: {configured}\n"
+        write_root(project_root, text)
+        for argv in (("new", "Nope"), ("list",), ("show", "1")):
+            code, _, err = run(project_root, capsys, "proposal", *argv)
+            assert code == 3 and "core.proposals.dir" in err
+        assert not inside.exists() and not (project_root / "sub").exists()
+        assert not any(project_root.glob("**/*.md"))
+
+
+def test_proposal_dir_is_expanded_and_has_no_project_suffix(
+    capsys, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project_root = tmp_path / "project"
+    monkeypatch.setenv("HOME", str(tmp_path))
+    write_root(project_root, NAMED_ROOT + "  proposals:\n    dir: ~/props\n")
+    code, out, _ = run(project_root, capsys, "proposal", "new", "Home", "--json")
+    assert code == 0 and Path(json.loads(out)["file"]) == tmp_path / "props" / "001-home.md"
+
+
+def test_the_template_says_a_proposal_is_handed_to_the_owner() -> None:
+    first = proposal_template().split("\n\n")[2]
+    assert "never committed" in first and "owner" in first
+
+
+def test_no_core_proposals_folder_anywhere() -> None:
+    root = Path(__file__).resolve().parent.parent
+    needle = "docs/core-" + "proposals"
+    hits = [
+        str(path.relative_to(root))
+        for folder in ("src", "docs", "tests")
+        for path in (root / folder).rglob("*")
+        if path.is_file()
+        and path.suffix in {".py", ".md", ".txt", ".yml", ".json", ".po", ".pot"}
+        and needle in path.read_text(encoding="utf-8", errors="replace")
+    ]
+    for name in ("llms.txt", "README.md", "CONTRIBUTING.md"):
+        if needle in (root / name).read_text(encoding="utf-8"):
+            hits.append(name)
+    assert hits == []

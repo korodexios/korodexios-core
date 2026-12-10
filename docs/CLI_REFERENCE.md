@@ -431,6 +431,7 @@ The chassis primitives, and the keys that configure them:
 | State the project's own name | `core.project.name` | `KDX_CORE__PROJECT__NAME` | `core.name`, then the home directory name |
 | State the project's own version | `core.project.version` | `KDX_CORE__PROJECT__VERSION` | installed version of `core.distribution`, then the chassis version |
 | Point at the verified file set | `core.project.contract_dir` | `KDX_CORE__PROJECT__CONTRACT_DIR` | `contracts` under the home |
+| Folder for core proposals (outside the project) | `core.proposals.dir` | `KDX_CORE__PROPOSALS__DIR` | `$XDG_DATA_HOME/korodexios/proposals/<project>/` (`~/.local/share/...`; `%LOCALAPPDATA%` on Windows, `~/Library/Application Support` on macOS) |
 | Declare *no opinion* tokens | `core.config.sentinels` | `KDX_CORE__CONFIG__SENTINELS` | `[]` |
 
 Named locks live in `<state_dir>/locks/<name>.lock`: `kdx doctor` lists them, and shutdown
@@ -959,7 +960,7 @@ module and on a stub or `TODO` comment; the seed also carries a coverage floor, 
 | `kdx brief` | interview: goal, users, core behaviour, non-goals, done-when, constraints, risks; writes `docs/BRIEF.md`, earlier answers are the defaults |
 | `kdx brief --goal T --users T --features "a; b" --non-goals T --done T` | the same without prompts (also `--constraints`, `--risks`, `--file`, `--json`) |
 | `kdx brief --check [--json]` | exit 1 while a required answer is missing |
-| `kdx proposal new [TITLE] [--json]` | numbered note in `docs/core-proposals/` for a change to the core |
+| `kdx proposal new [TITLE] [--json]` | numbered note in the proposal folder outside the project (`core.proposals.dir`) for a change to the core |
 | `kdx proposal list [--json]` | the project's proposals and their status |
 
 `kdx init` also seeds an empty `docs/BRIEF.md`. Exit 1 if a packaged resource is missing

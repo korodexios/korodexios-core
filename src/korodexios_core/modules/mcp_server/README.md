@@ -20,7 +20,7 @@ chassis. The HTTP endpoint needs a token (`X-Kdx-Token` or `Authorization: Beare
 ## Tools and resources
 
 - `kdx_health`, `kdx_logs`, `kdx_config`, `kdx_metrics` - read-only, for the viewer role.
-- `kdx_proposal_draft` - writes a core-proposal note locally (never sends anything).
+- `kdx_proposal_draft` - writes a core-proposal note in this machine's proposal folder, outside the project (contributor role; never sends anything).
 - One tool per runnable module command (`heartbeat status` -> `heartbeat_status`).
   `remote=False` commands are never tools; `danger` commands need the admin role.
   A tool needs the same role as the command on `POST /api/v1/rpc`: the command's own

@@ -24,7 +24,6 @@ from typing import Any
 
 from ...cli.conventions import conventions_text
 from ...cli.playbook import agent_playbook
-from ...cli.proposal import write_proposal
 from ...cli.render import dump_json, print_table, tr, write_line
 from ...config.schema import ConfigField, ConfigKind, ConfigSchema
 from ...constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
@@ -47,6 +46,8 @@ from ...logging.engine import tail_lines
 from ...version import __version__
 from .agents_view import agents_route
 from .health import HEALTH_SCHEMA, health_tool, json_result
+from .proposal_tool import DESCRIPTION as PROPOSAL_DESCRIPTION
+from .proposal_tool import draft_proposal
 
 MCP_PATH = "/api/v1/mcp"
 COMMAND_NAME = "mcp"
@@ -66,7 +67,7 @@ INSTRUCTIONS = (
     "Project knowledge lives in the wiki: read kdx://wiki/public (and kdx://wiki/internal) "
     "and use wiki_search before asking. When the korodexios core itself lacks something "
     "many projects would need, call kdx_proposal_draft instead of editing the core; it only "
-    "saves a local note for the owner."
+    "saves a note outside the project, for the owner (never commit it)."
 )
 
 
@@ -292,14 +293,10 @@ class McpServerModule(Module):
             McpTool(
                 name="kdx_proposal_draft",
                 title="Draft a core proposal",
-                description=(
-                    "Write a numbered note in docs/core-proposals/ when the korodexios core "
-                    "lacks something many projects would need. Saved on this machine only: "
-                    "nothing is sent. Tell the owner; they review it and may run "
-                    "'kdx proposal send NNN'. A need of this project alone belongs in a module."
-                ),
+                description=PROPOSAL_DESCRIPTION,
                 input_schema=_PROPOSAL_SCHEMA,
                 call=self._proposal_tool,
+                role="contributor",
             )
         )
         return core + command_tools(commands, run, skip=(COMMAND_NAME, "ui"))
@@ -345,15 +342,7 @@ class McpServerModule(Module):
         return items
 
     def _proposal_tool(self, values: Mapping[str, Any]) -> ToolResult:
-        root = Path(self.require_context().paths.root)
-        sections = {key: str(values.get(key) or "") for key in PROPOSAL_FIELDS}
-        number, path = write_proposal(root, str(values.get("title") or ""), sections)
-        text = (
-            f"Proposal {number} saved to {path}. Nothing was sent. Tell the owner: they can "
-            f"read it with 'kdx proposal show {number}' and send it with "
-            f"'kdx proposal send {number}'."
-        )
-        return (text, {"number": number, "file": str(path), "sent": False}, False)
+        return draft_proposal(self.require_context(), values, PROPOSAL_FIELDS)
 
     def _logs_tool(self, values: Mapping[str, Any]) -> ToolResult:
         try:

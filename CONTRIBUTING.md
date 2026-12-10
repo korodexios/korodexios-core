@@ -13,7 +13,9 @@ kdx proposal new "Metrics should support histograms"   # or the MCP tool kdx_pro
 kdx proposal list
 ```
 
-The note lives in the project (`docs/core-proposals/NNN-*.md`) next to a
+The note lives outside the project (`core.proposals.dir`; by default
+`~/.local/share/korodexios/proposals/<project>/NNN-*.md`), is handed to the owner and never
+committed; the project keeps a
 `WORKAROUND(core-proposal NNN)` in the code. Nothing has left the machine.
 
 ## 2. The owner decides to send it

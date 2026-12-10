@@ -24,6 +24,8 @@ def _private_key_home(
 
     home = str(tmp_path_factory.mktemp("xdg"))
     monkeypatch.setenv("XDG_CONFIG_HOME", home)
+    monkeypatch.setenv("XDG_DATA_HOME", home)  # proposals (cli/proposal_paths.py)
+    monkeypatch.setenv("LOCALAPPDATA", home)
     monkeypatch.setenv("APPDATA", home)  # where the key lives on Windows
     keystore.forget()
 
