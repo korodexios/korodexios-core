@@ -120,6 +120,19 @@ class Daemon:
         return self.request("GET", "/api/v1/status", headers={"Cookie": cookie})[0]
 
 
+def _no_start(process: subprocess.Popen[bytes], output: Path) -> str:
+    """Stop a daemon that never came up; say how it ended and what it printed."""
+    code = process.poll()
+    if code is None:
+        process.kill()
+        process.wait(timeout=30)
+        ending = "still running after 30 s, killed"
+    else:
+        ending = f"exited with code {code}"
+    printed = output.read_text(encoding="utf-8", errors="replace").strip() or "(nothing)"
+    return f"the daemon did not start ({ending}); it printed:\n{printed}"
+
+
 @pytest.fixture(scope="module")
 def daemon(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Daemon]:
     lan = _lan_address()
@@ -145,6 +158,8 @@ def daemon(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Daemon]:
         )
     discovery = root / "var" / "chassis.ipc"
     for _ in range(150):
+        if process.poll() is not None:
+            break
         if discovery.exists():
             try:
                 port = int(json.loads(discovery.read_text(encoding="utf-8"))["port"])
@@ -154,8 +169,9 @@ def daemon(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Daemon]:
                 pass
         time.sleep(0.2)
     else:
-        process.kill()
-        pytest.fail("the daemon did not start")
+        pytest.fail(_no_start(process, base / "daemon.out"))
+    if process.poll() is not None:
+        pytest.fail(_no_start(process, base / "daemon.out"))
     try:
         yield Daemon(base, root, port, env, lan)
     finally:
