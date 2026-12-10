@@ -153,6 +153,11 @@ kdx ui setup-code        # prints the code again (on the daemon's machine, with 
   is not declared looks like the daemon's own machine**: a visitor from the internet could
   make the first account without the setup code. Once either key is set, no request counts as
   local, so the owner on that machine needs the code too (`kdx ui setup-code`).
+- **`core.ui.public_url` without `core.ipc.trusted_proxies`** makes every visitor arrive from
+  the proxy's address: they all share one sign-in throttle, so a few wrong passwords from
+  anyone make everyone wait. `kdx config set` and `kdx doctor` warn about it. Fix:
+  `kdx config set core.ipc.trusted_proxies 127.0.0.1` (the proxy's own address when it runs
+  on another machine).
 - Add the name people type to `core.ipc.allowed_hosts` too, or the daemon refuses the request
   (the DNS rebinding check).
 

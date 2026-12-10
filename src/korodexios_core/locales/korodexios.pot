@@ -2472,6 +2472,10 @@ msgstr ""
 msgid "core.locale = {value} saved in {path}"
 msgstr ""
 
+#: kernel/proxy_advice.py
+msgid "core.ui.public_url is set but core.ipc.trusted_proxies is empty: every visitor reaches the daemon from the proxy's address and shares one sign-in throttle, so a few wrong passwords from anyone make everyone wait"
+msgstr ""
+
 #: modules/web_console/first_account.py
 msgid "core.ui.setup_code is off: whoever opens the page first becomes admin"
 msgstr ""
@@ -2690,6 +2694,10 @@ msgstr ""
 
 #: modules/web_console/first_account.py
 msgid "first account: open {url} — code {code}"
+msgstr ""
+
+#: kernel/proxy_advice.py
+msgid "fix: {command} (the proxy's own address when it runs on another machine)"
 msgstr ""
 
 #: cli/commands.py

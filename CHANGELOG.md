@@ -101,7 +101,9 @@ browser, and every project shows what needs a person with the same six status wo
 
 - A reverse proxy on the same machine must be declared (`core.ui.public_url` or
   `core.ipc.trusted_proxies`); otherwise its visitors look local. Forwarding headers are
-  believed only from `core.ipc.trusted_proxies`.
+  believed only from `core.ipc.trusted_proxies`. With `core.ui.public_url` alone every
+  visitor shares the proxy's address and one sign-in throttle; `kdx config set` and
+  `kdx doctor` warn and name the fix, `kdx config set core.ipc.trusted_proxies 127.0.0.1`.
 - Plain http from another device shows a warning on the sign-in page;
   `core.security.level: strict` refuses a password sign-in, a first account, a password
   change or a password set on the Users screen over it.

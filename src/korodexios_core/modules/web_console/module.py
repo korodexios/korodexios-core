@@ -24,14 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from ...cli.config_edit import apply_edits, schema_view
-from ...cli.render import (
-    dump_json,
-    print_key_values,
-    print_section,
-    print_table,
-    tr,
-    write_line,
-)
+from ...cli.render import dump_json, print_key_values, print_section, print_table, tr, write_line
 from ...cli.ui_test import run_gui_tests
 from ...config.editor import ConfigEditError
 from ...config.layered import is_secret_key, redact_for_display
@@ -51,6 +44,7 @@ from ...kernel.ipc import (
     IpcStaticMount,
     IpcStream,
 )
+from ...kernel.proxy_advice import proxy_checks
 from ...kernel.ui_manifest import build_manifest
 from ...kernel.ui_prefs import PrefsError, PrefsStore
 from ...kernel.ui_theme import (
@@ -126,6 +120,10 @@ class WebConsoleModule(Module):
         self.sign_limiter.clear()
         self.setup_code.watch(context)
         context.i18n.register(WEB_DOMAIN, WEB_LOCALES_DIR)
+
+    def diagnostics(self) -> tuple[Any, ...]:
+        """Warn in 'kdx doctor' when every visitor would share the proxy's address."""
+        return proxy_checks(self.context.config if self.context else None, self.name)
 
     def start(self) -> None:
         """Open the event feeds for business."""

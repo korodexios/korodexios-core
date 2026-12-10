@@ -27,6 +27,7 @@ from ..exceptions import KorodexiosError
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ..kernel.contract import Module
 from ..kernel.ipc import RELOAD_PATH
+from ..kernel.proxy_advice import FIX, FIX_COMMAND, SHARED_ADDRESS, shares_one_address
 from ..kernel.users import Caller
 from ..security.level import policy_for
 from ..security.sealing import prepare
@@ -286,8 +287,7 @@ def _run_edit(request: CliRequest, *, sets: dict[str, Any], unsets: list[str]) -
         dump_json(report)
         return int(ExitCode.SUCCESS)
     for row in report["keys"]:
-        verb = "set" if row["action"] == "set" else "removed"
-        shown = f" = {row['value']}" if row["action"] == "set" else ""
+        verb, shown = ("set", f" = {row['value']}") if row["action"] == "set" else ("removed", "")
         write_line(
             f"{TAG_OK} "
             + tr(
@@ -299,6 +299,7 @@ def _run_edit(request: CliRequest, *, sets: dict[str, Any], unsets: list[str]) -
             )
         )
         write_line(f"{TAG_NOTE} " + _note_text(row["applied"]))
+    _proxy_advice(chassis, report)
     if reloaded is None:
         write_line(
             f"{TAG_NOTE} " + tr("no daemon is running; the change applies on the next start")
@@ -308,6 +309,19 @@ def _run_edit(request: CliRequest, *, sets: dict[str, Any], unsets: list[str]) -
             f"{TAG_ERROR} " + tr("the daemon refused the reload; run kdx reload as an admin")
         )
     return int(ExitCode.SUCCESS)
+
+
+def _proxy_advice(chassis: Chassis, report: dict[str, Any]) -> None:
+    """Warn when the edit leaves a public URL with no trusted proxy (see kernel.proxy_advice)."""
+    edited = {row["key"]: row["value"] for row in report["keys"]}
+    public, trusted = "core.ui.public_url", "core.ipc.trusted_proxies"
+    if public not in edited and trusted not in edited:
+        return
+    url = edited[public] if public in edited else chassis.config.get_str(public, "")
+    proxies = edited[trusted] if trusted in edited else chassis.config.get(trusted, [])
+    if shares_one_address(url, proxies):
+        write_line(f"{TAG_ERROR} " + tr(SHARED_ADDRESS))
+        write_line(f"{TAG_NOTE} " + tr(FIX, command=FIX_COMMAND))
 
 
 def _set_command(request: CliRequest) -> int:

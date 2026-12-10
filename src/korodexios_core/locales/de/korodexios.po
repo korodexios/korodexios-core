@@ -2474,6 +2474,10 @@ msgstr "core.ipc.token wird nicht an {host} gesendet; für einen entfernten Daem
 msgid "core.locale = {value} saved in {path}"
 msgstr "core.locale = {value} gespeichert in {path}"
 
+#: kernel/proxy_advice.py
+msgid "core.ui.public_url is set but core.ipc.trusted_proxies is empty: every visitor reaches the daemon from the proxy's address and shares one sign-in throttle, so a few wrong passwords from anyone make everyone wait"
+msgstr "core.ui.public_url ist gesetzt, aber core.ipc.trusted_proxies ist leer: jeder Besucher erreicht den Daemon von der Adresse des Proxys aus und alle teilen sich eine Anmeldebremse, sodass wenige falsche Passwörter von irgendjemandem alle warten lassen"
+
 #: modules/web_console/first_account.py
 msgid "core.ui.setup_code is off: whoever opens the page first becomes admin"
 msgstr "core.ui.setup_code ist aus: Wer die Seite zuerst öffnet, wird Admin"
@@ -2693,6 +2697,10 @@ msgstr "Erstes Konto: {url} öffnen"
 #: modules/web_console/first_account.py
 msgid "first account: open {url} — code {code}"
 msgstr "Erstes Konto: {url} öffnen — Code {code}"
+
+#: kernel/proxy_advice.py
+msgid "fix: {command} (the proxy's own address when it runs on another machine)"
+msgstr "Abhilfe: {command} (die eigene Adresse des Proxys, wenn er auf einem anderen Rechner läuft)"
 
 #: cli/commands.py
 msgid "follow it: kdx jobs show {job_id} --follow"
