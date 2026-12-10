@@ -31,7 +31,13 @@ def request_facts(
     request: IpcRequest, context: CoreContext, found: SignInSettings
 ) -> dict[str, Any]:
     """Return where this request comes from: local, secure, and whether strict refuses it."""
-    headers, peer = request.headers or {}, request.peer
+    return transport_facts(request.peer, request.headers or {}, context, found)
+
+
+def transport_facts(
+    peer: str, headers: Any, context: CoreContext, found: SignInSettings
+) -> dict[str, Any]:
+    """Return the facts of request_facts from the peer and the headers alone."""
     local = is_local(peer, headers, proxied=found.proxied)
     secure = request_secure(getattr(context.chassis, "ipc", None), peer, headers)
     strict = configured_level(context.config) == "strict"

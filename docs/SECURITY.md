@@ -144,8 +144,8 @@ kdx ui setup-code        # prints the code again (on the daemon's machine, with 
 
 - A password typed over **plain http** from another device crosses the network readable. The
   sign-in page then shows a warning. At `core.security.level: strict` the daemon refuses a
-  password sign-in, a first account or a password change over plain http from another device
-  (the daemon's own machine is still allowed). Use `kdx tls init` (below) or a proxy with https.
+  password sign-in, a first account, a password change or a password set on the Users screen
+  over plain http from another device (the daemon's own machine is still allowed). Use `kdx tls init` (below) or a proxy with https.
 - **A reverse proxy** (nginx, Caddy, Traefik) in front of the daemon must be declared. Set
   `core.ui.public_url` to the address people type (`https://console.example.com`) and list the
   proxy's address in `core.ipc.trusted_proxies` (`["127.0.0.1"]` for a proxy on the same

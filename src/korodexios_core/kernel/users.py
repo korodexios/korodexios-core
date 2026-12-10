@@ -149,17 +149,22 @@ def acting_as(caller: Caller | None) -> Iterator[None]:
         _CALLER.reset(token)
 
 
-_REMOTE: ContextVar[bool] = ContextVar("kdx_remote_request", default=False)
+_REMOTE: ContextVar[tuple[str, Any] | None] = ContextVar("kdx_remote_request", default=None)
 
 
 @contextlib.contextmanager
-def from_control_plane() -> Iterator[None]:
-    """Mark the block as serving a control-plane request (anonymous or not)."""
-    token = _REMOTE.set(True)
+def from_control_plane(peer: str = "", headers: Any = None) -> Iterator[None]:
+    """Mark the block as serving a control-plane request (anonymous or not) from *peer*."""
+    token = _REMOTE.set((peer, headers or {}))
     try:
         yield
     finally:
         _REMOTE.reset(token)
+
+
+def control_plane_request() -> tuple[str, Any] | None:
+    """Return (peer, headers) of the control-plane request being served; None in a terminal."""
+    return _REMOTE.get()
 
 
 def rpc_refusal(caller: Caller | None, required: str, command: str) -> str:
@@ -170,7 +175,7 @@ def rpc_refusal(caller: Caller | None, required: str, command: str) -> str:
     with 'auth=False' must not run a command with full rights.
     """
     if caller is None:
-        if _REMOTE.get():
+        if _REMOTE.get() is not None:
             return (
                 f"'kdx {command}' needs a signed-in caller; this control-plane request "
                 "presented no token"

@@ -3714,6 +3714,10 @@ msgstr "zastavte ju: kdx jobs cancel {job_id}"
 msgid "stream newly appended lines until Ctrl-C"
 msgstr "priebežne vypisuje nové riadky, kým nestlačíte Ctrl-C"
 
+#: modules/web_console/users_screen.py
+msgid "strict security level: a password is sent over https only; serve the console over TLS ('kdx tls init', then 'kdx run --tls') or behind a proxy listed in core.ipc.trusted_proxies"
+msgstr "prísna úroveň zabezpečenia: heslo sa posiela len cez https; poskytujte konzolu cez TLS ('kdx tls init', potom 'kdx run --tls') alebo za proxy uvedenou v core.ipc.trusted_proxies"
+
 #: cli/commands.py
 msgid "subscriptions"
 msgstr "odbery"

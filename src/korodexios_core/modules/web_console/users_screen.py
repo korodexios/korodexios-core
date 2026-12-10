@@ -24,7 +24,16 @@ from ...kernel.ipc import IpcRoute
 from ...kernel.passwords import PasswordError
 from ...kernel.user_names import LastAdmin
 from ...kernel.user_passwords import set_password
-from ...kernel.users import ROLES, UserError, UserStore, role_allows, validate_name
+from ...kernel.users import (
+    ROLES,
+    UserError,
+    UserStore,
+    control_plane_request,
+    role_allows,
+    validate_name,
+)
+from .sign_in_settings import sign_in_settings
+from .sign_in_shared import transport_facts
 
 __all__ = ["USERS_PATH", "users_command", "users_routes", "visible_to"]
 USERS_PATH: Final[str] = "/api/v1/ui/users"
@@ -57,6 +66,22 @@ def _existing(store: UserStore, name: str) -> Any:
     return user
 
 
+def _over_the_wire(request: CliRequest) -> None:
+    """Refuse a password sent from afar over plain http at the strict level, as sign-in does."""
+    origin, context = control_plane_request(), request.context
+    if origin is None:  # a terminal on this machine
+        return
+    found = sign_in_settings(context.config, context.logs)
+    if transport_facts(*origin, context, found)["strict_refuses_http"]:
+        raise UserError(
+            tr(
+                "strict security level: a password is sent over https only; serve the console "
+                "over TLS ('kdx tls init', then 'kdx run --tls') or behind a proxy listed in "
+                "core.ipc.trusted_proxies"
+            )
+        )
+
+
 def _attempt(action: Callable[[], str]) -> int:
     try:
         write_line(f"{TAG_OK} {action()}")
@@ -73,6 +98,7 @@ def _add(request: CliRequest) -> int:
         password = str(request.option("password") or "")
         if not password:
             raise UserError(tr("a new person needs a password: they sign in with it"))
+        _over_the_wire(request)
         _store(request).add(name, role, password)  # the token is dropped, never shown
         return tr(
             "{name} added as {role}; they can sign in with the password", name=name, role=role
@@ -86,6 +112,7 @@ def _passwd(request: CliRequest) -> int:
         name = str(request.option("name"))
         store = _store(request)
         _existing(store, name)
+        _over_the_wire(request)
         set_password(store, name, str(request.option("password") or ""))
         return tr("password of {name} set; their other sessions ended", name=name)
 

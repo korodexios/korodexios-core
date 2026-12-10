@@ -3712,6 +3712,10 @@ msgstr ""
 msgid "stream newly appended lines until Ctrl-C"
 msgstr ""
 
+#: modules/web_console/users_screen.py
+msgid "strict security level: a password is sent over https only; serve the console over TLS ('kdx tls init', then 'kdx run --tls') or behind a proxy listed in core.ipc.trusted_proxies"
+msgstr ""
+
 #: cli/commands.py
 msgid "subscriptions"
 msgstr ""

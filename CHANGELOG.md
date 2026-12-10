@@ -103,8 +103,8 @@ browser, and every project shows what needs a person with the same six status wo
   `core.ipc.trusted_proxies`); otherwise its visitors look local. Forwarding headers are
   believed only from `core.ipc.trusted_proxies`.
 - Plain http from another device shows a warning on the sign-in page;
-  `core.security.level: strict` refuses a password sign-in, a first account or a password
-  change over it.
+  `core.security.level: strict` refuses a password sign-in, a first account, a password
+  change or a password set on the Users screen over it.
 - `data/owner.key` is never copied into a backup; passwords never reach a log, an event, the
   audit log, an error message or a backup in clear.
 - `docs/SECURITY.md` explains the limits: throttling per name lets anyone delay a named user's

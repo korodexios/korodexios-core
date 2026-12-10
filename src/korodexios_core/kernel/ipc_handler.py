@@ -180,7 +180,7 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
         self._renewal = (
             renewal_header(ipc, session, self.headers, peer) if caller and session else ()
         )
-        with acting_as(caller), from_control_plane():
+        with acting_as(caller), from_control_plane(peer, self.headers):
             self._route_as(ipc, method, caller)
 
     def _refuse(

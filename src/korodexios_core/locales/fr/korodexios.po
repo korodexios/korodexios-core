@@ -3714,6 +3714,10 @@ msgstr "l'arrêter :   kdx jobs cancel {job_id}"
 msgid "stream newly appended lines until Ctrl-C"
 msgstr "affiche les lignes ajoutées en continu jusqu'à Ctrl-C"
 
+#: modules/web_console/users_screen.py
+msgid "strict security level: a password is sent over https only; serve the console over TLS ('kdx tls init', then 'kdx run --tls') or behind a proxy listed in core.ipc.trusted_proxies"
+msgstr "niveau de sécurité strict : un mot de passe n'est envoyé qu'en https ; servez la console en TLS ('kdx tls init', puis 'kdx run --tls') ou derrière un proxy listé dans core.ipc.trusted_proxies"
+
 #: cli/commands.py
 msgid "subscriptions"
 msgstr "abonnements"
