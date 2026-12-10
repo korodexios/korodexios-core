@@ -126,11 +126,12 @@
   let ignoredNow = []; // states whose saved colour is too faint on this theme: the core's colour shows
   const ignored = () => ignoredNow;
 
-  // the themes the person sees: the chosen one, or the dark and the light one when it follows the system
+  // the themes the person sees, as the daemon reads them: the chosen theme (its own panel), else the dark and
+  // the light one (the system, or a name that is not installed)
   function themesInUse() {
     const all = ((state.themes && state.themes.themes) || []).filter((theme) => theme.panel);
-    const active = state.themes && state.themes.active;
-    const mine = all.filter((theme) => (active === "system" ? ["graphite", "light"].includes(theme.name) : theme.name === active));
+    const chosen = ((state.prefs && state.prefs.settings) || {}).theme;
+    const mine = all.filter((theme) => theme.name === chosen);
     return mine.length ? mine : all.filter((theme) => ["graphite", "light"].includes(theme.name));
   }
 

@@ -748,6 +748,27 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                 f"{where}: Settings says the saved colour is too faint on this theme",
             )
             page.screenshot(path=str(out / f"{mode}-{scheme}-14-states-faint.png"))
+            if home is not None:  # a custom theme counts with its own panel, an unknown one as the system
+                (home / "themes").mkdir(exist_ok=True)
+                (home / "themes" / "night.json").write_text('{"panel": "#050505"}', encoding="utf-8")
+                yellow = '"states": {"colors": {"error": "#ffff00"}}'
+                night = post(page, "/api/v1/ui/prefs", '{"settings": {"theme": "night", ' + yellow + "}}", "PATCH")
+                unknown = post(page, "/api/v1/ui/prefs", '{"settings": {"theme": "nope", ' + yellow + "}}", "PATCH")
+                report.expect(
+                    (night, unknown) == (200, 400),
+                    f"{where}: the daemon accepts pale yellow on a custom dark theme and refuses it on an unknown one ({night}, {unknown})",
+                )
+                page.problems[:] = [m for m in page.problems if "400" not in m]  # type: ignore[attr-defined]  # the refusal above
+                for theme, faint in (("night", False), ("nope", True)):
+                    post(page, "/api/v1/ui/prefs", '{"settings": {"theme": "' + theme + '", "states": null}}', "PATCH")
+                    page.reload()
+                    open_settings_look(page)
+                    set_colour(page, "error", "#ffff00")
+                    shown = page.locator(".contrast-note:visible").count() == 1
+                    report.expect(
+                        shown == faint,
+                        f"{where}: the browser agrees for theme {theme!r}: pale yellow {'refused' if faint else 'accepted'} live",
+                    )
             post(page, "/api/v1/ui/prefs", '{"settings": {"theme": null, "states": null}}', "PATCH")
             report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
             page.context.close()

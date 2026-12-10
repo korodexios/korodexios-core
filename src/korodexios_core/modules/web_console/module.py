@@ -713,7 +713,7 @@ class WebConsoleModule(Module):
         directory = self.require_context().paths.durable_dir / "ui"
         store = self._prefs_store
         if store is None or store.directory != directory:
-            store = self._prefs_store = PrefsStore(directory)
+            store = self._prefs_store = PrefsStore(directory, lambda: self.themes.themes()[0])
         return store
 
     def _prefs_route(self, request: IpcRequest) -> Any:

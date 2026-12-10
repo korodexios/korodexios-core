@@ -32,7 +32,7 @@ import json
 import os
 import re
 import threading
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -48,7 +48,7 @@ from .ui_personal import (
 )
 from .ui_personal import key as _key
 from .ui_personal import text as _text
-from .ui_state_look import check_contrast, validate_look
+from .ui_state_look import builtin_panels, check_contrast, panels_of, validate_look
 from .ui_status_view import validate_layout_views
 
 __all__ = [
@@ -96,9 +96,12 @@ def empty_prefs() -> dict[str, Any]:
 class PrefsStore:
     """Per-person GUI preferences in ``<directory>/prefs-<name>.json``."""
 
-    def __init__(self, directory: Path) -> None:
+    def __init__(
+        self, directory: Path, themes: Callable[[], Mapping[str, Any]] | None = None
+    ) -> None:
         self._directory = Path(directory)
         self._lock = threading.Lock()
+        self._themes = themes  # the installed themes, to check a colour against their panels
 
     @property
     def directory(self) -> Path:
@@ -118,7 +121,7 @@ class PrefsStore:
     def replace(self, user: str | None, prefs: Any) -> dict[str, Any]:
         """Validate and store *prefs* as the whole set."""
         clean = validate_prefs(prefs)
-        check_contrast(clean["settings"])
+        check_contrast(clean["settings"], self._panels())
         with self._lock:
             self._save(user, clean)
         return clean
@@ -160,7 +163,7 @@ class PrefsStore:
                     else:
                         target[str(key)] = value
                 merged[section] = target
-            clean = _contrast_checked(validate_prefs(merged), changes)
+            clean = self._checked(validate_prefs(merged), changes)
             self._save(user, clean)
         return clean
 
@@ -177,6 +180,18 @@ class PrefsStore:
                 current[section] = fresh[section]
             self._save(user, current)
             return current
+
+    def _panels(self) -> dict[str, str]:
+        try:
+            return panels_of(self._themes()) if self._themes else builtin_panels()
+        except (OSError, ValueError):
+            return builtin_panels()
+
+    def _checked(self, clean: dict[str, Any], changes: Mapping[str, Any]) -> dict[str, Any]:
+        """Check the state colours against the theme, but only when this change touches them."""
+        if "states" in (changes.get("settings") or {}):
+            check_contrast(clean["settings"], self._panels())
+        return clean
 
     # -- file handling ----------------------------------------------------------
 
@@ -223,13 +238,6 @@ def validate_prefs(prefs: Any) -> dict[str, Any]:
     size = len(json.dumps(clean, ensure_ascii=False).encode("utf-8"))
     if size > MAX_BYTES:
         raise PrefsError(f"preferences are {size} bytes; the limit is {MAX_BYTES}")
-    return clean
-
-
-def _contrast_checked(clean: dict[str, Any], changes: Mapping[str, Any]) -> dict[str, Any]:
-    """Check the state colours against the theme, but only when this change touches them."""
-    if "states" in (changes.get("settings") or {}):
-        check_contrast(clean["settings"])
     return clean
 
 

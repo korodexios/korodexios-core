@@ -108,6 +108,39 @@ def test_contrast_is_checked_on_the_theme_the_person_uses(tmp_path: Path) -> Non
         store.patch("p", settings_of("light", {"warning": "#ffff00"}))
 
 
+def custom_store(tmp_path: Path) -> PrefsStore:
+    """A store that knows two installed themes: one with a dark panel, one with a white one."""
+    from korodexios_core.kernel.ui_theme import ThemeStore
+
+    folder = tmp_path / "themes"
+    folder.mkdir()
+    (folder / "night.json").write_text('{"panel": "#050505"}', encoding="utf-8")
+    (folder / "paper.json").write_text('{"panel": "#ffffff"}', encoding="utf-8")
+    finder = ThemeStore(folder)
+    return PrefsStore(tmp_path / "ui", lambda: finder.themes()[0])
+
+
+def test_a_custom_theme_is_checked_against_its_own_panel(tmp_path: Path) -> None:
+    store = custom_store(tmp_path)
+    pale = {"warning": "#ffff00"}
+    assert states_of(store.patch("a", settings_of("night", pale)))["colors"] == pale
+    with pytest.raises(PrefsError, match="paper"):  # white panel: yellow is lost on it
+        store.patch("b", settings_of("paper", pale))
+    # a theme nobody installed is read as a light and a dark one, as the browser does
+    with pytest.raises(PrefsError, match="light"):
+        store.patch("c", settings_of("nope", pale))
+    assert states_of(store.patch("d", settings_of("paper", {"error": "#202020"})))["colors"]
+
+
+def test_replace_checks_the_contrast_too(tmp_path: Path) -> None:
+    store = PrefsStore(tmp_path / "ui")
+    with pytest.raises(PrefsError, match="3:1"):
+        store.replace("a", settings_of("light", {"warning": "#ffff00"}))
+    assert not (tmp_path / "ui").exists() or not list((tmp_path / "ui").glob("prefs-a*"))
+    kept = store.replace("a", settings_of("graphite", {"warning": "#ffff00"}))
+    assert states_of(kept)["colors"] == {"warning": "#ffff00"}
+
+
 def test_a_theme_switch_never_breaks_a_stored_colour(tmp_path: Path) -> None:
     store = PrefsStore(tmp_path / "ui")
     store.patch("ann", settings_of("graphite", {"warning": "#ffff00"}))
@@ -194,6 +227,7 @@ def test_the_shell_applies_the_choice_and_keeps_bubble_text_readable() -> None:
         assert word in settings, word
     assert 'typeof value === "object"' not in settings  # an empty bubbles list is "no bubbles"
     assert "ignored" in status and "Too faint on this theme" in settings
+    assert "const chosen" in status  # the chosen theme, as the daemon reads it
 
 
 def test_every_new_word_is_in_the_catalogues() -> None:

@@ -780,7 +780,8 @@ technical field open for themselves (Settings, Look: `settings.technical = "show
 `settings.states = { colors, bubbles, bubble_style }`, `kdx ui look --state-color`; a colour needs 3:1
 on the panel of the theme the person uses - a light and a dark one when it follows the system - and
 is refused naming the ratio; after a theme switch a colour too faint on the new theme is not applied
-and the core's default shows; the icon of each state stays, so colour is never the only sign). The fold is
+and the core's default shows (an installed custom theme counts with its own panel, a theme name
+that is not installed counts as the system, in the daemon and in the browser alike); the icon of each state stays, so colour is never the only sign). The fold is
 a native `<details>`: nothing is lost, every value in it can be selected or copied. A column or
 state that does not exist, a name in both lists or a counts route outside `/api/v1/` is listed
 under `issues`.

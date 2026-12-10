@@ -5,10 +5,11 @@ Stored as ``{"colors": {"waiting": "#b45309"}, "bubbles": ["error", "waiting"],
 in the shell's stylesheet, the four bubble states, numbers), and a default is never stored, so
 the core may change it later. ``bubbles`` may list only the states that need a person
 (:data:`BUBBLE_STATES`); an empty list means no bubbles at all. A colour must stand out from
-the panel (3:1) of the theme the person uses, or of both a light and a dark theme when they
-follow the system (or use a theme the daemon cannot see). The check runs when colours are saved
-(:func:`check_contrast`), not when the file is read: switching theme later never breaks the file,
-the browser simply shows the core's colour where the saved one would be too faint.
+the panel (3:1) of the theme the person uses (an installed theme counts with its own panel), or
+of both a light and a dark theme when they follow the system or name a theme that is not
+installed. The check runs when colours are saved (:func:`check_contrast`), not when the file is
+read: switching theme later never breaks the file, the browser simply shows the core's colour
+where the saved one would be too faint.
 A state is never shown by colour alone: its icon stays whatever colour is chosen.
 """
 
@@ -37,32 +38,51 @@ def full_colour(value: Any, what: str) -> str:
     return "#" + (digits if len(digits) == 6 else "".join(ch * 2 for ch in digits))
 
 
-def schemes_in_use(theme: Any) -> tuple[str, ...]:
-    """Return the built-in themes *theme* shows: its own, else a dark one and a light one."""
-    return (str(theme),) if theme in BUILTIN else ("graphite", "light")
+def builtin_panels() -> dict[str, str]:
+    """Return the panel colour of each built-in theme."""
+    return {name: tokens["panel"] for name, tokens in BUILTIN.items()}
 
 
-def contrast_problems(colour: str, schemes: tuple[str, ...]) -> list[str]:
-    """Return one ``ratio:1 on the SCHEME panel`` clause for every scheme *colour* is lost on."""
+def panels_of(themes: Mapping[str, Any]) -> dict[str, str]:
+    """Return the panel colour of each theme in *themes* (installed ones)."""
+    return {name: theme.tokens["panel"] for name, theme in themes.items()}
+
+
+def panels_in_use(theme: Any, panels: Mapping[str, str]) -> dict[str, str]:
+    """Return the panel(s) a person with *theme* sees: its own, else a dark and a light one.
+
+    The browser makes the same choice from the same panels (``theme_choices``), so a colour it
+    accepts is a colour the daemon accepts.
+    """
+    if isinstance(theme, str) and theme in panels:
+        return {theme: panels[theme]}
+    builtin = builtin_panels()
+    return {name: panels.get(name, builtin[name]) for name in ("graphite", "light")}
+
+
+def contrast_problems(colour: str, panels: Mapping[str, str]) -> list[str]:
+    """Return one ``ratio:1 on the THEME panel`` clause for every panel *colour* is lost on."""
     found = []
-    for scheme in schemes:
-        panel = BUILTIN[scheme]["panel"]
+    for theme, panel in panels.items():
         ratio = contrast_ratio(colour, panel)
         if ratio < MIN_CONTRAST:
-            found.append(f"{ratio:.2f}:1 on the {scheme} theme's panel ({panel})")
+            found.append(f"{ratio:.2f}:1 on the {theme} theme's panel ({panel})")
     return found
 
 
-def check_contrast(settings: Mapping[str, Any]) -> None:
-    """Refuse a state colour too faint on the theme(s) *settings* say the person uses."""
-    schemes = schemes_in_use(settings.get("theme"))
+def check_contrast(settings: Mapping[str, Any], installed: Mapping[str, str] | None = None) -> None:
+    """Refuse a state colour too faint on the theme(s) *settings* say the person uses.
+
+    *installed* maps theme names to panel colours (built-in themes when not given).
+    """
+    seen = panels_in_use(settings.get("theme"), installed or builtin_panels())
     for state, colour in settings.get("states", {}).get("colors", {}).items():
-        weak = contrast_problems(colour, schemes)
+        weak = contrast_problems(colour, seen)
         if weak:
             raise PrefsError(
                 f"settings.states.colors.{state}: {colour} is hard to see, contrast "
                 f"{'; '.join(weak)}; at least {MIN_CONTRAST:.0f}:1 is needed on the theme you "
-                "use (on a light and a dark one when you follow the system)"
+                "use (on a light and a dark one when you follow the system or use an unknown theme)"
             )
 
 
