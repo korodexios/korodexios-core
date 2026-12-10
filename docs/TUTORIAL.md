@@ -200,7 +200,48 @@ chassis `getattr`s the rest.
 Add a test while you are here: build the smallest chassis root in `tmp_path`, boot a
 `Chassis`, and assert on `health()` - not on log text.
 
-## 5. Where to go next
+## 5. Open the console from your phone (optional)
+
+So far the console (`kdx ui`) opens only on this computer, and it signs you in by itself. To
+use it from a phone or another computer at home, three things change.
+
+**Let other devices in.** Run `kdx config set core.ipc.host 0.0.0.0` and start the daemon
+again (`kdx run`). The command warns that everyone on your network can now open the console.
+
+**Make the first account.** Open the console from the other device. Because nobody can
+administer it yet, the page asks you to create the first account: a name and a password,
+typed twice. It also asks for a 6-digit setup code, so a stranger on your network cannot
+take the account first. The daemon printed the code when it started; to see it again, run
+this on the daemon's computer:
+
+```bash
+kdx ui setup-code          # the 6-digit code (the daemon must be running)
+kdx ui --no-browser        # every address another device can open
+```
+
+From then on, people sign in with their name and password. Tick "Remember me" on a device you
+own; without it the browser forgets you when it closes. An admin adds more people in
+Settings, Users, or in the terminal with `kdx users add NAME --role operator --password`.
+Prefer to do all of this in the terminal? `kdx init NAME --ipc-host 0.0.0.0` asks for the
+first account while it makes the project.
+
+**Over the internet, use https.** On plain http the password crosses the network readable,
+and the sign-in page warns about it. For a domain such as `https://console.example.com`, put
+a reverse proxy with a certificate (Caddy, nginx) in front of the daemon and tell the daemon
+about it, or a visitor coming through the proxy looks as if they sat at your computer:
+
+```yaml
+core:
+  ui:
+    public_url: https://console.example.com   # the address people type
+  ipc:
+    trusted_proxies: ["127.0.0.1"]            # where the proxy runs
+    allowed_hosts: [console.example.com]
+```
+
+[SECURITY.md](SECURITY.md) explains each of these.
+
+## 6. Where to go next
 
 - Contract details, manifest reference, verification loop:
   [`docs/AGENTS_GUIDE.md`](AGENTS_GUIDE.md) (mirrored as `llms.txt`).

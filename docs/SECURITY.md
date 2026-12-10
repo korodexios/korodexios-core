@@ -51,6 +51,10 @@ asks for it until it was shown once.
 replaced on the level's schedule; the previous key keeps checking older sessions for one idle
 period, so nobody is signed out by a rotation. It is never copied into a backup.
 
+**The owner key** (`data/owner.key`, owner-only) signs the sessions of the built-in `owner`
+(the shared token), so a restart with a new token does not sign the owner out. It is never
+copied into a backup either; deleting it (then restarting) signs the owner out.
+
 ## What is encrypted, what is not
 
 - **Config secrets** - any key `is_secret_key` names (`token`, `password`, `api_key`, a key a
@@ -61,7 +65,8 @@ period, so nobody is signed out by a rotation. It is never copied into a backup.
   them. `kdx secrets list` shows which keys are sealed (never the values).
 - **Backups** at `strict`: every file of a copy is an age v1 file (`<name>.age`, X25519,
   ChaCha20-Poly1305). The stock tool opens them: `age -d -i <name>.backup.key FILE.age`.
-- **User tokens** are stored as SHA-256 hashes only (`data/users.json`).
+- **User tokens** are stored as SHA-256 hashes only (`data/users.json`); console passwords as
+  scrypt hashes with a random salt each.
 - **Queued task payloads** at `strict`: a value under a secret key is stored sealed in the
   queue file and opened only when a worker claims the task.
 - Not encrypted: the rest of the queue, the audit log, logs and the rest of `data/`. They are owner-only
@@ -82,6 +87,74 @@ kdx ui link --host 192.168.1.20          # a link that works from another machin
 The session **slides**: each day of use extends it, it ends after the level's idle time, and
 it never outlives `core.ipc.ui_token_ttl` when that cap is set. A session dies with its token
 (rotate or remove the user) and cannot be extended or forged by editing the cookie.
+
+### Name and password
+
+People can also sign in on the console's sign-in page with a name and a password. Without
+"Remember me" the cookie lasts until the browser closes; with it, the cookie follows the
+session rules above. Which ways the page offers is `core.ui.sign_in` (default
+`["password", "link", "token"]`); a token in a header always works for machines.
+
+```bash
+kdx users add jana --role operator --password   # asks for Jana's password twice
+kdx users passwd jana                            # a new password; Jana's other sessions end
+```
+
+- **Passwords are stored as scrypt hashes** (a random salt each, in `data/users.json`), never
+  in clear text, and never written to a log, an event, the audit log or an error message. A
+  password needs at least 8 characters.
+- **A wrong name and a wrong password answer the same way** and take the same time, so the
+  page does not tell who has an account.
+- **Guessing slows down, per name and per address.** Five wrong tries cost nothing; after that
+  each wrong try makes the name (and the address) wait 30 seconds, then 60, 120 ... at most
+  15 minutes. An hour without a wrong try starts the count again from zero. The limit per name
+  has a side effect: anyone who knows a user's name can make that user wait to sign in, for at
+  most 15 minutes after the last wrong try. The person can still use a sign-in link
+  (`kdx ui link --user jana`) or a token meanwhile.
+- **Only JSON.** The sign-in, first-account and password-change routes
+  (`/api/v1/ui/password-login`, `/api/v1/ui/setup`, `/api/v1/ui/password`) accept only a body
+  sent as `Content-Type: application/json` and answer `415` to anything else, so a plain HTML
+  form on another site cannot post to them.
+- **A new password ends the other sessions** of that person; the browser that changed it stays
+  signed in.
+
+### The first account, made in the browser
+
+While no admin exists, the sign-in page offers to create the first one: a name and a password
+typed twice. On the daemon's own machine nothing else is needed. From any other device the
+page also asks for a **6-digit setup code** that the daemon prints when it starts:
+
+```bash
+kdx ui setup-code        # prints the code again (on the daemon's machine, with the owner token)
+```
+
+- The code lives only in the daemon's memory and stops working as soon as the first admin
+  exists. A wrong code counts as a wrong try (see above).
+- Under systemd the start-up line with the code goes to the journal (`journalctl`). Anyone who
+  can read that journal before the first admin is made could make the admin themselves; once
+  the admin exists, the code in the journal is useless.
+- `core.ui.setup_code: false` drops the code: then whoever opens the page first becomes admin.
+  Use it only on a network where you trust every device.
+- `kdx init --ipc-host 0.0.0.0` (or answering "devices on my network" in `kdx init`) warns
+  that everyone on the network can open the console and offers to make the first account in
+  the terminal instead; `kdx init NAME --ipc-host 0.0.0.0 --admin NAME --password-stdin` does
+  it without questions.
+
+### Plain http, https and a reverse proxy
+
+- A password typed over **plain http** from another device crosses the network readable. The
+  sign-in page then shows a warning. At `core.security.level: strict` the daemon refuses a
+  password sign-in, a first account or a password change over plain http from another device
+  (the daemon's own machine is still allowed). Use `kdx tls init` (below) or a proxy with https.
+- **A reverse proxy** (nginx, Caddy, Traefik) in front of the daemon must be declared. Set
+  `core.ui.public_url` to the address people type (`https://console.example.com`) and list the
+  proxy's address in `core.ipc.trusted_proxies` (`["127.0.0.1"]` for a proxy on the same
+  machine). Only then are `X-Forwarded-*` headers believed. **A proxy on the same machine that
+  is not declared looks like the daemon's own machine**: a visitor from the internet could
+  make the first account without the setup code. Once either key is set, no request counts as
+  local, so the owner on that machine needs the code too (`kdx ui setup-code`).
+- Add the name people type to `core.ipc.allowed_hosts` too, or the daemon refuses the request
+  (the DNS rebinding check).
 
 ## Machines: tokens for n8n, scripts and agents
 
@@ -185,6 +258,11 @@ checksum group.
   session key in backups, WebSocket cross-origin and subprotocol tokens, MCP role ceilings,
   inbound webhooks and signature replay, static path traversal and symlinks, garbage and
   oversized requests, unknown methods, slowloris and the connection cap.
+- `tests/test_attack_signin.py` does the same for password sign-in and the first account:
+  guessing and the waits, the same answer for a known and an unknown name, the setup code
+  from another address and through an undeclared same-host proxy, a post from another site or
+  as a plain form, sessions after a password change, and no password in logs, events,
+  `users.json` or a backup.
 - Scanners run against a test daemon: schemathesis (OpenAPI fuzzing, 737 requests, no server
   error), nuclei (info findings only), OWASP ZAP baseline and API scan (no failure; warnings:
   timestamps in answers by design, and `Cross-Origin-Resource-Policy`, since added).

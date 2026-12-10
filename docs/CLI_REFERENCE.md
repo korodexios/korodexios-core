@@ -365,7 +365,17 @@ kdx init my_app --path ../my_app --minimal --yes
 kdx init my_app --ecosystem fullstack # adds web/ static client and web-ui skill
 kdx init my_app --force               # write into a directory that already holds files
 kdx init my_app --chassis-source index # how the project resolves the chassis
+kdx init my_app --ipc-host 127.0.0.1 --yes   # the console only on this computer (the default)
+kdx init NAME --ipc-host 0.0.0.0 --admin ADMIN --password-stdin   # open to the network, first admin from stdin
 ```
+
+Without `--ipc-host`, an interactive `kdx init` asks who may open the console: only this
+computer (the default) or devices on your network. A network address prints a warning
+("Everyone on your network can open this console") and offers to make the first admin account
+right there (a name and a password typed twice; the admin's token is shown once). In a script,
+`--admin ADMIN --password-stdin` reads that password from one line of stdin; without them the
+first account is made later, in the browser or with `kdx users add ADMIN --role admin --password`.
+`kdx config set core.ipc.host 0.0.0.0` prints the same warning.
 
 The seed ships `kdx.yml`, `.env.example`, `Makefile`, `README.md`, `AGENTS.md`,
 `docs/AGENTS_GUIDE.md`, `docs/ARCHITECTURE.md`, `.agents/skills/`, a first module, and
@@ -733,6 +743,9 @@ kdx users rotate jana                  # new token; the old one works for the le
 kdx users rotate jana --now            # the old token stops at once (--grace 2h: a shorter grace)
 kdx users enable jana                  # wake a token switched off for being unused
 kdx users remove jana                  # access ends at once
+kdx users add NAME --role ROLE --password   # also a console password, asked twice
+kdx users passwd NAME                  # set or change a console password; their other sessions end
+kdx users passwd NAME --password-stdin  # the password from one line of stdin (scripts)
 kdx audit -n 20                        # who did what over the control plane
 kdx audit --user jana --action rpc --json
 ```
@@ -749,7 +762,9 @@ running daemon sees a change on its next request. The shared `core.ipc.token` ke
 as the built-in admin `owner`, so a one-person setup needs nothing new. A teammate uses
 their token exactly like the shared one: `kdx status --target http://HOST:18123 --token T`,
 `kdx --remote ...`, or the web console's token field. `GET /api/v1/whoami` answers who a
-token belongs to.
+token belongs to. A person with a console password signs in on the console's sign-in page
+with their name and password instead (passwords are stored as scrypt hashes; at least 8
+characters). The shared token has no password: give the owner a named admin user.
 
 Every action over the control plane - commands, jobs, reloads, stops, and every refused
 attempt (wrong token, role too weak) - is one line in `data/audit.jsonl` (rotates at 5 MiB,
@@ -799,6 +814,34 @@ trades it for the HttpOnly session cookie. `kdx ui link [--user NAME] [--host HO
 such a link for another device (another user's link needs an admin). Disable the console with `--disable-module web_console`, or keep it
 from opening a browser with `modules.web_console.open_browser: false`.
 
+When the daemon listens on the network, `kdx ui` (and `kdx ui link`) prints every address
+another device can open - `core.ui.public_url` first when it is set, then each address of
+this machine, then `127.0.0.1` - because the `127.0.0.1` a wildcard bind announces only
+works on this machine.
+
+**Signing in.** The sign-in page offers what `core.ui.sign_in` allows: a name and a password
+(with "Remember me": without it the session ends when the browser closes), a one-time link, or
+a token. While no admin exists the page offers to make the first account instead (a name and a
+password typed twice); from another device it also asks for the 6-digit setup code the daemon
+prints at start:
+
+```bash
+kdx ui setup-code                       # the code again; only on the daemon's machine, with the owner token
+kdx ui users add NAME --role ROLE       # the Users screen's commands (admin): add, passwd, role, remove
+```
+
+The routes behind it are `GET /api/v1/ui/sign-in`, `POST /api/v1/ui/password-login`,
+`POST /api/v1/ui/setup` and `POST /api/v1/ui/password` (change your own). The three `POST`
+routes take only a JSON body (`Content-Type: application/json`) and answer `415` to anything
+else. Five wrong passwords cost nothing; then each wrong one makes the name and the address
+wait longer (`429`, at most 15 minutes). In Settings, **Users** (admins only) adds people, sets
+their passwords and changes roles; everyone can change their own password there. The terminal
+twin of the Users screen is `kdx ui users add|passwd|role|remove` - for a password from a
+terminal use `kdx users ... --password-stdin`, which keeps it out of the process list.
+Plain http from another device shows a warning on the page; `core.security.level: strict`
+refuses it. A reverse proxy must be declared with `core.ui.public_url` and
+`core.ipc.trusted_proxies`; [SECURITY.md](SECURITY.md) says why.
+
 ### Module panels and remembered choices
 
 Modules describe their own part of the GUI in a `[ui]` table (see `docs/AGENTS_GUIDE.md`
@@ -816,6 +859,8 @@ kdx ui layout set [--side PX] [--bottom PX] [--inspector PX] [--hide PANES] [--s
                   [--ribbon icons|labels] [--dock AREA/PANEL] [--undock AREA/PANEL] [--user NAME]
                   # PANES: ribbon,side,bottom,inspector,all; --show keeps an empty bottom panel or
                   # inspector on screen; --dock pins a screen (e.g. activity/logs) to the bottom panel
+kdx ui layout set --panel AREA/PANEL [--highlight on|off] [--sort original|waiting_first|oldest_first]
+                  # the View menu of one table: colour its rows by state, and their order
 kdx ui layout reset [--user NAME]
 kdx ui look [--accent COLOUR] [--density comfortable|compact] [--font-size small|normal|large] [--start AREA] [--user NAME] [--json]
             [--state-color STATE=COLOUR[,...]] [--bubbles STATES|none] [--bubble-style number|dot]

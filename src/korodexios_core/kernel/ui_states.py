@@ -2,7 +2,14 @@
 
 In severity order: ``error``, ``waiting``, ``warning``, ``running``, ``ok``, ``done``.
 A chip column or a Home card maps its own words with
-``states = { pending = "waiting", failed = "error" }``.
+``states = { pending = "waiting", failed = "error" }``. The default colours: error red,
+waiting orange, warning yellow, running blue, ok green, done grey (each person may change
+them, see :mod:`.ui_state_look`). A state is never shown by colour alone: an icon or a word
+goes with it. Only ``error``, ``waiting``, ``warning`` and ``running`` become bubbles.
+
+The words replace the older ``tones`` (``ok`` stays ``ok``, ``warn`` is ``warning``, ``bad``
+is ``error``, ``busy`` is ``running``, ``muted`` is ``done``); an old key name gets a hint
+naming the new one (:data:`RENAMED`).
 """
 
 from __future__ import annotations

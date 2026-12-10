@@ -228,6 +228,20 @@ Everything below works from the terminal first; the web console is only an add-o
   console (`kdx ui`) draws a tab for it - no HTML or JavaScript. A person can rename, hide and
   reorder tabs, add their own shortcut buttons and keep form values and defaults; it is stored per
   user on the daemon (`kdx ui prefs`). `kdx ui manifest --json` shows exactly what the browser gets.
+- **Signing in.** On this computer `kdx ui` signs you in by itself. From a phone or another
+  computer people sign in with a name and a password ("Remember me" keeps them signed in).
+  When the console is opened to the network (`kdx init --ipc-host 0.0.0.0`, or
+  `core.ipc.host`), the first person creates the admin account in the browser with a
+  6-digit setup code the daemon prints (`kdx ui setup-code`); admins add more people in
+  Settings, Users. For a domain behind a reverse proxy set `core.ui.public_url` and
+  `core.ipc.trusted_proxies` - see [docs/SECURITY.md](docs/SECURITY.md) and
+  [docs/TUTORIAL.md](docs/TUTORIAL.md).
+- **What needs you, at a glance.** Every project uses the same six status words (`error`,
+  `waiting`, `warning`, `running`, `ok`, `done`), so the console shows a small coloured bubble
+  with a count on each area that has something waiting, running or wrong. Each person picks the colours
+  and which bubbles they see (`kdx ui look`); a table can colour and sort its rows by state on
+  request (its View menu, `kdx ui layout set --panel`). Ids, hashes and similar technical
+  fields fold away under "Technical details".
 - **Choosing a GUI.** `kdx ui guide` explains the tiers (`none`, `static`, `react`, `vue`) and when
   to pick each; `kdx ui doctor` reports what this machine can run (Node, Bun, browsers, a display, a
   container engine). `kdx init NAME --ui none|static|react|vue [--pm npm|bun|pnpm]` creates the

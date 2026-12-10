@@ -460,6 +460,11 @@ key is `cli.collisions`). Pick another name; the full current list is `kdx --hel
 `CliArgument` fields: positional `flags` tuple (e.g. `("--json",)` or
 `("-n", "--lines")`), `dest`, `metavar`, `type` (`str|int|float|path|flag`),
 `action` (`store_true`, `append`), `choices`, `default`, `required`, `help`.
+An argument whose `dest` names a secret (`password`, `token`, `api_key` ... - what
+`is_secret_key` matches) is a masked field in the console's Commands form: its value travels
+only as a named value in the request body, never in `argv`, the preview, saved form values or
+a Home button. Make such an argument an optional flag (`--password`), not a positional or a
+`required` one, and point people at a `--password-stdin` twin for the terminal.
 
 `CliRequest` gives handlers `context` (the `CoreContext`), `command`, `namespace`,
 `options`, plus `option(name, default=None)` and `flag(name)` readers, and `cancelled()`,
@@ -627,6 +632,16 @@ if (!asked) { asked = true; window.parent.postMessage({ type: "kdx-embed-ready" 
 The app tiers ship this as `askHost()` / `serveEmbed()` in `web/src/kdx/auth.ts`; a static page
 can copy the snippet above.
 
+**Signing in from an app.** The same `auth.ts` also signs a person in with a password:
+`signInInfo()` reads `GET /api/v1/ui/sign-in` (which ways are allowed, whether the first account
+is still to be made and needs the setup code, whether the connection is secure),
+`signInWithPassword(name, password, remember)` sets the session cookie,
+`createFirstAccount(name, password, code?)` makes the first admin and returns its token once,
+and `changePassword(old, next)` changes the person's own password. Each throws a
+`SignInError` with the server's message (a `429` carries the wait). The three `POST` routes
+take only a JSON body (`Content-Type: application/json`, else `415`); the helpers send it so.
+The seeded sign-in screens of the `vue` and `react` tiers use them.
+
 **Live panels.** `refresh_on = ["queue.", "player.track"]` on any panel names bus event prefixes;
 a renderer reloads the panel when a matching event arrives on `GET /api/v1/ui/events` (the shell
 and both app tiers share one stream for all such panels). It works beside `refresh`, needs no
@@ -786,6 +801,16 @@ a native `<details>`: nothing is lost, every value in it can be selected or copi
 state that does not exist, a name in both lists or a counts route outside `/api/v1/` is listed
 under `issues`.
 
+A table that declares `status` gets a small **View** menu above it. Rows are drawn exactly as
+the module declared them until a person asks otherwise there: "Colour rows by state" and an
+order (`original`; `waiting_first`: most severe state first; `oldest_first`: rows not yet
+`ok` or `done`, oldest `since` first - offered only when `status` names `since`). The choice is that person's alone, kept per panel in prefs `layout.views`, and the
+terminal twin is `kdx ui layout set --panel AREA/PANEL --highlight on --sort waiting_first`.
+Sorting reorders only the rows already loaded; it never changes the route's order or paging.
+The personal look - status colours, bubbles, number or dot, technical fields always open - is
+`kdx ui look` (`--state-color`, `--bubbles`, `--bubble-style`, `--states-reset`,
+`--technical always|fold`).
+
 **For a window with a ribbon, side list, bottom panel and inspector** (a shell), a module's
 `[ui]` may also say `position = "bottom"` and `counts = "/api/v1/..."` (its ribbon entry;
 the route answers `{"<state>": <int>}`),
@@ -931,7 +956,8 @@ recovery steps. A module gets all of it by following these rules:
 3. **Queue payloads:** put a secret under a secret key (`{"smtp": {"password": ...}}`); at
    strict it is sealed at rest and the handler still receives the real value.
 4. **Never log or return a secret,** and never put a token in a URL (`?token=`, `#token=`).
-   Machines send `Authorization: Bearer`; people sign in with `kdx ui` / `kdx ui link`.
+   Machines send `Authorization: Bearer`; people sign in with `kdx ui` / `kdx ui link`, or
+   with a name and password on the console's sign-in page (`docs/SECURITY.md`).
 5. **One named token per tool, least role:** `kdx users add n8n --role operator`. Rotate with
    `kdx users rotate NAME` (old token keeps working for the grace; `--now` after a leak).
 6. **Pages a module serves follow the browser rules** the daemon sends with every answer:
