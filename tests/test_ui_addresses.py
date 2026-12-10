@@ -112,3 +112,26 @@ def test_kdx_ui_link_prints_the_lan_address(
     out = capsys.readouterr().out
     assert "http://192.0.2.10:" in out and "#login=" in out
     assert out.index("192.0.2.10") < out.index("127.0.0.1")
+
+
+def test_a_slow_host_name_lookup_does_not_stall(monkeypatch: pytest.MonkeyPatch) -> None:
+    import socket
+    import time
+
+    monkeypatch.setattr(socket, "getaddrinfo", lambda *a, **k: time.sleep(5) or [])
+    started = time.monotonic()
+    assert isinstance(addresses.machine_addresses(), list)
+    assert time.monotonic() - started < 2.5
+
+
+def test_an_ipv4_wildcard_lists_only_ipv4(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(addresses, "machine_addresses", lambda: ["192.0.2.10", "2001:db8::10"])
+    v4 = reachable_urls(discovery(bound="0.0.0.0"), "")
+    assert v4 == ["http://192.0.2.10:18123/ui/", "http://127.0.0.1:18123/ui/"]
+    both = reachable_urls(discovery(bound="::"), "")
+    assert len(both) == 3 and "http://[2001:db8::10]:18123/ui/" in both
+
+
+def test_a_public_url_with_a_path_keeps_it() -> None:
+    found = reachable_urls(discovery(), "https://example.org/kdx", "shell.html")
+    assert found[0] == "https://example.org/kdx/ui/shell.html"

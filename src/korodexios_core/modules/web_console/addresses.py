@@ -10,6 +10,7 @@ from __future__ import annotations
 import contextlib
 import ipaddress
 import socket
+import threading
 from typing import Any
 
 from ...kernel.ipc_client import IpcDiscovery
@@ -17,15 +18,28 @@ from ...kernel.ipc_wire import is_wildcard_host
 from .login_cli import UI_PREFIX, console_url
 from .sign_in_settings import sign_in_settings
 
+LOOKUP_SECONDS = 1.0
 _ROUTE_PROBES = ((socket.AF_INET, "192.0.2.1"), (socket.AF_INET6, "2001:db8::1"))
 """Documentation addresses: a UDP 'connect' only asks the routing table, nothing is sent."""
 
 
+def _named_addresses() -> list[str]:
+    """Return what the host name resolves to; none after LOOKUP_SECONDS (a stuck resolver)."""
+    found: list[str] = []
+
+    def look() -> None:
+        with contextlib.suppress(OSError):
+            found.extend(str(info[4][0]) for info in socket.getaddrinfo(socket.gethostname(), None))
+
+    worker = threading.Thread(target=look, name="kdx-host-lookup", daemon=True)
+    worker.start()
+    worker.join(LOOKUP_SECONDS)
+    return list(found) if not worker.is_alive() else []
+
+
 def _candidates() -> list[str]:
     """Return address texts of this machine: its host name's, and the routes' source addresses."""
-    found: list[str] = []
-    with contextlib.suppress(OSError):
-        found += [str(info[4][0]) for info in socket.getaddrinfo(socket.gethostname(), None)]
+    found = _named_addresses()
     for family, probe in _ROUTE_PROBES:
         with contextlib.suppress(OSError), socket.socket(family, socket.SOCK_DGRAM) as sock:
             sock.connect((probe, 9))
@@ -56,7 +70,12 @@ def reachable_urls(discovery: IpcDiscovery, public_url: str, page: str = "") -> 
     urls = [f"{public_url.rstrip('/')}{UI_PREFIX}/{page}"] if public_url else []
     bound = discovery.bound_host or discovery.host
     if is_wildcard_host(bound):
-        urls += [console_url(discovery, page, host) for host in machine_addresses()]
+        v4_only = bound.strip() == "0.0.0.0"
+        urls += [
+            console_url(discovery, page, host)
+            for host in machine_addresses()
+            if not (v4_only and ":" in host)
+        ]
     urls.append(console_url(discovery, page))
     return urls
 
