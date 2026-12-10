@@ -326,6 +326,10 @@ msgstr "Limit czasu klienta na odczyt płaszczyzny sterowania [2.0]."
 msgid "Collect translatable strings into the template and update translations."
 msgstr "Zbierz tłumaczone teksty do szablonu i zaktualizuj tłumaczenia."
 
+#: modules/web_console/view_commands.py
+msgid "Colour the rows of that table by their state (off by default)."
+msgstr "Koloruje wiersze tej tabeli według stanu (domyślnie wyłączone)."
+
 #: modules/web_console/personal_commands.py
 msgid "Comma list of area ids in the order the ribbon shows them."
 msgstr "Lista id obszarów rozdzielona przecinkami, w kolejności paska."
@@ -1146,6 +1150,10 @@ msgstr "Otwiera powłokę jednookienkową niezależnie od ustawienia frontend."
 msgid "Operating system"
 msgstr "System operacyjny"
 
+#: modules/web_console/view_commands.py
+msgid "Order of that table: original, waiting_first or oldest_first."
+msgstr "Kolejność tej tabeli: original, waiting_first lub oldest_first."
+
 #: modules/webhooks/module.py
 msgid "Outbound webhooks for bus events (n8n, Zapier, Make, Slack, ...)."
 msgstr "Wychodzące webhooki dla zdarzeń magistrali (n8n, Zapier, Make, Slack, ...)."
@@ -1941,6 +1949,10 @@ msgstr "Wygenerowany moduł web_app serwuje katalog web/ poziomu statycznego pod
 #: modules/wiki/module.py
 msgid "The source: an article, PDF, transcript, notes."
 msgstr "Źródło: artykuł, PDF, transkrypcja, notatki."
+
+#: modules/web_console/view_commands.py
+msgid "The table --highlight and --sort are about."
+msgstr "Tabela, której dotyczą --highlight i --sort."
 
 #: modules/web_console/module.py
 msgid "Theme"

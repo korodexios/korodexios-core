@@ -1976,3 +1976,51 @@ msgstr "Beží: {n}"
 #: static/shell-status.js
 msgid "{title}: {list}"
 msgstr "{title}: {list}"
+
+#: static/shell-rows.js
+msgid "View: colour and order of the rows"
+msgstr "Zobrazenie: farba a poradie riadkov"
+
+#: static/shell-rows.js
+msgid "Colour rows by state"
+msgstr "Farebne označiť riadky podľa stavu"
+
+#: static/shell-rows.js
+msgid "Sort rows"
+msgstr "Zoradiť riadky"
+
+#: static/shell-rows.js
+msgid "Original order"
+msgstr "Pôvodné poradie"
+
+#: static/shell-rows.js
+msgid "What waits first"
+msgstr "Čo čaká ako prvé"
+
+#: static/shell-rows.js
+msgid "Longest waiting"
+msgstr "Čaká najdlhšie"
+
+#: static/shell-rows.js
+msgid "State: {state}"
+msgstr "Stav: {state}"
+
+#: static/shell-rows.js
+msgid "Error"
+msgstr "Chyba"
+
+#: static/shell-rows.js
+msgid "Waiting"
+msgstr "Čaká"
+
+#: static/shell-rows.js
+msgid "Warning"
+msgstr "Upozornenie"
+
+#: static/shell-rows.js
+msgid "Running"
+msgstr "Beží"
+
+#: static/shell-rows.js
+msgid "OK"
+msgstr "OK"

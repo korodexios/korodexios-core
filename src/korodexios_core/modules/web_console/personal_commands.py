@@ -29,6 +29,7 @@ from ...kernel.ui_personal import (
 )
 from ...kernel.ui_prefs import PrefsStore
 from ...kernel.ui_theme import BUILTIN, contrast_ratio
+from .view_commands import VIEW_ARGS, view_change
 
 StoreFn = Callable[[], PrefsStore]
 UserFn = Callable[[CliRequest], "str | None"]
@@ -112,13 +113,10 @@ class Personal:
         try:
             current = self._store().load(self._user(request))["layout"]
             change: dict[str, Any] = {}
-            sizes = {
-                pane: int(request.option(pane))
-                for pane in PANE_LIMITS
-                if request.option(pane) is not None
-            }
+            sizes = {p: int(v) for p in PANE_LIMITS if (v := request.option(p)) is not None}
             if sizes:
                 change["sizes"] = sizes
+            change.update(view_change(request, current.get("views", {})))
             hidden, shown = pane_list(request.option("hide")), pane_list(request.option("show"))
             if hidden or shown:
                 # hide first, then show: "--hide all --show side" leaves only the side list
@@ -257,6 +255,7 @@ def _pixels(pane: str, what: str) -> CliArgument:
 
 
 LAYOUT_ARGS = (
+    *VIEW_ARGS,
     _pixels("side", N_("Width of the side list in pixels.")),
     _pixels("bottom", N_("Height of the bottom panel in pixels.")),
     _pixels("inspector", N_("Width of the inspector in pixels.")),

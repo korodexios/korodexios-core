@@ -15,6 +15,11 @@ accessible label that names the counts; the side list shows at most three bubble
 order, "99+" for a large number, a title on each, an icon in each, and none for "ok" or "done";
 panels without counts and a count route that fails show nothing; a failing route is asked
 less and less often (the page clock is moved forward, no waiting); the page logs no error.
+Rows: the "Queue" table of the tickets area is drawn untouched by default (no tint, original
+order, no row mark); its View menu works from the keyboard; colouring tints the rows and marks
+each with an icon and a word without changing the text colour; "what waits first" and "longest
+waiting" give the exact order (ties keep their place, an unreadable time sorts last); the choice
+survives a reload and the default leaves nothing stored.
 Screenshots (every mode, light and dark) go to --out [ui-check-out]; look at them.
 
 This is the maintained check; scripts/ui-check.mjs is the older node walker over every panel.
@@ -210,6 +215,99 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
             page.context.close()
 
+        QUEUE = ["Printer jams", "Login loop", "Refund asked", "New desk", "Backup slow", "Report build", "Lost badge", "Odd one"]
+        WAITING_FIRST = ["Login loop", "Refund asked", "New desk", "Odd one", "Backup slow", "Report build", "Lost badge", "Printer jams"]
+        OLDEST_FIRST = ["New desk", "Refund asked", "Backup slow", "Login loop", "Report build", "Printer jams", "Lost badge", "Odd one"]
+
+        def titles(page: Any) -> list[str]:
+            return [c.inner_text().strip() for c in page.locator("#surface tbody tr td:nth-child(1)").all()]
+
+        def pick_queue(page: Any) -> None:
+            goto_tickets(page)
+            page.locator("#ribbon [data-area=tickets]").click()
+            if page.locator("#btn-list").is_visible():
+                page.click("#btn-list")
+            page.locator("#side-body .tree-node[data-panel=queue]").click()
+            page.wait_for_selector("#surface tbody tr", timeout=10000)
+
+        def until(page: Any, js: str) -> None:
+            # page.wait_for_function evaluates a string, which the shell's CSP forbids
+            for _ in range(50):
+                if page.evaluate(js):
+                    return
+                page.wait_for_timeout(100)
+            raise TimeoutError(f"never true: {js}; focus is on {page.evaluate('() => document.activeElement.outerHTML.slice(0, 120)')}")
+
+        def rows(mode: str, scheme: str) -> None:
+            where = f"rows {mode} {scheme}"
+            page = open_page(mode, scheme)
+            pick_queue(page)
+            names = lambda: [t.splitlines()[-1] for t in titles(page)]  # noqa: E731 - a row mark adds a line first
+            plain_colour = page.evaluate("getComputedStyle(document.querySelector('#surface tbody td')).color")
+            report.expect(
+                page.locator("#surface tbody.tinted").count() == 0
+                and page.locator("#surface tbody tr[class*=state-]").count() == 0
+                and page.locator("#surface .row-state").count() == 0
+                and names() == QUEUE,
+                f"{where}: by default the table is untouched (no tint, no mark, original order)",
+            )
+            page.screenshot(path=str(out / f"{mode}-{scheme}-3-rows-plain.png"))
+            summary = page.locator("#surface .view-menu > summary")
+            summary.focus()
+            page.keyboard.press("Enter")
+            report.expect(
+                page.locator("#surface .view-menu").get_attribute("open") is not None
+                and (summary.get_attribute("aria-label") or "").startswith("View"),
+                f"{where}: the View menu opens from the keyboard and is labelled",
+            )
+            page.keyboard.press("Tab")
+            page.keyboard.press("Space")
+            page.wait_for_selector("#surface tbody.tinted")
+            until(page, "() => !!document.activeElement && document.activeElement.type === 'checkbox'")
+            report.expect(
+                page.locator("#surface .view-menu").get_attribute("open") is not None
+                and page.evaluate("document.activeElement.type") == "checkbox",
+                f"{where}: the menu stays open and the keyboard stays on the control",
+            )
+            report.expect(
+                page.locator("#surface tbody tr[class*=state-]").count() == 8
+                and page.locator("#surface tbody .row-state svg").count() == 8
+                and "State: Waiting" in page.locator("#surface tbody tr", has_text="Refund asked").inner_text(),
+                f"{where}: colouring marks every row with an icon and a word",
+            )
+            report.expect(
+                page.evaluate("getComputedStyle(document.querySelector('#surface tbody td')).color") == plain_colour
+                and names() == QUEUE,
+                f"{where}: colouring leaves the text colour and the order alone",
+            )
+            page.screenshot(path=str(out / f"{mode}-{scheme}-4-rows-colour.png"))
+            page.locator("#surface .view-menu input[value=waiting_first]").check()
+            until(page, "() => document.querySelector('#surface tbody tr td').innerText.includes('Login loop')")
+            report.expect(names() == WAITING_FIRST, f"{where}: what waits first {names()}")
+            page.screenshot(path=str(out / f"{mode}-{scheme}-5-rows-sorted.png"))
+            page.locator("#surface .view-menu input[value=oldest_first]").check()
+            until(page, "() => document.querySelector('#surface tbody tr td').innerText.includes('New desk')")
+            report.expect(names() == OLDEST_FIRST, f"{where}: longest waiting {names()}")
+            page.wait_for_timeout(1200)  # the choice is saved a moment after it is made
+            page.reload()
+            page.wait_for_selector("#surface tbody tr", timeout=15000)
+            report.expect(
+                page.locator("#surface tbody.tinted").count() == 1 and names() == OLDEST_FIRST,
+                f"{where}: the choice survives a reload",
+            )
+            page.locator("#surface .view-menu > summary").click()
+            page.locator("#surface .view-menu input[type=checkbox]").uncheck()
+            page.locator("#surface .view-menu input[value=original]").check()
+            page.wait_for_timeout(1200)
+            page.reload()
+            page.wait_for_selector("#surface tbody tr", timeout=15000)
+            report.expect(
+                page.locator("#surface tbody.tinted").count() == 0 and names() == QUEUE,
+                f"{where}: back to the default restores the table exactly",
+            )
+            report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
+            page.context.close()
+
         def backoff() -> None:
             # a route that fails shows no bubble and is asked less and less often
             page = open_page("desktop", "light", clock=True)
@@ -294,6 +392,12 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                     look(mode, scheme)
                 except Exception as error:  # a missing element is a finding
                     report.expect(False, f"{mode} {scheme} stopped: {str(error).splitlines()[0]}")
+        for mode in modes:
+            for scheme in ("light", "dark"):
+                try:
+                    rows(mode, scheme)
+                except Exception as error:
+                    report.expect(False, f"rows {mode} {scheme} stopped: {str(error).splitlines()[0]}")
         try:
             backoff()
         except Exception as error:

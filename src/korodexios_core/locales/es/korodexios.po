@@ -326,6 +326,10 @@ msgstr "Tiempo límite del cliente para leer el plano de control [2.0]."
 msgid "Collect translatable strings into the template and update translations."
 msgstr "Reúne los textos traducibles en la plantilla y actualiza las traducciones."
 
+#: modules/web_console/view_commands.py
+msgid "Colour the rows of that table by their state (off by default)."
+msgstr "Colorea las filas de esa tabla según su estado (desactivado por defecto)."
+
 #: modules/web_console/personal_commands.py
 msgid "Comma list of area ids in the order the ribbon shows them."
 msgstr "Lista de ids de área separada por comas, en el orden de la barra."
@@ -1146,6 +1150,10 @@ msgstr "Abre el shell de una sola ventana, sea cual sea el ajuste frontend."
 msgid "Operating system"
 msgstr "Sistema operativo"
 
+#: modules/web_console/view_commands.py
+msgid "Order of that table: original, waiting_first or oldest_first."
+msgstr "Orden de esa tabla: original, waiting_first u oldest_first."
+
 #: modules/webhooks/module.py
 msgid "Outbound webhooks for bus events (n8n, Zapier, Make, Slack, ...)."
 msgstr "Webhooks salientes para eventos del bus (n8n, Zapier, Make, Slack, ...)."
@@ -1941,6 +1949,10 @@ msgstr "El módulo web_app generado sirve el web/ del nivel estático en /app/ e
 #: modules/wiki/module.py
 msgid "The source: an article, PDF, transcript, notes."
 msgstr "La fuente: un artículo, PDF, transcripción, notas."
+
+#: modules/web_console/view_commands.py
+msgid "The table --highlight and --sort are about."
+msgstr "La tabla a la que se refieren --highlight y --sort."
 
 #: modules/web_console/module.py
 msgid "Theme"

@@ -1271,9 +1271,17 @@
       return cell;
     };
     const head = el("tr", {}, [...columns.map((c) => el("th", { text: c.label || c.key })), ...(extra ? [el("th")] : [])]);
-    const body = list.map((row) => el("tr", { onclick: () => renderInspector(Object.entries(row)) },
-      [...columns.map((c) => cellNode(c, c.key ? dig(row, c.key) : row)), ...(extra ? [actionCell(row)] : [])]));
-    content.replaceChildren(el("div", { class: "scroll-x" }, [el("table", {}, [el("thead", {}, [head]), el("tbody", {}, body)])]), detail, runs);
+    // a table that declares `status` gets a View menu; what it does is the person's choice (shell-rows.js)
+    const view = panel.status && area ? K.rows.viewOf(area, panel) : null;
+    const shown = view ? K.rows.sortRows(list, panel.status, view.sort) : list;
+    const body = shown.map((row) => {
+      const tr = el("tr", { onclick: () => renderInspector(Object.entries(row)) },
+        [...columns.map((c) => cellNode(c, c.key ? dig(row, c.key) : row)), ...(extra ? [actionCell(row)] : [])]);
+      if (view && view.highlight) K.rows.markRow(tr, panel.status, row);
+      return tr;
+    });
+    const tools = view ? [el("div", { class: "table-tools" }, [K.rows.viewMenu(area, panel, view, () => renderTable(content, panel, rows, area))])] : [];
+    content.replaceChildren(...tools, el("div", { class: "scroll-x" }, [el("table", {}, [el("thead", {}, [head]), el("tbody", { class: view && view.highlight ? "tinted" : "" }, body)])]), detail, runs);
   }
 
   // ---- running commands: forms, buttons, output ------------------------------------------

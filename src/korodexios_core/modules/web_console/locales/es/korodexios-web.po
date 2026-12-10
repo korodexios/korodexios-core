@@ -1976,3 +1976,51 @@ msgstr "En ejecución: {n}"
 #: static/shell-status.js
 msgid "{title}: {list}"
 msgstr "{title}: {list}"
+
+#: static/shell-rows.js
+msgid "View: colour and order of the rows"
+msgstr "Vista: color y orden de las filas"
+
+#: static/shell-rows.js
+msgid "Colour rows by state"
+msgstr "Colorear las filas según su estado"
+
+#: static/shell-rows.js
+msgid "Sort rows"
+msgstr "Ordenar filas"
+
+#: static/shell-rows.js
+msgid "Original order"
+msgstr "Orden original"
+
+#: static/shell-rows.js
+msgid "What waits first"
+msgstr "Lo que espera primero"
+
+#: static/shell-rows.js
+msgid "Longest waiting"
+msgstr "Espera desde hace más tiempo"
+
+#: static/shell-rows.js
+msgid "State: {state}"
+msgstr "Estado: {state}"
+
+#: static/shell-rows.js
+msgid "Error"
+msgstr "Error"
+
+#: static/shell-rows.js
+msgid "Waiting"
+msgstr "En espera"
+
+#: static/shell-rows.js
+msgid "Warning"
+msgstr "Advertencia"
+
+#: static/shell-rows.js
+msgid "Running"
+msgstr "En ejecución"
+
+#: static/shell-rows.js
+msgid "OK"
+msgstr "OK"

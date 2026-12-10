@@ -326,6 +326,10 @@ msgstr "Časový limit klienta pre čítanie riadiacej roviny [2.0]."
 msgid "Collect translatable strings into the template and update translations."
 msgstr "Zbiera preložiteľné texty do šablóny a dopĺňa preklady."
 
+#: modules/web_console/view_commands.py
+msgid "Colour the rows of that table by their state (off by default)."
+msgstr "Farebne označí riadky tej tabuľky podľa stavu (predvolene vypnuté)."
+
 #: modules/web_console/personal_commands.py
 msgid "Comma list of area ids in the order the ribbon shows them."
 msgstr "Zoznam id častí oddelený čiarkami v poradí, v akom ich ukáže pás."
@@ -1146,6 +1150,10 @@ msgstr "Otvorí jednookienkový shell bez ohľadu na nastavenie frontend."
 msgid "Operating system"
 msgstr "Operačný systém"
 
+#: modules/web_console/view_commands.py
+msgid "Order of that table: original, waiting_first or oldest_first."
+msgstr "Poradie tej tabuľky: original, waiting_first alebo oldest_first."
+
 #: modules/webhooks/module.py
 msgid "Outbound webhooks for bus events (n8n, Zapier, Make, Slack, ...)."
 msgstr "Odchádzajúce webhooky pre udalosti zbernice (n8n, Zapier, Make, Slack, ...)."
@@ -1941,6 +1949,10 @@ msgstr "Priečinok web/ statickej úrovne servíruje založený modul web_app na
 #: modules/wiki/module.py
 msgid "The source: an article, PDF, transcript, notes."
 msgstr "Zdroj: článok, PDF, prepis, poznámky."
+
+#: modules/web_console/view_commands.py
+msgid "The table --highlight and --sort are about."
+msgstr "Tabuľka, ktorej sa týkajú --highlight a --sort."
 
 #: modules/web_console/module.py
 msgid "Theme"

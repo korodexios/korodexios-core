@@ -45,11 +45,11 @@ from .ui_personal import (
     SETTING_KEYS,
     SPLIT_MODES,
     PrefsError,
-    validate_layout,
     validate_settings,
 )
 from .ui_personal import key as _key
 from .ui_personal import text as _text
+from .ui_status_view import validate_layout_views
 
 __all__ = [
     "DEFAULT_USER",
@@ -218,7 +218,7 @@ def validate_prefs(prefs: Any) -> dict[str, Any]:
     for section in ("values", "defaults"):
         clean[section] = _forms(prefs.get(section), section)
     clean["settings"] = validate_settings(prefs.get("settings"))
-    clean["layout"] = validate_layout(prefs.get("layout"))
+    clean["layout"] = validate_layout_views(prefs.get("layout"))
     size = len(json.dumps(clean, ensure_ascii=False).encode("utf-8"))
     if size > MAX_BYTES:
         raise PrefsError(f"preferences are {size} bytes; the limit is {MAX_BYTES}")

@@ -1975,3 +1975,51 @@ msgstr ""
 #: static/shell-status.js
 msgid "{title}: {list}"
 msgstr ""
+
+#: static/shell-rows.js
+msgid "View: colour and order of the rows"
+msgstr ""
+
+#: static/shell-rows.js
+msgid "Colour rows by state"
+msgstr ""
+
+#: static/shell-rows.js
+msgid "Sort rows"
+msgstr ""
+
+#: static/shell-rows.js
+msgid "Original order"
+msgstr ""
+
+#: static/shell-rows.js
+msgid "What waits first"
+msgstr ""
+
+#: static/shell-rows.js
+msgid "Longest waiting"
+msgstr ""
+
+#: static/shell-rows.js
+msgid "State: {state}"
+msgstr ""
+
+#: static/shell-rows.js
+msgid "Error"
+msgstr ""
+
+#: static/shell-rows.js
+msgid "Waiting"
+msgstr ""
+
+#: static/shell-rows.js
+msgid "Warning"
+msgstr ""
+
+#: static/shell-rows.js
+msgid "Running"
+msgstr ""
+
+#: static/shell-rows.js
+msgid "OK"
+msgstr ""

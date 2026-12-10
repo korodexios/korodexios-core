@@ -1,0 +1,128 @@
+// Rows by state: colour and order, only when the person asks for them.
+// A table whose panel declares `status = { column, map, since }` is drawn exactly as the module
+// declared it; the state shows only as a chip in its column. A small "View" menu above such a
+// table lets a person colour the rows by state and/or sort them (what waits first, longest
+// waiting). The choice is theirs alone, kept per panel on the daemon (layout.views, the same as
+// `kdx ui layout set --panel AREA/PANEL --highlight on --sort waiting_first`). Sorting works on
+// the rows already loaded and never changes the server's order or paging.
+// A coloured row is never colour alone: its first cell gets an icon and a word for screen readers.
+// Everything is written with textContent, never as HTML.
+"use strict";
+
+(window.kdxShellParts = window.kdxShellParts || []).push((K) => {
+  const { el, t, tf, icon } = K;
+
+  const STATES = ["error", "waiting", "warning", "running", "ok", "done"]; // severity order
+  const SORTS = ["original", "waiting_first", "oldest_first"];
+  const WORDS = { error: "Error", waiting: "Waiting", warning: "Warning", running: "Running", ok: "OK", done: "Done" };
+  Object.assign(K.ICONS, {
+    "row-ok": "M5 12.5l4.5 4.5L19 7.5",
+    "row-done": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z|M8.5 12.5l2.5 2.5 4.5-5",
+  });
+
+  const dig = (row, path) => String(path).split(".").reduce((node, key) => (node === null || node === undefined ? undefined : node[key]), row);
+
+  // the state of a row: the declared map first, else the value itself when it is one of the six words
+  function rowState(status, row) {
+    const raw = dig(row, status.column);
+    if (raw === null || raw === undefined) return "";
+    const text = String(raw);
+    const map = status.map || {};
+    const named = Object.prototype.hasOwnProperty.call(map, text) ? map[text] : text.toLowerCase();
+    return STATES.includes(named) ? named : "";
+  }
+
+  // a time as milliseconds, or NaN: a number is seconds (or milliseconds when large), a string a date
+  function timeOf(value) {
+    if (value === null || value === undefined || typeof value === "boolean" || String(value).trim() === "") return NaN;
+    const n = Number(value);
+    return Number.isFinite(n) ? (n < 1e11 ? n * 1000 : n) : Date.parse(String(value));
+  }
+
+  // A new array; the rows are never changed. Stable: ties keep their original order.
+  //   waiting_first: most severe state first (error, waiting, warning, running, ok, done), a row of
+  //                  unknown state after them all
+  //   oldest_first:  rows not yet ok or done, oldest `since` first; then every other row (ok, done,
+  //                  a `since` that cannot be read) in its original order
+  function sortRows(rows, status, sort) {
+    const marked = rows.map((row, index) => ({ row, index, state: rowState(status, row) }));
+    const rank = (item) => (STATES.includes(item.state) ? STATES.indexOf(item.state) : STATES.length);
+    if (sort === "waiting_first") {
+      return marked.sort((a, b) => rank(a) - rank(b) || a.index - b.index).map((item) => item.row);
+    }
+    if (sort === "oldest_first" && status.since) {
+      marked.forEach((item) => { item.time = item.state === "ok" || item.state === "done" ? NaN : timeOf(dig(item.row, status.since)); });
+      const aged = marked.filter((item) => !Number.isNaN(item.time)).sort((a, b) => a.time - b.time || a.index - b.index);
+      return [...aged, ...marked.filter((item) => Number.isNaN(item.time))].map((item) => item.row);
+    }
+    return rows.slice();
+  }
+
+  const keyOf = (area, panel) => `${area && area.id}/${panel.id}`;
+
+  // what this person chose for the panel; the default is "nothing": rows as declared
+  function viewOf(area, panel) {
+    const mine = (K.layout().views || {})[keyOf(area, panel)];
+    const own = mine && typeof mine === "object" ? mine : {};
+    const sort = SORTS.includes(own.sort) && (own.sort !== "oldest_first" || panel.status.since) ? own.sort : "original";
+    return { highlight: own.highlight === true, sort };
+  }
+
+  function remember(area, panel, view) {
+    const key = keyOf(area, panel);
+    const views = Object.assign({}, K.layout().views || {});
+    const plain = !view.highlight && view.sort === "original";
+    if (plain) delete views[key]; else views[key] = view;
+    K.saveLayout({ views: plain ? Object.assign({}, views, { [key]: null }) : views });
+  }
+
+  // a coloured row: its class (the tint comes from CSS under tbody.tinted) and, in its first
+  // cell, an icon and a word, so the state is never told by colour alone
+  function markRow(tr, status, row) {
+    const state = rowState(status, row);
+    if (!state) return;
+    tr.classList.add(`state-${state}`);
+    const word = tf("State: {state}", { state: t(WORDS[state]) });
+    const mark = el("span", { class: "row-state", title: word }, [
+      icon(state === "ok" || state === "done" ? `row-${state}` : `state-${state}`, 12),
+      el("span", { class: "sr-only", plain: `${word}. ` }),
+    ]);
+    const cell = tr.firstElementChild;
+    if (cell) cell.prepend(mark);
+  }
+
+  let openKey = ""; // the menu that is open stays open when the table is drawn again,
+  let focusId = ""; // and the control the person was on keeps the keyboard
+
+  // The "View" menu: a native <details>, so Enter/Space open it and Tab walks its controls.
+  function viewMenu(area, panel, view, redraw) {
+    const key = keyOf(area, panel);
+    const menu = el("details", { class: "view-menu" });
+    const summary = el("summary", { text: "View", "aria-label": "View: colour and order of the rows" });
+    const change = (patch, control) => { openKey = key; focusId = control; remember(area, panel, Object.assign({}, view, patch)); redraw(); };
+    const tick = el("input", { type: "checkbox", id: `view-colour-${panel.id}` });
+    tick.checked = view.highlight;
+    tick.addEventListener("change", () => change({ highlight: tick.checked }, tick.id));
+    const choices = [["original", "Original order"], ["waiting_first", "What waits first"]];
+    if (panel.status.since) choices.push(["oldest_first", "Longest waiting"]);
+    const radios = el("fieldset", { class: "view-sort" }, [el("legend", { text: "Sort rows" }), ...choices.map(([value, label]) => {
+      const radio = el("input", { type: "radio", id: `view-sort-${panel.id}-${value}`, name: `view-sort-${panel.id}`, value });
+      radio.checked = view.sort === value;
+      radio.addEventListener("change", () => change({ sort: value }, radio.id));
+      return el("label", {}, [radio, el("span", { text: label })]);
+    })]);
+    const terminal = el("p", { class: "muted", plain: `${t("Same in a terminal:")} kdx ui layout set --panel ${key} --highlight on --sort waiting_first` });
+    menu.append(summary, el("div", { class: "view-pop" }, [el("label", {}, [tick, el("span", { text: "Colour rows by state" })]), radios, terminal]));
+    menu.addEventListener("toggle", () => { openKey = menu.open ? key : (openKey === key ? "" : openKey); });
+    menu.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && menu.open) { menu.open = false; summary.focus(); event.stopPropagation(); }
+    });
+    if (openKey === key) {
+      menu.open = true;
+      setTimeout(() => { (focusId && document.getElementById(focusId) || summary).focus(); focusId = ""; }, 0);
+    }
+    return menu;
+  }
+
+  K.rows = { rowState, sortRows, viewOf, viewMenu, markRow };
+});

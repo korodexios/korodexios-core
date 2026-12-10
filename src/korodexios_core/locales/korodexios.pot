@@ -324,6 +324,10 @@ msgstr ""
 msgid "Collect translatable strings into the template and update translations."
 msgstr ""
 
+#: modules/web_console/view_commands.py
+msgid "Colour the rows of that table by their state (off by default)."
+msgstr ""
+
 #: modules/web_console/personal_commands.py
 msgid "Comma list of area ids in the order the ribbon shows them."
 msgstr ""
@@ -1144,6 +1148,10 @@ msgstr ""
 msgid "Operating system"
 msgstr ""
 
+#: modules/web_console/view_commands.py
+msgid "Order of that table: original, waiting_first or oldest_first."
+msgstr ""
+
 #: modules/webhooks/module.py
 msgid "Outbound webhooks for bus events (n8n, Zapier, Make, Slack, ...)."
 msgstr ""
@@ -1938,6 +1946,10 @@ msgstr ""
 
 #: modules/wiki/module.py
 msgid "The source: an article, PDF, transcript, notes."
+msgstr ""
+
+#: modules/web_console/view_commands.py
+msgid "The table --highlight and --sort are about."
 msgstr ""
 
 #: modules/web_console/module.py

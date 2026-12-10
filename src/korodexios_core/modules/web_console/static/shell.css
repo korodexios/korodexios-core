@@ -201,6 +201,30 @@ pre.log { margin: 0; padding: 8px 12px; font: 12.5px/1.5 var(--mono); white-spac
 .chip.state-error { color: var(--state-error); border-color: var(--state-error); }
 .chip.state-running { color: var(--state-running); border-color: var(--state-running); }
 .chip.state-done { color: var(--state-done); border-color: var(--state-done); }
+/* View menu above a table that declares status; rows are tinted only after the person asks */
+.table-tools { margin: 0 0 6px; }
+.view-menu > summary { display: inline-block; cursor: pointer; padding: 2px 10px; border: 1px solid var(--kdx-line); border-radius: 6px; font-size: 12px; color: var(--kdx-muted); }
+.view-menu[open] > summary { color: var(--kdx-text); }
+.view-pop { margin: 6px 0 4px; padding: 8px 12px; border: 1px solid var(--kdx-line); border-radius: 6px; background: var(--kdx-bg); font-size: 13px; }
+.view-pop label { display: flex; gap: 8px; align-items: center; padding: 3px 0; cursor: pointer; }
+.view-pop fieldset { margin: 6px 0 0; padding: 0; border: 0; }
+.view-pop legend { padding: 0; color: var(--kdx-muted); font-size: 12px; }
+.view-pop p { margin: 6px 0 0; font-size: 12px; }
+.row-state { display: inline-block; vertical-align: -2px; margin-right: 6px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* a subtle tint and a left bar: text keeps its colour, so its contrast does not change */
+tbody.tinted tr.state-error { background: color-mix(in srgb, var(--state-error) 9%, transparent); }
+tbody.tinted tr.state-waiting { background: color-mix(in srgb, var(--state-waiting) 9%, transparent); }
+tbody.tinted tr.state-warning { background: color-mix(in srgb, var(--state-warning) 9%, transparent); }
+tbody.tinted tr.state-running { background: color-mix(in srgb, var(--state-running) 9%, transparent); }
+tbody.tinted tr.state-ok { background: color-mix(in srgb, var(--state-ok) 7%, transparent); }
+tbody.tinted tr.state-done { background: color-mix(in srgb, var(--state-done) 7%, transparent); }
+tbody.tinted tr.state-error > td:first-child { box-shadow: inset 3px 0 0 var(--state-error); padding-left: 8px; }
+tbody.tinted tr.state-waiting > td:first-child { box-shadow: inset 3px 0 0 var(--state-waiting); padding-left: 8px; }
+tbody.tinted tr.state-warning > td:first-child { box-shadow: inset 3px 0 0 var(--state-warning); padding-left: 8px; }
+tbody.tinted tr.state-running > td:first-child { box-shadow: inset 3px 0 0 var(--state-running); padding-left: 8px; }
+tbody.tinted tr.state-ok > td:first-child { box-shadow: inset 3px 0 0 var(--state-ok); padding-left: 8px; }
+tbody.tinted tr.state-done > td:first-child { box-shadow: inset 3px 0 0 var(--state-done); padding-left: 8px; }
 .error { color: var(--kdx-error); }
 button.primary, form button[type="submit"] {
   height: 30px; padding: 0 14px; border-radius: 6px; border: 0; background: var(--kdx-accent); color: var(--kdx-on-accent); font-weight: 600;

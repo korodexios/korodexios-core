@@ -32,3 +32,16 @@ id = "notes"
 type = "text"
 title = "Notes"
 text = "No counts here."
+
+[[ui.panels]]
+id = "queue"
+type = "table"
+title = "Queue"
+source = "/api/v1/tickets/queue"
+path = "tickets"
+columns = [
+  "title",
+  { key = "state", kind = "chip", states = { pending = "waiting", failed = "error", slow = "warning", working = "running", resolved = "ok", closed = "done" } },
+  { key = "opened", kind = "time" },
+]
+status = { column = "state", since = "opened", map = { pending = "waiting", failed = "error", slow = "warning", working = "running", resolved = "ok", closed = "done" } }
