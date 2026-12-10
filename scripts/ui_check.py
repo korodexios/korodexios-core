@@ -19,7 +19,9 @@ Rows: the "Queue" table of the tickets area is drawn untouched by default (no ti
 order, no row mark); its View menu works from the keyboard; colouring tints the rows and marks
 each with an icon and a word without changing the text colour; "what waits first" and "longest
 waiting" give the exact order (ties keep their place, an unreadable time sorts last); the choice
-survives a reload and the default leaves nothing stored.
+survives a reload and the default leaves nothing stored. The "Intake" table shows a word mapped
+only by the panel's status.map ("new", "New") as the waiting chip and a row of the same colour,
+and a word nothing names without colour.
 Technical fields: a detail (and the inspector) folds id, etag, revision and a hash-looking value
 under a closed "Technical details" that opens from the keyboard and keeps every value copyable; an
 admin's "Show to everyone" keeps a field in view for all (and is removed again); the personal
@@ -555,6 +557,37 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
             page.context.close()
 
+        def mapped() -> None:
+            # the chip, the row colour and the sorting read one state: status.map in any case,
+            # and a word nothing names stays uncoloured (not a grey "done")
+            page = open_page("desktop", "light")
+            goto_tickets(page)
+            page.locator("#ribbon [data-area=tickets]").click()
+            page.locator("#side-body .tree-node[data-panel=intake]").click()
+            page.wait_for_selector("#surface tbody tr", timeout=10000)
+            chip = lambda title: page.locator("#surface tbody tr", has_text=title).locator(".chip")  # noqa: E731
+            report.expect(
+                "state-waiting" in (chip("Desk move").get_attribute("class") or "")
+                and "state-waiting" in (chip("Chair swap").get_attribute("class") or ""),
+                "mapped: 'new' and 'New' from status.map show the waiting chip",
+            )
+            report.expect(
+                (chip("Lamp later").get_attribute("class") or "").strip() == "chip",
+                f"mapped: a word nothing names has no colour ({chip('Lamp later').get_attribute('class')})",
+            )
+            page.locator("#surface .view-menu summary").click()
+            page.locator("#view-colour-intake").check()
+            page.wait_for_selector("#surface tbody.tinted")
+            row = page.locator("#surface tbody tr", has_text="Desk move")
+            report.expect(
+                "state-waiting" in (row.get_attribute("class") or ""),
+                "mapped: the row colour agrees with the chip",
+            )
+            page.locator("#view-colour-intake").uncheck()  # leave nothing stored
+            page.wait_for_timeout(500)
+            report.expect(not page.problems, f"mapped: no console or script error {page.problems}")  # type: ignore[attr-defined]
+            page.context.close()
+
         def escalate() -> None:
             # a danger action that opens a form still asks for a second click on Run
             page = open_page("desktop", "light")
@@ -984,7 +1017,7 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                             False,
                             f"{scenario.__name__} {mode} {scheme} stopped: {str(error).splitlines()[0]}",
                         )
-        for extra in (personal, row_without_column, escalate, heuristic, secret_by_name):
+        for extra in (personal, row_without_column, escalate, heuristic, secret_by_name, mapped):
             try:
                 extra()
             except Exception as error:

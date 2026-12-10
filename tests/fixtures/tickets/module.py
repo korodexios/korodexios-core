@@ -42,6 +42,15 @@ QUEUE = {
     ]
 }
 
+# words of the project's own: "new" is mapped to waiting in any case, "parked" is named by nothing
+INTAKE = {
+    "tickets": [
+        {"title": "Desk move", "state": "new"},
+        {"title": "Chair swap", "state": "New"},
+        {"title": "Lamp later", "state": "parked"},
+    ]
+}
+
 
 def _ticket(request: Any) -> dict[str, Any]:
     wanted = request.query.get("id", [""])[0]
@@ -88,6 +97,7 @@ class TicketsModule(Module):
                 ("/api/v1/tickets/open/counts", OPEN),
                 ("/api/v1/tickets/archive/counts", ARCHIVE),
                 ("/api/v1/tickets/queue", QUEUE),
+                ("/api/v1/tickets/intake", INTAKE),
             )
         )
         return (*fixed, IpcRoute(path="/api/v1/tickets/ticket", handler=_ticket, module=self.name))

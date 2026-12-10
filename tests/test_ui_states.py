@@ -114,15 +114,32 @@ def test_the_status_classes_use_the_six_words_only() -> None:
     static = CORE / "modules/web_console/static"
     css = (static / "shell.css").read_text(encoding="utf-8")
     js = (static / "shell.js").read_text(encoding="utf-8")
+    rows = (static / "shell-rows.js").read_text(encoding="utf-8")
     common = (CORE / "resources/app/common/src/styles.css").read_text(encoding="utf-8")
     for rule in (".pill.error", ".pill.warning", ".pill.ok", ".notice.warning"):
         assert rule in css, rule
     assert ".pill.error" in common
     for old in (".pill.bad", ".notice.warn ", "pill bad", '" warn"'):
         assert old not in css + js + common, old
-    words = re.search(r"const STATE_WORDS = \{(.*?)\n  \};", js, re.S)
+    words = re.search(r"const STATE_WORDS = \{(.*?)\n  \};", rows, re.S)
     assert words is not None
     table = words.group(1)
     assert re.search(r"waiting: \[[^\]]*\"queued\"[^\]]*\"pending\"", table)
     assert re.search(r"error: \[[^\]]*\"failed\"[^\]]*\"dead\"", table)
     assert re.search(r"done: \[[^\]]*\"done\"[^\]]*\"finished\"[^\]]*\"cancelled\"", table)
+
+
+def test_the_chip_the_row_colour_and_the_sort_read_one_state_lookup() -> None:
+    """status.map reaches the chip too, in any case; a value nothing names gets no colour."""
+    static = CORE / "modules/web_console/static"
+    shell = (static / "shell.js").read_text(encoding="utf-8")
+    rows = (static / "shell-rows.js").read_text(encoding="utf-8")
+    assert "STATE_WORDS" not in shell and "function stateOf" not in shell, "one lookup only"
+    assert "K.rows.stateOf(value, column.states)" in shell
+    assert "K.rows.withStatus(declared, panel.status)" in shell
+    assert re.search(r"const rowState = \(status, row\) => stateOf\(", rows)
+    lookup = re.search(r"function stateOf\(value, map\) \{(.*?)\n  \}", rows, re.S)
+    assert lookup is not None
+    body = lookup.group(1)
+    assert "toLowerCase()" in body and '"done"' not in body
+    assert "withStatus" in rows and "status.map" in rows

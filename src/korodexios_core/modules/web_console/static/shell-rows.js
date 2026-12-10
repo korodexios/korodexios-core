@@ -22,14 +22,32 @@
 
   const dig = (row, path) => String(path).split(".").reduce((node, key) => (node === null || node === undefined ? undefined : node[key]), row);
 
-  // the state of a row: the declared map first, else the value itself when it is one of the six words
-  function rowState(status, row) {
-    const raw = dig(row, status.column);
-    if (raw === null || raw === undefined) return "";
-    const text = String(raw);
-    const map = status.map || {};
-    const named = Object.prototype.hasOwnProperty.call(map, text) ? map[text] : text.toLowerCase();
+  // the usual words for each state, read when no map names a value
+  const STATE_WORDS = {
+    ok: ["ok", "ready", "success", "succeeded", "passed", "active", "enabled", "up", "true", "yes"],
+    warning: ["warn", "warning", "degraded", "stale", "retrying", "slow"],
+    error: ["bad", "error", "failed", "failure", "dead", "down", "refused", "denied", "false", "no"],
+    waiting: ["waiting", "queued", "pending"],
+    running: ["running", "busy", "starting", "stopping"],
+    done: ["done", "finished", "cancelled"],
+  };
+
+  // THE state of a value, for the chip, the row colour and the sorting alike: a declared map first,
+  // then the usual words; case never matters; a value nothing names has no state ("": no colour)
+  function stateOf(value, map) {
+    if (value === null || value === undefined) return "";
+    const word = String(value).toLowerCase();
+    const own = Object.entries(map || {}).find(([key]) => String(key).toLowerCase() === word);
+    const named = own ? String(own[1]).toLowerCase() : Object.keys(STATE_WORDS).find((state) => STATE_WORDS[state].includes(word));
     return STATES.includes(named) ? named : "";
+  }
+
+  const rowState = (status, row) => stateOf(dig(row, status.column), status.map);
+
+  // the columns as drawn: the status column's chip also reads the panel's status.map
+  function withStatus(columns, status) {
+    if (!status) return columns;
+    return columns.map((c) => (c.key === status.column ? Object.assign({}, c, { states: Object.assign({}, c.states, status.map) }) : c));
   }
 
   // a time as milliseconds, or NaN. A JSON number is epoch seconds (milliseconds above 1e12); a string
@@ -124,5 +142,5 @@
     return menu;
   }
 
-  K.rows = { rowState, sortRows, viewOf, viewMenu, markRow };
+  K.rows = { stateOf, rowState, withStatus, sortRows, viewOf, viewMenu, markRow };
 });

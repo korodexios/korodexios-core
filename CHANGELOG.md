@@ -44,7 +44,9 @@ browser, and every project shows what needs a person with the same six status wo
   and `counts = "/api/v1/..."`. Its **View** menu lets a person colour the rows by state and
   sort them (what waits first, longest waiting); nothing changes until they ask. Terminal
   twin: `kdx ui layout set --panel AREA/PANEL --highlight on|off
-  --sort original|waiting_first|oldest_first`.
+  --sort original|waiting_first|oldest_first`. The chip of the status column, the row colour
+  and the sorting read one state: `status.map` first (in any letter case), then the six words
+  and their usual synonyms; a value nothing names has no colour.
 - **Technical details fold.** Ids, hashes, ETags, revisions and values that look like a hash
   fold under "Technical details" (panel keys `technical` and `show`). An admin can show one
   field to everyone ("Show to everyone", stored in `core.ui.show_fields`); a person can keep

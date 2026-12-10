@@ -63,3 +63,13 @@ columns = [
   { key = "opened", kind = "time" },
 ]
 status = { column = "state", since = "opened", map = { pending = "waiting", failed = "error", slow = "warning", working = "running", resolved = "ok", closed = "done" } }
+
+# the project's own words: the chip has no states of its own, only the panel's status.map
+[[ui.panels]]
+id = "intake"
+type = "table"
+title = "Intake"
+source = "/api/v1/tickets/intake"
+path = "tickets"
+columns = ["title", { key = "state", kind = "chip" }]
+status = { column = "state", map = { new = "waiting" } }

@@ -1110,26 +1110,6 @@
     content.replaceChildren(frame);
   }
 
-  function chip(text, states) {
-    const state = (states && states[String(text).toLowerCase()]) || "";
-    return el("span", { class: `chip${state ? ` state-${state}` : ""}`, plain: t(fmt(text)) }); // a state word: translated when known
-  }
-
-  const STATE_WORDS = {
-    ok: ["ok", "ready", "success", "succeeded", "passed", "active", "enabled", "up", "true", "yes"],
-    warning: ["warn", "warning", "degraded", "stale", "retrying", "slow"],
-    error: ["bad", "error", "failed", "failure", "dead", "down", "refused", "denied", "false", "no"],
-    waiting: ["waiting", "queued", "pending"],
-    running: ["running", "busy", "starting", "stopping"],
-    done: ["done", "finished", "cancelled"],
-  };
-
-  function stateOf(column, text) {
-    if (column.states && Object.prototype.hasOwnProperty.call(column.states, text)) return column.states[text];
-    const word = String(text).toLowerCase();
-    return Object.keys(STATE_WORDS).find((state) => STATE_WORDS[state].includes(word)) || "done";
-  }
-
   function fmtBytes(value) {
     let n = Number(value);
     if (!Number.isFinite(n)) return String(value);
@@ -1162,7 +1142,10 @@
     if (value === null || value === undefined) return el("td", { plain: "-" });
     const text = fmt(value);
     switch (column.kind) {
-      case "chip": return el("td", {}, [el("span", { class: `chip state-${stateOf(column, text)}`, plain: t(text) })]);
+      case "chip": { // a state word: translated when known; a value no state names stays uncoloured
+        const state = K.rows.stateOf(value, column.states);
+        return el("td", {}, [el("span", { class: `chip${state ? ` state-${state}` : ""}`, plain: t(text) })]);
+      }
       case "bytes": return el("td", { plain: fmtBytes(value) });
       case "duration": return el("td", { plain: fmtDuration(value) });
       case "time": return el("td", { plain: fmtTime(value) });
@@ -1248,7 +1231,8 @@
 
   function renderTable(content, panel, rows, area) {
     const list = Array.isArray(rows) ? rows : Object.entries(rows).map(([name, value]) => ({ name, value }));
-    const columns = (panel.columns && panel.columns.length) ? panel.columns : Object.keys(list[0] || {}).map((key) => ({ key, label: key }));
+    const declared = (panel.columns && panel.columns.length) ? panel.columns : Object.keys(list[0] || {}).map((key) => ({ key, label: key }));
+    const columns = K.rows.withStatus(declared, panel.status); // chip and row read one state (shell-rows.js)
     if (!list.length) { content.replaceChildren(el("p", { class: "muted", text: "Nothing to show." })); return; }
     const actions = panel.actions || [];
     const extra = actions.length || panel.detail ? 1 : 0;
