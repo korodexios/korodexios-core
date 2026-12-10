@@ -32,11 +32,12 @@
     return STATES.includes(named) ? named : "";
   }
 
-  // a time as milliseconds, or NaN: a number is seconds (or milliseconds when large), a string a date
+  // a time as milliseconds, or NaN. A JSON number is epoch seconds (milliseconds above 1e12); a string
+  // is read only as a date text, never as digits ("2026" or "20261209" are not times).
   function timeOf(value) {
-    if (value === null || value === undefined || typeof value === "boolean" || String(value).trim() === "") return NaN;
-    const n = Number(value);
-    return Number.isFinite(n) ? (n < 1e11 ? n * 1000 : n) : Date.parse(String(value));
+    if (typeof value === "number") return Number.isFinite(value) ? (value > 1e12 ? value : value * 1000) : NaN;
+    if (typeof value !== "string" || /^\s*\d+\s*$/.test(value)) return NaN;
+    return Date.parse(value);
   }
 
   // A new array; the rows are never changed. Stable: ties keep their original order.
@@ -70,10 +71,9 @@
 
   function remember(area, panel, view) {
     const key = keyOf(area, panel);
-    const views = Object.assign({}, K.layout().views || {});
     const plain = !view.highlight && view.sort === "original";
-    if (plain) delete views[key]; else views[key] = view;
-    K.saveLayout({ views: plain ? Object.assign({}, views, { [key]: null }) : views });
+    // only this panel is sent: the daemon merges per panel, so another tab's choice for another panel stays
+    K.saveLayout({ views: { [key]: plain ? null : view } });
   }
 
   // a coloured row: its class (the tint comes from CSS under tbody.tinted) and, in its first

@@ -215,9 +215,9 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
             page.context.close()
 
-        QUEUE = ["Printer jams", "Login loop", "Refund asked", "New desk", "Backup slow", "Report build", "Lost badge", "Odd one"]
-        WAITING_FIRST = ["Login loop", "Refund asked", "New desk", "Odd one", "Backup slow", "Report build", "Lost badge", "Printer jams"]
-        OLDEST_FIRST = ["New desk", "Refund asked", "Backup slow", "Login loop", "Report build", "Printer jams", "Lost badge", "Odd one"]
+        QUEUE = ["Printer jams", "Login loop", "Refund asked", "New desk", "Backup slow", "Report build", "Lost badge", "Odd one", "Digits only"]
+        WAITING_FIRST = ["Login loop", "Refund asked", "New desk", "Odd one", "Digits only", "Backup slow", "Report build", "Lost badge", "Printer jams"]
+        OLDEST_FIRST = ["New desk", "Refund asked", "Backup slow", "Login loop", "Report build", "Printer jams", "Lost badge", "Odd one", "Digits only"]
 
         def titles(page: Any) -> list[str]:
             return [c.inner_text().strip() for c in page.locator("#surface tbody tr td:nth-child(1)").all()]
@@ -270,8 +270,8 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                 f"{where}: the menu stays open and the keyboard stays on the control",
             )
             report.expect(
-                page.locator("#surface tbody tr[class*=state-]").count() == 8
-                and page.locator("#surface tbody .row-state svg").count() == 8
+                page.locator("#surface tbody tr[class*=state-]").count() == 9
+                and page.locator("#surface tbody .row-state svg").count() == 9
                 and "State: Waiting" in page.locator("#surface tbody tr", has_text="Refund asked").inner_text(),
                 f"{where}: colouring marks every row with an icon and a word",
             )
@@ -307,6 +307,37 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             )
             report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
             page.context.close()
+
+        def two_tabs() -> None:
+            # two tabs loaded before either saves: each tab's choice for a different panel survives
+            first = open_page("desktop", "light")
+            second = open_page("desktop", "light")
+            for page in (first, second):
+                goto_tickets(page)
+            for page, panel in ((first, "queue"), (second, "recent")):
+                page.locator("#ribbon [data-area=tickets]").click()
+                page.locator(f"#side-body .tree-node[data-panel={panel}]").click()
+                page.wait_for_selector("#surface tbody tr", timeout=10000)
+                page.locator("#surface .view-menu > summary").click()
+                page.locator("#surface .view-menu input[type=checkbox]").check()
+                page.wait_for_timeout(1500)
+            third = open_page("desktop", "light")
+            goto_tickets(third)
+            kept = []
+            for panel in ("queue", "recent"):
+                third.locator("#ribbon [data-area=tickets]").click()
+                third.locator(f"#side-body .tree-node[data-panel={panel}]").click()
+                third.wait_for_selector("#surface tbody tr", timeout=10000)
+                kept.append(third.locator("#surface tbody.tinted").count() == 1)
+            report.expect(kept == [True, True], f"two tabs: both panels keep their colour {kept}")
+            for panel in ("queue", "recent"):  # leave nothing stored
+                third.locator(f"#side-body .tree-node[data-panel={panel}]").click()
+                third.wait_for_selector("#surface tbody tr", timeout=10000)
+                third.locator("#surface .view-menu > summary").click()
+                third.locator("#surface .view-menu input[type=checkbox]").uncheck()
+                third.wait_for_timeout(1500)
+            for page in (first, second, third):
+                page.context.close()
 
         def backoff() -> None:
             # a route that fails shows no bubble and is asked less and less often
@@ -398,6 +429,10 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                     rows(mode, scheme)
                 except Exception as error:
                     report.expect(False, f"rows {mode} {scheme} stopped: {str(error).splitlines()[0]}")
+        try:
+            two_tabs()
+        except Exception as error:
+            report.expect(False, f"two_tabs stopped: {str(error).splitlines()[0]}")
         try:
             backoff()
         except Exception as error:

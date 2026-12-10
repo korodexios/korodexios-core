@@ -21,6 +21,7 @@ QUEUE = {
         {"title": "Report build", "state": "working", "opened": 1765152000},
         {"title": "Lost badge", "state": "resolved", "opened": 1763424000},
         {"title": "Odd one", "state": "pending", "opened": "not a time"},
+        {"title": "Digits only", "state": "pending", "opened": "20261209"},
     ]
 }
 

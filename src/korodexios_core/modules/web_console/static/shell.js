@@ -276,12 +276,16 @@
         const sizes = Object.assign({}, merged.sizes || {});
         Object.entries(value).forEach(([pane, px]) => { if (px === null) delete sizes[pane]; else sizes[pane] = px; });
         merged.sizes = sizes;
+      } else if (key === "views") {
+        const views = Object.assign({}, merged.views || {}); // per panel, like sizes per pane
+        Object.entries(value).forEach(([panel, view]) => { if (view === null) delete views[panel]; else views[panel] = view; });
+        merged.views = views;
       } else merged[key] = value;
     });
     state.prefs.layout = merged;
     pending = pending || {};
     Object.entries(change).forEach(([key, value]) => {
-      pending[key] = key === "sizes" ? Object.assign({}, pending.sizes || {}, value) : value;
+      pending[key] = key === "sizes" || key === "views" ? Object.assign({}, pending[key] || {}, value) : value;
     });
     clearTimeout(saveLayout.timer);
     saved("saving");
