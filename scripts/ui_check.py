@@ -32,7 +32,6 @@ text readable (4.5:1) on its colour, keeps the icons, survives a reload, and "Re
 nothing stored.
 Screenshots (every mode, light and dark) go to --out [ui-check-out]; look at them.
 
-This is the maintained check; scripts/ui-check.mjs is the older node walker over every panel.
 Playwright is not a dependency of the package: run this with uv as above. The browser is
 --chromium, else KDX_CHROMIUM, else /usr/bin/chromium, launched with --no-sandbox.
 Exit codes: 0 clean, 1 problems found, 2 usage or setup error.
