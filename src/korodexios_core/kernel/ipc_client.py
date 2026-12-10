@@ -35,6 +35,8 @@ class IpcDiscovery:
     cafile: str = ""
     """Certificate a client trusts for an https endpoint; empty means the system store."""
     agent: bool = False  # set by an MCP server, so the daemon audits it as the agent
+    bound_host: str = ""
+    """The address the daemon listens on (0.0.0.0 for every interface); '' when not recorded."""
 
     def as_dict(self) -> dict[str, Any]:
         """Return the JSON shape written to the discovery file."""
@@ -49,6 +51,8 @@ class IpcDiscovery:
             payload["scheme"] = self.scheme
         if self.cafile:
             payload["cafile"] = self.cafile
+        if self.bound_host:
+            payload["bound_host"] = self.bound_host
         return payload
 
     def ssl_context(self) -> ssl.SSLContext | None:
@@ -211,6 +215,7 @@ class IpcDiscovery:
                 path=Path(path),
                 scheme=str(raw.get("scheme", "http")),
                 cafile=str(raw.get("cafile", "")),
+                bound_host=str(raw.get("bound_host", "")),
             )
         except (TypeError, ValueError):
             return None

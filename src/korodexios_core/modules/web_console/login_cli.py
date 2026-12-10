@@ -9,6 +9,7 @@ token, which is still never put into an address.
 from __future__ import annotations
 
 import urllib.parse
+from collections.abc import Sequence
 from typing import Any
 
 from ...cli.render import print_key_values, write_line
@@ -34,10 +35,13 @@ def console_url(discovery: IpcDiscovery, page: str = "", host: str = "") -> str:
 
 
 def daemon_link(
-    discovery: IpcDiscovery, page: str = "", *, user: str = "", host: str = ""
+    discovery: IpcDiscovery, page: str = "", *, user: str = "", host: str = "", address: str = ""
 ) -> tuple[str, str]:
-    """Return (one-time link, "") from the running daemon, or (plain address, why not)."""
-    address = console_url(discovery, page, host)
+    """Return (one-time link, "") from the running daemon, or (plain address, why not).
+
+    The link is built on *address* when given, else on the local address (or *host*).
+    """
+    address = address or console_url(discovery, page, host)
     try:
         status, body = discovery.request(
             LOGIN_CODE_PATH, method="POST", payload={"user": user} if user else {}
@@ -50,9 +54,10 @@ def daemon_link(
     return address, str(reason or f"HTTP {status}")
 
 
-def announce_link(url: str, refusal: str, opened: bool) -> None:
-    """Print where the console lives and how this link signs in."""
-    print_key_values([("console", url.split("#", 1)[0])])
+def announce_link(url: str, refusal: str, opened: bool, urls: Sequence[str] = ()) -> None:
+    """Print where the console lives (every address in *urls*) and how this link signs in."""
+    shown = list(urls) or [url.split("#", 1)[0]]
+    print_key_values([("console", shown[0]), *(("", item) for item in shown[1:])])
     if opened:
         return
     if refusal:
@@ -68,13 +73,18 @@ def _link_command(request: CliRequest) -> int:
     if discovery is None or not discovery.is_process_alive():
         write_line(f"{TAG_ERROR} no daemon is running here; start one with 'kdx run'")
         return int(ExitCode.ERROR)
-    url, refusal = daemon_link(
-        discovery,
-        str(request.option("page") or ""),
-        user=str(request.option("user") or ""),
-        host=str(request.option("host") or ""),
+    from .addresses import reachable_for  # addresses builds on console_url above
+
+    page, host = str(request.option("page") or ""), str(request.option("host") or "")
+    urls = (
+        [console_url(discovery, page, host)]
+        if host
+        else reachable_for(request.context, discovery, page)
     )
-    announce_link(url, refusal, opened=False)
+    url, refusal = daemon_link(
+        discovery, page, user=str(request.option("user") or ""), address=urls[0]
+    )
+    announce_link(url, refusal, opened=False, urls=urls)
     return int(ExitCode.ERROR) if refusal else int(ExitCode.SUCCESS)
 
 
@@ -97,7 +107,7 @@ def link_command(module_name: str) -> CliCommand:
                 ("--host",),
                 dest="host",
                 metavar="HOST",
-                help="Address the other device reaches this machine by [127.0.0.1].",
+                help="Address the other device reaches this machine by [first address listed].",
             ),
             CliArgument(
                 ("--page",), dest="page", metavar="PAGE", help="Page under /ui/ [the shell]."

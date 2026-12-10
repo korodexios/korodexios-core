@@ -21,7 +21,6 @@ from typing import Any
 import pytest
 
 from korodexios_core.kernel.cli_contract import CliRequest
-from korodexios_core.modules.web_console import module as web_module
 from korodexios_core.modules.web_console.login_link import (
     CODE_SECONDS,
     LOGIN_CODE_PATH,
@@ -31,6 +30,7 @@ from korodexios_core.modules.web_console.login_link import (
 
 from .test_console_token import TOKEN, build, call
 from .test_ipc import base_args
+from .test_web_console import console_of
 
 CODE = re.compile(r"#login=([A-Za-z0-9_-]+)")
 
@@ -80,11 +80,11 @@ def test_kdx_ui_prints_a_one_time_link_without_the_token(chassis: Any, project_r
     assert _redeem(chassis, code)[0] == 401, "a code works once"
 
 
-def test_the_browser_gets_the_one_time_link(chassis: Any) -> None:
+def test_the_browser_gets_the_one_time_link(chassis: Any, monkeypatch: pytest.MonkeyPatch) -> None:
     opened: list[str] = []
-    module = web_module.WebConsoleModule()
-    module.opener = lambda url: opened.append(url) or True
-    module._announce(*_remote_link(chassis)(chassis.ipc.discovery), True)
+    module = console_of(chassis)
+    monkeypatch.setattr(module, "opener", lambda url: opened.append(url) or True)
+    module._announce(*_remote_link(chassis)(chassis.ipc.discovery), True, chassis.ipc.discovery, "")
     assert len(opened) == 1 and TOKEN not in opened[0]
     assert _redeem(chassis, _code_of(opened[0]))[0] == 200
 

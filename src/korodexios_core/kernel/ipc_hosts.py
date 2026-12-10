@@ -10,6 +10,7 @@ from __future__ import annotations
 import contextlib
 import functools
 import ipaddress
+import re
 import socket
 import urllib.parse
 from collections.abc import Iterable, Mapping
@@ -79,13 +80,28 @@ def host_refusal(host_text: str, *, loopback_bind: bool, allowed: Iterable[str])
     listed |= {host_name(item) for item in listed}
     if listed:
         if not (is_loopback_host(name) or name in listed or name in own_host_names()):
-            return f"Host {host_text!r} is not in core.ipc.allowed_hosts"
+            return _refused_name(host_text, name, "is not in core.ipc.allowed_hosts")
     elif not (is_loopback_host(name) or is_ip_literal(name) or name in own_host_names()):
-        return (
-            f"Host {host_text!r} is not an address or a name of this machine; "
-            "list it in core.ipc.allowed_hosts"
-        )
+        return _refused_name(host_text, name, "is not an address or a name of this machine")
     return None
+
+
+_PLAIN_NAME = re.compile(r"[a-z0-9._:\[\]-]+")
+
+
+def _refused_name(host_text: str, name: str, why: str) -> str:
+    """Return the refusal for *host_text* with the exact command that lets it in.
+
+    The header is client-controlled: it is shown escaped (``repr``), and only a plain name is
+    ever put into the command a person is told to run.
+    """
+    shown = name if _PLAIN_NAME.fullmatch(name) else "<host>"
+    return (
+        f"Host {host_text!r} {why}. To allow it run: "
+        f"kdx config set core.ipc.allowed_hosts '[\"{shown}\"]' "
+        f"(add the names already listed; for a domain behind a proxy also set core.ui.public_url) "
+        "and 'kdx reload'"
+    )
 
 
 def origin_refusal(origin_text: str, host_text: str) -> str | None:

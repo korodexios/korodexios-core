@@ -15,6 +15,7 @@ from korodexios_core.kernel.ipc import TOKEN_HEADER
 from korodexios_core.kernel.signin_limit import SignInLimiter
 from korodexios_core.kernel.user_passwords import set_password
 from korodexios_core.modules.web_console import password_login, sign_in_shared
+from korodexios_core.modules.web_console import sign_in_settings as sign_in_settings_module
 from korodexios_core.modules.web_console.login_link import LOGIN_CODE_PATH, LOGIN_PATH
 from korodexios_core.modules.web_console.password_login import (
     PASSWORD_LOGIN_PATH,
@@ -292,6 +293,7 @@ def test_bad_settings_are_reported_once_each_through_the_daemon_log(
     )
     try:
         attach(tap)
+        sign_in_settings_module._reported.clear()  # the start-up banner reported them first
         config = built.context.config
         for _ in range(2):
             settings = sign_in_settings(config, built.context.logs)

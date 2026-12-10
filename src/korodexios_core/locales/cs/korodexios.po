@@ -135,8 +135,8 @@ msgid "Add the keys .env lacks (never overwrites)."
 msgstr "Přidat klíče, které .env nemá (nikdy nepřepisuje)."
 
 #: modules/web_console/login_cli.py
-msgid "Address the other device reaches this machine by [127.0.0.1]."
-msgstr "Adresa, na které druhé zařízení dosáhne tento stroj [127.0.0.1]."
+msgid "Address the other device reaches this machine by [first address listed]."
+msgstr "Adresa, na které druhé zařízení dosáhne tento stroj [první uvedená adresa]."
 
 #: modules/job_queue/module.py
 msgid "Age in days."
@@ -4301,6 +4301,9 @@ msgstr "{value} není jazyk, do kterého lze překládat"
 #: cli/users.py
 msgid "{verb}; this token is shown only now - hand it over privately"
 msgstr "{verb}; tento token se zobrazí pouze teď - předej ho soukromě"
+
+#~ msgid "Address the other device reaches this machine by [127.0.0.1]."
+#~ msgstr "Adresa, na které druhé zařízení dosáhne tento stroj [127.0.0.1]."
 
 #~ msgid "An app tier (react, vue) reads the saved GUI choices (labels, hidden panels, order, last tab) and writes remembered form values and pinned defaults. Renaming, hiding, reordering and own shortcut buttons are edited in the built-in console ('kdx ui', Customize) or with 'kdx ui prefs patch'; the app then shows them."
 #~ msgstr "Aplikační úroveň (react, vue) čte uložené volby GUI (názvy, skryté panely, pořadí, poslední kartu) a zapisuje zapamatované hodnoty formulářů a připnuté výchozí hodnoty. Přejmenování, skrývání, pořadí a vlastní zkratková tlačítka se upravují ve vestavěné konzoli ('kdx ui', Přizpůsobit) nebo přes 'kdx ui prefs patch'; aplikace je pak zobrazí."

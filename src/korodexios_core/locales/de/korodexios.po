@@ -135,8 +135,8 @@ msgid "Add the keys .env lacks (never overwrites)."
 msgstr "Die Schlüssel ergänzen, die .env fehlen (überschreibt nie)."
 
 #: modules/web_console/login_cli.py
-msgid "Address the other device reaches this machine by [127.0.0.1]."
-msgstr "Adresse, unter der das andere Gerät diesen Rechner erreicht [127.0.0.1]."
+msgid "Address the other device reaches this machine by [first address listed]."
+msgstr "Adresse, unter der das andere Gerät diesen Rechner erreicht [erste aufgelistete Adresse]."
 
 #: modules/job_queue/module.py
 msgid "Age in days."
@@ -4301,6 +4301,9 @@ msgstr "{value} ist keine Sprache, in die übersetzt werden kann"
 #: cli/users.py
 msgid "{verb}; this token is shown only now - hand it over privately"
 msgstr "{verb}; dieser Token wird nur jetzt angezeigt - gib ihn privat weiter"
+
+#~ msgid "Address the other device reaches this machine by [127.0.0.1]."
+#~ msgstr "Adresse, unter der das andere Gerät diesen Rechner erreicht [127.0.0.1]."
 
 #~ msgid "An app tier (react, vue) reads the saved GUI choices (labels, hidden panels, order, last tab) and writes remembered form values and pinned defaults. Renaming, hiding, reordering and own shortcut buttons are edited in the built-in console ('kdx ui', Customize) or with 'kdx ui prefs patch'; the app then shows them."
 #~ msgstr "Eine App-Stufe (react, vue) liest die gespeicherten GUI-Einstellungen (Beschriftungen, ausgeblendete Panels, Reihenfolge, letzter Tab) und schreibt gemerkte Formularwerte und angeheftete Vorgaben. Umbenennen, Ausblenden, Umordnen und eigene Schnelltasten werden in der eingebauten Konsole ('kdx ui', Anpassen) oder mit 'kdx ui prefs patch' bearbeitet; die App zeigt sie dann an."

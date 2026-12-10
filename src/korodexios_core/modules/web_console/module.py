@@ -66,6 +66,7 @@ from ...kernel.ui_theme import (
 from ...kernel.ui_tiers import probe_environment
 from ...kernel.users import current_caller, role_rank
 from ...logging.engine import tail_lines
+from .addresses import reachable_for
 from .caller_rules import prefs_user, refuse_over_rpc
 from .describe import describe_argument
 from .first_account import SetupCode, sign_in_commands
@@ -879,7 +880,7 @@ class WebConsoleModule(Module):
         page = SHELL_PAGE if request.flag("shell") or request.flag("console") else ""
         discovery = IpcDiscovery.load(context.paths.state_dir / DISCOVERY_NAME)
         if discovery is not None and discovery.is_process_alive():
-            self._announce(*daemon_link(discovery, page), open_browser)
+            self._announce(*daemon_link(discovery, page), open_browser, discovery, page)
             return 0
         chassis = request.options.get("chassis") or context.chassis
         if chassis is None:
@@ -889,13 +890,12 @@ class WebConsoleModule(Module):
         if not context.config.get_bool("core.ipc.enabled", True):
             write_line(f"{TAG_ERROR} the control plane is disabled (core.ipc.enabled: false)")
             return 1
-        watcher = threading.Thread(
+        threading.Thread(
             target=self._announce_when_ready,
             args=(chassis, open_browser, page),
             name="kdx-ui-announce",
             daemon=True,
-        )
-        watcher.start()
+        ).start()
         chassis.ensure_initialized()
         chassis.start(ipc=True)
         try:
@@ -911,17 +911,17 @@ class WebConsoleModule(Module):
             server = getattr(chassis, "ipc", None)
             discovery = getattr(server, "discovery", None) if server is not None else None
             if discovery is not None and getattr(server, "running", False):
-                self._announce(*local_link(self, discovery, page), open_browser)
+                self._announce(*local_link(self, discovery, page), open_browser, discovery, page)
                 return
             if getattr(getattr(chassis, "state", None), "value", "") == "stopped":
                 return
             time.sleep(READY_POLL_SECONDS)
         self.logger.warning("web console never saw the control plane come up")
 
-    def _announce(self, url: str, refusal: str, open_browser: bool) -> None:
+    def _announce(self, url: str, refusal: str, open_browser: bool, found: Any, page: str) -> None:
         """Print where the console lives and, unless told not to, open it (a one-time link)."""
         opened = bool(open_browser and (self.opener or webbrowser.open)(url))
-        announce_link(url, refusal, opened)
+        announce_link(url, refusal, opened, reachable_for(self.require_context(), found, page))
         if opened:
             write_line(f"{TAG_OK} opened the web console in your browser")
         sys.stdout.flush()

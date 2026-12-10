@@ -133,7 +133,7 @@ msgid "Add the keys .env lacks (never overwrites)."
 msgstr ""
 
 #: modules/web_console/login_cli.py
-msgid "Address the other device reaches this machine by [127.0.0.1]."
+msgid "Address the other device reaches this machine by [first address listed]."
 msgstr ""
 
 #: modules/job_queue/module.py

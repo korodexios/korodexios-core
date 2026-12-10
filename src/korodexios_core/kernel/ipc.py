@@ -554,8 +554,7 @@ class IpcServer:
         self._started_at = time.time()
         bound_host = str(httpd.server_address[0])
         bound_port = int(httpd.server_address[1])
-        # A wildcard bind is announced as loopback: that is the address a local
-        # client can actually dial, and the discovery file is read locally.
+        # A wildcard bind is announced as loopback (what a local client dials); bound_host keeps it.
         announce_host = DEFAULT_HOST if is_wildcard_host(bound_host) else bound_host
         self._lan_accessible = not is_loopback_host(bound_host)
         self._discovery = IpcDiscovery(
@@ -567,6 +566,7 @@ class IpcServer:
             path=self._options.discovery_path,
             scheme=scheme,
             cafile=str(self._options.tls_cert) if scheme == "https" else "",
+            bound_host=bound_host,
         )
         self._bound_host = bound_host
         httpd.kdx_ipc = self

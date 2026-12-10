@@ -30,8 +30,9 @@ from ...kernel.signin_limit import SignInLimiter
 from ...kernel.user_names import AdminExists, UserError, UsersDamaged
 from ...kernel.user_passwords import has_admin
 from ...kernel.users import OWNER_NAME, UserStore
+from .addresses import reachable_for
 from .caller_rules import refuse_over_rpc
-from .login_cli import console_url, link_command
+from .login_cli import link_command
 from .sign_in_settings import sign_in_settings
 from .sign_in_shared import (
     MAX_FIELD,
@@ -299,7 +300,7 @@ def announce_setup(context: CoreContext, setup: SetupCode) -> None:
             raw=True,
         )
         return
-    url = console_url(discovery)
+    url = reachable_for(context, discovery)[0]
     wants = context.config.get_bool("core.ui.setup_code", True)
     if wants:
         line = tr("first account: open {url} — code {code}", url=url, code=spaced(setup.current()))
