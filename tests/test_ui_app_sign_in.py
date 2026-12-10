@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from korodexios_core.cli.entry import main
@@ -11,6 +12,7 @@ from .test_ipc import base_args
 
 APP_ROOT = Path(__file__).resolve().parents[1] / "src" / "korodexios_core" / "resources" / "app"
 KDX = APP_ROOT / "common" / "src" / "kdx"
+SIGN_IN_FIELD = r'<input\b[^>]*aria-label="(?:name|password|password again|token)"[^>]*>'
 
 
 def _read(path: Path) -> str:
@@ -67,3 +69,13 @@ def test_the_token_fallback_after_the_first_account_says_why() -> None:
         at = next(i for i, line in enumerate(lines) if ".catch(() => signIn(first))" in line)
         above = lines[at - 1].strip()
         assert above.startswith("//") and "token" in above and "core.ui.sign_in" in above, path.name
+
+
+def test_every_sign_in_field_of_the_app_tiers_says_what_it_wants() -> None:
+    # an aria-label is heard, not seen: without a word in the box a person sees empty fields
+    for path in (APP_ROOT / "vue" / "src" / "SignIn.vue", APP_ROOT / "react" / "src" / "App.tsx"):
+        text = _read(path)
+        fields = re.findall(SIGN_IN_FIELD, text)
+        assert len(fields) == 6, path.name
+        for field in fields:
+            assert "placeholder" in field.lower(), (path.name, field)

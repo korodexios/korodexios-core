@@ -108,9 +108,9 @@ function SignIn({ onDone }: { onDone: () => void }) {
       {setup ? (
         <form className="setup" onSubmit={createAccount}>
           <p className="muted">{t("Create the first account. It is the admin: it can add other people later.")}</p>
-          <input aria-label="name" autoComplete="username" value={name} onChange={(event) => setName(event.target.value)} />
-          <input type="password" aria-label="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} />
-          <input type="password" aria-label="password again" autoComplete="new-password" value={again} onChange={(event) => setAgain(event.target.value)} />
+          <input aria-label="name" placeholder={t("Your name")} autoComplete="username" value={name} onChange={(event) => setName(event.target.value)} />
+          <input type="password" aria-label="password" placeholder={t("Password")} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} />
+          <input type="password" aria-label="password again" placeholder={t("Password again")} autoComplete="new-password" value={again} onChange={(event) => setAgain(event.target.value)} />
           {info?.setup_needs_code && (
             <input inputMode="numeric" aria-label="setup code" placeholder={t("Setup code")} autoComplete="off" value={code} onChange={(event) => setCode(event.target.value)} />
           )}
@@ -121,8 +121,8 @@ function SignIn({ onDone }: { onDone: () => void }) {
       ) : (
         passwordOn && (
           <form className="password" onSubmit={logIn}>
-            <input aria-label="name" autoComplete="username" value={name} onChange={(event) => setName(event.target.value)} />
-            <input type="password" aria-label="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
+            <input aria-label="name" placeholder={t("Your name")} autoComplete="username" value={name} onChange={(event) => setName(event.target.value)} />
+            <input type="password" aria-label="password" placeholder={t("Password")} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
             <label>
               <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} /> {t("Remember me")}
             </label>
@@ -143,7 +143,7 @@ function SignIn({ onDone }: { onDone: () => void }) {
         {methods.includes("token") && (
           <form className="token" onSubmit={withToken}>
             <p className="muted">{t("Paste the token from 'kdx ui --no-browser' or var/chassis.ipc.")}</p>
-            <input type="password" aria-label="token" autoComplete="off" value={token} onChange={(event) => setToken(event.target.value)} />
+            <input type="password" aria-label="token" placeholder={t("Token")} autoComplete="off" value={token} onChange={(event) => setToken(event.target.value)} />
             <button type="submit" disabled={busy}>
               {t("Sign in")}
             </button>
