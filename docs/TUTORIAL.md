@@ -183,9 +183,9 @@ lists any mistake with its fix (a typo such as `titel` gets "did you mean 'title
 kdx --home . modules list            # sampler appears with origin 'project'
 kdx --home . modules show sampler    # spec + live health
 kdx --home . run --duration 3        # the sampler thread runs and stops cleanly
-kdx --home . sampler status          # your CLI command, wired by register_cli
+kdx --home . sampler ping            # your CLI command, wired by register_cli
 kdx --home . config check            # unknown keys and your schema, enforced
-kdx --home . rpc greeter             # one command inside the running daemon
+kdx --home . rpc sampler ping        # the same command inside a running daemon (kdx run)
 kdx --home . doctor                  # modules, scheduled tasks, named locks, static mounts
 make check                           # still green
 ```

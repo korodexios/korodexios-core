@@ -129,7 +129,7 @@ whether SIGHUP is wired.
 
 ```bash
 kdx rpc heartbeat status                 # run a module command inside the daemon
-kdx rpc heartbeat status --args '{"lines": 5}'
+kdx rpc queue list --args '{"limit": 5}'   # arguments as JSON, by their names
 kdx rpc backup run --json                # the daemon's reply, verbatim
 kdx rpc nestdb index rebuild --args '{"lines": 8}'   # a nested path, any depth
 ```
