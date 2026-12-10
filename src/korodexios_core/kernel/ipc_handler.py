@@ -51,6 +51,7 @@ from .ipc_wire import (
     IpcStream,
     normalize_route_path,
 )
+from .log_redact import redacted
 from .request_tracker import TrackedHTTPServer
 from .ui_session import credentials, renewal_header, with_renewal
 from .users import (
@@ -330,10 +331,8 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
         if method != "POST":
             self._reply(405, {"error": "shutdown expects POST"})
             return
-        # Ask the chassis to stop before committing the response: 'accepted: true'
-        # is the contract that the shutdown was requested, so a client that sees it
-        # must be able to rely on it having happened. Replying first raced the call
-        # on slow runners, where the response landed before the counter moved.
+        # Stop the chassis before committing the response: 'accepted: true' promises the
+        # shutdown was requested. Replying first raced on slow runners (the counter lagged).
         ipc.audit_event(SHUTDOWN_PATH, caller, "ok", address=self._address())
         ipc.request_shutdown()
         self._reply(200, {"accepted": True, "state": ipc.health()["state"]})
@@ -642,10 +641,8 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
             for key, value in _with_security_headers(renewal, self.server):
                 self.send_header(str(key), str(value))
             self.send_header("Connection", "close")
-            # The header alone does not end the dispatch loop. A client that asked for
-            # HTTP/1.1 keep-alive would leave this handler waiting for the next request
-            # on a socket the chassis never reuses, so the handler says the same thing the
-            # header says and the connection closes after this response.
+            # The header alone does not end the dispatch loop: a keep-alive client would leave this
+            # handler waiting on a socket the chassis never reuses, so the connection is closed.
             self.close_connection = True
             self.end_headers()
             if body and code != 304:
@@ -675,7 +672,9 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
         """Route request logging to the chassis logger, never to stderr directly."""
         ipc = getattr(self.server, "kdx_ipc", None)
         if ipc is not None and ipc.logger is not None:
-            ipc.logger.debug("ipc " + (format % args), path=getattr(self, "path", ""))
+            ipc.logger.debug(
+                redacted("ipc " + format % args), path=redacted(getattr(self, "path", ""))
+            )
 
 
 def _with_security_headers(headers: Iterable[tuple[str, str]], srv: Any) -> list[tuple[str, str]]:
