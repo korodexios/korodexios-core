@@ -146,8 +146,10 @@ def _login_route(request: IpcRequest, limiter: SignInLimiter, context: CoreConte
         limiter.settle(name, address, ok=False)
         return 401, {"error": WRONG}
     limiter.settle(name, address, ok=True)
-    _record(context, user.name, address, True)
-    return _cookie_answer(request, context, user.name, facts["secure"], remember)
+    answer = _cookie_answer(request, context, user.name, facts["secure"], remember)
+    if isinstance(answer, IpcResponse):
+        _record(context, user.name, address, True)
+    return answer
 
 
 def _cookie_answer(

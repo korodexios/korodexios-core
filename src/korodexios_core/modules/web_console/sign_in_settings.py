@@ -49,24 +49,36 @@ def _list(value: Any) -> list[Any] | None:
     return list(value) if isinstance(value, list | tuple) else None
 
 
+def _methods(value: Any) -> tuple[tuple[str, ...], bool]:
+    """Return (the allowed methods, whether *value* was well formed); malformed allows none."""
+    if isinstance(value, str):
+        entries: list[Any] | None = [value]
+    else:
+        entries = _list(value)
+    if entries is None:
+        return (), False
+    names = [str(x).strip().lower() for x in entries]
+    return tuple(m for m in METHODS if m in names), all(n in METHODS for n in names)
+
+
 def sign_in_settings(config: LayeredConfig, logs: Any) -> SignInSettings:
-    """Return the sign-in settings; an unusable value is reported once and read as empty."""
-    raw = _list(config.get("core.ui.sign_in", list(METHODS)))
-    names = [str(x).strip().lower() for x in (METHODS if raw is None else raw)]
-    bad = raw is None or any(name not in METHODS for name in names)
-    _check(
-        logs,
-        "sign_in",
-        f"core.ui.sign_in: {raw!r} is not a list of {METHODS}; unknown entries are ignored"
-        if bad
-        else "",
-    )
-    methods = tuple(m for m in METHODS if m in names)
+    """Return the sign-in settings; an unusable value is reported once and read as safe.
+
+    A malformed ``core.ui.sign_in`` fails closed: no browser sign-in method is allowed.
+    """
+    raw = config.get("core.ui.sign_in", list(METHODS))
+    methods, good = _methods(raw)
+    applied = ", ".join(methods) or "none"
+    problem = f"core.ui.sign_in: {raw!r} is malformed; applied: {applied}"
+    _check(logs, "sign_in", "" if good else problem)
     trusted: tuple[str, ...] = ()
     public_url = ""
     problem = ""
     try:
-        trusted = clean_trusted_proxies(_list(config.get("core.ipc.trusted_proxies", [])) or [])
+        listed = config.get("core.ipc.trusted_proxies", [])
+        if listed is not None and _list(listed) is None:
+            raise ValueError(f"core.ipc.trusted_proxies: {listed!r} is not a list; read as empty")
+        trusted = clean_trusted_proxies(_list(listed) or [])
     except ValueError as exc:
         problem = str(exc)
     _check(logs, "trusted_proxies", problem)

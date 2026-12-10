@@ -666,7 +666,7 @@ class _ControlHandler(PlainErrors, HeaderDeadline, CorsAnswer, BaseHTTPRequestHa
         running = bool(getattr(ipc, "running", True))
         level = logger.warning if running else logger.debug
         message = "ipc socket closed mid-response" if running else "ipc socket closed at shutdown"
-        level(message, path=str(getattr(self, "path", "")), where=where, error=str(exc))
+        level(message, path=redacted(getattr(self, "path", "")), where=where, error=str(exc))
 
     def log_message(self, format: str, *args: Any) -> None:
         """Route request logging to the chassis logger, never to stderr directly."""

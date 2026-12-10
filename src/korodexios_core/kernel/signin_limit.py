@@ -1,6 +1,8 @@
 """Slow down password guessing per user name and per client address.
 
-The first FREE_TRIES failures of a key cost nothing; each further failure makes the key
+Every attempt is counted when it begins (``begin``) and taken back when it was right
+(``settle``), so parallel guesses cannot slip past the wait. The first FREE_TRIES failures of
+a key cost nothing; each further failure makes the key
 wait min(30 * 2**k, 900) seconds, k being the failures past the free ones minus one.
 Success clears the name's record, never the address's: one address cannot reset its
 own count by signing in to an account it owns.
@@ -31,21 +33,6 @@ class SignInLimiter:
         self._lock = threading.Lock()
         # key -> (failures, blocked until, last failure); "n:" keys are names, "a:" addresses.
         self._table: OrderedDict[str, tuple[int, float, float]] = OrderedDict()
-
-    def wait(self, name: str, address: str) -> int:
-        """Return the seconds still to wait before a password is tried (0: go on)."""
-        now = self._clock()
-        with self._lock:
-            until = max(
-                (self._table.get(key, (0, 0.0, 0.0))[1] for key in self._keys(name, address)),
-                default=0.0,
-            )
-        return max(0, math.ceil(until - now))
-
-    def failed(self, name: str, address: str) -> None:
-        """Count a wrong password against *name* and *address*."""
-        with self._lock:
-            self._count(name, address, self._clock(), 1)
 
     def begin(self, name: str, address: str) -> int:
         """Start one attempt atomically: return the wait, or 0 after counting it as a failure.
@@ -89,12 +76,6 @@ class SignInLimiter:
                 self._table[key] = (count, until, last if step < 0 else now)
             while len(self._table) > _TRACKED:
                 self._table.popitem(last=False)  # the oldest key makes room
-
-    def succeeded(self, name: str, address: str) -> None:
-        """Forget the failures of *name*; the failures of *address* stay."""
-        # Deliberate: the address key stays, so signing in to an own account resets nothing.
-        with self._lock:
-            self._table.pop(f"n:{name}", None)
 
     def clear(self) -> None:
         """Forget every failure (a new chassis starts clean)."""

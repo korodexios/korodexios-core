@@ -14,6 +14,7 @@ from .test_password_login import Tap, attach
 def test_sensitive_values_are_masked_and_the_rest_kept() -> None:
     line = "GET /x?Password=hunter2-xyz&x=1&api_key=k1&code=c2;secret=s3 HTTP/1.1"
     out = redacted(line)
+    assert redacted("GET /x?pass%77ord=s&y=2 HTTP/1.1") == "GET /x?pass%77ord=***&y=2 HTTP/1.1"
     assert out == "GET /x?Password=***&x=1&api_key=***&code=***;secret=*** HTTP/1.1"
 
 

@@ -25,6 +25,7 @@ from korodexios_core.modules.web_console.token_session import SESSION_PATH
 
 from .test_console_token import TOKEN, build, call
 
+QS = "hunter2-xyz"
 PASSWORD = "correct horse battery"
 QUOTED = PASSWORD.replace(" ", "%20")
 WRONG = "not-the-password-xyz"
@@ -197,7 +198,7 @@ def test_the_password_reaches_no_log_no_audit_and_no_event(project_root: Path, t
         _login(built, "alice", WRONG)
         _login(built, "alice", PASSWORD)
         status, _, _ = call(
-            built, "POST", PASSWORD_LOGIN_PATH + "?password=" + QUOTED + "&name=alice", {}, {}
+            built, "POST", PASSWORD_LOGIN_PATH + "?password=" + QS + "&name=alice", {}, {}
         )
         assert status == 400
         built.context.logs.root_logger.handlers[0].flush()
@@ -207,7 +208,7 @@ def test_the_password_reaches_no_log_no_audit_and_no_event(project_root: Path, t
             p.read_text(errors="ignore") for p in files if p.suffix in (".log", ".jsonl")
         )
         assert any("ipc" in line for line in tap.lines), "the tap sees the daemon's own log"
-        assert WRONG not in text and PASSWORD not in text
+        assert WRONG not in text and PASSWORD not in text and QS not in text
         events = [e for e in seen if e.name == "ui.sign_in"]
         assert [e.payload["ok"] for e in events] == [False, True]
     finally:
@@ -285,7 +286,8 @@ def test_bad_settings_are_reported_once_each_through_the_daemon_log(
         **{
             "core.ipc.trusted_proxies": ["nonsense"],
             "core.ui.public_url": "ftp://x",
-            "core.ui.sign_in": "password",
+            "core.ui.sign_in": "bogus",
+            "core.ui.setup_code": True,
         },
     )
     try:
@@ -294,10 +296,12 @@ def test_bad_settings_are_reported_once_each_through_the_daemon_log(
         for _ in range(2):
             settings = sign_in_settings(config, built.context.logs)
         assert settings.trusted == () and settings.public_url == "" and not settings.proxied
-        assert settings.methods == ("password", "link", "token")
+        assert settings.methods == ()
         for word in ("core.ipc.trusted_proxies:", "core.ui.public_url:", "core.ui.sign_in:"):
             assert sum(word in line for line in tap.lines) == 1, word
-        assert _login(built, "alice", PASSWORD)[0] == 200
+        assert any("applied: none" in line and "bogus" in line for line in tap.lines)
+        assert _login(built, "alice", PASSWORD)[0] == 403
+        assert call(built, "GET", "/api/v1/status", {TOKEN_HEADER: TOKEN})[0] == 200
         fixed = config.with_cli_overrides({"core.ipc.trusted_proxies": ["127.0.0.1"]})
         sign_in_settings(fixed, built.context.logs)
         broken = config.with_cli_overrides({"core.ipc.trusted_proxies": ["again-bad"]})
@@ -305,3 +309,48 @@ def test_bad_settings_are_reported_once_each_through_the_daemon_log(
         assert sum("again-bad" in line for line in tap.lines) == 1
     finally:
         built.shutdown()
+
+
+@pytest.mark.parametrize("value", [None, 5, "bogus", {"password": True}, 1.5])
+def test_a_malformed_sign_in_allows_nothing(project_root: Path, tap: Tap, value: Any) -> None:
+    built = _daemon(project_root)
+    try:
+        attach(tap)
+        config = built.context.config.with_cli_overrides({"core.ui.sign_in": value})
+        assert sign_in_settings(config, built.context.logs).methods == ()
+        assert any("core.ui.sign_in" in line and "applied: none" in line for line in tap.lines)
+    finally:
+        built.shutdown()
+
+
+def test_a_single_method_name_allows_just_that_method(project_root: Path) -> None:
+    built = _daemon(project_root)
+    try:
+        config = built.context.config.with_cli_overrides({"core.ui.sign_in": " Password "})
+        assert sign_in_settings(config, built.context.logs).methods == ("password",)
+    finally:
+        built.shutdown()
+
+
+def test_a_non_list_trusted_proxies_is_reported_and_read_as_empty(
+    project_root: Path, tap: Tap
+) -> None:
+    built = _daemon(project_root)
+    try:
+        attach(tap)
+        config = built.context.config.with_cli_overrides({"core.ipc.trusted_proxies": "127.0.0.1"})
+        for _ in range(2):
+            assert sign_in_settings(config, built.context.logs).trusted == ()
+        assert sum("core.ipc.trusted_proxies:" in line for line in tap.lines) == 1
+    finally:
+        built.shutdown()
+
+
+def test_no_sign_in_is_recorded_when_no_session_could_be_issued(
+    chassis: Chassis, monkeypatch: Any
+) -> None:
+    monkeypatch.setattr(password_login, "signing_key", lambda *a: "")
+    seen: list[Any] = []
+    chassis.context.bus.subscribe("*", seen.append, name="t")
+    assert _login(chassis, "alice", PASSWORD)[0] == 403
+    assert not [e for e in seen if e.name == "ui.sign_in"]
