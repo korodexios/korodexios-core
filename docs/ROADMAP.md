@@ -211,6 +211,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 74 | `v0.10.0`: core proposals #3-#5 - diagnostics run when read, MCP outcome codes, a short `kdx_health` | done |
 | 75 | `v0.10.1`: review fixes - outcome codes from the served command, diagnostics that cannot break a status read or deadlock | done |
 | 76 | `v0.10.2`: diagnostics stay current in a running daemon (30 s age, new state, config reload) | done |
+| 77 | `v0.11.0`: password sign-in, the first account in the browser, one status vocabulary with bubbles, rows by state on request, technical fields folded | done |
 
 ## Next
 

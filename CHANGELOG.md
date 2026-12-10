@@ -5,6 +5,107 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-10
+
+People sign in to the console with a name and a password, the first account is made in the
+browser, and every project shows what needs a person with the same six status words.
+
+### Added
+
+- **Password sign-in.** The console's sign-in page takes a name and a password, with
+  "Remember me" (without it the session ends when the browser closes). Passwords are stored
+  as scrypt hashes; a wrong name and a wrong password answer alike; after five wrong tries
+  each further one makes the name and the address wait (30 s, doubling, at most 15 minutes,
+  forgotten after a quiet hour). `kdx users add NAME --password` (asked twice) or
+  `--password-stdin`, and `kdx users passwd NAME` set a password; a new password ends the
+  person's other sessions. Everyone changes their own password in Settings. Routes:
+  `GET /api/v1/ui/sign-in`, `POST /api/v1/ui/password-login`, `POST /api/v1/ui/password`.
+- **The first account in the browser.** While no admin exists the sign-in page offers to make
+  one (a name and a password typed twice, `POST /api/v1/ui/setup`). From another device it
+  also asks for the 6-digit setup code the daemon prints at start; `kdx ui setup-code` prints
+  it again on the daemon's machine. The code stops working once an admin exists.
+- `kdx init --ipc-host HOST`: an interactive `kdx init` asks who may open the console (this
+  computer, or devices on the network). A network address prints a warning and offers to make
+  the first admin in the terminal; `--admin NAME --password-stdin` does it in a script.
+  `kdx config set core.ipc.host` prints the same warning.
+- `kdx ui` and `kdx ui link` print every address another device can open (the public
+  address first, then this machine's addresses), not only `127.0.0.1`.
+- **Users screen** (Settings, Users; admins): add people, set their passwords, change roles,
+  remove them. Terminal twin: `kdx ui users add|passwd|role|remove`. A command argument whose
+  name is a secret (`password`, `token` ...) is a masked field in the Commands form and is
+  sent only in the request body, never in `argv`, the preview, saved values or a Home button.
+- **Status bubbles.** A ribbon entry shows a small bubble with a count for each state that
+  needs a person (`error`, `waiting`, `warning`, `running`). Each person picks the colour of
+  each state, which bubbles they see and whether a bubble shows a number or a dot (Settings,
+  Look; `kdx ui look --state-color STATE=#rrggbb --bubbles STATES|none
+  --bubble-style number|dot --states-reset`). A colour must reach 3:1 against the panel of the
+  theme the person uses, or it is refused naming the ratio; a state always keeps its icon.
+- **Rows by state, on request.** A table panel declares `status = { column, map, since }`
+  and `counts = "/api/v1/..."`. Its **View** menu lets a person colour the rows by state and
+  sort them (what waits first, longest waiting); nothing changes until they ask. Terminal
+  twin: `kdx ui layout set --panel AREA/PANEL --highlight on|off
+  --sort original|waiting_first|oldest_first`.
+- **Technical details fold.** Ids, hashes, ETags, revisions and values that look like a hash
+  fold under "Technical details" (panel keys `technical` and `show`). An admin can show one
+  field to everyone ("Show to everyone", stored in `core.ui.show_fields`); a person can keep
+  them all open (`kdx ui look --technical always`).
+- A row action with `form = true` opens the command's form with the row's values filled in;
+  only what is left to fill shows, the rest sits under "Technical details". A secret argument
+  is never filled from a row.
+- The `vue` and `react` app tiers sign in with a password and make the first account:
+  `signInInfo()`, `signInWithPassword()`, `createFirstAccount()`, `changePassword()` and
+  `SignInError` in `web/src/kdx/auth.ts`, and the `State` and `Counts` types.
+- New configuration keys: `core.ui.sign_in` (`["password", "link", "token"]`),
+  `core.ui.setup_code` (`true`), `core.ui.public_url` (`""`), `core.ui.show_fields` (`[]`),
+  `core.ipc.trusted_proxies` (`[]`).
+- `scripts/cli-walkthrough.sh` runs every `kdx` line of `docs/CLI_REFERENCE.md` and
+  `docs/TUTORIAL.md` in a fresh project and reports each exit code.
+
+### Changed
+
+- **Breaking:** one status vocabulary, `tones` becomes `states`. A chip column and a Home card
+  take `states = { ... }` instead of `tones = { ... }`, with the six words in severity order:
+  `error`, `waiting`, `warning`, `running`, `ok`, `done`. Migration, value by value: `ok` ->
+  `ok`, `warn` -> `warning`, `bad` -> `error`, `busy` -> `running`, `muted` -> `done`. The old
+  key is listed under `issues` with a hint. In Python, `korodexios_core.kernel.ui_cells.TONES`
+  is gone (use `kernel.ui_states.STATES`); in the app tiers the type `Tone` is now `State`.
+- **Breaking:** a tree node's `tone` is now `state` (manifest, `ui_tree.node(state=...)` and
+  the route answer); a node that still carries `tone` is refused with a hint.
+- **Breaking:** `[ui] badge` becomes `counts`, and the route answers a count per state,
+  `{"waiting": 3, "error": 1}`, instead of one number. Migration: rename the key and return
+  `{state: n}`.
+- **Breaking:** theme tokens `warn` and `bad` are now `warning` and `error`, and a new token
+  `waiting` exists (CSS variables `--kdx-warning`, `--kdx-error`, `--kdx-waiting`; aliases
+  `--warning`, `--error`, `--waiting`). A custom theme that still says `warn` or `bad` is
+  refused with "did you mean 'warning'?". Migration: rename the two keys in your theme files.
+- **Breaking:** the CSS classes `.tone-*` are now `.state-*` (`.state-error`, `.state-waiting`
+  ...). Migration: rename them in any stylesheet that targets the console or a seeded app.
+- The job queue's states map onto the six words: `queued` -> `waiting`, `running` ->
+  `running`, `done` -> `done`, `failed` -> `error`, `cancelled` -> `done`. Failed tasks turn
+  red, finished and cancelled ones grey.
+- **Breaking:** the command catalogue: a group hidden from the wizard (`show_in_wizard=False`)
+  no longer hides its children. Migration: set `show_in_wizard=False` on each child that must
+  stay hidden.
+- **Breaking:** `POST /api/v1/ui/setup`, `/api/v1/ui/password-login` and `/api/v1/ui/password`
+  accept only `Content-Type: application/json` and answer `415` to anything else.
+- **Upgrade:** everyone signed in to the console is signed out once, because sessions are now
+  signed with new keys (the owner's with `data/owner.key`). Sign in again.
+- Slovak texts in the terminal and the console speak to the person formally (vy).
+
+### Security
+
+- A reverse proxy on the same machine must be declared (`core.ui.public_url` or
+  `core.ipc.trusted_proxies`); otherwise its visitors look local. Forwarding headers are
+  believed only from `core.ipc.trusted_proxies`.
+- Plain http from another device shows a warning on the sign-in page;
+  `core.security.level: strict` refuses a password sign-in, a first account or a password
+  change over it.
+- `data/owner.key` is never copied into a backup; passwords never reach a log, an event, the
+  audit log, an error message or a backup in clear.
+- `docs/SECURITY.md` explains the limits: throttling per name lets anyone delay a named user's
+  sign-in (at most 15 minutes, reset after a quiet hour), and the setup code printed at start
+  reaches the journal under systemd until the first admin exists.
+
 ## [0.10.2] - 2026-12-09
 
 ### Fixed
