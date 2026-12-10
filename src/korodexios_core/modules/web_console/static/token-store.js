@@ -9,7 +9,8 @@
 //
 // The header X-Kdx-Token and the CLI behave as before in every mode. A token never goes into
 // the address: 'kdx ui' and 'kdx ui link' open "#login=<one-time code>", which this file trades
-// for the session cookie (POST /api/v1/ui/login) and drops from the address at once.
+// for the session cookie (POST /api/v1/ui/login) and drops from the address at once, on load
+// and when the link is opened in a tab already showing the console (event "kdx-signed-in").
 (function () {
   "use strict";
   const KEY = "kdx-console-token";
@@ -24,7 +25,7 @@
     { id: "none", label: "do not remember", seconds: -2 },
   ];
   const ceiling = { always: 0, ttl: 0, tab: -1, none: -2 };
-  const state = { policy: { token_store: "always", ttl_seconds: 0, cookie: false } };
+  const state = { policy: { token_store: "always", ttl_seconds: 0, cookie: false }, link: "" };
 
   function local() { try { return window.localStorage; } catch (e) { return null; } }
   function session() { try { return window.sessionStorage; } catch (e) { return null; } }
@@ -115,19 +116,29 @@
     } catch (e) { return false; }
   }
 
-  // a one-time sign-in link: spend the code for the cookie, then forget it was ever there
+  // a one-time sign-in link: spend the code for the cookie, then forget it was ever there.
+  // The answer is kept for the sign-in page: "ok", "refused" (spent or expired), "" (none).
   async function redeemLink() {
     const code = new URLSearchParams(location.hash.slice(1)).get("login");
-    if (!code) return;
+    if (!code) return "";
     history.replaceState(null, "", location.pathname + location.search);
     try {
-      await fetch(LOGIN_URL, {
+      const response = await fetch(LOGIN_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code }),
         cache: "no-store",
       });
-    } catch (e) { /* offline: the gate asks for a token */ }
+      state.link = response.ok ? "ok" : "refused";
+    } catch (e) { state.link = ""; /* offline: the gate asks for a token */ }
+    return state.link;
+  }
+
+  // the answer about the last link, given once
+  function linkResult() {
+    const result = state.link;
+    state.link = "";
+    return result;
   }
 
   const ready = fetch(POLICY_URL, { cache: "no-store" })
@@ -136,10 +147,19 @@
     .catch(() => {})
     .then(redeemLink);
 
+  // a link opened in a tab that is already open changes only the address, never reloads:
+  // redeem it at once (before the shell reads the address as a route) and tell the page
+  window.addEventListener("hashchange", () => {
+    if (!new URLSearchParams(location.hash.slice(1)).get("login")) return;
+    redeemLink().then((result) => {
+      if (result) window.dispatchEvent(new Event(result === "ok" ? "kdx-signed-in" : "kdx-link-refused"));
+    });
+  });
+
   // drop: forget the kept token in this browser only (a stale one after a 401); the session
   // cookie, if any, is left alone
   window.KdxToken = {
-    ready, read, remember, forget, probe, options, defaultChoice, drop: clearStored,
+    ready, read, remember, forget, probe, options, defaultChoice, linkResult, drop: clearStored,
     get policy() { return state.policy; },
   };
 })();

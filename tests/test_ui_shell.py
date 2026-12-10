@@ -34,6 +34,7 @@ SHELL_SCRIPTS = (
     "shell-builtin.js",
     "shell-help.js",
     "shell-settings.js",
+    "shell-signin.js",
     "shell-frame.js",
 )
 
@@ -896,3 +897,37 @@ def test_the_shell_can_be_used_with_a_keyboard_and_a_screen_reader() -> None:
     assert 'tree-node", "aria-selected"' not in shell
     settings = (STATIC_DIR / "shell-settings.js").read_text(encoding="utf-8")
     assert "K.contrast(" in settings and "3:1" in settings
+
+
+def test_the_sign_in_page_is_wired_for_people() -> None:
+    """The gate's forms, their accessibility, the link without F5 and the boot hook."""
+    from korodexios_core.modules.web_console.module import STATIC_DIR
+
+    page = (STATIC_DIR / "shell.html").read_text(encoding="utf-8")
+    assert page.index('src="shell-signin.js"') < page.index('src="shell.js"')
+    for needle in (
+        'autocomplete="username"',
+        'autocomplete="current-password"',
+        'autocomplete="new-password"',
+        'autocomplete="one-time-code"',
+        'inputmode="numeric"',
+        'id="signin-remember" type="checkbox" checked',
+        'role="alert"',
+        '<details id="gate-other"',
+        "<code>kdx tls init</code>",
+        "<code>kdx run --tls</code>",
+    ):
+        assert needle in page, needle
+    for field in ("setup-name", "setup-password", "setup-again", "setup-code", "signin-name"):
+        assert f'<label for="{field}">' in page, field
+    store = (STATIC_DIR / "token-store.js").read_text(encoding="utf-8")
+    assert 'addEventListener("hashchange"' in store and '"kdx-signed-in"' in store
+    shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
+    assert 'addEventListener("kdx-signed-in"' in shell and "K.signIn.show(" in shell
+    assert "if (!state.ticking)" in shell  # signing in again keeps one status timer
+    signin = (STATIC_DIR / "shell-signin.js").read_text(encoding="utf-8")
+    assert "/api/v1/ui/setup" in signin and "/api/v1/ui/password-login" in signin
+    assert "if (info.setup_needs_code) body.code" in signin  # no code field unless one is asked
+    assert "localStorage" not in signin and "sessionStorage" not in signin
+    settings = (STATIC_DIR / "shell-settings.js").read_text(encoding="utf-8")
+    assert "account: renderAccount" in settings and "K.signIn.changePassword(" in settings

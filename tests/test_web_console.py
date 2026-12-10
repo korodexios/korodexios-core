@@ -50,6 +50,7 @@ def test_static_files_ship_with_the_module() -> None:
         "shell-builtin.js",
         "shell-help.js",
         "shell-settings.js",
+        "shell-signin.js",
         "shell-frame.js",
         "shell.css",
         "console.html",
@@ -62,6 +63,7 @@ def test_static_files_ship_with_the_module() -> None:
         "shell-builtin.js",
         "shell-help.js",
         "shell-settings.js",
+        "shell-signin.js",
         "shell-frame.js",
     ):
         script = (STATIC_DIR / name).read_text(encoding="utf-8")

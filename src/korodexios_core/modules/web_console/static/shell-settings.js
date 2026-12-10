@@ -1,7 +1,8 @@
 // The Settings area: make the shell your own. Appearance (theme, accent colour, density, text
 // size, language), Menu (order, names and visibility of areas and their screens, start area,
-// ribbon labels), Home (favourites and your own buttons) and Layout (panes). Each change is saved
-// on the daemon at once, and each has a terminal twin: kdx ui look | menu | layout | theme.
+// ribbon labels), Home (favourites and your own buttons), Layout (panes) and Account (your own
+// password). Each change is saved on the daemon at once, and each has a terminal twin:
+// kdx ui look | menu | layout | theme, kdx users passwd.
 "use strict";
 
 (window.kdxShellParts = window.kdxShellParts || []).push((K) => {
@@ -194,7 +195,38 @@
       terminal("kdx ui layout show | set --hide inspector --side 300 | reset"));
   }
 
+  // ---- Account: change your own password (shown for stored users; the owner token has none) ----
+
+  function renderAccount(content) {
+    const name = (state.me && state.me.name) || "";
+    const field = (id, label, auto) => el("div", { class: "gate-field" }, [
+      el("label", { for: id, text: label }), el("input", { id, type: "password", autocomplete: auto })]);
+    const error = el("p", { id: "account-error", class: "gate-error", role: "alert", tabindex: "-1", hidden: true });
+    const done = el("p", { id: "account-done", class: "muted", role: "status" });
+    const button = el("button", { type: "submit", text: "Change password" });
+    const form = el("form", { class: "account-form", novalidate: true }, [
+      // the name lets a password manager file the new password under the right account
+      el("input", { type: "text", autocomplete: "username", value: name, hidden: true, tabindex: "-1", "aria-hidden": "true" }),
+      field("account-old", "Current password", "current-password"), field("account-new", "New password", "new-password"),
+      field("account-again", "New password again", "new-password"), error, el("div", {}, [button]), done]);
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (button.disabled) return;
+      done.textContent = "";
+      const values = ["account-old", "account-new", "account-again"].map((id) => form.querySelector(`#${id}`).value);
+      const problem = await K.signIn.changePassword(...values, button);
+      if (problem) { K.signIn.say(error, problem); return; }
+      error.hidden = true;
+      form.querySelectorAll("input[type=password]").forEach((input) => { input.value = ""; });
+      done.textContent = t("Password changed. Your other devices are signed out.");
+    });
+    content.replaceChildren(
+      el("p", { plain: tf("Signed in as {name}.", { name }) }),
+      el("h2", { text: "Change password" }), form,
+      terminal(`kdx users passwd ${name}`));
+  }
+
   K.renderers = Object.assign(K.renderers || {}, {
-    appearance: renderAppearance, menu: renderMenu, "home-items": renderHomeItems, layout: renderLayout,
+    appearance: renderAppearance, menu: renderMenu, "home-items": renderHomeItems, layout: renderLayout, account: renderAccount,
   });
 });

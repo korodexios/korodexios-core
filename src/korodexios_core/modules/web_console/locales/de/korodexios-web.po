@@ -1246,24 +1246,12 @@ msgid "Save"
 msgstr "Speichern"
 
 #: static/shell.html
-msgid "The easy way: in a terminal on the daemon's machine, run kdx ui. It opens this page already signed in."
-msgstr "Am einfachsten: Führen Sie im Terminal auf dem Rechner des Daemons kdx ui aus. Es öffnet diese Seite bereits angemeldet."
-
-#: static/shell.html
 msgid "Korodexios Shell"
 msgstr "Korodexios Shell"
 
 #: static/shell.html
 msgid "Skip to the content"
 msgstr "Zum Inhalt springen"
-
-#: static/shell.html
-msgid "Sign in to this daemon"
-msgstr "Bei diesem Daemon anmelden"
-
-#: static/shell.html
-msgid "Or paste a session token below (kdx users add NAME prints one for a new user)."
-msgstr "Oder fügen Sie unten ein Sitzungstoken ein (kdx users add NAME gibt eines für einen neuen Benutzer aus)."
 
 #: app/react/src/App.tsx
 msgid "The daemon does not answer. The page tries again every 15 seconds; in a terminal, kdx status tells whether it runs."
@@ -1660,3 +1648,299 @@ msgstr "in Benutzung"
 
 msgid "Click to stop"
 msgstr "Zum Beenden klicken"
+
+#: static/shell-signin.js
+msgid "This connection is not encrypted"
+msgstr "Diese Verbindung ist nicht verschlüsselt"
+
+#: static/shell-signin.js
+msgid "Others on the network could read your password."
+msgstr "Andere im Netzwerk könnten dein Passwort mitlesen."
+
+#: static/shell-signin.js
+msgid "Here, passwords are accepted only over an encrypted connection."
+msgstr "Hier werden Passwörter nur über eine verschlüsselte Verbindung angenommen."
+
+#: static/shell-signin.js
+msgid "To turn encryption on, run on the daemon's machine:"
+msgstr "So schaltest du die Verschlüsselung ein, auf dem Rechner des Daemons:"
+
+#: static/shell-signin.js
+msgid "then"
+msgstr "dann"
+
+#: static/shell-signin.js
+msgid "Open the encrypted address"
+msgstr "Verschlüsselte Adresse öffnen"
+
+#: static/shell-signin.js
+msgid "Welcome"
+msgstr "Willkommen"
+
+#: static/shell-signin.js
+msgid "Create the first account. It is the admin: it can add other people later."
+msgstr "Lege das erste Konto an. Es ist der Admin und kann später weitere Personen hinzufügen."
+
+#: static/shell-signin.js
+msgid "Your name"
+msgstr "Dein Name"
+
+#: static/shell-signin.js
+msgid "Small letters and digits; also . _ -"
+msgstr "Kleinbuchstaben und Ziffern; auch . _ -"
+
+#: static/shell-signin.js
+msgid "Password"
+msgstr "Passwort"
+
+#: static/shell-signin.js
+msgid "At least 8 characters."
+msgstr "Mindestens 8 Zeichen."
+
+#: static/shell-signin.js
+msgid "Password again"
+msgstr "Passwort wiederholen"
+
+#: static/shell-signin.js
+msgid "Show passwords"
+msgstr "Passwörter anzeigen"
+
+#: static/shell-signin.js
+msgid "Setup code"
+msgstr "Einrichtungscode"
+
+#: static/shell-signin.js
+msgid "The 6 digits the daemon shows where it runs. To see them again:"
+msgstr "Die 6 Ziffern, die der Daemon dort zeigt, wo er läuft. Erneut anzeigen:"
+
+#: static/shell-signin.js
+msgid "Create the account"
+msgstr "Konto anlegen"
+
+#: static/shell-signin.js
+msgid "Your account is ready"
+msgstr "Dein Konto ist bereit"
+
+#: static/shell-signin.js
+msgid "From now on, sign in with your name and password."
+msgstr "Ab jetzt meldest du dich mit Name und Passwort an."
+
+#: static/shell-signin.js
+msgid "Your token, for the CLI and agents; you do not need it to sign in"
+msgstr "Dein Token für die CLI und Agenten; zum Anmelden brauchst du ihn nicht"
+
+#: static/shell-signin.js
+msgid "Copy"
+msgstr "Kopieren"
+
+#: static/shell-signin.js
+msgid "It is shown only this once."
+msgstr "Er wird nur dieses eine Mal angezeigt."
+
+#: static/shell-signin.js
+msgid "Open the console"
+msgstr "Konsole öffnen"
+
+#: static/shell-signin.js
+msgid "Show password"
+msgstr "Passwort anzeigen"
+
+#: static/shell-signin.js
+msgid "Remember me"
+msgstr "Angemeldet bleiben"
+
+#: static/shell-signin.js
+msgid "No password yet? The admin runs:"
+msgstr "Noch kein Passwort? Der Admin führt aus:"
+
+#: static/shell-signin.js
+msgid "Other ways to sign in"
+msgstr "Andere Wege zur Anmeldung"
+
+#: static/shell-signin.js
+msgid "A one-time link"
+msgstr "Ein Einmal-Link"
+
+#: static/shell-signin.js
+msgid "On the daemon's machine, run"
+msgstr "Auf dem Rechner des Daemons ausführen:"
+
+#: static/shell-signin.js
+msgid "Open the link it prints within 60 seconds. It works once."
+msgstr "Öffne den ausgegebenen Link innerhalb von 60 Sekunden. Er gilt einmal."
+
+#: static/shell-signin.js
+msgid "A token"
+msgstr "Ein Token"
+
+#: static/shell-signin.js
+msgid "Token"
+msgstr "Token"
+
+#: static/shell-signin.js
+msgid "An admin makes a token for a new person:"
+msgstr "Ein Admin erstellt ein Token für eine neue Person:"
+
+#: static/shell-signin.js
+msgid "The daemon does not answer. Check that it runs, then try again."
+msgstr "Der Daemon antwortet nicht. Prüfe, ob er läuft, und versuche es erneut."
+
+#: static/shell-signin.js
+msgid "The daemon answered with error {status}."
+msgstr "Der Daemon antwortete mit Fehler {status}."
+
+#: static/shell-signin.js
+msgid "One moment…"
+msgstr "Einen Moment…"
+
+#: static/shell-signin.js
+msgid "Wait {seconds} s"
+msgstr "Warte {seconds} s"
+
+#: static/shell-signin.js
+msgid "Too many wrong tries. Try again in {seconds} seconds."
+msgstr "Zu viele falsche Versuche. Versuche es in {seconds} Sekunden erneut."
+
+#: static/shell-signin.js
+msgid "YOUR_NAME"
+msgstr "DEIN_NAME"
+
+#: static/shell-signin.js
+msgid "This sign-in link is used up or expired. For a new one, run {command}."
+msgstr "Dieser Anmeldelink ist verbraucht oder abgelaufen. Einen neuen gibt {command}."
+
+#: static/shell-signin.js
+msgid "Type a name and a password."
+msgstr "Gib einen Namen und ein Passwort ein."
+
+#: static/shell-signin.js
+msgid "The name may use small letters a-z, digits and . _ - (at most 32), starting with a letter or digit."
+msgstr "Der Name darf Kleinbuchstaben a-z, Ziffern und . _ - enthalten (höchstens 32) und beginnt mit Buchstabe oder Ziffer."
+
+#: static/shell-signin.js
+msgid "The password needs at least {count} characters."
+msgstr "Das Passwort braucht mindestens {count} Zeichen."
+
+#: static/shell-signin.js
+msgid "The two passwords are not the same."
+msgstr "Die beiden Passwörter sind nicht gleich."
+
+#: static/shell-signin.js
+msgid "Type the 6-digit setup code."
+msgstr "Gib den 6-stelligen Einrichtungscode ein."
+
+#: static/shell-signin.js
+msgid "The first account already exists. Sign in with it."
+msgstr "Das erste Konto gibt es schon. Melde dich damit an."
+
+#: static/shell-signin.js
+msgid "Copied."
+msgstr "Kopiert."
+
+#: static/shell-signin.js
+msgid "Selected: copy it with Ctrl+C or a long press."
+msgstr "Markiert: kopiere es mit Strg+C oder langem Drücken."
+
+#: static/shell-signin.js
+msgid "Type your name and password."
+msgstr "Gib deinen Namen und dein Passwort ein."
+
+#: static/shell-signin.js
+msgid "Setting to check: {key}"
+msgstr "Zu prüfende Einstellung: {key}"
+
+#: static/shell-signin.js
+msgid "wrong name or password"
+msgstr "Falscher Name oder falsches Passwort."
+
+#: static/shell-signin.js
+msgid "the setup code is wrong or missing"
+msgstr "Der Einrichtungscode ist falsch oder fehlt."
+
+#: static/shell-signin.js
+msgid "run 'kdx ui setup-code' on the daemon's machine"
+msgstr "Führe 'kdx ui setup-code' auf dem Rechner des Daemons aus."
+
+#: static/shell-signin.js
+msgid "setup is already done; sign in"
+msgstr "Die Einrichtung ist schon erledigt; melde dich an."
+
+#: static/shell-signin.js
+msgid "strict security level: sign in over https only"
+msgstr "Strenge Sicherheitsstufe: Anmeldung nur über https."
+
+#: static/shell-signin.js
+msgid "serve the console over TLS ('kdx tls init', then 'kdx run --tls') or behind a proxy listed in core.ipc.trusted_proxies"
+msgstr "Stelle die Konsole über TLS bereit ('kdx tls init', dann 'kdx run --tls') oder hinter einem Proxy aus core.ipc.trusted_proxies."
+
+#: static/shell-signin.js
+msgid "password sign-in is off"
+msgstr "Die Anmeldung mit Passwort ist aus."
+
+#: static/shell-signin.js
+msgid "cookie sessions are off"
+msgstr "Cookie-Sitzungen sind aus."
+
+#: static/shell-signin.js
+msgid "sign-in links are off"
+msgstr "Anmeldelinks sind aus."
+
+#: static/shell-signin.js
+msgid "this sign-in link is spent or expired"
+msgstr "Dieser Anmeldelink ist verbraucht oder abgelaufen."
+
+#: static/shell-signin.js
+msgid "run 'kdx ui link' for a new one"
+msgstr "Einen neuen gibt 'kdx ui link'."
+
+#: static/shell-signin.js
+msgid "The password must be at least 8 characters long."
+msgstr "Das Passwort muss mindestens 8 Zeichen lang sein."
+
+#: static/shell-signin.js
+msgid "a password is required"
+msgstr "Ein Passwort ist nötig."
+
+#: static/shell-settings.js
+msgid "Account"
+msgstr "Konto"
+
+#: static/shell-settings.js
+msgid "Change password"
+msgstr "Passwort ändern"
+
+#: static/shell-settings.js
+msgid "Current password"
+msgstr "Aktuelles Passwort"
+
+#: static/shell-settings.js
+msgid "New password"
+msgstr "Neues Passwort"
+
+#: static/shell-settings.js
+msgid "New password again"
+msgstr "Neues Passwort wiederholen"
+
+#: static/shell-settings.js
+msgid "Password changed. Your other devices are signed out."
+msgstr "Passwort geändert. Deine anderen Geräte sind abgemeldet."
+
+#: static/shell-settings.js
+msgid "Signed in as {name}."
+msgstr "Angemeldet als {name}."
+
+#: static/shell-settings.js
+msgid "Type your current and your new password."
+msgstr "Gib dein aktuelles und dein neues Passwort ein."
+
+#: static/shell-settings.js
+msgid "The two new passwords are not the same."
+msgstr "Die beiden neuen Passwörter sind nicht gleich."
+
+#: static/shell-settings.js
+msgid "wrong password"
+msgstr "Falsches Passwort."
+
+#: static/shell-settings.js
+msgid "the shared token has no password; create a user"
+msgstr "Das gemeinsame Token hat kein Passwort; lege einen Benutzer an."

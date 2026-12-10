@@ -536,7 +536,9 @@
 
   function settingsPanels() {
     return [{ id: "appearance", type: "appearance", title: t("Appearance") }, { id: "menu", type: "menu", title: t("Menu") },
-      { id: "home", type: "home-items", title: t("Home: favourites and buttons") }, { id: "layout", type: "layout", title: t("Layout") }];
+      { id: "home", type: "home-items", title: t("Home: favourites and buttons") }, { id: "layout", type: "layout", title: t("Layout") },
+      // a stored user has a password to change; the shared owner token has none
+      ...(state.me && state.me.name !== "owner" ? [{ id: "account", type: "account", title: t("Account") }] : [])];
   }
 
   function panelsOf(area) {
@@ -1609,12 +1611,10 @@
     forgetMedia();
     $("token-gate").hidden = false;
     // the words need no token: the browser's language (or core.locale) even before sign-in
-    if (!Object.keys(i18n.messages).length) loadI18n().then(fillKeep).catch(() => undefined);
-    const error = $("token-error");
-    error.hidden = !message;
-    error.textContent = message || "";
+    const words = Object.keys(i18n.messages).length ? Promise.resolve() : loadI18n().then(fillKeep).catch(() => undefined);
     $("state-pill").textContent = t("locked");
     K.onStatus.forEach((hook) => hook());
+    K.signIn.show(message, words); // what the page offers: shell-signin.js
   }
 
   async function refreshStatus() {
@@ -1668,7 +1668,8 @@
     if (narrow()) $("app").classList.add("hide-side"); // start on the content, the list is a tap away
     await refreshStatus();
     try { await refreshBadges(); } catch (error) { /* a badge never blocks the shell */ }
-    setInterval(() => { refreshStatus().catch(() => {}); refreshBadges().catch(() => {}); }, BADGE_MS);
+    // signing in again (after a sign-out, or with a link) boots once more: one timer is enough
+    if (!state.ticking) state.ticking = setInterval(() => { refreshStatus().catch(() => {}); refreshBadges().catch(() => {}); }, BADGE_MS);
   }
 
   // ---- command palette and shortcut sheet --------------------------------------------------
@@ -1836,6 +1837,8 @@
   splitter($("split-inspector"), "inspector", "x", -1);
   document.addEventListener("keydown", shortcuts);
   window.addEventListener("hashchange", () => { followRoute(); });
+  // signed in by the sign-in page or by a link opened in this tab (token-store.js): no reload
+  window.addEventListener("kdx-signed-in", () => { state.token = readToken(); boot(); });
   window.addEventListener("resize", () => { if (state.prefs) applyLayout(); });
   renderInspector([]);
   KdxToken.ready.then(async () => {
