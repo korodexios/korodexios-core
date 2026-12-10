@@ -202,3 +202,37 @@ def test_no_core_proposals_folder_anywhere() -> None:
         if needle in (root / name).read_text(encoding="utf-8"):
             hits.append(name)
     assert hits == []
+
+
+def test_relative_proposal_dir_is_read_against_the_project_not_the_cwd(
+    capsys, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project_root = tmp_path / "project"
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    monkeypatch.chdir(elsewhere)
+    write_root(project_root, NAMED_ROOT + "  proposals:\n    dir: docs/core-" + "proposals\n")
+    code, _, err = run(project_root, capsys, "proposal", "new", "Escape")
+    assert code == 3 and "core.proposals.dir" in err and str(project_root) in err
+    assert not (elsewhere / "docs").exists() and not (project_root / "docs").exists()
+    write_root(project_root, NAMED_ROOT + "  proposals:\n    dir: ../outside\n")
+    code, out, _ = run(project_root, capsys, "proposal", "new", "Fine", "--json")
+    assert code == 0 and Path(json.loads(out)["file"]) == tmp_path / "outside" / "001-fine.md"
+
+
+def test_default_folder_inside_the_project_names_the_folder(
+    capsys, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project_root = tmp_path / "project"
+    monkeypatch.setenv("XDG_DATA_HOME", str(project_root / "share"))
+    write_root(project_root, NAMED_ROOT)
+    code, _, err = run(project_root, capsys, "proposal", "new", "Inside")
+    assert code == 3 and "share" in err and "XDG_DATA_HOME" in err
+
+
+def test_raised_in_uses_the_configured_project_name(capsys, tmp_path: Path) -> None:
+    project_root = tmp_path / "project"
+    write_root(project_root, NAMED_ROOT)
+    code, out, _ = run(project_root, capsys, "proposal", "new", "Named", "--json")
+    assert code == 0
+    assert "Raised in: Demo Shop" in Path(json.loads(out)["file"]).read_text(encoding="utf-8")

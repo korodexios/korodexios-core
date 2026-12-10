@@ -34,7 +34,7 @@ from ..fsio import atomic_write_text
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ..version import CORE_API_VERSION, __version__
 from .conventions import resource_text
-from .proposal_paths import guarded, proposals_dir, slugify
+from .proposal_paths import guarded, project_name, proposals_dir, slugify
 from .render import dump_json, print_table, tr, write_line
 
 if TYPE_CHECKING:
@@ -234,9 +234,8 @@ def _new(request: CliRequest) -> int:
         write_line(f"{TAG_ERROR} " + tr("a proposal needs a title"), stream=sys.stderr)
         return int(ExitCode.USAGE_ERROR)
     try:
-        number, path = write_proposal(
-            _directory(request), title, project=Path(chassis.paths.root).name
-        )
+        project = project_name(Path(chassis.paths.root), chassis.config)
+        number, path = write_proposal(_directory(request), title, project=project)
     except OSError as exc:
         reason = tr("{path} could not be written: {reason}", path=_directory(request), reason=exc)
         write_line(f"{TAG_ERROR} {reason}", stream=sys.stderr)

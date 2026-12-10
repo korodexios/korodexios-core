@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from ...cli.proposal import write_proposal
-from ...cli.proposal_paths import ProposalDirError, proposals_dir
+from ...cli.proposal_paths import ProposalDirError, project_name, proposals_dir
 
 DESCRIPTION = (
     "Write a numbered note in this machine's proposal folder (outside the project) when the "
@@ -26,7 +26,7 @@ def draft_proposal(
     try:
         directory = proposals_dir(root, context.config)
         number, path = write_proposal(
-            directory, str(values.get("title") or ""), sections, root.name
+            directory, str(values.get("title") or ""), sections, project_name(root, context.config)
         )
     except ProposalDirError as exc:
         return (str(exc), None, True)

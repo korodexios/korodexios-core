@@ -3898,6 +3898,10 @@ msgstr "produkt potřebuje vlastní obrazovky, mnoho interaktivních pohledů ne
 msgid "the project is a daemon, a CLI or an API and people mostly use the terminal"
 msgstr "projekt je démon, CLI nebo API a lidé většinou používají terminál"
 
+#: cli/proposal_paths.py
+msgid "the proposal folder {folder} is inside the project ({project}); proposals are handed to the owner and never kept in the project - set core.proposals.dir (or XDG_DATA_HOME) to a folder outside it"
+msgstr "složka návrhů {folder} je uvnitř projektu ({project}); návrhy se předávají vlastníkovi a v projektu se nikdy neuchovávají - nastavte core.proposals.dir (nebo XDG_DATA_HOME) na složku mimo projekt"
+
 #: modules/job_queue/module.py
 msgid "the queue is empty"
 msgstr "fronta je prázdná"

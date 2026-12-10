@@ -3898,6 +3898,10 @@ msgstr "das Produkt braucht eigene Bildschirme, viele interaktive Ansichten oder
 msgid "the project is a daemon, a CLI or an API and people mostly use the terminal"
 msgstr "das Projekt ist ein Daemon, eine CLI oder eine API und die Leute nutzen meist das Terminal"
 
+#: cli/proposal_paths.py
+msgid "the proposal folder {folder} is inside the project ({project}); proposals are handed to the owner and never kept in the project - set core.proposals.dir (or XDG_DATA_HOME) to a folder outside it"
+msgstr "Der Vorschlagsordner {folder} liegt innerhalb des Projekts ({project}); Vorschläge werden dem Eigentümer übergeben und nie im Projekt aufbewahrt - setzen Sie core.proposals.dir (oder XDG_DATA_HOME) auf einen Ordner außerhalb"
+
 #: modules/job_queue/module.py
 msgid "the queue is empty"
 msgstr "die Warteschlange ist leer"

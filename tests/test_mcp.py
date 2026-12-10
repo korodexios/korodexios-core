@@ -571,3 +571,23 @@ def test_proposal_draft_tool_is_contributor(live: Chassis, tmp_path: Path) -> No
     viewer = live.users.add("onlooker", "viewer")  # type: ignore[union-attr]
     _, reply = post(base, rpc("tools/list"), viewer)
     assert "kdx_proposal_draft" not in {tool["name"] for tool in reply["result"]["tools"]}
+
+
+def test_proposal_draft_tool_refuses_a_folder_inside_the_project(
+    live: Chassis, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = Path(live.paths.root)
+    monkeypatch.setenv("XDG_DATA_HOME", str(root / "share"))
+    base = live.ipc.discovery.base_url()  # type: ignore[union-attr]
+    writer = live.users.add("drafter2", "contributor")  # type: ignore[union-attr]
+    call = rpc(
+        "tools/call",
+        {
+            "name": "kdx_proposal_draft",
+            "arguments": {"title": "Nope", "problem": "p", "change": "c", "why": "w"},
+        },
+    )
+    _, reply = post(base, call, writer)
+    assert reply["result"]["isError"] is True
+    assert "core.proposals.dir" in reply["result"]["content"][0]["text"]
+    assert not (root / "share").exists()

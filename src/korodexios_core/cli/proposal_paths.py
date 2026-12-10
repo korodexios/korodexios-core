@@ -20,7 +20,7 @@ from typing import Any
 from ..constants import TAG_ERROR, ExitCode
 from ..kernel.cli_contract import CliRequest
 from ..kernel.project import project_identity
-from .render import write_line
+from .render import tr, write_line
 
 PROPOSALS_DIR_KEY = "core.proposals.dir"
 
@@ -45,20 +45,33 @@ def user_data_dir() -> Path:
     return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
 
 
+def project_name(root: Path, config: Any) -> str:
+    """Return the project's configured name (the one 'Raised in' and the folder use)."""
+    return project_identity(config, Path(root)).name
+
+
 def proposals_dir(root: Path, config: Any) -> Path:
-    """Return the proposal folder for the project at *root*; refuse one inside it."""
+    """Return the proposal folder for the project at *root*; refuse one inside it.
+
+    A relative ``core.proposals.dir`` is read against the project root, never the working
+    directory, so the refusal does not depend on where the command runs.
+    """
     configured = str(config.get_str(PROPOSALS_DIR_KEY, "") or "").strip()
     if configured:
-        directory = Path(configured).expanduser()
+        directory = Path(os.path.normpath(Path(root) / Path(configured).expanduser()))
     else:
-        name = slugify(project_identity(config, Path(root)).name) or "project"
+        name = slugify(project_name(root, config)) or "project"
         directory = user_data_dir() / "korodexios" / "proposals" / name
     resolved, project = directory.resolve(), Path(root).resolve()
     if resolved == project or project in resolved.parents:
         raise ProposalDirError(
-            f"{PROPOSALS_DIR_KEY} ({directory}) lies inside the project ({project}); "
-            "proposals are handed to the owner, never kept in the project - "
-            "name a folder outside it"
+            tr(
+                "the proposal folder {folder} is inside the project ({project}); proposals "
+                "are handed to the owner and never kept in the project - set "
+                "core.proposals.dir (or XDG_DATA_HOME) to a folder outside it",
+                folder=directory,
+                project=project,
+            )
         )
     return directory
 

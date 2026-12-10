@@ -22,7 +22,7 @@ FILES: dict[str, int] = {
     "cli/entry.py": 722,
     "cli/init_project.py": 1775,
     "cli/language.py": 617,
-    "cli/proposal.py": 499,
+    "cli/proposal.py": 498,
     "cli/service.py": 469,
     "config/layered.py": 921,
     "kernel/chassis.py": 1526,

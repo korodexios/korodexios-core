@@ -3896,6 +3896,10 @@ msgstr ""
 msgid "the project is a daemon, a CLI or an API and people mostly use the terminal"
 msgstr ""
 
+#: cli/proposal_paths.py
+msgid "the proposal folder {folder} is inside the project ({project}); proposals are handed to the owner and never kept in the project - set core.proposals.dir (or XDG_DATA_HOME) to a folder outside it"
+msgstr ""
+
 #: modules/job_queue/module.py
 msgid "the queue is empty"
 msgstr ""
