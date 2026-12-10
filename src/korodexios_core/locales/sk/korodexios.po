@@ -452,7 +452,7 @@ msgstr "Vytvoriť issue na github.com/{repo}?"
 
 #: cli/db.py
 msgid "Database name (see 'kdx db list') [main]."
-msgstr "Názov databázy (pozri 'kdx db list') [main]."
+msgstr "Názov databázy (pozrite 'kdx db list') [main]."
 
 #: cli/entry.py
 msgid "Debug logging and tracebacks."
@@ -472,7 +472,7 @@ msgstr "Zmaže dokončené úlohy staršie ako --days."
 
 #: cli/secrets.py
 msgid "Delete the vault when its master key is lost; set the secrets again afterwards."
-msgstr "Zmaže trezor, keď sa stratil jeho hlavný kľúč; tajomstvá potom nastav znova."
+msgstr "Zmaže trezor, keď sa stratil jeho hlavný kľúč; tajomstvá potom nastavte znova."
 
 #: cli/reset.py
 msgid "Delete {count} item(s) ({size} bytes)?"
@@ -692,7 +692,7 @@ msgstr "Zdroj"
 
 #: cli/init_command.py
 msgid "GUI tier: none | static | react | vue [none]; see 'kdx ui guide'"
-msgstr "úroveň GUI: none | static | react | vue [none]; pozri 'kdx ui guide'"
+msgstr "úroveň GUI: none | static | react | vue [none]; pozrite 'kdx ui guide'"
 
 #: modules/web_console/tier_commands.py
 msgid "Generate TypeScript route types from a daemon's /api/v1/schema."
@@ -700,7 +700,7 @@ msgstr "Vygenerovať typy trás v TypeScripte z /api/v1/schema daemona."
 
 #: modules/web_console/personal_commands.py
 msgid "Give an area or AREA/PANEL your own name (empty label: the original)."
-msgstr "Daj časti alebo ČASŤ/PANEL vlastný názov (prázdny názov: pôvodný)."
+msgstr "Dajte časti alebo ČASŤ/PANEL vlastný názov (prázdny názov: pôvodný)."
 
 #: modules/web_console/tier_commands.py
 msgid "Give an existing project a GUI tier (the files 'kdx init --ui' writes); never overwrites a file."
@@ -708,7 +708,7 @@ msgstr "Pridať existujúcemu projektu úroveň GUI (súbory, ktoré zapíše 'k
 
 #: kernel/ui_tiers.py
 msgid "Give each module an icon, a one-line help, Home cards ([[ui.cards]]) and a 'terminal' line per panel; 'kdx ui manifest' names every mistake with its fix."
-msgstr "Daj každému modulu ikonu, jednoriadkovú nápovedu, karty na Domove ([[ui.cards]]) a pri každom paneli riadok 'terminal'; 'kdx ui manifest' pomenuje každú chybu aj s opravou."
+msgstr "Dajte každému modulu ikonu, jednoriadkovú nápovedu, karty na Domove ([[ui.cards]]) a pri každom paneli riadok 'terminal'; 'kdx ui manifest' pomenuje každú chybu aj s opravou."
 
 #: modules/web_console/first_account.py
 msgid "HTTP {status}"
@@ -776,7 +776,7 @@ msgstr "Ako spoznáte, že to funguje? Pozorovateľné výsledky, oddelené „;
 
 #: cli/proposal.py
 msgid "I have read the text: send it without asking."
-msgstr "Text som si prečítal: pošli ho bez otázky."
+msgstr "Text som si prečítal: odoslať ho bez otázky."
 
 #: cli/jobs.py
 msgid "Include routine ticks, heartbeats, and scheduler runs."
@@ -804,7 +804,7 @@ msgstr "Inštancia a súbežnosť"
 
 #: modules/system_info/module.py
 msgid "Interactive diagnostics menu (pick the sections to show)."
-msgstr "Interaktívne menu diagnostiky (vyber sekcie na zobrazenie)."
+msgstr "Interaktívne menu diagnostiky (vyberte sekcie na zobrazenie)."
 
 #: modules/backup_engine/module.py
 msgid "Interactive setup: source, destination, filters, then run."
@@ -880,7 +880,7 @@ msgstr "Interval cyklu životného cyklu [1.0]."
 
 #: cli/limiter.py
 msgid "Limiter name (see 'kdx limiter list')."
-msgstr "Názov limitera (pozri 'kdx limiter list')."
+msgstr "Názov limitera (pozrite 'kdx limiter list')."
 
 #: cli/brief.py
 msgid "Limits to respect: platforms, languages, data, security (optional)"
@@ -1332,7 +1332,7 @@ msgstr "Vypíše najnovšie riadky logu démona."
 
 #: cli/playbook.py
 msgid "Print the playbook for AI agents (how to work in a project on the core)."
-msgstr "Vypíš príručku pre AI agentov (ako pracovať v projekte na jadre)."
+msgstr "Vypísať príručku pre AI agentov (ako pracovať v projekte na jadre)."
 
 #: cli/proposal.py
 msgid "Print the text 'send' would submit (nothing leaves the machine)."
@@ -1352,7 +1352,7 @@ msgstr "Koreň projektu [koreň chassis]."
 
 #: cli/proposal.py
 msgid "Proposal number (see 'kdx proposal list')."
-msgstr "Číslo návrhu (pozri 'kdx proposal list')."
+msgstr "Číslo návrhu (pozrite 'kdx proposal list')."
 
 #: cli/proposal.py
 msgid "Proposal title"
@@ -1728,7 +1728,7 @@ msgstr "Zobrazí limitery; spustí alebo ukončí cooldown."
 
 #: modules/backup_engine/restore.py
 msgid "Show the backup key file and its recovery phrase (write it down)."
-msgstr "Ukáže súbor kľúča záloh a jeho obnovovaciu frázu (zapíš si ju)."
+msgstr "Ukáže súbor kľúča záloh a jeho obnovovaciu frázu (zapíšte si ju)."
 
 #: cli/service.py
 msgid "Show the definition and commands; change nothing."
@@ -1832,7 +1832,7 @@ msgstr "Začnite od 'none': dajte každému modulu tabuľku [ui] a pozrite sa na
 
 #: cli/commands.py
 msgid "Start it as a job and return its id at once (see 'kdx jobs')."
-msgstr "Spustí ho ako úlohu a hneď vráti jej id (pozri 'kdx jobs')."
+msgstr "Spustí ho ako úlohu a hneď vráti jej id (pozrite 'kdx jobs')."
 
 #: cli/service.py
 msgid "Start the daemon automatically at logon (Task Scheduler, systemd, launchd)."
@@ -1892,7 +1892,7 @@ msgstr "Cieľový súbor (predvolene: data/db/backups/NAME-<čas>.sqlite3)."
 
 #: modules/job_queue/module.py
 msgid "Task id (see 'kdx queue list')."
-msgstr "ID úlohy (pozri 'kdx queue list')."
+msgstr "ID úlohy (pozrite 'kdx queue list')."
 
 #: modules/job_queue/kdx_module.toml
 msgid "Tasks by state"
@@ -1984,7 +1984,7 @@ msgstr "Názov témy [aktívna téma]."
 
 #: modules/web_console/module.py
 msgid "Theme name, see 'kdx ui theme list'."
-msgstr "Názov témy, pozri 'kdx ui theme list'."
+msgstr "Názov témy, pozrite 'kdx ui theme list'."
 
 #: modules/web_console/kdx_module.toml
 msgid "They sign in with the name and the password you set here. viewer reads, operator also runs commands, admin also manages people."
@@ -2004,7 +2004,7 @@ msgstr "Nástroje, ktoré AI agent vidí"
 
 #: cli/txn.py
 msgid "Transaction id (see 'kdx txn list')."
-msgstr "ID transakcie (pozri 'kdx txn list')."
+msgstr "ID transakcie (pozrite 'kdx txn list')."
 
 #: modules/job_queue/module.py
 msgid "Tries before the task is marked failed."
@@ -2140,7 +2140,7 @@ msgstr "Zapíše konvencie do FILE namiesto vypísania (prepíše súbor)."
 
 #: cli/playbook.py
 msgid "Write the playbook to FILE instead of printing it."
-msgstr "Zapíš príručku do FILE namiesto vypísania."
+msgstr "Zapísať príručku do FILE namiesto vypísania."
 
 #: cli/proposal.py
 msgid "Write the text to FILE."
@@ -2164,7 +2164,7 @@ msgstr "súbor, ktorý napísal človek, zostáva; --force ho nahradí"
 
 #: cli/container_doctor.py
 msgid "a free range that nobody uses (review it, then run as admin):"
-msgstr "voľný rozsah, ktorý nikto nepoužíva (skontroluj ho a spusti ako admin):"
+msgstr "voľný rozsah, ktorý nikto nepoužíva (skontrolujte ho a spustite ako admin):"
 
 #: kernel/ui_tier_data.py
 msgid "a module [ui] table or one static page is enough (less to build and maintain)"
@@ -2196,7 +2196,7 @@ msgstr "aktívny"
 
 #: cli/users.py
 msgid "add one with: kdx users add NAME --role operator"
-msgstr "pridaj ho cez: kdx users add MENO --role operator"
+msgstr "pridajte ho cez: kdx users add MENO --role operator"
 
 #: modules/web_console/tier_commands.py
 msgid "add to a project: {command}"
@@ -2316,7 +2316,7 @@ msgstr "prehliadač"
 
 #: cli/users.py
 msgid "browser:  open http://HOST:18123/ui/ and paste the token"
-msgstr "prehliadač: otvor http://HOST:18123/ui/ a vlož token"
+msgstr "prehliadač: otvorte http://HOST:18123/ui/ a vložte token"
 
 #: modules/web_console/tier_commands.py
 msgid "browsers"
@@ -2352,7 +2352,7 @@ msgstr "certifikát"
 
 #: cli/tls.py
 msgid "certificate ready; start the daemon with 'kdx run --tls'"
-msgstr "certifikát je pripravený; spusti démona cez 'kdx run --tls'"
+msgstr "certifikát je pripravený; spustite démona cez 'kdx run --tls'"
 
 #: cli/commands.py
 msgid "changed"
@@ -2372,7 +2372,7 @@ msgstr "závislosť na šasi"
 
 #: cli/service.py
 msgid "check it: kdx service status   remove it: kdx service uninstall"
-msgstr "over: kdx service status   odstráň: kdx service uninstall"
+msgstr "overiť: kdx service status   odstrániť: kdx service uninstall"
 
 #: cli/language.py
 msgid "chosen by"
@@ -2688,15 +2688,15 @@ msgstr "prvý účet {name} je vytvorený; tento token sa zobrazí iba teraz"
 
 #: modules/web_console/first_account.py
 msgid "first account: open {url}"
-msgstr "prvý účet: otvor {url}"
+msgstr "prvý účet: otvorte {url}"
 
 #: modules/web_console/first_account.py
 msgid "first account: open {url} — code {code}"
-msgstr "prvý účet: otvor {url} — kód {code}"
+msgstr "prvý účet: otvorte {url} — kód {code}"
 
 #: cli/commands.py
 msgid "follow it: kdx jobs show {job_id} --follow"
-msgstr "sleduj ju: kdx jobs show {job_id} --follow"
+msgstr "sledujte ju: kdx jobs show {job_id} --follow"
 
 #: cli/jobs.py
 msgid "following events at {base_url} (Ctrl+C to stop)"
@@ -2780,7 +2780,7 @@ msgstr "inódy"
 
 #: cli/tls.py
 msgid "install it (Git for Windows ships one), or run this yourself:"
-msgstr "nainštaluj ho (Git for Windows ho obsahuje), alebo to spusti sám:"
+msgstr "nainštalujte ho (Git for Windows ho obsahuje), alebo to spustite sami:"
 
 #: renderer
 msgid "installed"
@@ -3072,7 +3072,7 @@ msgstr "v {path} zatiaľ nie sú žiadne záznamy auditu"
 
 #: cli/jobs.py
 msgid "no background jobs yet; start one with: kdx rpc --follow COMMAND"
-msgstr "zatiaľ žiadne úlohy na pozadí; spusti jednu cez: kdx rpc --follow PRÍKAZ"
+msgstr "zatiaľ žiadne úlohy na pozadí; spustite jednu cez: kdx rpc --follow PRÍKAZ"
 
 #: modules/backup_engine/restore.py
 msgid "no backup key yet: the first backup at level strict makes it"
@@ -3080,11 +3080,11 @@ msgstr "kľúč záloh ešte nie je: vytvorí ho prvá záloha na úrovni strict
 
 #: cli/language.py
 msgid "no catalogue for {locale}; run kdx locale add {locale}"
-msgstr "pre {locale} nie je katalóg; spusti kdx locale add {locale}"
+msgstr "pre {locale} nie je katalóg; spustite kdx locale add {locale}"
 
 #: cli/commands.py
 msgid "no chassis daemon answering; run 'kdx run' first"
-msgstr "žiadny démon šasi neodpovedá; najprv spusti 'kdx run'"
+msgstr "žiadny démon šasi neodpovedá; najprv spustite 'kdx run'"
 
 #: cli/commands.py
 msgid "no commands are registered yet"
@@ -3108,7 +3108,7 @@ msgstr "na {endpoint} neodpovedá žiadna riadiaca rovina"
 
 #: cli/jobs.py
 msgid "no daemon is answering; start one with 'kdx run'"
-msgstr "žiadny démon neodpovedá; spusti ho cez 'kdx run'"
+msgstr "žiadny démon neodpovedá; spustite ho cez 'kdx run'"
 
 #: modules/web_console/module.py
 msgid "no daemon is running and this command has no chassis"
@@ -3116,7 +3116,7 @@ msgstr "nebeží žiadny démon a tento príkaz nemá šasi"
 
 #: modules/web_console/first_account.py
 msgid "no daemon is running here; start one with 'kdx run'"
-msgstr "tu nebeží žiadny démon; spusti ho cez 'kdx run'"
+msgstr "tu nebeží žiadny démon; spustite ho cez 'kdx run'"
 
 #: cli/config_edit.py
 msgid "no daemon is running; the change applies on the next start"
@@ -3176,7 +3176,7 @@ msgstr "žiadny projekt ani modul nedeklaroval sadu súborov kontraktu"
 
 #: cli/proposal.py
 msgid "no proposal {number}; see 'kdx proposal list'"
-msgstr "návrh {number} neexistuje; pozri 'kdx proposal list'"
+msgstr "návrh {number} neexistuje; pozrite 'kdx proposal list'"
 
 #: cli/proposal.py
 msgid "no proposals yet"
@@ -3188,7 +3188,7 @@ msgstr "žiadne riadky"
 
 #: cli/container_doctor.py
 msgid "no safe automatic change is possible; see 'kdx container doctor'"
-msgstr "bezpečná automatická zmena nie je možná; pozri 'kdx container doctor'"
+msgstr "bezpečná automatická zmena nie je možná; pozrite 'kdx container doctor'"
 
 #: modules/web_console/first_account.py
 msgid "no setup needed: an admin exists"
@@ -3232,7 +3232,7 @@ msgstr "pre {query} sa nič nenašlo"
 
 #: modules/web_console/personal_commands.py
 msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split, --tabs, --dock or --undock"
-msgstr "nie je čo meniť: zadaj --side, --bottom, --inspector, --hide, --show, --ribbon, --split, --tabs, --dock alebo --undock"
+msgstr "nie je čo meniť: zadajte --side, --bottom, --inspector, --hide, --show, --ribbon, --split, --tabs, --dock alebo --undock"
 
 #: cli/container_doctor.py
 msgid "nothing to fix: a rootless engine has the ids it needs"
@@ -3248,7 +3248,7 @@ msgstr "nie je čo odstrániť"
 
 #: cli/container_doctor.py
 msgid "nothing was changed; run the commands yourself when ready"
-msgstr "nič sa nezmenilo; príkazy spusti sám, keď budeš pripravený"
+msgstr "nič sa nezmenilo; príkazy spustite sami, keď budete pripravení"
 
 #: cli/reset.py
 msgid "nothing was deleted"
@@ -3340,15 +3340,15 @@ msgstr "panel"
 
 #: modules/backup_engine/module.py
 msgid "pass --force to copy anyway"
-msgstr "ak chceš aj tak kopírovať, pridaj --force"
+msgstr "ak chcete aj tak kopírovať, pridajte --force"
 
 #: cli/commands.py
 msgid "pass --force to replace its files"
-msgstr "ak chceš nahradiť jeho súbory, pridaj --force"
+msgstr "ak chcete nahradiť jeho súbory, pridajte --force"
 
 #: cli/commands.py
 msgid "pass --token TOKEN, or set core.ipc.token / KDX_CORE__IPC__TOKEN"
-msgstr "zadaj --token TOKEN alebo nastav core.ipc.token / KDX_CORE__IPC__TOKEN"
+msgstr "zadajte --token TOKEN alebo nastavte core.ipc.token / KDX_CORE__IPC__TOKEN"
 
 #: cli/users.py
 msgid "password of {name} set; their other sessions ended"
@@ -3600,7 +3600,7 @@ msgstr "bezpečnosť"
 
 #: cli/commands.py
 msgid "sensitive values are masked; pass --reveal to print them in clear"
-msgstr "citlivé hodnoty sú maskované; na otvorený výpis pridaj --reveal"
+msgstr "citlivé hodnoty sú maskované; na otvorený výpis pridajte --reveal"
 
 #: cli/service.py
 msgid "service"
@@ -3648,11 +3648,11 @@ msgstr "zastaraný"
 
 #: cli/commands.py
 msgid "start 'kdx run' again so {discovery_path} is refreshed"
-msgstr "spusti 'kdx run' znova, aby sa {discovery_path} obnovil"
+msgstr "spustite 'kdx run' znova, aby sa {discovery_path} obnovil"
 
 #: modules/web_console/module.py
 msgid "start one with 'kdx run', then run 'kdx ui' again"
-msgstr "spusti ho cez 'kdx run' a potom znova 'kdx ui'"
+msgstr "spustite ho cez 'kdx run' a potom znova 'kdx ui'"
 
 #: cli/txn.py
 msgid "started"
@@ -3700,7 +3700,7 @@ msgstr "stdout je terminál"
 
 #: cli/jobs.py
 msgid "still running; follow it with: kdx jobs show {job_id} --follow"
-msgstr "stále beží; sleduj ju cez: kdx jobs show {job_id} --follow"
+msgstr "stále beží; sledujte ju cez: kdx jobs show {job_id} --follow"
 
 #: cli/commands.py
 msgid "stop --follow after SECONDS (CI friendly)"
@@ -3708,7 +3708,7 @@ msgstr "ukončí --follow po SEKUNDÁCH (vhodné pre CI)"
 
 #: cli/commands.py
 msgid "stop it:   kdx jobs cancel {job_id}"
-msgstr "zastav ju:   kdx jobs cancel {job_id}"
+msgstr "zastavte ju: kdx jobs cancel {job_id}"
 
 #: cli/commands.py
 msgid "stream newly appended lines until Ctrl-C"
@@ -3728,7 +3728,7 @@ msgstr "sudo si heslo vypýta samo; tento program ho nikdy nevidí"
 
 #: cli/container_doctor.py
 msgid "sudo is not installed; run the commands as an administrator"
-msgstr "sudo nie je nainštalované; spusti príkazy ako administrátor"
+msgstr "sudo nie je nainštalované; spustite príkazy ako administrátor"
 
 #: cli/remote.py
 msgid "summary"
@@ -3808,7 +3808,7 @@ msgstr "démon odmietol prenos udalostí (HTTP {code})"
 
 #: cli/config_edit.py
 msgid "the daemon refused the reload; run kdx reload as an admin"
-msgstr "démon odmietol reload; spusti kdx reload ako admin"
+msgstr "démon odmietol reload; spustite kdx reload ako admin"
 
 #: cli/commands.py
 msgid "the daemon rejected this client (token required)"
@@ -3848,7 +3848,7 @@ msgstr "stroj nemá Node ani Bun, alebo ich inštalácia nie je žiadúca"
 
 #: cli/container_doctor.py
 msgid "the ids are still not usable; run 'kdx container doctor'"
-msgstr "id stále nie sú použiteľné; spusti 'kdx container doctor'"
+msgstr "id stále nie sú použiteľné; spustite 'kdx container doctor'"
 
 #: modules/wiki/module.py
 msgid "the internal wiki is exported: its notes leave the project"
@@ -3864,7 +3864,7 @@ msgstr "starý token prestal fungovať"
 
 #: cli/users.py
 msgid "the old token works until {when}; switch n8n and scripts to the new one"
-msgstr "starý token funguje do {when}; prepni n8n a skripty na nový"
+msgstr "starý token funguje do {when}; prepnite n8n a skripty na nový"
 
 #: kernel/ui_tier_data.py
 msgid "the page needs component libraries from npm"
@@ -3932,7 +3932,7 @@ msgstr "tieto čítajú AGENTS.md priamo: {names}"
 
 #: cli/secrets.py
 msgid "this deletes {path}; add --confirm"
-msgstr "toto zmaže {path}; pridaj --confirm"
+msgstr "toto zmaže {path}; pridajte --confirm"
 
 #: modules/metrics/module.py
 msgid "this process (no daemon is running; start one with 'kdx run')"
@@ -4064,7 +4064,7 @@ msgstr "hodnota"
 
 #: cli/secrets.py
 msgid "vault deleted; set the secrets again with 'kdx config set'"
-msgstr "trezor zmazaný; tajomstvá nastav znova cez 'kdx config set'"
+msgstr "trezor zmazaný; tajomstvá nastavte znova cez 'kdx config set'"
 
 #: cli/secrets.py
 msgid "vault {path}, master key {store}"
@@ -4076,7 +4076,7 @@ msgstr "verzia"
 
 #: cli/jobs.py
 msgid "watch it with: kdx jobs show {job_id} --follow"
-msgstr "sleduj ju cez: kdx jobs show {job_id} --follow"
+msgstr "sledujte ju cez: kdx jobs show {job_id} --follow"
 
 #: cli/remote.py
 msgid "who"
@@ -4084,7 +4084,7 @@ msgstr "kto"
 
 #: cli/container_doctor.py
 msgid "why sudo: /etc/subuid and /etc/subgid are owned by root and say which user ids your containers may use; no other file is changed"
-msgstr "prečo sudo: /etc/subuid a /etc/subgid vlastní root a určujú, ktoré id môžu tvoje kontajnery používať; žiadny iný súbor sa nemení"
+msgstr "prečo sudo: /etc/subuid a /etc/subgid vlastní root a určujú, ktoré id môžu vaše kontajnery používať; žiadny iný súbor sa nemení"
 
 #: cli/init_command.py
 msgid "with a network address: create this first admin (needs --password-stdin)."
@@ -4112,7 +4112,7 @@ msgstr "zapíše do adresára, ktorý už obsahuje súbory"
 
 #: modules/backup_engine/restore.py
 msgid "write the phrase down away from this machine; it restores every encrypted backup"
-msgstr "frázu si zapíš mimo tohto stroja; obnoví každú šifrovanú zálohu"
+msgstr "frázu si zapíšte mimo tohto stroja; obnoví každú šifrovanú zálohu"
 
 #: cli/agents.py
 msgid "written"
@@ -4144,11 +4144,11 @@ msgstr "chcete čo najmenej údržby: nič sa nebuilduje, nič sa neinštaluje"
 
 #: cli/jobs.py
 msgid "your token for that daemon (core.ipc.token or one from 'kdx users add')"
-msgstr "tvoj token pre toho démona (core.ipc.token alebo z 'kdx users add')"
+msgstr "váš token pre toho démona (core.ipc.token alebo z 'kdx users add')"
 
 #: cli/tls.py
 msgid "{cert} already exists; pass --force to replace it"
-msgstr "{cert} už existuje; na nahradenie pridaj --force"
+msgstr "{cert} už existuje; na nahradenie pridajte --force"
 
 #: modules/backup_engine/module.py
 msgid "{copied}/{total} file(s), {size} so far"
@@ -4356,7 +4356,7 @@ msgstr "{path} bol vytvorený"
 
 #: cli/language.py
 msgid "{path} does not exist; run kdx locale extract"
-msgstr "{path} neexistuje; spusti kdx locale extract"
+msgstr "{path} neexistuje; spustite kdx locale extract"
 
 #: cli/language.py
 msgid "{path} is not a directory"
@@ -4364,7 +4364,7 @@ msgstr "{path} nie je adresár"
 
 #: cli/language.py
 msgid "{path} is out of date; run kdx locale extract"
-msgstr "{path} je zastaraný; spusti kdx locale extract"
+msgstr "{path} je zastaraný; spustite kdx locale extract"
 
 #: cli/language.py
 msgid "{path} is up to date"
@@ -4416,7 +4416,7 @@ msgstr "{slug} nie je názov stránky: malé písmená, číslice, '-', '_', naj
 
 #: cli/language.py
 msgid "{value} is not a language code; use a form such as sk or sk_SK, or 'auto'"
-msgstr "{value} nie je kód jazyka; použi tvar ako sk alebo sk_SK, prípadne 'auto'"
+msgstr "{value} nie je kód jazyka; použite tvar ako sk alebo sk_SK, prípadne 'auto'"
 
 #: cli/language.py
 msgid "{value} is not a language to translate into"
@@ -4448,10 +4448,10 @@ msgstr "{verb}; tento token sa zobrazí iba teraz - odovzdaj ho súkromne"
 #~ msgstr "Otvorí jednookienkový shell (ikonový pruh, bočný zoznam, panely) namiesto klasickej konzoly."
 
 #~ msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon or --split"
-#~ msgstr "nie je čo meniť: zadaj --side, --bottom, --inspector, --hide, --show, --ribbon alebo --split"
+#~ msgstr "nie je čo meniť: zadajte --side, --bottom, --inspector, --hide, --show, --ribbon alebo --split"
 
 #~ msgid "nothing to change: give --side, --bottom, --inspector, --hide, --show, --ribbon, --split or --tabs"
-#~ msgstr "nie je čo meniť: zadaj --side, --bottom, --inspector, --hide, --show, --ribbon, --split alebo --tabs"
+#~ msgstr "nie je čo meniť: zadajte --side, --bottom, --inspector, --hide, --show, --ribbon, --split alebo --tabs"
 
 #~ msgid "open this URL; it carries the session token:"
 #~ msgstr "otvor túto adresu; obsahuje token relácie:"
