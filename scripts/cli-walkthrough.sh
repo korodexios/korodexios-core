@@ -116,7 +116,6 @@ refusal_of() {
     "kdx jobs show job-3"*|"kdx jobs cancel job-3"*) echo "job-3 is an invented id" ;;
     "kdx queue show 7"*|"kdx queue cancel 7"*|"kdx queue retry 7"*) echo "task 7 is an invented id" ;;
     "kdx rpc --follow backup run -- --source D:/photos"*) echo "D:/photos is an invented folder" ;;
-    "kdx status --host 127.0.0.1 --port 18123") echo "port 18123 was taken here; the daemon ran on another" ;;
   esac
 }
 
