@@ -164,3 +164,94 @@ test("the host answers only its own frame, with protocol v1", async () => {
   );
   stop();
 });
+
+// ---- the password sign-in ---------------------------------------------------------------------
+
+type Sent = { url: string; method: string; body: string; credentials?: string; headers: Record<string, string> };
+
+function serveJson(route: (sent: Sent) => Reply & { headers?: Record<string, string> }) {
+  const sent: Sent[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init: RequestInit = {}) => {
+      const item: Sent = {
+        url: String(url),
+        method: init.method ?? "GET",
+        body: String(init.body ?? ""),
+        credentials: init.credentials,
+        headers: (init.headers ?? {}) as Record<string, string>,
+      };
+      sent.push(item);
+      const reply = route(item);
+      return new Response(JSON.stringify(reply.body ?? {}), { status: reply.status, headers: reply.headers });
+    }),
+  );
+  return sent;
+}
+
+test("signInInfo reads the public route and falls back to offering everything", async () => {
+  const { auth } = await load();
+  serveJson(() => ({
+    status: 200,
+    body: { methods: ["link"], setup_needed: true, setup_needs_code: true, secure: false, local: true, public_url: "", strict_refuses_http: false },
+  }));
+  expect(await auth.signInInfo()).toMatchObject({ methods: ["link"], setup_needed: true, setup_needs_code: true });
+  serveJson(() => ({ status: 500 }));
+  const offer = await auth.signInInfo();
+  expect(offer.methods).toEqual(["password", "link", "token"]);
+  expect(offer.setup_needed).toBe(false);
+});
+
+test("signInWithPassword sends a JSON body with the cookie on, nothing in the address or storage", async () => {
+  const sent = serveJson(() => ({ status: 200, body: { ok: true } }));
+  const { auth } = await load();
+  await auth.signInWithPassword("ann", "s3cret-pass", true);
+  const post = sent[0];
+  expect(post.url).toBe("/api/v1/ui/password-login");
+  expect(post.method).toBe("POST");
+  expect(JSON.parse(post.body)).toEqual({ name: "ann", password: "s3cret-pass", remember: true });
+  expect(post.credentials).toBe("same-origin");
+  expect(post.url).not.toContain("s3cret");
+  expect(JSON.stringify({ ...localStorage })).not.toContain("s3cret");
+  expect(JSON.stringify({ ...sessionStorage })).not.toContain("s3cret");
+  expect(auth.mode()).toBe("cookie");
+});
+
+test("a wrong password rejects with the server's own words; a 429 carries the wait", async () => {
+  const { auth } = await load();
+  serveJson(() => ({ status: 401, body: { error: "wrong name or password" } }));
+  await expect(auth.signInWithPassword("ann", "x", false)).rejects.toMatchObject({
+    status: 401,
+    message: "wrong name or password",
+  });
+  expect(auth.mode()).toBe("none");
+  serveJson(() => ({ status: 429, body: { error: "too many wrong tries", retry_after: 12 } }));
+  await expect(auth.signInWithPassword("ann", "x", false)).rejects.toMatchObject({ status: 429, wait: 12 });
+});
+
+test("createFirstAccount sends the code only when given and returns the token", async () => {
+  const { auth } = await load();
+  let sent = serveJson(() => ({ status: 201, body: { user: "ann", role: "admin", token: "tok" } }));
+  expect(await auth.createFirstAccount("ann", "long-enough-pw")).toEqual({ token: "tok" });
+  expect(JSON.parse(sent[0].body)).toEqual({ name: "ann", password: "long-enough-pw" });
+  expect(sent[0].url).toBe("/api/v1/ui/setup");
+  sent = serveJson(() => ({ status: 201, body: { token: "t2" } }));
+  await auth.createFirstAccount("ann", "long-enough-pw", "123456");
+  expect(JSON.parse(sent[0].body)).toEqual({ name: "ann", password: "long-enough-pw", code: "123456" });
+  serveJson(() => ({ status: 403, body: { error: "the setup code is wrong or missing" } }));
+  await expect(auth.createFirstAccount("ann", "long-enough-pw", "1")).rejects.toMatchObject({ status: 403 });
+});
+
+test("changePassword posts old and new with the session and rejects with the server text", async () => {
+  history.replaceState(null, "", "/app/#token=t1");
+  const sent = serveJson((item) => (item.url.endsWith("token-policy") ? policy(false) : { status: 200 }));
+  const { auth } = await load();
+  await auth.initAuth();
+  await auth.changePassword("old-pass-1", "new-pass-22");
+  const post = sent.find((item) => item.url === "/api/v1/ui/password");
+  expect(JSON.parse(post?.body ?? "{}")).toEqual({ old: "old-pass-1", new: "new-pass-22" });
+  expect(post?.credentials).toBe("same-origin");
+  expect(post?.headers["X-Kdx-Token"]).toBe("t1");
+  serveJson(() => ({ status: 401, body: { error: "wrong password" } }));
+  await expect(auth.changePassword("x", "y")).rejects.toMatchObject({ message: "wrong password" });
+});

@@ -159,3 +159,19 @@ export const emptyPrefs = (): Prefs => ({
   settings: {},
   layout: {},
 });
+
+/** The status words of the console, most severe first; a state is shown with an icon or text too. */
+export type State = "error" | "waiting" | "warning" | "running" | "ok" | "done";
+export const STATE_ORDER: State[] = ["error", "waiting", "warning", "running", "ok", "done"];
+export type Counts = Partial<Record<State, number>>;
+
+/** GET /api/v1/ui/sign-in: what the sign-in page may offer. It holds no secret and no user name. */
+export interface SignInInfo {
+  methods: string[];
+  setup_needed: boolean;
+  setup_needs_code: boolean;
+  secure: boolean;
+  local: boolean;
+  public_url: string;
+  strict_refuses_http: boolean;
+}

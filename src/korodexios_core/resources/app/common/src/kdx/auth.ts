@@ -9,6 +9,8 @@
 //   - inside an embed panel the page asks its host once, with one listener and at most one
 //     question outstanding
 
+import type { SignInInfo } from "./types";
+
 export const TOKEN_HEADER = "X-Kdx-Token";
 export const POLICY_URL = "/api/v1/ui/token-policy";
 export const SESSION_URL = "/api/v1/ui/session";
@@ -299,4 +301,89 @@ export function serveEmbed(frame: HTMLIFrameElement): () => void {
   };
   window.addEventListener("message", listen);
   return () => window.removeEventListener("message", listen);
+}
+
+// ---- name and password ------------------------------------------------------------------------
+// The password goes only into a JSON body, never into the address or storage. A good answer sets
+// the HttpOnly cookie (credentials "same-origin"); a bad one rejects with the server's own words.
+
+export const SIGN_IN_URL = "/api/v1/ui/sign-in";
+export const PASSWORD_LOGIN_URL = "/api/v1/ui/password-login";
+export const SETUP_URL = "/api/v1/ui/setup";
+export const PASSWORD_URL = "/api/v1/ui/password";
+
+/** A refused sign-in, setup or password change: the status, the server's text, the wait (429). */
+export class SignInError extends Error {
+  readonly status: number;
+  readonly wait: number;
+
+  constructor(status: number, message: string, wait = 0) {
+    super(message);
+    this.status = status;
+    this.wait = wait;
+  }
+}
+
+const OFFER_ALL: SignInInfo = {
+  methods: ["password", "link", "token"],
+  setup_needed: false,
+  setup_needs_code: false,
+  secure: true,
+  local: true,
+  public_url: "",
+  strict_refuses_http: false,
+};
+
+async function postJson<T>(path: string, body: unknown, withSession = false): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...(withSession ? authHeaders() : {}) },
+      body: JSON.stringify(body),
+      cache: "no-store",
+      credentials: "same-origin",
+    });
+  } catch {
+    throw new SignInError(0, "The daemon does not answer.");
+  }
+  const payload = (await response.json().catch(() => ({}))) as T & { error?: string; retry_after?: number };
+  if (!response.ok) {
+    const wait = Number(payload.retry_after ?? response.headers.get("Retry-After") ?? 0) || 0;
+    throw new SignInError(response.status, payload.error ?? `HTTP ${response.status}`, wait);
+  }
+  return payload;
+}
+
+/** What the sign-in page may offer; an older or unreachable daemon offers every way. */
+export async function signInInfo(): Promise<SignInInfo> {
+  try {
+    const response = await fetch(SIGN_IN_URL, { cache: "no-store", credentials: "same-origin" });
+    if (response.ok) return { ...OFFER_ALL, ...((await response.json()) as Partial<SignInInfo>) };
+  } catch {
+    /* fall through */
+  }
+  return OFFER_ALL;
+}
+
+/** Trade a name and password for the session cookie. Rejects with a SignInError. */
+export async function signInWithPassword(name: string, password: string, remember: boolean): Promise<void> {
+  await postJson(PASSWORD_LOGIN_URL, { name, password, remember });
+  clearStored();
+  state.token = "";
+  state.cookie = true;
+  notify();
+}
+
+/** Make the first account. The code is sent only when the daemon asked for one. */
+export async function createFirstAccount(name: string, password: string, code?: string): Promise<{ token: string }> {
+  const body: Record<string, string> = { name, password };
+  if (code) body.code = code;
+  const answer = await postJson<{ token?: string }>(SETUP_URL, body);
+  return { token: answer.token ?? "" };
+}
+
+/** Change the signed-in person's own password; the answer carries a fresh cookie. */
+export async function changePassword(old: string, next: string): Promise<void> {
+  await postJson(PASSWORD_URL, { old, new: next }, true);
 }

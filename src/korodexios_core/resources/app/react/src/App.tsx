@@ -9,7 +9,11 @@ import {
   loadTheme,
   manifest as loadManifest,
   readRoute,
+  SignInError,
+  createFirstAccount,
   signIn,
+  signInInfo,
+  signInWithPassword,
   startArea,
   status as loadStatus,
   upTime,
@@ -17,35 +21,135 @@ import {
   whoami,
   writeRoute,
 } from "./kdx";
-import type { Area, Manifest, Me, Status } from "./kdx";
+import type { Area, Manifest, Me, SignInInfo, Status } from "./kdx";
 import { Panel } from "./panels";
 import { AppProvider, useApp, useT } from "./state";
 
-// Shown when the daemon refuses us: the token is typed here, never put into code or a URL.
+// Shown when the daemon refuses us. A password or a token is typed here and goes only into a
+// request body: never into code, the address or storage.
+const MIN_PASSWORD = 8;
+
 function SignIn({ onDone }: { onDone: () => void }) {
   const t = useT();
+  const [info, setInfo] = useState<SignInInfo | null>(null);
+  const [name, setName] = useState("");
+  const [password, setPassword] = useState("");
+  const [again, setAgain] = useState("");
+  const [code, setCode] = useState("");
+  const [remember, setRemember] = useState(true);
   const [token, setToken] = useState("");
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    await signIn(token);
-    setToken("");
-    onDone();
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    void signInInfo().then(setInfo);
+  }, []);
+
+  const methods = info?.methods ?? ["password", "link", "token"];
+  const passwordOn = methods.includes("password") && !info?.strict_refuses_http;
+  const setup = passwordOn && info?.setup_needed === true;
+  const plain = info !== null && !info.secure && !info.local;
+
+  const describe = (failure: unknown): string => {
+    if (!(failure instanceof SignInError)) return (failure as Error).message;
+    const text = t(failure.message);
+    return failure.status === 429 && failure.wait > 0 ? `${text} (${Math.ceil(failure.wait)} s)` : text;
   };
+
+  const attempt = async (work: () => Promise<void>) => {
+    setError("");
+    setBusy(true);
+    try {
+      await work();
+      setPassword("");
+      setAgain("");
+      setCode("");
+      onDone();
+    } catch (failure) {
+      setError(describe(failure));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const logIn = (event: FormEvent) => {
+    event.preventDefault();
+    void attempt(() => signInWithPassword(name.trim(), password, remember));
+  };
+
+  const createAccount = (event: FormEvent) => {
+    event.preventDefault();
+    if (password.length < MIN_PASSWORD) return setError(t("The password must be at least 8 characters long."));
+    if (password !== again) return setError(t("The two passwords are not the same."));
+    void attempt(async () => {
+      const who = name.trim().toLowerCase();
+      const { token: first } = await createFirstAccount(who, password, info?.setup_needs_code ? code.trim() : undefined);
+      await signInWithPassword(who, password, true).catch(() => signIn(first));
+    });
+  };
+
+  const withToken = (event: FormEvent) => {
+    event.preventDefault();
+    void attempt(async () => {
+      await signIn(token);
+      setToken("");
+    });
+  };
+
   return (
-    <form className="card signin" onSubmit={(event) => void submit(event)}>
+    <div className="card signin">
       <h2>{t("Sign in")}</h2>
-      <p className="muted">{t("Paste the token from 'kdx ui --no-browser' or var/chassis.ipc.")}</p>
-      <input
-        type="password"
-        aria-label="token"
-        autoComplete="off"
-        value={token}
-        onChange={(event) => setToken(event.target.value)}
-      />
-      <button type="submit" className="primary">
-        {t("Sign in")}
-      </button>
-    </form>
+      {plain && (
+        <p className="muted" role="note">
+          {t("This connection is not encrypted")}. {t("Others on the network could read your password.")}
+        </p>
+      )}
+      {setup ? (
+        <form className="setup" onSubmit={createAccount}>
+          <p className="muted">{t("Create the first account. It is the admin: it can add other people later.")}</p>
+          <input aria-label="name" autoComplete="username" value={name} onChange={(event) => setName(event.target.value)} />
+          <input type="password" aria-label="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} />
+          <input type="password" aria-label="password again" autoComplete="new-password" value={again} onChange={(event) => setAgain(event.target.value)} />
+          {info?.setup_needs_code && (
+            <input inputMode="numeric" aria-label="setup code" placeholder={t("Setup code")} autoComplete="off" value={code} onChange={(event) => setCode(event.target.value)} />
+          )}
+          <button type="submit" className="primary" disabled={busy}>
+            {t("Create the account")}
+          </button>
+        </form>
+      ) : (
+        passwordOn && (
+          <form className="password" onSubmit={logIn}>
+            <input aria-label="name" autoComplete="username" value={name} onChange={(event) => setName(event.target.value)} />
+            <input type="password" aria-label="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
+            <label>
+              <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} /> {t("Remember me")}
+            </label>
+            <button type="submit" className="primary" disabled={busy}>
+              {t("Sign in")}
+            </button>
+          </form>
+        )
+      )}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      <details open={!passwordOn}>
+        <summary>{t("Other ways to sign in")}</summary>
+        {methods.includes("link") && <p className="muted">{t("A one-time link")}: <code>kdx ui link</code></p>}
+        {methods.includes("token") && (
+          <form className="token" onSubmit={withToken}>
+            <p className="muted">{t("Paste the token from 'kdx ui --no-browser' or var/chassis.ipc.")}</p>
+            <input type="password" aria-label="token" autoComplete="off" value={token} onChange={(event) => setToken(event.target.value)} />
+            <button type="submit" disabled={busy}>
+              {t("Sign in")}
+            </button>
+          </form>
+        )}
+      </details>
+    </div>
   );
 }
 

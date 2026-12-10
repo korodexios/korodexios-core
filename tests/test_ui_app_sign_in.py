@@ -1,0 +1,61 @@
+"""The Vue and React app templates sign in with a password and know the status types."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from korodexios_core.cli.entry import main
+from korodexios_core.modules.web_console.module import STATIC_DIR
+
+from .test_ipc import base_args
+
+APP_ROOT = Path(__file__).resolve().parents[1] / "src" / "korodexios_core" / "resources" / "app"
+KDX = APP_ROOT / "common" / "src" / "kdx"
+
+
+def _read(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def test_the_client_talks_to_the_password_routes_the_daemon_serves() -> None:
+    auth = _read(KDX / "auth.ts")
+    routes = _read(STATIC_DIR / "shell-signin.js")
+    for path in ("/api/v1/ui/sign-in", "/api/v1/ui/password-login", "/api/v1/ui/setup"):
+        assert path in auth and path in routes
+    assert "/api/v1/ui/password" in auth
+    for name in ("signInInfo", "signInWithPassword", "createFirstAccount", "changePassword"):
+        assert f"export async function {name}(" in auth
+    # a password goes into a JSON body with the cookie on; never into storage or the address
+    assert 'credentials: "same-origin"' in auth
+    assert "JSON.stringify(body)" in auth
+    assert "setItem(KEY, password" not in auth
+
+
+def test_the_status_types_are_shared_by_every_app_tier() -> None:
+    types = _read(KDX / "types.ts")
+    states = '"error" | "waiting" | "warning" | "running" | "ok" | "done"'
+    assert f"export type State = {states};" in types
+    order = '["error", "waiting", "warning", "running", "ok", "done"]'
+    assert f"STATE_ORDER: State[] = {order}" in types
+    assert "export type Counts = Partial<Record<State, number>>;" in types
+    assert "export interface SignInInfo" in types
+    assert 'export * from "./types";' in _read(KDX / "index.ts")
+
+
+def test_both_app_tiers_show_the_password_and_first_account_forms() -> None:
+    vue = _read(APP_ROOT / "vue" / "src" / "SignIn.vue")
+    react = _read(APP_ROOT / "react" / "src" / "App.tsx")
+    for text in (vue, react):
+        for word in ("signInWithPassword", "createFirstAccount", "signInInfo", "setup_needs_code"):
+            assert word in text
+        assert "innerHTML" not in text and "dangerouslySetInnerHTML" not in text
+    assert "v-html" not in vue
+
+
+def test_a_seeded_vue_project_carries_the_new_client(tmp_path) -> None:
+    root = tmp_path / "shop_demo"
+    args = [*base_args(tmp_path), "init", "shop_demo", "--path", str(root), "--yes"]
+    assert main([*args, "--ui", "vue", "--pm", "npm"]) == 0
+    seeded = _read(root / "web" / "src" / "kdx" / "auth.ts")
+    assert "signInWithPassword" in seeded
+    assert "STATE_ORDER" in _read(root / "web" / "src" / "kdx" / "types.ts")
