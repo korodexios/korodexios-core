@@ -193,7 +193,7 @@
         headers["Content-Type"] = "application/json";
         body = JSON.stringify(opts.body);
       }
-      return fetch(path, { method: opts.method || "GET", headers, body, cache: "no-store" });
+      return fetch(path, { method: opts.method || "GET", headers, body, cache: "no-store", signal: opts.signal });
     };
     const carried = Boolean(state.token);
     let response = await send();

@@ -5,7 +5,8 @@
 // an icon and a title, and the item itself gets an aria-label that says the same in words.
 // A person may choose the colour of each state, which states get a bubble, and a number or a dot
 // (settings.states, kdx ui look); the text on a bubble is dark or light, whichever reads better.
-// A route that fails shows nothing and is asked less and less often until it answers again.
+// A route that fails (or does not answer within 10 s) shows nothing and is asked less and less
+// often until it answers again.
 // Everything is written with textContent, never as HTML.
 "use strict";
 
@@ -16,6 +17,7 @@
   const MAX_BUBBLES = 3;
   const CAP = 99;
   const MAX_SKIP = 20; // a failing route is asked at most every 20th round
+  const ASK_TIMEOUT_MS = 10000; // a hung request ends as a failure, so the busy round never blocks the next
   // the title of a bubble: the number last, so every language builds it right whatever the plural
   const WORDS = { error: "Errors: {n}", waiting: "Waiting for you: {n}", warning: "Warnings: {n}", running: "Running: {n}" };
   const GLYPHS = {
@@ -69,7 +71,7 @@
     const before = JSON.stringify(known.counts);
     const mine = round;
     try {
-      const counts = clean(await api(route));
+      const counts = clean(await api(route, { signal: AbortSignal.timeout(ASK_TIMEOUT_MS) }));
       if (mine !== round) return false;
       known.counts = counts;
       known.fails = 0;

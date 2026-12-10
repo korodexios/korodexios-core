@@ -86,3 +86,12 @@ def test_the_bubble_words_are_in_every_catalogue() -> None:
             assert f'msgid "{word}"' in text, (path.name, word)
     slovak = (locales / "sk" / "korodexios-web.po").read_text(encoding="utf-8")
     assert 'msgstr "Čaká na vás: {n}"' in slovak
+
+
+def test_a_hung_counts_request_ends_so_the_next_round_can_ask_again() -> None:
+    script = (STATIC_DIR / "shell-status.js").read_text(encoding="utf-8")
+    timeout = re.search(r"const ASK_TIMEOUT_MS = (\d+);", script)
+    assert timeout is not None and 1000 <= int(timeout.group(1)) <= 30000
+    assert "api(route, { signal: AbortSignal.timeout(ASK_TIMEOUT_MS) })" in script
+    shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
+    assert "signal: opts.signal" in shell  # call() hands the signal to fetch
