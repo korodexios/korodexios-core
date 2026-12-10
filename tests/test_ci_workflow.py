@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -140,3 +141,19 @@ def test_distribution_legs_run_the_shared_script_without_gating_the_release() ->
     assert "actions/checkout@" in body and "scripts/distro-check.sh" in body
     assert "distros" not in jobs(data)["release"]["needs"]
     assert (REPO_ROOT / "scripts" / "distro-check.sh").is_file()
+
+
+def test_macos_gets_every_loopback_alias_the_attack_tests_send_from() -> None:
+    """macOS lo0 holds 127.0.0.1 alone; a test whose address is missing skips, not runs."""
+    steps = jobs(parsed())["check"]["steps"]
+    found = [step for step in steps if "lo0 alias" in str(step.get("run", ""))]
+    assert len(found) == 1 and found[0]["if"] == "runner.os == 'macOS'", found
+    names = [str(step.get("name", "")) for step in steps]
+    assert names.index(found[0]["name"]) < names.index("Verify the chassis (make check)")
+    given = set(re.search(r"for n in ([\d ]+);", found[0]["run"]).group(1).split())  # type: ignore[union-attr]
+    used: set[str] = set()
+    for name in ("test_attack_signin.py", "test_attacks.py"):
+        text = (REPO_ROOT / "tests" / name).read_text(encoding="utf-8")
+        used |= set(re.findall(r"_from\((\d+)\)", text))
+        used |= set(re.findall(r'"127\.0\.0\.(\d+)"', text)) - {"1"}
+    assert used and used <= given, sorted(used - given)

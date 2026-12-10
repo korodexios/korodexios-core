@@ -69,6 +69,12 @@ jobs:
       - name: Sync dependencies
         run: uv sync --extra dev --frozen
 
+      # macOS lo0 holds 127.0.0.1 alone. The attack tests send from their own loopback
+      # addresses so one test's limiter waits stay its own; without them they skip.
+      - name: Give lo0 the loopback aliases the attack tests use (macOS)
+        if: runner.os == 'macOS'
+        run: for n in 9 12 13 14 15 16 17; do sudo ifconfig lo0 alias "127.0.0.$n" up; done
+
       - name: Verify the chassis (make check)
         if: runner.os != 'Windows'
         run: make check PYTHON="$PWD/.venv/bin/python"

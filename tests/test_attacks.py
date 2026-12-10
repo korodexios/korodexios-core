@@ -252,8 +252,10 @@ def _can_bind(address: str) -> bool:
 
 def test_guessing_tokens_is_slowed_down(daemon: Daemon) -> None:
     guesser = "127.0.0.9"  # its own loopback address, so the other tests are not blocked
-    if not _can_bind(guesser):  # macOS loopback holds 127.0.0.1 alone; Linux and Windows run it
-        pytest.skip("no second loopback address to guess from")
+    if not _can_bind(guesser):  # macOS lo0 holds 127.0.0.1 alone until CI adds the alias
+        pytest.skip(
+            f"needs loopback alias {guesser}; on macOS: sudo ifconfig lo0 alias {guesser} up"
+        )
     codes = [
         daemon.request(
             "GET", "/api/v1/status", source=guesser, headers={"Authorization": f"Bearer guess-{n}"}

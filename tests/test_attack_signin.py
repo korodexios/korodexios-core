@@ -53,9 +53,17 @@ def _lan_address() -> str:
 
 
 def _from(n: int) -> str:
-    """Return 127.0.0.n to send from, so one test's limiter waits stay its own; '' if none."""
+    """Return 127.0.0.n to send from, so one test's limiter waits stay its own.
+
+    The test skips when this machine lacks the address: sending from 127.0.0.1 instead would
+    carry one test's wrong tries into the next through the per-address limiter.
+    """
     address = f"127.0.0.{n}"
-    return address if _can_bind(address) else ""
+    if not _can_bind(address):
+        pytest.skip(
+            f"needs loopback alias {address}; on macOS: sudo ifconfig lo0 alias {address} up"
+        )
+    return address
 
 
 def _can_bind(address: str) -> bool:
@@ -265,9 +273,7 @@ def test_setup_after_the_first_admin_is_409(admin: Daemon) -> None:
 
 
 def test_password_guessing_hits_429(admin: Daemon) -> None:
-    guesser = "127.0.0.12"  # its own address, so the other tests are not held back
-    if not _can_bind(guesser):
-        pytest.skip("no second loopback address to guess from")
+    guesser = _from(12)  # its own address, so the other tests are not held back
     admin.kdx("users", "add", "target", "--role", "viewer", "--json")
     right = _secret("Walnut-Ember-2290")
     admin.kdx("users", "passwd", "target", "--password-stdin", stdin=right + "\n")
