@@ -42,6 +42,10 @@ from typing import Any
 REPO = Path(__file__).resolve().parent.parent
 NAME, PASSWORD, NEW_PASSWORD = "anna", "first-pass-42", "second-pass-43"
 INFO = "/api/v1/ui/sign-in"
+ON_GATE = (
+    "(() => { const n = document.activeElement; return !n || n === document.body"
+    " || document.getElementById('token-gate').contains(n); })()"
+)
 MODES: dict[str, dict[str, Any]] = {
     "light": {"viewport": {"width": 1280, "height": 800}, "color_scheme": "light"},
     "dark": {"viewport": {"width": 1280, "height": 800}, "color_scheme": "dark"},
@@ -245,6 +249,21 @@ def run(url: str, home: Path | None, out: Path, chromium: str) -> list[str]:
                     "Signed out" in page.inner_text("#gate-status"), "the page says it signed out"
                 )
                 report.expect(page.is_checked("#signin-remember"), "Remember me is on by default")
+                # signed out after a boot: the shell behind is full, its keys must stay asleep
+                page.keyboard.press("Shift+Tab")
+                report.expect(
+                    page.evaluate(ON_GATE),
+                    "signed out: Shift+Tab stays on the sign-in page",
+                )
+                page.focus("#signin-name")
+                page.keyboard.press("Control+k")
+                report.expect(
+                    page.is_hidden("#palette") and focused(page) == "signin-name",
+                    "signed out: Ctrl+K opens no palette behind the page",
+                )
+                page.focus("#gate-other summary")
+                page.keyboard.press("?")
+                report.expect(page.is_hidden("#shortcuts"), "signed out: ? opens no hidden sheet")
                 page.fill("#signin-name", NAME)
                 page.fill("#signin-password", "not-the-password")
                 page.press("#signin-password", "Enter")
@@ -358,7 +377,33 @@ def run(url: str, home: Path | None, out: Path, chromium: str) -> list[str]:
                 no_side_scroll(page, "Slovak sign-in form")
             page.context.close()
 
-        for step in (step_1, step_2, step_3, step_4, step_5, step_6, step_7):
+        def step_8() -> None:
+            # the keyboard stays on the sign-in page: nothing hidden behind it takes focus
+            page = page_in("light")
+            page.goto(url)
+            if shown(page, "#signin-form", "keyboard: the sign-in form"):
+                page.wait_for_timeout(300)
+                page.focus("#signin-name")
+                page.keyboard.press("Shift+Tab")
+                report.expect(page.evaluate(ON_GATE), "keyboard: Shift+Tab stays on the page")
+                escaped = []
+                for _ in range(30):
+                    page.keyboard.press("Tab")
+                    if not page.evaluate(ON_GATE):
+                        escaped.append(focused(page) or "?")
+                report.expect(not escaped, f"keyboard: Tab never leaves the page {escaped[:3]}")
+                page.focus("#signin-password")
+                page.keyboard.press("Control+k")
+                report.expect(
+                    page.is_hidden("#palette") and focused(page) == "signin-password",
+                    "keyboard: Ctrl+K does not open the palette behind the page",
+                )
+                page.focus("#gate-other summary")
+                page.keyboard.press("?")
+                report.expect(page.is_hidden("#shortcuts"), "keyboard: ? opens no hidden sheet")
+            page.context.close()
+
+        for step in (step_1, step_2, step_3, step_4, step_5, step_6, step_7, step_8):
             try:
                 step()
             except Exception as error:  # a missing element is a finding

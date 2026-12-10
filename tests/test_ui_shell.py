@@ -931,3 +931,17 @@ def test_the_sign_in_page_is_wired_for_people() -> None:
     assert "localStorage" not in signin and "sessionStorage" not in signin
     settings = (STATIC_DIR / "shell-settings.js").read_text(encoding="utf-8")
     assert "account: renderAccount" in settings and "K.signIn.changePassword(" in settings
+    assert '$("gate-other").open = !password' in signin  # each draw decides afresh
+    assert 'status === 401) form.querySelector("#account-old").value = ""' in settings
+
+
+def test_the_sign_in_page_holds_the_keyboard() -> None:
+    """Behind the sign-in page nothing takes focus and no shortcut opens a hidden overlay."""
+    from korodexios_core.modules.web_console.module import STATIC_DIR
+
+    shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
+    gate = shell[shell.index("function showGate") : shell.index("async function refreshStatus")]
+    assert "behindGate(true)" in gate and "node.inert = asleep" in shell
+    assert "behindGate(false)" in shell[shell.index("async function boot") :]
+    keys = shell[shell.index("function shortcuts(event)") :]
+    assert '!$("token-gate").hidden' in keys[: keys.index('event.key === "?"')]

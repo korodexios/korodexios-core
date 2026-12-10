@@ -1607,9 +1607,16 @@
 
   // ---- boot --------------------------------------------------------------------------
 
+  // while the sign-in page shows, everything behind it is asleep: no focus, no clicks
+  function behindGate(asleep) {
+    [...document.body.children].forEach((node) => { if (node.id !== "token-gate" && node.id !== "toast") node.inert = asleep; });
+    if (asleep) { $("palette").hidden = true; $("shortcuts").hidden = true; }
+  }
+
   function showGate(message) {
     forgetMedia();
     $("token-gate").hidden = false;
+    behindGate(true);
     // the words need no token: the browser's language (or core.locale) even before sign-in
     const words = Object.keys(i18n.messages).length ? Promise.resolve() : loadI18n().then(fillKeep).catch(() => undefined);
     $("state-pill").textContent = t("locked");
@@ -1651,6 +1658,7 @@
       const me = await api("/api/v1/whoami").catch(() => ({}));
       state.me = me.name ? me : null;
       $("token-gate").hidden = true;
+      behindGate(false);
     } catch (error) {
       if (error instanceof AuthError) showGate(error.message); else toast(error.message, true);
       return;
@@ -1750,6 +1758,7 @@
   }
 
   function shortcuts(event) {
+    if (!$("token-gate").hidden) return; // the sign-in page has no shortcuts
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((event.target && event.target.tagName) || "");
     if (event.key === "Escape") {
       if (!$("palette").hidden) closePalette(); else if (!$("shortcuts").hidden) closeShortcuts();

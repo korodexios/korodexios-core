@@ -137,7 +137,7 @@
     $("gate-link").hidden = !methods.includes("link");
     $("gate-token").hidden = !methods.includes("token");
     $("gate-other").hidden = $("gate-link").hidden && $("gate-token").hidden;
-    if (!password) $("gate-other").open = true; // nothing else to offer: show the other ways
+    $("gate-other").open = !password; // no password form: show the other ways at once
     ["setup-error", "signin-error"].forEach((id) => { $(id).hidden = true; });
     const status = $("gate-status");
     status.textContent = message ? sentence(t(message)) : "";
@@ -238,18 +238,20 @@
 
   // ---- change your own password (Settings > Account, shell-settings.js) ---------------------------
 
-  // answers "" when changed, else the words that say why not; the button waits after 429
+  // answers {problem: "", status} when changed, else the words that say why not; the button
+  // waits after 429; status 401 means the current password was wrong
   async function changePassword(old, fresh, again, button) {
-    if (!old || !fresh) return t("Type your current and your new password.");
-    if (fresh.length < MIN_PASSWORD) return tf("The password needs at least {count} characters.", { count: MIN_PASSWORD });
-    if (fresh !== again) return t("The two new passwords are not the same.");
+    const refuse = (problem) => ({ problem, status: 0 });
+    if (!old || !fresh) return refuse(t("Type your current and your new password."));
+    if (fresh.length < MIN_PASSWORD) return refuse(tf("The password needs at least {count} characters.", { count: MIN_PASSWORD }));
+    if (fresh !== again) return refuse(t("The two new passwords are not the same."));
     busy(button, true);
     const headers = K.state.token ? { "X-Kdx-Token": K.state.token } : {};
     const answer = await post("/api/v1/ui/password", { old, new: fresh }, headers);
     busy(button, false);
-    if (answer.status === 200) return "";
-    if (answer.status === 429) { hold(button, answer.wait); return tooMany(answer); }
-    return explain(answer);
+    if (answer.status === 200) return { problem: "", status: 200 };
+    if (answer.status === 429) hold(button, answer.wait);
+    return { problem: answer.status === 429 ? tooMany(answer) : explain(answer), status: answer.status };
   }
 
   // ---- wiring -----------------------------------------------------------------------------------

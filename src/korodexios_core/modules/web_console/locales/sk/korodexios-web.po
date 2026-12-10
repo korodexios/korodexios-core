@@ -1655,7 +1655,7 @@ msgstr "Toto spojenie nie je šifrované"
 
 #: static/shell-signin.js
 msgid "Others on the network could read your password."
-msgstr "Ostatní v sieti by mohli prečítať tvoje heslo."
+msgstr "Ostatní v sieti by mohli prečítať vaše heslo."
 
 #: static/shell-signin.js
 msgid "Here, passwords are accepted only over an encrypted connection."
@@ -1663,7 +1663,7 @@ msgstr "Tu sa heslá prijímajú len cez šifrované spojenie."
 
 #: static/shell-signin.js
 msgid "To turn encryption on, run on the daemon's machine:"
-msgstr "Šifrovanie zapneš takto na počítači s démonom:"
+msgstr "Šifrovanie zapnete na počítači s démonom takto:"
 
 #: static/shell-signin.js
 msgid "then"
@@ -1675,15 +1675,15 @@ msgstr "Otvoriť šifrovanú adresu"
 
 #: static/shell-signin.js
 msgid "Welcome"
-msgstr "Vitaj"
+msgstr "Vitajte"
 
 #: static/shell-signin.js
 msgid "Create the first account. It is the admin: it can add other people later."
-msgstr "Vytvor prvý účet. Bude správcom: neskôr môže pridať ďalších ľudí."
+msgstr "Vytvorte prvý účet. Bude správcom: neskôr môže pridať ďalších ľudí."
 
 #: static/shell-signin.js
 msgid "Your name"
-msgstr "Tvoje meno"
+msgstr "Vaše meno"
 
 #: static/shell-signin.js
 msgid "Small letters and digits; also . _ -"
@@ -1711,7 +1711,7 @@ msgstr "Kód na nastavenie"
 
 #: static/shell-signin.js
 msgid "The 6 digits the daemon shows where it runs. To see them again:"
-msgstr "6 číslic, ktoré démon ukáže tam, kde beží. Znova ich zobrazíš:"
+msgstr "6 číslic, ktoré démon ukáže tam, kde beží. Znova ich zobrazíte:"
 
 #: static/shell-signin.js
 msgid "Create the account"
@@ -1719,15 +1719,15 @@ msgstr "Vytvoriť účet"
 
 #: static/shell-signin.js
 msgid "Your account is ready"
-msgstr "Tvoj účet je pripravený"
+msgstr "Váš účet je pripravený"
 
 #: static/shell-signin.js
 msgid "From now on, sign in with your name and password."
-msgstr "Odteraz sa prihlasuj menom a heslom."
+msgstr "Odteraz sa prihlasujte menom a heslom."
 
 #: static/shell-signin.js
 msgid "Your token, for the CLI and agents; you do not need it to sign in"
-msgstr "Tvoj token pre CLI a agentov; na prihlásenie ho nepotrebuješ"
+msgstr "Váš token pre CLI a agentov; na prihlásenie ho nepotrebujete"
 
 #: static/shell-signin.js
 msgid "Copy"
@@ -1735,7 +1735,7 @@ msgstr "Kopírovať"
 
 #: static/shell-signin.js
 msgid "It is shown only this once."
-msgstr "Ukáže sa len teraz, raz."
+msgstr "Zobrazí sa len tento raz."
 
 #: static/shell-signin.js
 msgid "Open the console"
@@ -1751,7 +1751,7 @@ msgstr "Zapamätať si ma"
 
 #: static/shell-signin.js
 msgid "No password yet? The admin runs:"
-msgstr "Ešte nemáš heslo? Správca spustí:"
+msgstr "Ešte nemáte heslo? Správca spustí:"
 
 #: static/shell-signin.js
 msgid "Other ways to sign in"
@@ -1763,11 +1763,11 @@ msgstr "Jednorazový odkaz"
 
 #: static/shell-signin.js
 msgid "On the daemon's machine, run"
-msgstr "Na počítači s démonom spusti"
+msgstr "Na počítači s démonom spustite"
 
 #: static/shell-signin.js
 msgid "Open the link it prints within 60 seconds. It works once."
-msgstr "Odkaz, ktorý vypíše, otvor do 60 sekúnd. Funguje raz."
+msgstr "Odkaz, ktorý vypíše, otvorte do 60 sekúnd. Funguje raz."
 
 #: static/shell-signin.js
 msgid "A token"
@@ -1783,7 +1783,7 @@ msgstr "Správca vytvorí token pre nového človeka:"
 
 #: static/shell-signin.js
 msgid "The daemon does not answer. Check that it runs, then try again."
-msgstr "Démon neodpovedá. Skontroluj, či beží, a skús to znova."
+msgstr "Démon neodpovedá. Skontrolujte, či beží, a skúste to znova."
 
 #: static/shell-signin.js
 msgid "The daemon answered with error {status}."
@@ -1795,23 +1795,23 @@ msgstr "Moment…"
 
 #: static/shell-signin.js
 msgid "Wait {seconds} s"
-msgstr "Počkaj {seconds} s"
+msgstr "Počkajte {seconds} s"
 
 #: static/shell-signin.js
 msgid "Too many wrong tries. Try again in {seconds} seconds."
-msgstr "Priveľa nesprávnych pokusov. Skús to znova o {seconds} s."
+msgstr "Priveľa nesprávnych pokusov. Skúste to znova o {seconds} s."
 
 #: static/shell-signin.js
 msgid "YOUR_NAME"
-msgstr "TVOJE_MENO"
+msgstr "VASE_MENO"
 
 #: static/shell-signin.js
 msgid "This sign-in link is used up or expired. For a new one, run {command}."
-msgstr "Tento prihlasovací odkaz je už použitý alebo vypršal. Nový získaš príkazom {command}."
+msgstr "Tento prihlasovací odkaz je už použitý alebo vypršal. Nový získate príkazom {command}."
 
 #: static/shell-signin.js
 msgid "Type a name and a password."
-msgstr "Zadaj meno a heslo."
+msgstr "Zadajte meno a heslo."
 
 #: static/shell-signin.js
 msgid "The name may use small letters a-z, digits and . _ - (at most 32), starting with a letter or digit."
@@ -1827,11 +1827,11 @@ msgstr "Heslá sa nezhodujú."
 
 #: static/shell-signin.js
 msgid "Type the 6-digit setup code."
-msgstr "Zadaj 6-miestny kód na nastavenie."
+msgstr "Zadajte 6-miestny kód na nastavenie."
 
 #: static/shell-signin.js
 msgid "The first account already exists. Sign in with it."
-msgstr "Prvý účet už existuje. Prihlás sa ním."
+msgstr "Prvý účet už existuje. Prihláste sa ním."
 
 #: static/shell-signin.js
 msgid "Copied."
@@ -1839,11 +1839,11 @@ msgstr "Skopírované."
 
 #: static/shell-signin.js
 msgid "Selected: copy it with Ctrl+C or a long press."
-msgstr "Označené: skopíruj ho cez Ctrl+C alebo dlhým podržaním."
+msgstr "Označené: skopírujte ho cez Ctrl+C alebo dlhým podržaním."
 
 #: static/shell-signin.js
 msgid "Type your name and password."
-msgstr "Zadaj svoje meno a heslo."
+msgstr "Zadajte svoje meno a heslo."
 
 #: static/shell-signin.js
 msgid "Setting to check: {key}"
@@ -1859,11 +1859,11 @@ msgstr "Kód na nastavenie je nesprávny alebo chýba."
 
 #: static/shell-signin.js
 msgid "run 'kdx ui setup-code' on the daemon's machine"
-msgstr "Na počítači s démonom spusti 'kdx ui setup-code'."
+msgstr "Na počítači s démonom spustite 'kdx ui setup-code'."
 
 #: static/shell-signin.js
 msgid "setup is already done; sign in"
-msgstr "Nastavenie je už hotové; prihlás sa."
+msgstr "Nastavenie je už hotové; prihláste sa."
 
 #: static/shell-signin.js
 msgid "strict security level: sign in over https only"
@@ -1871,7 +1871,7 @@ msgstr "Prísna úroveň zabezpečenia: prihlásenie len cez https."
 
 #: static/shell-signin.js
 msgid "serve the console over TLS ('kdx tls init', then 'kdx run --tls') or behind a proxy listed in core.ipc.trusted_proxies"
-msgstr "Spusti konzolu cez TLS ('kdx tls init', potom 'kdx run --tls') alebo za proxy uvedenou v core.ipc.trusted_proxies."
+msgstr "Spustite konzolu cez TLS ('kdx tls init', potom 'kdx run --tls') alebo za proxy uvedenou v core.ipc.trusted_proxies."
 
 #: static/shell-signin.js
 msgid "password sign-in is off"
@@ -1891,7 +1891,7 @@ msgstr "Tento prihlasovací odkaz je už použitý alebo vypršal."
 
 #: static/shell-signin.js
 msgid "run 'kdx ui link' for a new one"
-msgstr "Nový získaš príkazom 'kdx ui link'."
+msgstr "Nový získate príkazom 'kdx ui link'."
 
 #: static/shell-signin.js
 msgid "The password must be at least 8 characters long."
@@ -1927,11 +1927,11 @@ msgstr "Heslo je zmenené. Ostatné zariadenia sú odhlásené."
 
 #: static/shell-settings.js
 msgid "Signed in as {name}."
-msgstr "Prihlásený ako {name}."
+msgstr "Prihlásenie: {name}"
 
 #: static/shell-settings.js
 msgid "Type your current and your new password."
-msgstr "Zadaj súčasné aj nové heslo."
+msgstr "Zadajte súčasné aj nové heslo."
 
 #: static/shell-settings.js
 msgid "The two new passwords are not the same."
@@ -1943,4 +1943,4 @@ msgstr "Nesprávne heslo."
 
 #: static/shell-settings.js
 msgid "the shared token has no password; create a user"
-msgstr "Spoločný token nemá heslo; vytvor si používateľa."
+msgstr "Spoločný token nemá heslo; vytvorte si používateľa."

@@ -214,7 +214,8 @@
       if (button.disabled) return;
       done.textContent = "";
       const values = ["account-old", "account-new", "account-again"].map((id) => form.querySelector(`#${id}`).value);
-      const problem = await K.signIn.changePassword(...values, button);
+      const { problem, status } = await K.signIn.changePassword(...values, button);
+      if (status === 401) form.querySelector("#account-old").value = ""; // wrong: type it again
       if (problem) { K.signIn.say(error, problem); return; }
       error.hidden = true;
       form.querySelectorAll("input[type=password]").forEach((input) => { input.value = ""; });
