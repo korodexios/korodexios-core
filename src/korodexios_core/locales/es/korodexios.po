@@ -130,6 +130,22 @@ msgstr "Color de acento como #5b3fd1 ('none': el del tema)."
 msgid "Accept defaults; never prompt (also auto-detected for non-TTY runs)."
 msgstr "Aceptar los valores por defecto y no preguntar nunca (también se detecta sin terminal)."
 
+#: modules/web_console/kdx_module.toml
+msgid "Add a person"
+msgstr "Añadir una persona"
+
+#: modules/web_console/users_screen.py
+msgid "Add a person with a password."
+msgstr "Añade una persona con contraseña."
+
+#: modules/web_console/users_screen.py
+msgid "Add people and change their password or role (admin; the Users screen)."
+msgstr "Añada personas y cambie su contraseña o rol (admin; pantalla Usuarios)."
+
+#: modules/web_console/kdx_module.toml
+msgid "Add people, set their password and change what they may do."
+msgstr "Añada personas, fije su contraseña y cambie lo que pueden hacer."
+
 #: cli/container_doctor.py
 msgid "Add the keys .env lacks (never overwrites)."
 msgstr "Añadir las claves que le faltan a .env (nunca sobrescribe)."
@@ -225,6 +241,10 @@ msgstr "Cancela una tarea en cola (una en ejecución no se puede retirar)."
 #: cli/entry.py
 msgid "Certificate to trust when calling a remote https control plane."
 msgstr "Certificado en el que confiar al llamar a un plano de control https remoto."
+
+#: modules/web_console/users_screen.py
+msgid "Change a person's role."
+msgstr "Cambia el rol de una persona."
 
 #: cli/users.py
 msgid "Change a user's role."
@@ -950,6 +970,18 @@ msgstr "Registro"
 msgid "Main surface in one pane (off) or two panes side by side or stacked."
 msgstr "Superficie principal en un panel (off) o en dos, lado a lado o apilados."
 
+#: modules/web_console/kdx_module.toml
+msgid "Make admin"
+msgstr "Hacer admin"
+
+#: modules/web_console/kdx_module.toml
+msgid "Make operator"
+msgstr "Hacer operador"
+
+#: modules/web_console/kdx_module.toml
+msgid "Make viewer"
+msgstr "Hacer observador"
+
 #: cli/users.py
 msgid "Manage named control-plane users and their roles."
 msgstr "Gestiona los usuarios con nombre del plano de control y sus roles."
@@ -1174,6 +1206,10 @@ msgstr "Ruta a kdx.yml o korodexios.yml."
 msgid "Paths"
 msgstr "Rutas"
 
+#: modules/web_console/kdx_module.toml
+msgid "People"
+msgstr "Personas"
+
 #: modules/web_console/personal_commands.py
 msgid "Pin a panel to Home."
 msgstr "Fija un panel en Inicio."
@@ -1382,9 +1418,17 @@ msgstr "Registra el demonio para iniciarse al iniciar sesión y lo inicia ahora.
 msgid "Reload one module of the running daemon without restarting it."
 msgstr "Recarga un módulo del demonio en ejecución sin reiniciarlo."
 
+#: modules/web_console/kdx_module.toml
+msgid "Remove"
+msgstr "Quitar"
+
 #: cli/config_edit.py
 msgid "Remove a key from the local layer, so the layer below it applies again."
 msgstr "Quita una clave de la capa local, de modo que vuelve a aplicarse la capa inferior."
+
+#: modules/web_console/users_screen.py
+msgid "Remove a person; their token stops working."
+msgstr "Quita a una persona; su token deja de funcionar."
 
 #: cli/language.py
 msgid "Remove obsolete translations (strings no longer in the template)."
@@ -1461,6 +1505,14 @@ msgstr "Reescribe las convenciones, el playbook y la plantilla de especificació
 #: modules/web_console/personal_commands.py
 msgid "Ribbon with icons only or with labels."
 msgstr "Barra de iconos solo con iconos o con etiquetas."
+
+#: modules/web_console/users_screen.py
+msgid "Role [viewer]."
+msgstr "Rol [viewer]."
+
+#: modules/web_console/users_screen.py
+msgid "Role."
+msgstr "Rol."
 
 #: modules/web_console/personal_commands.py
 msgid "Room between lines."
@@ -1586,9 +1638,17 @@ msgstr "Nombre del servicio [korodexios-<proyecto>]."
 msgid "Set a key in the local layer (kdx.local.yml), checked against its declaration."
 msgstr "Establece una clave en la capa local (kdx.local.yml), comprobada contra su declaración."
 
+#: modules/web_console/users_screen.py
+msgid "Set a person's password."
+msgstr "Fija la contraseña de una persona."
+
 #: cli/users.py
 msgid "Set a user's console password; their other sessions end."
 msgstr "Establece la contraseña de consola de un usuario; sus otras sesiones terminan."
+
+#: modules/web_console/kdx_module.toml
+msgid "Set password"
+msgstr "Fijar contraseña"
 
 #: cli/container_doctor.py
 msgid "Set up rootless-engine ids: explains why sudo is needed, shows the commands, asks, then lets sudo ask for the password."
@@ -1838,6 +1898,10 @@ msgstr "El nivel de GUI que se añade."
 msgid "The backup copy folder."
 msgstr "La carpeta de la copia de seguridad."
 
+#: modules/web_console/users_screen.py
+msgid "The console password, sent in the request body by the console form. On a terminal use 'kdx users add NAME --password-stdin' instead: never type it here."
+msgstr "La contraseña de la consola, que el formulario de la consola envía en el cuerpo de la petición. En un terminal use en su lugar 'kdx users add NAME --password-stdin': nunca la escriba aquí."
+
 #: kernel/ui_tier_data.py
 msgid "The container files are verified with Docker running Linux containers: on Debian and with Docker Desktop on Windows (Linux engine), and with rootless Podman 5.4 on Debian 13 inside an LXC (build and run with --network=host, ids from 'kdx container fix'). Podman compose providers were not tried; Windows containers (the Windows engine) are not supported - the image is Linux. The build stage needs network access (package index, and git for the default git chassis source)."
 msgstr "Los archivos de contenedor están verificados con Docker y contenedores Linux: en Debian y con Docker Desktop en Windows (motor Linux), y con Podman 5.4 sin root en Debian 13 dentro de un LXC (compilar y ejecutar con --network=host, ids de 'kdx container fix'). No se probaron proveedores de Podman compose; los contenedores Windows (motor Windows) no son compatibles - la imagen es Linux. La fase de compilación necesita red (índice de paquetes y git para la fuente git predeterminada del núcleo)."
@@ -1890,6 +1954,10 @@ msgstr "Nombre del tema [el tema activo]."
 msgid "Theme name, see 'kdx ui theme list'."
 msgstr "Nombre del tema, véase 'kdx ui theme list'."
 
+#: modules/web_console/kdx_module.toml
+msgid "They sign in with the name and the password you set here. viewer reads, operator also runs commands, admin also manages people."
+msgstr "Inician sesión con el nombre y la contraseña que fije aquí. viewer lee, operator además ejecuta comandos, admin además gestiona personas."
+
 #: modules/mcp_server/kdx_module.toml
 msgid "Tool"
 msgstr "Herramienta"
@@ -1925,6 +1993,10 @@ msgstr "Tiempo activo"
 #: cli/users.py
 msgid "User name (a-z, 0-9, '.', '_', '-')."
 msgstr "Nombre de usuario (a-z, 0-9, '.', '_', '-')."
+
+#: modules/web_console/kdx_module.toml
+msgid "Users"
+msgstr "Usuarios"
 
 #: modules/backup_engine/module.py
 msgid "Validate inputs and show what a backup would copy."
@@ -1986,7 +2058,7 @@ msgstr "¿Quién puede abrir la consola?"
 msgid "Who uses it, and how (terminal, web page, other programs)?"
 msgstr "¿Quién la usa y cómo (terminal, página web, otros programas)?"
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Whose preferences (default: the signed-in user, else 'default')."
 msgstr "De quién son las preferencias (por defecto el usuario con sesión, si no 'default')."
 
@@ -2065,6 +2137,10 @@ msgstr "un rango libre que nadie usa (revísalo y ejecútalo como administrador)
 #: kernel/ui_tier_data.py
 msgid "a module [ui] table or one static page is enough (less to build and maintain)"
 msgstr "basta una tabla [ui] del módulo o una página estática (menos que compilar y mantener)"
+
+#: modules/web_console/users_screen.py
+msgid "a new person needs a password: they sign in with it"
+msgstr "una persona nueva necesita una contraseña: con ella inicia sesión"
 
 #: cli/proposal.py
 msgid "a proposal needs a title"
@@ -3814,6 +3890,10 @@ msgstr "la ventana está desactivada: las copias permanecen hasta que se abra la
 msgid "theme: {name}"
 msgstr "tema: {name}"
 
+#: modules/web_console/users_screen.py
+msgid "there is no user named {name}"
+msgstr "no existe ningún usuario llamado {name}"
+
 #: cli/agents.py
 msgid "these read AGENTS.md directly: {names}"
 msgstr "estos leen AGENTS.md directamente: {names}"
@@ -4014,6 +4094,10 @@ msgstr "{path} escrito"
 msgid "yes"
 msgstr "sí"
 
+#: modules/web_console/users_screen.py
+msgid "you cannot remove yourself; ask another admin"
+msgstr "no puede quitarse a sí mismo; pida a otro admin"
+
 #: kernel/ui_tier_data.py
 msgid "you want component tests (Vitest + @vue/test-utils) and end-to-end tests (Playwright)"
 msgstr "quiere pruebas de componentes (Vitest + @vue/test-utils) y de extremo a extremo (Playwright)"
@@ -4158,6 +4242,10 @@ msgstr "{locale}: {added} nuevos, {stale} obsoletos"
 msgid "{locale}: {count} obsolete removed"
 msgstr "{locale}: {count} obsoletas eliminadas"
 
+#: modules/web_console/users_screen.py
+msgid "{name} added as {role}; they can sign in with the password"
+msgstr "{name} se añadió como {role}; puede iniciar sesión con la contraseña"
+
 #: cli/db.py
 msgid "{name} backed up to {path}"
 msgstr "{name} copiada a {path}"
@@ -4173,6 +4261,10 @@ msgstr "{name} en enfriamiento hasta {when}"
 #: cli/users.py
 msgid "{name} is now {role}"
 msgstr "{name} ahora tiene el rol {role}"
+
+#: modules/web_console/users_screen.py
+msgid "{name} is the last admin; make another admin first"
+msgstr "{name} es el último admin; haga admin a otra persona primero"
 
 #: cli/service.py
 msgid "{name} removed; the daemon no longer starts at logon"

@@ -1251,6 +1251,7 @@
         if (!command || !command.remote || !can(command.role)) button.disabled = true;
         button.addEventListener("click", () => {
           if ((action.confirm || action.danger) && !armed(button, "Click again to run")) return;
+          if (action.secret) { askSecret(runs, action, row, reload); return; }
           runCommand(runs, action.command, rowArgs(action.args, row)).then(reload);
         });
         cell.append(button);
@@ -1353,7 +1354,28 @@
     }
   }
 
-  async function runCommand(host, path, values) {
+  // An action that needs a secret asks for it here: masked, sent in the request body under the
+  // argument's name, never in the argument list, the run card, the preferences or the address.
+  function askSecret(host, action, row, then) {
+    host.querySelectorAll(".ask-secret").forEach((old) => old.remove());
+    const id = `secret-${action.id}`;
+    const input = el("input", { id, type: "password", autocomplete: "new-password", maxlength: "256", "aria-label": action.label });
+    const cancel = el("button", { type: "button", class: "plain", text: "Cancel" });
+    const box = el("form", { class: "row ask-secret" }, [el("label", { for: id, plain: `${action.label}: ${dig(row, "name") ?? ""}` }), input, el("button", { type: "submit", text: "Save" }), cancel]);
+    cancel.addEventListener("click", () => box.remove());
+    box.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!input.value) return;
+      const secret = { [action.secret]: input.value };
+      input.value = "";
+      box.remove();
+      runCommand(host, action.command, rowArgs(action.args, row), secret).then(then);
+    });
+    host.prepend(box);
+    input.focus();
+  }
+
+  async function runCommand(host, path, values, secrets) {
     const command = commandEntry(path);
     if (!command || !command.remote || !can(command.role)) {
       toast(command ? "this command is not available to you here" : "unknown command", true);
@@ -1362,7 +1384,7 @@
     const argv = argvFrom(command, values || {});
     const card = runCard(["kdx", ...path.split(" "), ...argv].map(shellQuote).join(" "), host);
     try {
-      const { status, payload } = await call("/api/v1/rpc", { method: "POST", body: { command: path, args: { argv }, background: true } });
+      const { status, payload } = await call("/api/v1/rpc", { method: "POST", body: { command: path, args: Object.assign({ argv }, secrets || {}), background: true } });
       if (!payload.ok) { finishCard(card, payload.error || `HTTP ${status}`, `refused · HTTP ${status}`, true); return; }
       await followJob(payload.job.id, card);
     } catch (error) {
@@ -1404,12 +1426,14 @@
     const later = [];
     const numeric = (arg) => arg.kind === "int" || arg.kind === "float";
     const fields = command.args.map((arg) => {
-      const label = arg.positional ? arg.dest : arg.flags[arg.flags.length - 1];
       const spec = (panel.fields || {})[arg.dest] || {};
+      const secret = spec.kind === "password"; // masked, never remembered, sent in the body only
+      const label = secret ? t("Password") : arg.positional ? arg.dest : arg.flags[arg.flags.length - 1];
       let input;
       let extra = null;
       const id = `f-${panel.id}-${arg.dest}`;
-      if (arg.kind === "flag") input = el("input", { type: "checkbox", id });
+      if (secret) input = el("input", { id, type: "password", autocomplete: "new-password", maxlength: "256" });
+      else if (arg.kind === "flag") input = el("input", { type: "checkbox", id });
       else if (spec.choices_from) { input = el("select", { id }, [el("option", { value: "", text: "(default)" })]); later.push({ input, arg, spec }); }
       else if (arg.choices && arg.choices.length) input = el("select", { id }, [el("option", { value: "", text: "(default)" }), ...arg.choices.map((c) => el("option", { value: c, plain: c }))]);
       else if (spec.kind === "textarea") input = el("textarea", { id, rows: String(spec.rows || 4), placeholder: arg.metavar || "" });
@@ -1420,7 +1444,7 @@
         if (slide) { const shown = el("output", { class: "muted", text: input.value }); input.addEventListener("input", () => { shown.textContent = input.value; }); extra = shown; }
       } else input = el("input", { id, type: numeric(arg) ? "number" : "text", step: arg.kind === "float" ? "any" : null, placeholder: arg.default != null ? tf("default: {value}", { value: arg.default }) : (arg.metavar || "") });
       inputs.set(arg.dest, { input, arg, spec });
-      const hint = el("small", { class: "muted", text: arg.help || "" });
+      const hint = el("small", { class: "muted", text: secret ? "At least 8 characters. The console does not remember it." : (arg.help || "") });
       return arg.kind === "flag"
         ? el("div", { class: "field check" }, [input, el("label", { for: id, text: label }), hint])
         : el("div", { class: "field" }, [el("label", { for: id, text: label }), input, ...(extra ? [extra] : []), hint]);
@@ -1444,9 +1468,15 @@
     const collect = () => {
       const out = {};
       inputs.forEach(({ input, arg, spec }, dest) => {
+        if (spec.kind === "password") return; // a secret is never part of the remembered values
         if (arg.kind === "flag") out[dest] = input.checked;
         else if (input.value.trim() !== "") out[dest] = numeric(arg) ? Number(input.value) : (spec.kind === "textarea" ? input.value : input.value.trim());
       });
+      return out;
+    };
+    const secrets = () => {
+      const out = {};
+      inputs.forEach(({ input, spec }, dest) => { if (spec.kind === "password" && input.value) { out[dest] = input.value; input.value = ""; } });
       return out;
     };
     const forget = (stored, current) => { const wipe = {}; Object.keys(stored || {}).forEach((name) => { if (!(name in current)) wipe[name] = null; }); return Object.assign(wipe, current); };
@@ -1476,7 +1506,7 @@
       if (command.danger && !armed(run, t("Click again to run"))) return;
       const values = collect();
       savePrefs({ values: { [formKey]: forget((prefs().values || {})[formKey], values) } }).catch(() => {});
-      runCommand(runs, panel.command, values);
+      runCommand(runs, panel.command, values, secrets());
     });
     content.replaceChildren(form, runs);
   }

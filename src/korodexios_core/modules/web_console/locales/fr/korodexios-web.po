@@ -1944,3 +1944,15 @@ msgstr "Mot de passe incorrect."
 #: static/shell-settings.js
 msgid "the shared token has no password; create a user"
 msgstr "Le jeton partagé n'a pas de mot de passe ; crée un utilisateur."
+
+#: static/shell.js
+msgid "At least 8 characters. The console does not remember it."
+msgstr "Au moins 8 caractères. La console ne le retient pas."
+
+#: static/shell.js
+msgid "set"
+msgstr "défini"
+
+#: static/shell.js
+msgid "not set"
+msgstr "non défini"

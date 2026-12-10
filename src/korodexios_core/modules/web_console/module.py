@@ -66,6 +66,7 @@ from ...kernel.ui_theme import (
 from ...kernel.ui_tiers import probe_environment
 from ...kernel.users import current_caller, role_rank
 from ...logging.engine import tail_lines
+from . import users_screen
 from .addresses import reachable_for
 from .caller_rules import prefs_user, refuse_over_rpc
 from .describe import describe_argument
@@ -74,7 +75,7 @@ from .login_cli import UI_PREFIX, announce_link, daemon_link, local_link
 from .login_link import LoginCodes
 from .page_i18n import WEB_DOMAIN, WEB_LOCALES_DIR, accept_language, page_locale, page_messages
 from .password_login import SignInLimiter, sign_in_routes
-from .personal_commands import personal_commands
+from .personal_commands import PREFS_ARGS, personal_commands
 from .tier_commands import tier_commands
 from .token_session import token_routes
 
@@ -101,16 +102,6 @@ READY_WAIT_SECONDS = 30.0
 READY_POLL_SECONDS = 0.1
 
 BrowserOpener = Callable[[str], Any]
-
-_PREFS_ARGS = (
-    CliArgument(("--json",), dest="as_json", action="store_true", help="Emit JSON."),
-    CliArgument(
-        ("--user",),
-        dest="user",
-        metavar="NAME",
-        help="Whose preferences (default: the signed-in user, else 'default').",
-    ),
-)
 
 
 class WebConsoleModule(Module):
@@ -241,8 +232,7 @@ class WebConsoleModule(Module):
                 role="viewer",
                 summary="the caller's own GUI preferences: read, replace, merge, reset",
             ),
-            *token_routes(self.name, self.require_context),
-            *self._sign_in_routes(),
+            *self._account_routes(),
             IpcRoute(
                 path=THEME_PATH,
                 handler=self._theme_route,
@@ -266,9 +256,13 @@ class WebConsoleModule(Module):
             ),
         )
 
-    def _sign_in_routes(self) -> tuple[IpcRoute, ...]:
+    def _account_routes(self) -> tuple[IpcRoute, ...]:
         codes, limiter, setup = self.login_codes, self.sign_limiter, self.setup_code
-        return sign_in_routes(self.name, self.require_context, codes, limiter, setup)
+        return (
+            *token_routes(self.name, self.require_context),
+            *sign_in_routes(self.name, self.require_context, codes, limiter, setup),
+            *users_screen.users_routes(self.name, self.require_context),
+        )
 
     def register_cli(self, surface: CliSurface) -> None:
         """Contribute 'kdx ui' to the root surface."""
@@ -306,14 +300,11 @@ class WebConsoleModule(Module):
                         module_name=self.name,
                         handler=self._manifest_command,
                         show_in_wizard=False,
-                        args=(
-                            CliArgument(
-                                ("--json",), dest="as_json", action="store_true", help="Emit JSON."
-                            ),
-                        ),
+                        args=PREFS_ARGS[:1],
                     ),
                     *tier_commands(self.name, self._test_command),
                     *sign_in_commands(self.name),
+                    users_screen.users_command(self.name),
                     CliCommand(
                         name="prefs",
                         help="Show, change or reset the remembered GUI choices.",
@@ -326,7 +317,7 @@ class WebConsoleModule(Module):
                                 module_name=self.name,
                                 handler=self._prefs_show,
                                 show_in_wizard=False,
-                                args=_PREFS_ARGS,
+                                args=PREFS_ARGS,
                             ),
                             CliCommand(
                                 name="patch",
@@ -342,7 +333,7 @@ class WebConsoleModule(Module):
                                         help='e.g. \'{"defaults": {"job_queue.submit":'
                                         '{"kind": "demo"}}}\'.',
                                     ),
-                                    *_PREFS_ARGS,
+                                    *PREFS_ARGS,
                                 ),
                             ),
                             CliCommand(
@@ -360,7 +351,7 @@ class WebConsoleModule(Module):
                                         "settings, layout; none means all but "
                                         "defaults.",
                                     ),
-                                    *_PREFS_ARGS,
+                                    *PREFS_ARGS,
                                 ),
                             ),
                         ),
@@ -378,7 +369,7 @@ class WebConsoleModule(Module):
                                 module_name=self.name,
                                 handler=self._theme_list,
                                 show_in_wizard=False,
-                                args=_PREFS_ARGS,
+                                args=PREFS_ARGS,
                             ),
                             CliCommand(
                                 name="show",
@@ -400,7 +391,7 @@ class WebConsoleModule(Module):
                                         action="store_true",
                                         help="Print the :root rule instead.",
                                     ),
-                                    *_PREFS_ARGS,
+                                    *PREFS_ARGS,
                                 ),
                             ),
                             CliCommand(
@@ -416,7 +407,7 @@ class WebConsoleModule(Module):
                                         metavar="NAME",
                                         help="Theme name, see 'kdx ui theme list'.",
                                     ),
-                                    *_PREFS_ARGS,
+                                    *PREFS_ARGS,
                                 ),
                             ),
                             CliCommand(
@@ -651,13 +642,11 @@ class WebConsoleModule(Module):
         def visit(
             command: CliCommand, path: str, remote: bool, danger: bool, role: str, top: str
         ) -> None:
-            if not command.show_in_wizard:
-                return
             remote = remote and command.remote
             danger = danger or command.danger
             own = command.role or ("admin" if command.danger else "operator")
             role = max(role, own, key=role_rank)
-            if command.handler is not None:
+            if command.handler is not None and command.show_in_wizard:
                 commands.append(
                     {
                         "path": path,
@@ -718,7 +707,9 @@ class WebConsoleModule(Module):
 
     def _manifest_route(self, request: IpcRequest) -> dict[str, Any]:
         requested = request.query.get("locale", [""])[0]
-        return self.manifest(requested or None, accept_language(request))
+        caller = request.caller or current_caller()
+        manifest = self.manifest(requested or None, accept_language(request))
+        return users_screen.visible_to(manifest, caller.role if caller else None)
 
     @property
     def prefs(self) -> PrefsStore:

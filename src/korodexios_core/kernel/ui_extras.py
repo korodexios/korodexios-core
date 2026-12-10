@@ -35,6 +35,7 @@ from typing import Any
 
 from . import ui_cells
 from .browser_features import FEATURES, declared
+from .users import ROLES
 
 ICONS = (
     "home",
@@ -85,6 +86,7 @@ PANEL_KEYS = (
     "refresh_on",
     "dock",
     "locked",
+    "role",
     "terminal",
     "heading",
     "source",
@@ -168,6 +170,11 @@ def panel_extras(raw: Mapping[str, Any], panel: dict[str, Any], build: Any, iden
     heading = line(raw.get("heading"), "heading", build, ident)
     if heading:
         panel["heading"] = build.say(heading)
+    role = str(raw.get("role") or "")
+    if role in ROLES:
+        panel["role"] = role  # the least role that sees the panel; the manifest hides it below
+    elif role:
+        build.issue(f"panel role {role!r} is not one of {', '.join(ROLES)}", ident)
 
 
 def _cards(raw: Any, panels: set[str], build: Any, route: Any) -> list[dict[str, Any]]:

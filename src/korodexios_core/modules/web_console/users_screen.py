@@ -1,0 +1,214 @@
+"""The Users screen: an admin adds people, sets passwords and changes roles in the browser.
+
+The screen is a table (``GET /api/v1/ui/users``), a row action per change and a form to add
+someone, all declared in this module's ``[ui]`` and run through the ordinary command route as
+``kdx ui users add|passwd|role|remove``; each needs the admin role. The terminal twins are
+``kdx users ...``. A password is a named value of the request body (``password``), never part of
+the argument list: it is not echoed, and the audit log masks it like every secret-looking key.
+
+Guard rails: nobody removes themselves, the last named admin stays an admin, and the shared
+owner token is never a row. A new person gets no token printed (the browser would keep it in a
+job's output); they sign in with the password, and ``kdx users rotate`` issues a token later.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+from typing import Any, Final
+
+from ...cli.render import tr, write_line
+from ...constants import TAG_ERROR, TAG_OK, ExitCode
+from ...kernel.cli_contract import CliArgument, CliCommand, CliRequest
+from ...kernel.context import CoreContext
+from ...kernel.ipc import IpcRoute
+from ...kernel.passwords import PasswordError
+from ...kernel.user_passwords import set_password
+from ...kernel.users import ROLES, UserError, UserStore, role_allows, validate_name
+
+__all__ = ["USERS_PATH", "users_command", "users_routes", "visible_to"]
+USERS_PATH: Final[str] = "/api/v1/ui/users"
+_NAME = CliArgument(("name",), metavar="NAME", help="User name (a-z, 0-9, '.', '_', '-').")
+_PASSWORD = CliArgument(
+    ("--password",),
+    dest="password",
+    metavar="SECRET",
+    help="The console password, sent in the request body by the console form. On a terminal "
+    "use 'kdx users add NAME --password-stdin' instead: never type it here.",
+)
+
+
+def _store(request: CliRequest) -> UserStore:
+    chassis = request.options.get("chassis") or request.context.chassis
+    store = getattr(chassis, "users", None)
+    if store is None:  # pragma: no cover - the chassis always attaches one
+        raise UserError("this chassis has no user store")
+    return store  # type: ignore[no-any-return]
+
+
+def _other_admins(store: UserStore, name: str) -> bool:
+    return any(user.role == "admin" and user.name != name for user in store.users())
+
+
+def _existing(store: UserStore, name: str) -> Any:
+    user = store.get(name)
+    if user is None:
+        raise UserError(tr("there is no user named {name}", name=name))
+    return user
+
+
+def _attempt(action: Callable[[], str]) -> int:
+    try:
+        write_line(f"{TAG_OK} {action()}")
+    except (UserError, PasswordError) as exc:
+        write_line(f"{TAG_ERROR} {exc}")
+        return int(ExitCode.ERROR)
+    return int(ExitCode.SUCCESS)
+
+
+def _add(request: CliRequest) -> int:
+    def act() -> str:
+        name = validate_name(request.option("name"))
+        role = str(request.option("role") or "viewer")
+        password = str(request.option("password") or "")
+        if not password:
+            raise UserError(tr("a new person needs a password: they sign in with it"))
+        _store(request).add(name, role, password)  # the token is dropped, never shown
+        return tr(
+            "{name} added as {role}; they can sign in with the password", name=name, role=role
+        )
+
+    return _attempt(act)
+
+
+def _passwd(request: CliRequest) -> int:
+    def act() -> str:
+        name = str(request.option("name"))
+        store = _store(request)
+        _existing(store, name)
+        set_password(store, name, str(request.option("password") or ""))
+        return tr("password of {name} set; their other sessions ended", name=name)
+
+    return _attempt(act)
+
+
+def _role(request: CliRequest) -> int:
+    def act() -> str:
+        name, role = str(request.option("name")), str(request.option("role"))
+        store = _store(request)
+        demoting = _existing(store, name).role == "admin" and role != "admin"
+        if demoting and not _other_admins(store, name):
+            raise UserError(tr("{name} is the last admin; make another admin first", name=name))
+        store.set_role(name, role)
+        return tr("{name} is now {role}", name=name, role=role)
+
+    return _attempt(act)
+
+
+def _remove(request: CliRequest) -> int:
+    def act() -> str:
+        name = str(request.option("name"))
+        store = _store(request)
+        if request.caller is not None and request.caller.name == name:
+            raise UserError(tr("you cannot remove yourself; ask another admin"))
+        if _existing(store, name).role == "admin" and not _other_admins(store, name):
+            raise UserError(tr("{name} is the last admin; make another admin first", name=name))
+        store.remove(name)
+        return tr("user {name} removed; their token no longer works", name=name)
+
+    return _attempt(act)
+
+
+def _writing_commands(module: str) -> tuple[CliCommand, ...]:
+    role_option = CliArgument(("--role",), choices=ROLES, default="viewer", help="Role [viewer].")
+    return (
+        CliCommand(
+            name="add",
+            help="Add a person with a password.",
+            handler=_add,
+            args=(_NAME, role_option, _PASSWORD),
+            module_name=module,
+            role="admin",
+        ),
+        CliCommand(
+            name="passwd",
+            help="Set a person's password.",
+            handler=_passwd,
+            args=(_NAME, _PASSWORD),
+            module_name=module,
+            role="admin",
+        ),
+    )
+
+
+def users_command(module: str) -> CliCommand:
+    """Return 'ui users', the admin-only commands the Users screen runs."""
+    role_argument = CliArgument(("role",), metavar="ROLE", choices=ROLES, help="Role.")
+    return CliCommand(
+        name="users",
+        help="Add people and change their password or role (admin; the Users screen).",
+        module_name=module,
+        role="admin",
+        subcommands=(
+            *_writing_commands(module),
+            CliCommand(
+                name="role",
+                help="Change a person's role.",
+                handler=_role,
+                args=(_NAME, role_argument),
+                module_name=module,
+                role="admin",
+            ),
+            CliCommand(
+                name="remove",
+                help="Remove a person; their token stops working.",
+                handler=_remove,
+                args=(_NAME,),
+                module_name=module,
+                role="admin",
+            ),
+        ),
+    )
+
+
+def _rows(context: CoreContext) -> list[dict[str, Any]]:
+    store = getattr(context.chassis, "users", None)
+    if store is None:  # pragma: no cover - the chassis always attaches one
+        return []
+    seen = store.usage.usage()
+    rows = []
+    for user in store.users():
+        used = seen.get(user.name)
+        stamp = round(used.at, 3) if used and used.at else None
+        word = "set" if user.password_hash else "not set"
+        rows.append({**user.as_dict(), "password": word, "last_used": stamp})
+    return rows
+
+
+def users_routes(module: str, context: Callable[[], CoreContext]) -> tuple[IpcRoute, ...]:
+    """Return the admin-only list the Users screen shows (no hash, no token, no owner row)."""
+    return (
+        IpcRoute(
+            path=USERS_PATH,
+            handler=lambda request: {"users": _rows(context())},
+            module=module,
+            role="admin",
+            summary="the named users with role and whether a password is set; admin only",
+        ),
+    )
+
+
+def visible_to(manifest: Mapping[str, Any], role: str | None) -> dict[str, Any]:
+    """Return *manifest* without the panels that ask for a higher role than *role*.
+
+    A panel may say ``role = "admin"``; an area left with no panel disappears. *role* None (a
+    terminal on the daemon's own machine) sees everything. The routes and commands still check
+    the role themselves: this only keeps a screen out of sight of someone who cannot use it.
+    """
+    if role is None:
+        return dict(manifest)
+    modules = []
+    for entry in manifest["modules"]:
+        panels = [p for p in entry["panels"] if role_allows(role, str(p.get("role") or "viewer"))]
+        if panels or entry.get("sections"):
+            modules.append({**entry, "panels": panels})
+    return {**manifest, "modules": modules}

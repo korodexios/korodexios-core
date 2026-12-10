@@ -1944,3 +1944,15 @@ msgstr "Contraseña incorrecta."
 #: static/shell-settings.js
 msgid "the shared token has no password; create a user"
 msgstr "El token compartido no tiene contraseña; crea un usuario."
+
+#: static/shell.js
+msgid "At least 8 characters. The console does not remember it."
+msgstr "Al menos 8 caracteres. La consola no lo recuerda."
+
+#: static/shell.js
+msgid "set"
+msgstr "definida"
+
+#: static/shell.js
+msgid "not set"
+msgstr "sin definir"

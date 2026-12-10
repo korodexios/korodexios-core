@@ -43,11 +43,11 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-from . import ui_cells, ui_embed, ui_extras
+from . import ui_actions, ui_cells, ui_embed, ui_extras
 
 MANIFEST_VERSION = 1
 PANEL_TYPES = ("table", "keyvalue", "log", "text", "form", "actions", "settings", "embed")
-FIELD_KINDS = ("text", "textarea", "number", "slider", "select")
+FIELD_KINDS = ("text", "textarea", "number", "slider", "select", "password")
 ROUTE_PREFIX = "/api/v1/"
 NODE_PLACEHOLDER = "node"
 """``{node}`` in a panel source, detail source or argument: the id of the tree node selected."""
@@ -325,16 +325,9 @@ def _row_actions(raw: Any, build: _Build, ident: str) -> list[dict[str, Any]]:
             if isinstance(value, str)
         ):
             continue
-        actions.append(
-            {
-                "id": action_id,
-                "label": build.say(item.get("label") or action_id),
-                "command": command,
-                "args": args,
-                "confirm": bool(item.get("confirm", False)),
-                "danger": bool(item.get("danger", False)),
-            }
-        )
+        action = ui_actions.row_action(item, command, args, build, ident)
+        if action is not None:
+            actions.append(action)
     return actions
 
 

@@ -130,6 +130,22 @@ msgstr "Barva zvýraznění, například #5b3fd1 ('none': barva motivu)."
 msgid "Accept defaults; never prompt (also auto-detected for non-TTY runs)."
 msgstr "Přijmout výchozí hodnoty a nikdy se neptat (zjistí se i při běhu mimo terminál)."
 
+#: modules/web_console/kdx_module.toml
+msgid "Add a person"
+msgstr "Přidat osobu"
+
+#: modules/web_console/users_screen.py
+msgid "Add a person with a password."
+msgstr "Přidá osobu s heslem."
+
+#: modules/web_console/users_screen.py
+msgid "Add people and change their password or role (admin; the Users screen)."
+msgstr "Přidejte lidi a měňte jejich heslo nebo roli (správce; obrazovka Uživatelé)."
+
+#: modules/web_console/kdx_module.toml
+msgid "Add people, set their password and change what they may do."
+msgstr "Přidejte lidi, nastavte jim heslo a změňte, co mohou dělat."
+
 #: cli/container_doctor.py
 msgid "Add the keys .env lacks (never overwrites)."
 msgstr "Přidat klíče, které .env nemá (nikdy nepřepisuje)."
@@ -225,6 +241,10 @@ msgstr "Zruší úlohu ve frontě (běžící nelze odvolat)."
 #: cli/entry.py
 msgid "Certificate to trust when calling a remote https control plane."
 msgstr "Certifikát, kterému věřit při volání vzdálené https řídicí roviny."
+
+#: modules/web_console/users_screen.py
+msgid "Change a person's role."
+msgstr "Změní roli osoby."
 
 #: cli/users.py
 msgid "Change a user's role."
@@ -950,6 +970,18 @@ msgstr "Logování"
 msgid "Main surface in one pane (off) or two panes side by side or stacked."
 msgstr "Hlavní plocha v jednom panelu (off) nebo ve dvou vedle sebe nebo pod sebou."
 
+#: modules/web_console/kdx_module.toml
+msgid "Make admin"
+msgstr "Udělat správcem"
+
+#: modules/web_console/kdx_module.toml
+msgid "Make operator"
+msgstr "Udělat operátorem"
+
+#: modules/web_console/kdx_module.toml
+msgid "Make viewer"
+msgstr "Udělat pozorovatelem"
+
 #: cli/users.py
 msgid "Manage named control-plane users and their roles."
 msgstr "Spravuje pojmenované uživatele řídicí roviny a jejich role."
@@ -1174,6 +1206,10 @@ msgstr "Cesta k souboru kdx.yml nebo korodexios.yml."
 msgid "Paths"
 msgstr "Cesty"
 
+#: modules/web_console/kdx_module.toml
+msgid "People"
+msgstr "Lidé"
+
 #: modules/web_console/personal_commands.py
 msgid "Pin a panel to Home."
 msgstr "Připni panel na Domů."
@@ -1382,9 +1418,17 @@ msgstr "Zaregistruje démona ke spuštění při přihlášení a hned ho spust�
 msgid "Reload one module of the running daemon without restarting it."
 msgstr "Znovu načte jeden modul běžícího démona bez jeho restartu."
 
+#: modules/web_console/kdx_module.toml
+msgid "Remove"
+msgstr "Odebrat"
+
 #: cli/config_edit.py
 msgid "Remove a key from the local layer, so the layer below it applies again."
 msgstr "Odstraní klíč z lokální vrstvy, takže znovu platí vrstva pod ní."
+
+#: modules/web_console/users_screen.py
+msgid "Remove a person; their token stops working."
+msgstr "Odebere osobu; její token přestane fungovat."
 
 #: cli/language.py
 msgid "Remove obsolete translations (strings no longer in the template)."
@@ -1461,6 +1505,14 @@ msgstr "Přepíše konvence, playbook a šablonu specifikace z jádra."
 #: modules/web_console/personal_commands.py
 msgid "Ribbon with icons only or with labels."
 msgstr "Ikonový pruh jen s ikonami nebo i s popisky."
+
+#: modules/web_console/users_screen.py
+msgid "Role [viewer]."
+msgstr "Role [viewer]."
+
+#: modules/web_console/users_screen.py
+msgid "Role."
+msgstr "Role."
 
 #: modules/web_console/personal_commands.py
 msgid "Room between lines."
@@ -1586,9 +1638,17 @@ msgstr "Název služby [korodexios-<projekt>]."
 msgid "Set a key in the local layer (kdx.local.yml), checked against its declaration."
 msgstr "Nastaví klíč v lokální vrstvě (kdx.local.yml) po kontrole vůči jeho deklaraci."
 
+#: modules/web_console/users_screen.py
+msgid "Set a person's password."
+msgstr "Nastaví heslo osoby."
+
 #: cli/users.py
 msgid "Set a user's console password; their other sessions end."
 msgstr "Nastaví uživateli heslo do konzole; jeho ostatní relace skončí."
+
+#: modules/web_console/kdx_module.toml
+msgid "Set password"
+msgstr "Nastavit heslo"
 
 #: cli/container_doctor.py
 msgid "Set up rootless-engine ids: explains why sudo is needed, shows the commands, asks, then lets sudo ask for the password."
@@ -1838,6 +1898,10 @@ msgstr "Úroveň GUI, která se má přidat."
 msgid "The backup copy folder."
 msgstr "Složka kopie zálohy."
 
+#: modules/web_console/users_screen.py
+msgid "The console password, sent in the request body by the console form. On a terminal use 'kdx users add NAME --password-stdin' instead: never type it here."
+msgstr "Heslo ke konzoli, které formulář konzole posílá v těle požadavku. V terminálu použijte místo toho 'kdx users add NAME --password-stdin': nikdy ho sem nepište."
+
 #: kernel/ui_tier_data.py
 msgid "The container files are verified with Docker running Linux containers: on Debian and with Docker Desktop on Windows (Linux engine), and with rootless Podman 5.4 on Debian 13 inside an LXC (build and run with --network=host, ids from 'kdx container fix'). Podman compose providers were not tried; Windows containers (the Windows engine) are not supported - the image is Linux. The build stage needs network access (package index, and git for the default git chassis source)."
 msgstr "Soubory kontejneru jsou ověřeny s Dockerem s Linux kontejnery: na Debianu a s Docker Desktop na Windows (Linux engine), a s rootless Podman 5.4 na Debianu 13 v LXC (build a běh s --network=host, id z 'kdx container fix'). Podman compose providery zkoušeny nebyly; Windows kontejnery (Windows engine) nejsou podporovány - obraz je Linux. Fáze buildu potřebuje síť (index balíčků a git pro výchozí git zdroj jádra)."
@@ -1890,6 +1954,10 @@ msgstr "Název motivu [aktivní motiv]."
 msgid "Theme name, see 'kdx ui theme list'."
 msgstr "Název motivu, viz 'kdx ui theme list'."
 
+#: modules/web_console/kdx_module.toml
+msgid "They sign in with the name and the password you set here. viewer reads, operator also runs commands, admin also manages people."
+msgstr "Přihlašují se jménem a heslem, které zde nastavíte. Pozorovatel (viewer) čte, operátor (operator) navíc spouští příkazy, správce (admin) navíc spravuje lidi."
+
 #: modules/mcp_server/kdx_module.toml
 msgid "Tool"
 msgstr "Nástroj"
@@ -1925,6 +1993,10 @@ msgstr "Doba běhu"
 #: cli/users.py
 msgid "User name (a-z, 0-9, '.', '_', '-')."
 msgstr "Jméno uživatele (a-z, 0-9, '.', '_', '-')."
+
+#: modules/web_console/kdx_module.toml
+msgid "Users"
+msgstr "Uživatelé"
 
 #: modules/backup_engine/module.py
 msgid "Validate inputs and show what a backup would copy."
@@ -1986,7 +2058,7 @@ msgstr "Kdo smí otevřít konzoli?"
 msgid "Who uses it, and how (terminal, web page, other programs)?"
 msgstr "Kdo ji používá a jak (terminál, webová stránka, jiné programy)?"
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Whose preferences (default: the signed-in user, else 'default')."
 msgstr "Čí nastavení (výchozí je přihlášený uživatel, jinak 'default')."
 
@@ -2065,6 +2137,10 @@ msgstr "volný rozsah, který nikdo nepoužívá (zkontroluj ho a spusť jako ad
 #: kernel/ui_tier_data.py
 msgid "a module [ui] table or one static page is enough (less to build and maintain)"
 msgstr "stačí tabulka [ui] modulu nebo jedna statická stránka (méně na build a údržbu)"
+
+#: modules/web_console/users_screen.py
+msgid "a new person needs a password: they sign in with it"
+msgstr "nová osoba potřebuje heslo: přihlašuje se jím"
 
 #: cli/proposal.py
 msgid "a proposal needs a title"
@@ -3814,6 +3890,10 @@ msgstr "okno je vypnuté: kopie zůstávají, dokud se okno neotevře nebo se ne
 msgid "theme: {name}"
 msgstr "téma: {name}"
 
+#: modules/web_console/users_screen.py
+msgid "there is no user named {name}"
+msgstr "uživatel se jménem {name} neexistuje"
+
 #: cli/agents.py
 msgid "these read AGENTS.md directly: {names}"
 msgstr "tyto čtou AGENTS.md přímo: {names}"
@@ -4014,6 +4094,10 @@ msgstr "zapsáno {path}"
 msgid "yes"
 msgstr "ano"
 
+#: modules/web_console/users_screen.py
+msgid "you cannot remove yourself; ask another admin"
+msgstr "nemůžete odebrat sami sebe; požádejte jiného správce"
+
 #: kernel/ui_tier_data.py
 msgid "you want component tests (Vitest + @vue/test-utils) and end-to-end tests (Playwright)"
 msgstr "chcete testy komponent (Vitest + @vue/test-utils) a end-to-end testy (Playwright)"
@@ -4158,6 +4242,10 @@ msgstr "{locale}: {added} nových, {stale} zastaralých"
 msgid "{locale}: {count} obsolete removed"
 msgstr "{locale}: odstraněno zastaralých: {count}"
 
+#: modules/web_console/users_screen.py
+msgid "{name} added as {role}; they can sign in with the password"
+msgstr "{name} byl(a) přidán(a) jako {role}; může se přihlásit heslem"
+
 #: cli/db.py
 msgid "{name} backed up to {path}"
 msgstr "{name} zálohována do {path}"
@@ -4173,6 +4261,10 @@ msgstr "{name} je v cooldownu do {when}"
 #: cli/users.py
 msgid "{name} is now {role}"
 msgstr "{name} má nyní roli {role}"
+
+#: modules/web_console/users_screen.py
+msgid "{name} is the last admin; make another admin first"
+msgstr "{name} je poslední správce; nejdřív udělejte správcem někoho jiného"
 
 #: cli/service.py
 msgid "{name} removed; the daemon no longer starts at logon"

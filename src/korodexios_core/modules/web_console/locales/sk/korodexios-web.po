@@ -1944,3 +1944,15 @@ msgstr "Nesprávne heslo."
 #: static/shell-settings.js
 msgid "the shared token has no password; create a user"
 msgstr "Spoločný token nemá heslo; vytvorte si používateľa."
+
+#: static/shell.js
+msgid "At least 8 characters. The console does not remember it."
+msgstr "Aspoň 8 znakov. Konzola si ho nepamätá."
+
+#: static/shell.js
+msgid "set"
+msgstr "nastavené"
+
+#: static/shell.js
+msgid "not set"
+msgstr "nenastavené"

@@ -1943,3 +1943,15 @@ msgstr ""
 #: static/shell-settings.js
 msgid "the shared token has no password; create a user"
 msgstr ""
+
+#: static/shell.js
+msgid "At least 8 characters. The console does not remember it."
+msgstr ""
+
+#: static/shell.js
+msgid "set"
+msgstr ""
+
+#: static/shell.js
+msgid "not set"
+msgstr ""

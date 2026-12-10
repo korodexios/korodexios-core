@@ -128,6 +128,22 @@ msgstr ""
 msgid "Accept defaults; never prompt (also auto-detected for non-TTY runs)."
 msgstr ""
 
+#: modules/web_console/kdx_module.toml
+msgid "Add a person"
+msgstr ""
+
+#: modules/web_console/users_screen.py
+msgid "Add a person with a password."
+msgstr ""
+
+#: modules/web_console/users_screen.py
+msgid "Add people and change their password or role (admin; the Users screen)."
+msgstr ""
+
+#: modules/web_console/kdx_module.toml
+msgid "Add people, set their password and change what they may do."
+msgstr ""
+
 #: cli/container_doctor.py
 msgid "Add the keys .env lacks (never overwrites)."
 msgstr ""
@@ -222,6 +238,10 @@ msgstr ""
 
 #: cli/entry.py
 msgid "Certificate to trust when calling a remote https control plane."
+msgstr ""
+
+#: modules/web_console/users_screen.py
+msgid "Change a person's role."
 msgstr ""
 
 #: cli/users.py
@@ -948,6 +968,18 @@ msgstr ""
 msgid "Main surface in one pane (off) or two panes side by side or stacked."
 msgstr ""
 
+#: modules/web_console/kdx_module.toml
+msgid "Make admin"
+msgstr ""
+
+#: modules/web_console/kdx_module.toml
+msgid "Make operator"
+msgstr ""
+
+#: modules/web_console/kdx_module.toml
+msgid "Make viewer"
+msgstr ""
+
 #: cli/users.py
 msgid "Manage named control-plane users and their roles."
 msgstr ""
@@ -1172,6 +1204,10 @@ msgstr ""
 msgid "Paths"
 msgstr ""
 
+#: modules/web_console/kdx_module.toml
+msgid "People"
+msgstr ""
+
 #: modules/web_console/personal_commands.py
 msgid "Pin a panel to Home."
 msgstr ""
@@ -1380,8 +1416,16 @@ msgstr ""
 msgid "Reload one module of the running daemon without restarting it."
 msgstr ""
 
+#: modules/web_console/kdx_module.toml
+msgid "Remove"
+msgstr ""
+
 #: cli/config_edit.py
 msgid "Remove a key from the local layer, so the layer below it applies again."
+msgstr ""
+
+#: modules/web_console/users_screen.py
+msgid "Remove a person; their token stops working."
 msgstr ""
 
 #: cli/language.py
@@ -1458,6 +1502,14 @@ msgstr ""
 
 #: modules/web_console/personal_commands.py
 msgid "Ribbon with icons only or with labels."
+msgstr ""
+
+#: modules/web_console/users_screen.py
+msgid "Role [viewer]."
+msgstr ""
+
+#: modules/web_console/users_screen.py
+msgid "Role."
 msgstr ""
 
 #: modules/web_console/personal_commands.py
@@ -1584,8 +1636,16 @@ msgstr ""
 msgid "Set a key in the local layer (kdx.local.yml), checked against its declaration."
 msgstr ""
 
+#: modules/web_console/users_screen.py
+msgid "Set a person's password."
+msgstr ""
+
 #: cli/users.py
 msgid "Set a user's console password; their other sessions end."
+msgstr ""
+
+#: modules/web_console/kdx_module.toml
+msgid "Set password"
 msgstr ""
 
 #: cli/container_doctor.py
@@ -1836,6 +1896,10 @@ msgstr ""
 msgid "The backup copy folder."
 msgstr ""
 
+#: modules/web_console/users_screen.py
+msgid "The console password, sent in the request body by the console form. On a terminal use 'kdx users add NAME --password-stdin' instead: never type it here."
+msgstr ""
+
 #: kernel/ui_tier_data.py
 msgid "The container files are verified with Docker running Linux containers: on Debian and with Docker Desktop on Windows (Linux engine), and with rootless Podman 5.4 on Debian 13 inside an LXC (build and run with --network=host, ids from 'kdx container fix'). Podman compose providers were not tried; Windows containers (the Windows engine) are not supported - the image is Linux. The build stage needs network access (package index, and git for the default git chassis source)."
 msgstr ""
@@ -1888,6 +1952,10 @@ msgstr ""
 msgid "Theme name, see 'kdx ui theme list'."
 msgstr ""
 
+#: modules/web_console/kdx_module.toml
+msgid "They sign in with the name and the password you set here. viewer reads, operator also runs commands, admin also manages people."
+msgstr ""
+
 #: modules/mcp_server/kdx_module.toml
 msgid "Tool"
 msgstr ""
@@ -1922,6 +1990,10 @@ msgstr ""
 
 #: cli/users.py
 msgid "User name (a-z, 0-9, '.', '_', '-')."
+msgstr ""
+
+#: modules/web_console/kdx_module.toml
+msgid "Users"
 msgstr ""
 
 #: modules/backup_engine/module.py
@@ -1984,7 +2056,7 @@ msgstr ""
 msgid "Who uses it, and how (terminal, web page, other programs)?"
 msgstr ""
 
-#: modules/web_console/module.py
+#: modules/web_console/personal_commands.py
 msgid "Whose preferences (default: the signed-in user, else 'default')."
 msgstr ""
 
@@ -2062,6 +2134,10 @@ msgstr ""
 
 #: kernel/ui_tier_data.py
 msgid "a module [ui] table or one static page is enough (less to build and maintain)"
+msgstr ""
+
+#: modules/web_console/users_screen.py
+msgid "a new person needs a password: they sign in with it"
 msgstr ""
 
 #: cli/proposal.py
@@ -3812,6 +3888,10 @@ msgstr ""
 msgid "theme: {name}"
 msgstr ""
 
+#: modules/web_console/users_screen.py
+msgid "there is no user named {name}"
+msgstr ""
+
 #: cli/agents.py
 msgid "these read AGENTS.md directly: {names}"
 msgstr ""
@@ -4012,6 +4092,10 @@ msgstr ""
 msgid "yes"
 msgstr ""
 
+#: modules/web_console/users_screen.py
+msgid "you cannot remove yourself; ask another admin"
+msgstr ""
+
 #: kernel/ui_tier_data.py
 msgid "you want component tests (Vitest + @vue/test-utils) and end-to-end tests (Playwright)"
 msgstr ""
@@ -4156,6 +4240,10 @@ msgstr ""
 msgid "{locale}: {count} obsolete removed"
 msgstr ""
 
+#: modules/web_console/users_screen.py
+msgid "{name} added as {role}; they can sign in with the password"
+msgstr ""
+
 #: cli/db.py
 msgid "{name} backed up to {path}"
 msgstr ""
@@ -4170,6 +4258,10 @@ msgstr ""
 
 #: cli/users.py
 msgid "{name} is now {role}"
+msgstr ""
+
+#: modules/web_console/users_screen.py
+msgid "{name} is the last admin; make another admin first"
 msgstr ""
 
 #: cli/service.py
