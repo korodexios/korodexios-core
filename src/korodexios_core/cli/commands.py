@@ -1507,7 +1507,7 @@ def _rpc_as_job(
     write_line(
         f"{TAG_NOTE} " + tr("{job_id} started; Ctrl+C stops watching, not the job", job_id=job_id)
     )
-    return follow_job(discovery, job_id)
+    return follow_job(discovery, job_id, signals=_chassis(request).signals)
 
 
 def _advice_for(hint: str) -> str:

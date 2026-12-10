@@ -16,6 +16,7 @@ from ..constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ..events.bus import matches
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ..kernel.ipc import JOBS_PATH, SHUTDOWN_PATH, IpcDiscovery
+from .follow_stop import StopSignals, stop_code, until_stopped
 from .render import dump_json, print_table, tr, write_line
 from .rpc_exit import json_no_daemon
 
@@ -149,6 +150,10 @@ def connect(request: CliRequest) -> IpcDiscovery | None:
     return discovery
 
 
+def _signals(request: CliRequest) -> StopSignals:
+    return cast("Chassis", request.options.get("chassis") or request.context.chassis).signals
+
+
 def _call(
     discovery: IpcDiscovery, route: str, *, method: str = "GET", payload: Any = None
 ) -> tuple[int, Any] | None:
@@ -212,10 +217,11 @@ def follow_job(
     job_id: str,
     *,
     sleep: Callable[[float], None] = time.sleep,
+    signals: StopSignals | None = None,
 ) -> int:
-    """Print a job's output as it grows; return its exit code once it ends."""
+    """Print a job's output as it grows; return its exit code when it ends, 130/143 on a stop."""
     shown = 0
-    while True:
+    while (stopped := stop_code(signals)) is None:
         reply = _call(discovery, f"{JOBS_PATH}?id={job_id}")
         if reply is None:
             return int(ExitCode.ERROR)
@@ -241,6 +247,7 @@ def follow_job(
             exit_code = job.get("exit_code")
             return int(exit_code) if exit_code is not None else int(ExitCode.ERROR)
         sleep(FOLLOW_POLL_SECONDS)
+    return stopped
 
 
 def _show(request: CliRequest) -> int:
@@ -249,7 +256,7 @@ def _show(request: CliRequest) -> int:
         return int(ExitCode.ERROR)
     job_id = str(request.option("job_id"))
     if request.flag("follow") and not request.flag("as_json"):
-        return follow_job(discovery, job_id)
+        return follow_job(discovery, job_id, signals=_signals(request))
     reply = _call(discovery, f"{JOBS_PATH}?id={job_id}")
     if reply is None:
         return int(ExitCode.ERROR)
@@ -320,14 +327,14 @@ def _events(request: CliRequest) -> int:
     show_all = bool(request.flag("show_all")) or pattern != "*"
     count = request.option("count")
     remaining = int(count) if count is not None else None
-    as_json = bool(request.flag("as_json"))
+    as_json, signals = bool(request.flag("as_json")), _signals(request)
     if not as_json:
         write_line(
             f"{TAG_NOTE} "
             + tr("following events at {base_url} (Ctrl+C to stop)", base_url=discovery.base_url())
         )
     try:
-        for event in discovery.events(EVENTS_PATH):
+        for event in until_stopped(discovery.events(EVENTS_PATH), signals):
             name = str(event.get("name", ""))
             if not matches(pattern, name) or (not show_all and ROUTINE_EVENTS.match(name)):
                 continue
@@ -339,10 +346,8 @@ def _events(request: CliRequest) -> int:
                     f"{stamp}  {name:<28} {event.get('source') or '-':<14} "
                     f"{_compact(event.get('payload'))}"
                 )
-            if remaining is not None:
-                remaining -= 1
-                if remaining <= 0:
-                    return 0
+            if remaining is not None and (remaining := remaining - 1) <= 0:
+                return 0
     except OSError as exc:
         code = getattr(exc, "code", None)
         if code in (401, 403):
@@ -352,6 +357,8 @@ def _events(request: CliRequest) -> int:
         else:
             write_line(f"{TAG_ERROR} " + tr("the event feed ended: {exc}", exc=exc))
         return int(ExitCode.ERROR)
+    if (stopped := stop_code(signals)) is not None:
+        return stopped
     write_line(f"{TAG_NOTE} the daemon closed the feed (it is stopping)")
     return 0
 
