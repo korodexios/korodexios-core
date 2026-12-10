@@ -13,12 +13,13 @@
   --kdx-waiting: #f4a261;
   --kdx-warning: #f5c26b;
   --kdx-error: #f28b8b;
+  --kdx-running: #6cb6ff;
   /* One variable per status word (error, waiting, warning, running, ok, done): chips, bubbles and
      tiles read these, so a setting can recolour a state in one place. */
   --state-error: var(--kdx-error);
   --state-waiting: var(--kdx-waiting);
   --state-warning: var(--kdx-warning);
-  --state-running: var(--kdx-accent);
+  --state-running: var(--kdx-running);
   --state-ok: var(--kdx-ok);
   --state-done: #8e8ba0;
   --side-w: 280px;
@@ -36,7 +37,7 @@
     --kdx-bg: #f6f5fa; --kdx-panel: #ecebf3; --kdx-sel: #ddd9ee; --kdx-text: #1d1b26;
     --kdx-muted: #5b5870; --kdx-line: #cfcce0; --kdx-accent: #5b3fd1; --kdx-on-accent: #ffffff;
     --kdx-ok: #17794a; --kdx-waiting: #a34e0b; --kdx-warning: #85560a; --kdx-error: #b42323;
-    --state-done: #6a677c;
+    --kdx-running: #1f5fbf; --state-done: #6a677c;
     color-scheme: light;
   }
 }

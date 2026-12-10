@@ -76,10 +76,13 @@ browser, and every project shows what needs a person with the same six status wo
 - **Breaking:** `[ui] badge` becomes `counts`, and the route answers a count per state,
   `{"waiting": 3, "error": 1}`, instead of one number. Migration: rename the key and return
   `{state: n}`.
-- **Breaking:** theme tokens `warn` and `bad` are now `warning` and `error`, and a new token
-  `waiting` exists (CSS variables `--kdx-warning`, `--kdx-error`, `--kdx-waiting`; aliases
-  `--warning`, `--error`, `--waiting`). A custom theme that still says `warn` or `bad` is
-  refused with "did you mean 'warning'?". Migration: rename the two keys in your theme files.
+- **Breaking:** theme tokens `warn` and `bad` are now `warning` and `error`, and two new
+  tokens exist, `waiting` and `running` (CSS variables `--kdx-warning`, `--kdx-error`,
+  `--kdx-waiting`, `--kdx-running`; aliases `--warning`, `--error`, `--waiting`,
+  `--running`). `running` is blue in every built-in theme and no longer borrows the accent; a
+  theme sets it like any other token, and `kdx ui theme check` measures it on the panel. A
+  custom theme that still says `warn` or `bad` is refused with "did you mean 'warning'?".
+  Migration: rename the two keys in your theme files.
 - **Breaking:** the CSS classes `.tone-*` are now `.state-*` (`.state-error`, `.state-waiting`
   ...). Migration: rename them in any stylesheet that targets the console or a seeded app.
 - The job queue's states map onto the six words: `queued` -> `waiting`, `running` ->

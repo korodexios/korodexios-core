@@ -6,6 +6,7 @@
   --kdx-bg: #f6f5fa; --kdx-panel: #ecebf3; --kdx-sel: #ddd9ee; --kdx-text: #1d1b26;
   --kdx-muted: #5b5870; --kdx-line: #cfcce0; --kdx-accent: #5b3fd1; --kdx-on-accent: #ffffff;
   --kdx-ok: #17794a; --kdx-waiting: #a34e0b; --kdx-warning: #85560a; --kdx-error: #b42323;
+  --kdx-running: #1f5fbf;
   --side-w: 260px;
   color-scheme: light dark;
   font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -15,6 +16,7 @@
     --kdx-bg: #17161c; --kdx-panel: #1e1d25; --kdx-sel: #2a2736; --kdx-text: #e6e4ee;
     --kdx-muted: #a8a4ba; --kdx-line: #34313f; --kdx-accent: #a78bfa; --kdx-on-accent: #17161c;
     --kdx-ok: #6ee7a8; --kdx-waiting: #f4a261; --kdx-warning: #f5c26b; --kdx-error: #f28b8b;
+    --kdx-running: #6cb6ff;
   }
 }
 :root.density-compact { font-size: 13px; }
@@ -68,7 +70,7 @@ button.tile { display: flex; flex-direction: column; justify-content: flex-start
 .tile.state-waiting { border-left-color: var(--kdx-waiting); }
 .tile.state-warning { border-left-color: var(--kdx-warning); }
 .tile.state-error { border-left-color: var(--kdx-error); }
-.tile.state-running { border-left-color: var(--kdx-accent); }
+.tile.state-running { border-left-color: var(--kdx-running); }
 .tile.state-done { border-left-color: var(--kdx-line); }
 .side-heading { margin: 10px 12px 2px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--kdx-muted); }
 .terminal-line { margin: 8px 0 0; }

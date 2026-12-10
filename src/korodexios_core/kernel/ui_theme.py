@@ -33,6 +33,7 @@ TOKENS = (
     "waiting",
     "warning",
     "error",
+    "running",
 )
 DEFAULT_THEME = "graphite"
 MAX_THEME_BYTES = 16 * 1024
@@ -55,6 +56,7 @@ BUILTIN: dict[str, dict[str, str]] = {
         "waiting": "#f4a261",
         "warning": "#f5c26b",
         "error": "#f28b8b",
+        "running": "#6cb6ff",
     },
     "light": {
         "bg": "#f6f5fa",
@@ -69,6 +71,7 @@ BUILTIN: dict[str, dict[str, str]] = {
         "waiting": "#a34e0b",
         "warning": "#85560a",
         "error": "#b42323",
+        "running": "#1f5fbf",
     },
     "contrast": {
         "bg": "#000000",
@@ -83,6 +86,7 @@ BUILTIN: dict[str, dict[str, str]] = {
         "waiting": "#ffb27a",
         "warning": "#ffd37a",
         "error": "#ff9a9a",
+        "running": "#8cc8ff",
     },
 }
 HIGH_CONTRAST = frozenset({"contrast"})
@@ -99,6 +103,7 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "waiting": ("--waiting",),
     "warning": ("--warning",),
     "error": ("--error",),
+    "running": ("--running",),
 }
 
 # (foreground token, background token, what it is) - every pair a person must be able to read
@@ -112,6 +117,7 @@ PAIRS = (
     ("waiting", "panel", "waiting state on a panel"),
     ("warning", "panel", "warning state on a panel"),
     ("error", "panel", "error state on a panel"),
+    ("running", "panel", "running state on a panel"),
     ("accent", "panel", "accent on a panel"),
 )
 
