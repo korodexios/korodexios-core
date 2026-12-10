@@ -127,13 +127,16 @@ run_line() { # dir line log -> exit code; what runs until stopped gets a few sec
 }
 
 start_daemon() {
-  local port=18123 # the documented default, so `kdx status --port 18123` finds it
-  if ! python3 -c 'import socket as k; s = k.socket(); s.setsockopt(k.SOL_SOCKET, k.SO_REUSEADDR, 1); s.bind(("127.0.0.1", 18123))' 2>/dev/null; then
-    port=$(free_port)
-  fi
+  local port=18123 tries=0 # the documented default, so `kdx status --port 18123` finds it
+  # a daemon of an earlier line may still be stopping: give the port a few seconds
+  until python3 -c 'import socket as k; s = k.socket(); s.setsockopt(k.SOL_SOCKET, k.SO_REUSEADDR, 1); s.bind(("127.0.0.1", 18123))' 2>/dev/null; do
+    tries=$((tries + 1))
+    if [ $tries -ge 20 ]; then port=$(free_port); break; fi
+    sleep 0.5
+  done
   (cd "$PROJECT" && exec setsid kdx --no-log-file -y run --ipc-port "$port" >"$WORK/logs/daemon.log" 2>&1) &
   DAEMON_PID=$!
-  local tries=0
+  tries=0
   while [ $tries -lt 60 ]; do
     if (cd "$PROJECT" && kdx status --json >/dev/null 2>&1); then return 0; fi
     sleep 0.5; tries=$((tries + 1))
