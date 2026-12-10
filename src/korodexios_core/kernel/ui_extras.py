@@ -7,7 +7,7 @@ These are optional parts of a ``[ui]`` table (see :mod:`.ui_manifest` for the pa
     icon = "folder"                       # one of ICONS; an unknown name is reported
     help = "Your books: search, borrow, return."   # the area's one-line purpose (Home, Help)
     position = "bottom"                   # the area sits at the foot of the ribbon
-    badge = "/api/v1/library/overdue"     # a route returning a count, drawn on the icon
+    counts = "/api/v1/library/counts"     # a route answering {"<state>": <int>}, for the menu
 
     [[ui.cards]]                          # Home cards: one number each, a click opens a panel
     id = "overdue"
@@ -72,7 +72,7 @@ AREA_KEYS = (
     "panels",
     "sections",
     "position",
-    "badge",
+    "counts",
     "help",
     "cards",
     "permissions",
@@ -89,6 +89,10 @@ PANEL_KEYS = (
     "role",
     "terminal",
     "heading",
+    "status",
+    "counts",
+    "technical",
+    "show",
     "source",
     "path",
     "columns",
@@ -135,7 +139,7 @@ def line(value: Any, what: str, build: Any, ident: str) -> str:
 
 
 def area(declaration: Mapping[str, Any], entry: dict[str, Any], build: Any, route: Any) -> None:
-    """Add the optional area parts (icon check, help, position, badge, cards) to *entry*."""
+    """Add the optional area parts (icon check, help, position, counts, cards) to *entry*."""
     unknown_keys(declaration, AREA_KEYS, "[ui]", build)
     icon = entry.get("icon", "")
     if icon and icon not in ICONS:
@@ -157,9 +161,9 @@ def area(declaration: Mapping[str, Any], entry: dict[str, Any], build: Any, rout
         )
     if features:
         entry["permissions"] = features
-    badge = route(declaration.get("badge"), "ui.badge", build, "")
-    if badge:
-        entry["badge"] = badge
+    counts = route(declaration.get("counts"), "ui.counts", build, "")
+    if counts:
+        entry["counts"] = counts
     cards = _cards(declaration.get("cards"), {p["id"] for p in entry["panels"]}, build, route)
     if cards:
         entry["cards"] = cards

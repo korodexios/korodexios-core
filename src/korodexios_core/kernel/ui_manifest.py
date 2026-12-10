@@ -24,7 +24,7 @@ the command's own argument). Any panel may name ``refresh_on`` bus event prefixe
 load again. Nothing here is code: the renderer decides colours and widgets.
 
 A shell (the window with a ribbon, side list, bottom panel and inspector) reads more optional
-declarations: ``help``, ``position = "bottom"``, ``badge`` and Home ``[[ui.cards]]`` on the
+declarations: ``help``, ``position = "bottom"``, ``counts`` and Home ``[[ui.cards]]`` on the
 ``[ui]`` table, ``terminal`` and ``heading`` on a panel (all in :mod:`.ui_extras`, which also
 reports keys nobody reads); ``[[ui.sections]]`` give the
 side list one collapsible tree each (``id``, ``title``, ``tree`` route, ``empty`` text; the
@@ -43,7 +43,7 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-from . import ui_actions, ui_cells, ui_embed, ui_extras
+from . import ui_actions, ui_cells, ui_embed, ui_extras, ui_status
 
 MANIFEST_VERSION = 1
 PANEL_TYPES = ("table", "keyvalue", "log", "text", "form", "actions", "settings", "embed")
@@ -169,7 +169,7 @@ def _module_entry(name: str, declaration: Any, build: _Build) -> dict[str, Any] 
         "order": _int(declaration.get("order"), 100),
         "panels": panels,
     }
-    # help, placement, badge and Home cards are only present when declared, so older
+    # help, placement, counts and Home cards are only present when declared, so older
     # renderers see the same shape they always did
     ui_extras.area(declaration, entry, build, _route_or_issue)
     if sections:
@@ -261,9 +261,9 @@ def _panel(raw: Any, index: int, build: _Build, seen: set[str]) -> dict[str, Any
     topics = ui_cells.refresh_on(raw.get("refresh_on"), build, ident)
     if topics:
         panel["refresh_on"] = topics  # bus event prefixes that make the panel load again
-    ok = _TYPES[kind](raw, panel, build, ident)
-    if not ok:
+    if not _TYPES[kind](raw, panel, build, ident):
         return None
+    ui_status.status_parts(raw, panel, build, ident)  # row status, counts, technical fields
     seen.add(ident)
     return panel
 

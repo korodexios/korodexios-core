@@ -99,14 +99,14 @@ def _ui(**extra: object) -> dict[str, object]:
     return {"panels": panel, **extra}
 
 
-def test_manifest_carries_position_badge_sections_and_dock() -> None:
+def test_manifest_carries_position_counts_sections_and_dock() -> None:
     manifest = build_manifest(
         [
             (
                 "items",
                 {
                     "position": "bottom",
-                    "badge": "/api/v1/x/count",
+                    "counts": "/api/v1/x/count",
                     "sections": [
                         {"id": "groups", "title": "Groups", "tree": "/api/v1/x/tree"},
                         {"id": "labels", "tree": "/api/v1/x/labels", "empty": "None"},
@@ -126,7 +126,7 @@ def test_manifest_carries_position_badge_sections_and_dock() -> None:
         ]
     )
     entry = manifest["modules"][0]
-    assert entry["position"] == "bottom" and entry["badge"] == "/api/v1/x/count"
+    assert entry["position"] == "bottom" and entry["counts"] == "/api/v1/x/count"
     assert [s["id"] for s in entry["sections"]] == ["groups", "labels"]
     assert entry["sections"][1]["title"] == "labels" and entry["sections"][1]["empty"] == "None"
     player, plain = entry["panels"]
@@ -147,7 +147,7 @@ def test_manifest_drops_bad_shell_declarations_and_says_why() -> None:
                 "m",
                 _ui(
                     position="left",
-                    badge="http://elsewhere/x",
+                    counts="http://elsewhere/x",
                     sections=[
                         {"id": "ok", "tree": "/api/v1/t"},
                         {"id": "ok", "tree": "/api/v1/t"},  # duplicate
@@ -160,7 +160,7 @@ def test_manifest_drops_bad_shell_declarations_and_says_why() -> None:
         ]
     )
     entry = manifest["modules"][0]
-    assert "position" not in entry and "badge" not in entry
+    assert "position" not in entry and "counts" not in entry
     assert [s["id"] for s in entry["sections"]] == ["ok"]
     assert len(manifest["issues"]) >= 5
 

@@ -502,9 +502,9 @@
 
   async function refreshBadges() {
     for (const area of areas()) {
-      if (!area.entry || !area.entry.badge) continue;
+      if (!area.entry || !area.entry.counts) continue;
       try {
-        const payload = await api(area.entry.badge);
+        const payload = await api(area.entry.counts);
         const count = typeof payload === "number" ? payload : (payload.count ?? payload.total ?? 0);
         state.badges[area.id] = Number(count) || 0;
       } catch (error) { if (error instanceof AuthError) throw error; }

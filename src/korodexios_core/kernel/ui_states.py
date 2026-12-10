@@ -14,7 +14,8 @@ from typing import Any
 STATES = ("error", "waiting", "warning", "running", "ok", "done")
 SEVERITY: dict[str, int] = {state: rank for rank, state in enumerate(STATES)}
 MAX_STATES = 32
-RENAMED = {"tones": "states", "tone": "state"}  # the one key a hint must still name
+# old key names a hint must still point away from
+RENAMED = {"tones": "states", "tone": "state", "badge": "counts"}
 
 
 def closest(word: str) -> str:

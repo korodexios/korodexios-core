@@ -756,8 +756,19 @@ buttons (`buttons`: a label that runs a known command), the last values typed in
 `theme`, `last_tab`, `density`). The manifest is only the default; never put per-person
 state in a module's `[ui]`.
 
+**Row status, counts and technical fields** (table panels; the shell draws them):
+`status = { column = "state", map = { pending = "waiting" }, since = "created" }` names the
+column that holds a row's state (`map` turns your words into the six states; `since` is an
+optional time column); `counts = "/api/v1/library/loans/counts"` is a route answering
+`{"<state>": <int>}` (also allowed on `[ui]`); `technical = ["checksum", "*_key"]` and
+`show = ["owner_id"]` (table, keyvalue and `detail`) list field names or globs folded under
+"Technical details" or kept visible; `id`, `*_id`, `hash`, `*_hash`, `etag`, `rev`,
+`revision` and `sha*` are technical by default. A column or state that does not exist, a name
+in both lists or a counts route outside `/api/v1/` is listed under `issues`.
+
 **For a window with a ribbon, side list, bottom panel and inspector** (a shell), a module's
-`[ui]` may also say `position = "bottom"` and `badge = "/api/v1/..."` (its ribbon entry),
+`[ui]` may also say `position = "bottom"` and `counts = "/api/v1/..."` (its ribbon entry;
+the route answers `{"<state>": <int>}`),
 declare `[[ui.sections]]` (`id`, `title`, `tree` route, `empty` text: one collapsible tree each
 in the side list), and mark a panel `dock = "bottom"` or `locked = true`. A tree route answers
 `{"nodes": [...]}` built with `kernel/ui_tree.py` (`id`, `label`, `meta`, `state`,
