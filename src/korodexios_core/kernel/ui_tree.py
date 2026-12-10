@@ -19,7 +19,7 @@ import re
 from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
-from .ui_states import STATES
+from .ui_states import RENAMED, STATES
 
 MAX_NODES = 500
 MAX_LABEL = 200
@@ -86,6 +86,11 @@ def nodes_payload(items: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
     nodes: list[dict[str, Any]] = []
     seen: set[str] = set()
     for item in items:
+        if "tone" in item:
+            raise TreeError(
+                f"node {str(item.get('id', ''))!r}: key 'tone' is not read; "
+                f"did you mean {RENAMED['tone']!r}?"
+            )
         if len(nodes) >= MAX_NODES:
             raise TreeError(f"a tree answer holds at most {MAX_NODES} nodes; page it by parent")
         checked = node(

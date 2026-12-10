@@ -256,7 +256,7 @@ function Shell({ onSignedIn }: { onSignedIn: () => void }) {
         <span className="crumbs">{area?.title}{panel && area && area.panels.length > 1 ? ` / ${panel.title}` : ""}</span>
         <span className="grow" />
         {status || offline ? (
-          <span className={`pill${offline ? " bad" : ""}`} data-testid="state">
+          <span className={`pill${offline ? " error" : ""}`} data-testid="state">
             {offline ? t("offline") : t(status?.app.state ?? "")}
           </span>
         ) : null}

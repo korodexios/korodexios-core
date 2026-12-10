@@ -37,7 +37,7 @@ button { cursor: pointer; }
 .brand:hover { background: var(--kdx-sel); }
 .crumbs { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .pill { padding: 2px 10px; border-radius: 999px; border: 1px solid var(--kdx-ok); color: var(--kdx-ok); font-size: 12px; }
-.pill.bad { border-color: var(--kdx-error); color: var(--kdx-error); }
+.pill.error { border-color: var(--kdx-error); color: var(--kdx-error); }
 select, input[type="text"], input[type="password"], input[type="number"] { min-height: 30px; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--kdx-line); background: var(--kdx-bg); }
 
 .body { flex: 1; min-height: 0; display: flex; }

@@ -1097,11 +1097,12 @@
   }
 
   const STATE_WORDS = {
-    ok: ["ok", "done", "ready", "success", "succeeded", "passed", "running", "active", "enabled", "up", "true", "yes"],
+    ok: ["ok", "ready", "success", "succeeded", "passed", "active", "enabled", "up", "true", "yes"],
     warning: ["warn", "warning", "degraded", "stale", "retrying", "slow"],
-    error: ["bad", "error", "failed", "failure", "dead", "down", "refused", "denied", "cancelled", "false", "no"],
-    waiting: ["waiting", "pending"],
-    running: ["busy", "queued", "starting", "stopping"],
+    error: ["bad", "error", "failed", "failure", "dead", "down", "refused", "denied", "false", "no"],
+    waiting: ["waiting", "queued", "pending"],
+    running: ["running", "busy", "starting", "stopping"],
+    done: ["done", "finished", "cancelled"],
   };
 
   function stateOf(column, text) {
@@ -1490,7 +1491,7 @@
     const preview = el("code", { class: "preview" });
     const showPreview = () => { preview.textContent = ["kdx", ...command.path.split(" "), ...argvFrom(command, collect())].map(shellQuote).join(" "); };
     const run = el("button", { type: "submit", text: "Run", disabled: !allowed });
-    const form = el("form", {}, [...(notice ? [el("p", { class: `notice${allowed ? " warn" : ""}`, plain: notice })] : []), ...fields,
+    const form = el("form", {}, [...(notice ? [el("p", { class: `notice${allowed ? " warning" : ""}`, plain: notice })] : []), ...fields,
       el("div", { class: "preview-row" }, [el("span", { class: "muted", text: "Same in a terminal:" }), preview]),
       el("div", { class: "row" }, [
       run,
@@ -1661,7 +1662,7 @@
       const app = state.status.app || {};
       const label = app.state || "online";
       $("state-pill").textContent = t(String(label));
-      $("state-pill").className = `pill ${label === "running" || label === "online" ? "ok" : "warn"}`;
+      $("state-pill").className = `pill ${label === "running" || label === "online" ? "ok" : "warning"}`;
       const name = (state.status.project && state.status.project.name) || app.name;
       if (name) { $("app-name").textContent = name; document.title = name; }
       if (!$("banner").hidden) { $("banner").hidden = true; renderPanes(); renderDock(); }
@@ -1669,7 +1670,7 @@
     } catch (error) {
       if (error instanceof AuthError) throw error;
       $("state-pill").textContent = t("offline");
-      $("state-pill").className = "pill bad";
+      $("state-pill").className = "pill error";
       $("banner-text").textContent = tf("The daemon does not answer. The page tries again every {seconds} seconds; in a terminal, kdx status tells whether it runs.", { seconds: BADGE_MS / 1000 });
       $("banner").hidden = false;
       state.status = null;

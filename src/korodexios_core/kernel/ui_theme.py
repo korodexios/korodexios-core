@@ -86,6 +86,7 @@ BUILTIN: dict[str, dict[str, str]] = {
     },
 }
 HIGH_CONTRAST = frozenset({"contrast"})
+RENAMED = {"warn": "warning", "bad": "error"}  # the old token names, for the hint
 
 ALIASES: dict[str, tuple[str, ...]] = {
     "bg": ("--bg",),
@@ -158,7 +159,12 @@ def _clean_tokens(raw: Mapping[str, Any], where: str) -> dict[str, str]:
     tokens: dict[str, str] = {}
     for name, value in raw.items():
         if name not in TOKENS:
-            raise ThemeError(f"{where}: unknown token {name!r}; known: {', '.join(TOKENS)}")
+            fix = (
+                f"did you mean {RENAMED[name]!r}?"
+                if name in RENAMED
+                else f"known: {', '.join(TOKENS)}"
+            )
+            raise ThemeError(f"{where}: unknown token {name!r}; {fix}")
         text = str(value).strip()
         if not _COLOR.match(text):
             raise ThemeError(f"{where}: {name} must be a colour like #1e1d25, not {text!r}")

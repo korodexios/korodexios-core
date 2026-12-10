@@ -2,13 +2,20 @@
 
 from __future__ import annotations
 
+import re
+import tomllib
+from pathlib import Path
+
 import pytest
 
 from korodexios_core.kernel.ui_states import SEVERITY, STATES, states_map
-from korodexios_core.kernel.ui_tree import TreeError, node
+from korodexios_core.kernel.ui_theme import ThemeError, parse_theme
+from korodexios_core.kernel.ui_tree import TreeError, node, nodes_payload
 
 from .test_ui_extras import messages, one
 from .test_ui_manifest import panel_of
+
+CORE = Path(__file__).resolve().parents[1] / "src" / "korodexios_core"
 
 
 class _Build:
@@ -69,7 +76,53 @@ def test_the_old_key_tones_is_reported_as_unknown_with_the_hint_states() -> None
     assert any("'tones'" in m and "did you mean 'states'?" in m for m in messages(card))
 
 
-def test_a_tree_node_takes_a_state_word() -> None:
+def test_a_tree_node_takes_a_state_not_a_tone() -> None:
     assert node("a", "x", state="warning")["state"] == "warning"
     with pytest.raises(TreeError, match="state 'purple'"):
         node("a", "x", state="purple")
+
+
+def test_a_tree_node_with_the_old_tone_key_is_reported_with_the_hint_state() -> None:
+    with pytest.raises(TreeError, match="key 'tone' is not read; did you mean 'state'"):
+        nodes_payload([{"id": "a", "label": "x", "tone": "warn"}])
+
+
+@pytest.mark.parametrize(("old", "new"), [("warn", "warning"), ("bad", "error")])
+def test_an_old_theme_token_is_refused_with_the_new_name(old: str, new: str) -> None:
+    with pytest.raises(ThemeError, match=f"did you mean '{new}'"):
+        parse_theme(f":root {{ --kdx-{old}: #ffffff; }}", ".css", "t.css")
+
+
+def test_every_queue_state_has_its_state_in_the_job_list() -> None:
+    """The queue's own statuses and the job_queue manifest agree: orange waits, red fails."""
+    queue = (CORE / "kernel" / "queue.py").read_text(encoding="utf-8")
+    produced = set(re.findall(r"state='(\w+)'", queue))
+    assert produced == {"queued", "running", "done", "failed", "cancelled"}
+    manifest = tomllib.loads((CORE / "modules/job_queue/kdx_module.toml").read_text("utf-8"))
+    columns = next(p for p in manifest["ui"]["panels"] if p["id"] == "tasks")["columns"]
+    chip = next(c for c in columns if isinstance(c, dict) and c["key"] == "state")
+    assert chip["states"] == {
+        "queued": "waiting",
+        "running": "running",
+        "done": "done",
+        "failed": "error",
+        "cancelled": "done",
+    }
+
+
+def test_the_status_classes_use_the_six_words_only() -> None:
+    static = CORE / "modules/web_console/static"
+    css = (static / "shell.css").read_text(encoding="utf-8")
+    js = (static / "shell.js").read_text(encoding="utf-8")
+    common = (CORE / "resources/app/common/src/styles.css").read_text(encoding="utf-8")
+    for rule in (".pill.error", ".pill.warning", ".pill.ok", ".notice.warning"):
+        assert rule in css, rule
+    assert ".pill.error" in common
+    for old in (".pill.bad", ".notice.warn ", "pill bad", '" warn"'):
+        assert old not in css + js + common, old
+    words = re.search(r"const STATE_WORDS = \{(.*?)\n  \};", js, re.S)
+    assert words is not None
+    table = words.group(1)
+    assert re.search(r"waiting: \[[^\]]*\"queued\"[^\]]*\"pending\"", table)
+    assert re.search(r"error: \[[^\]]*\"failed\"[^\]]*\"dead\"", table)
+    assert re.search(r"done: \[[^\]]*\"done\"[^\]]*\"finished\"[^\]]*\"cancelled\"", table)

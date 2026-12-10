@@ -144,7 +144,7 @@ const initial = (title: string) => title.trim().charAt(0).toUpperCase() || "?";
       <button type="button" class="brand" :title="t('Go to Home')" @click="go(areas[0]?.id ?? 'home')">@TITLE@</button>
       <span class="crumbs">{{ area?.title }}<template v-if="panel && area && area.panels.length > 1"> / {{ panel.title }}</template></span>
       <span class="grow"></span>
-      <span v-if="status || offline" class="pill" :class="{ bad: offline }" data-testid="state">
+      <span v-if="status || offline" class="pill" :class="{ error: offline }" data-testid="state">
         {{ offline ? t("offline") : t(status?.app.state ?? "") }}
       </span>
     </header>
