@@ -109,7 +109,9 @@ def test_the_sibling_is_made_private_before_the_secret_reaches_it(
     seen: list[tuple[bool, int]] = []
 
     def restrict(path: Path) -> bool:
-        seen.append((Path(path).exists(), Path(path).stat().st_size))
+        # Count only this test's files: a daemon thread left by another test may write too.
+        if Path(path).parent == tmp_path:
+            seen.append((Path(path).exists(), Path(path).stat().st_size))
         return True
 
     monkeypatch.setattr(fsio, "restrict_to_owner", restrict)
