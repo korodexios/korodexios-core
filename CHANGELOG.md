@@ -56,7 +56,8 @@ browser, and every project shows what needs a person with the same six status wo
   is never filled from a row.
 - The `vue` and `react` app tiers sign in with a password and make the first account:
   `signInInfo()`, `signInWithPassword()`, `createFirstAccount()`, `changePassword()` and
-  `SignInError` in `web/src/kdx/auth.ts`, and the `State`, `Counts` and `StatusSpec` types;
+  `SignInError` in `resources/app/common/src/kdx/auth.ts` (a scaffolded project has it as
+  `web/src/kdx/auth.ts` in the project), and the `State`, `Counts` and `StatusSpec` types;
   `PanelSpec` types `counts`, `status`, `technical` and `show`, and `ModuleSpec` types `counts`.
 - New configuration keys: `core.ui.sign_in` (`["password", "link", "token"]`),
   `core.ui.setup_code` (`true`), `core.ui.public_url` (`""`), `core.ui.show_fields` (`[]`),

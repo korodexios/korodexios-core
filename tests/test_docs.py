@@ -74,6 +74,18 @@ def test_changelog_exists_and_leads_with_unreleased() -> None:
     assert "## [0.1.0]" in changelog, "the released version must be recorded"
 
 
+def test_the_changelog_names_the_app_client_files_by_a_path_that_exists() -> None:
+    """A core path names a file in this repo; a project path says it is the project's."""
+    section = read(REPO_ROOT / "CHANGELOG.md").split("## [0.11.0]", 1)[1].split("\n## [", 1)[0]
+    core = REPO_ROOT / "src" / "korodexios_core"
+    for path in re.findall(r"`(resources/app/[\w/.-]+\.ts)`", section):
+        assert (core / path).is_file(), path
+    assert "`resources/app/common/src/kdx/auth.ts`" in section
+    for line in section.splitlines():
+        if "`web/src/kdx/" in line:
+            assert "project" in line, f"a scaffolded project's path must say so: {line.strip()}"
+
+
 def test_documentation_suite_exists() -> None:
     for name, minimum in REQUIRED_DOCS.items():
         path = DOCS / name
