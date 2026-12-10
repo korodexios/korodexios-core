@@ -16,6 +16,7 @@ from ...kernel.context import CoreContext
 from ...kernel.ipc import IpcRequest, IpcRoute
 from ...kernel.passwords import PasswordError
 from ...kernel.signin_limit import SignInLimiter
+from ...kernel.user_names import UsersDamaged
 from ...kernel.user_passwords import NOT_FOR_OWNER, check_password, set_password
 from ...kernel.users import OWNER_NAME, UserStore
 from .sign_in_settings import sign_in_settings
@@ -82,6 +83,8 @@ def _change_route(request: IpcRequest, limiter: SignInLimiter, context: CoreCont
         set_password(users, name, new)
     except PasswordError as exc:
         return 400, {"error": str(exc)}
+    except UsersDamaged as exc:  # the file stays as it is; the person reads how to repair it
+        return 503, {"error": str(exc)}
     _audit(context, name, address, "ok")
     return changed_answer(request, context, name, facts["secure"])
 

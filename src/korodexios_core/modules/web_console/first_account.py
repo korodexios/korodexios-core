@@ -29,6 +29,7 @@ from ...kernel.passwords import PasswordError
 from ...kernel.signin_limit import SignInLimiter
 from ...kernel.user_names import AdminExists, UserError, UsersDamaged
 from ...kernel.user_passwords import has_admin
+from ...kernel.user_records import damaged_message
 from ...kernel.users import OWNER_NAME, USERS_FILE_NAME, UserStore
 from .addresses import reachable_for
 from .caller_rules import refuse_over_rpc
@@ -276,7 +277,7 @@ def first_account_routes(
 
 
 def _damaged(users: UserStore) -> str:
-    return f"{users.path} holds records that cannot be read; no first account is made until fixed"
+    return damaged_message(users.path, users.skipped)
 
 
 def announce_setup(context: CoreContext, setup: SetupCode) -> None:

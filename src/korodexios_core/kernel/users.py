@@ -62,7 +62,7 @@ from .user_names import (
     validate_role as validate_role,
 )
 from .user_records import UserRecord as UserRecord
-from .user_records import parse_records
+from .user_records import damaged_message, parse_records
 
 AGENT_NAME: Final[str] = "mcp-agent"
 """The name an AI agent is audited under, when it acts through the shared token."""
@@ -219,8 +219,6 @@ class UserStore:
         validate_role(role)
         hashed = hash_password(check_strength(password)) if password else ""
         with self._editing():
-            if unless_admin and self.skipped:
-                raise UsersDamaged(f"{self.path} holds {self.skipped} unreadable record(s)")
             if unless_admin and any(u.role == "admin" for u in self._users.values()):
                 raise AdminExists("setup is already done; sign in")
             if clean in self._users:
@@ -332,6 +330,8 @@ class UserStore:
             try:
                 # Another process may have written since the last read; the stamp says so.
                 self._refresh()
+                if self.skipped:  # writing back would drop the unreadable records for good
+                    raise UsersDamaged(damaged_message(self.path, self.skipped))
                 yield
             finally:
                 guard.release()

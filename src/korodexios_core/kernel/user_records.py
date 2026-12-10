@@ -49,7 +49,7 @@ def parse_records(raw: Any) -> tuple[dict[str, UserRecord], int]:
     """Return (the usable users by name, how many entries could not be used).
 
     Anything unusable is counted, never dropped silently: a file that lost an admin's record
-    must not look like a file that never had one.
+    must not look like a file that never had one. A name listed twice counts too.
     """
     items = raw.get("users", []) if isinstance(raw, dict) else None
     if not isinstance(items, list):
@@ -71,5 +71,18 @@ def parse_records(raw: Any) -> tuple[dict[str, UserRecord], int]:
         except (KeyError, TypeError, ValueError, AttributeError):
             skipped += 1
             continue
+        if record.name in users:  # a doubled name: the first record wins, the file is damaged
+            skipped += 1
+            continue
         users[record.name] = record
     return users, skipped
+
+
+def damaged_message(path: Any, skipped: int) -> str:
+    """Say which file holds unreadable records and how a person repairs it."""
+    return (
+        f"{path} holds {skipped} record(s) that cannot be read (a missing or bad field, or a "
+        "name listed twice); nothing is written to it until you repair it by hand: give every "
+        "record a name, a role (viewer, contributor, operator or admin) and token_sha256, list "
+        "each name once, then try again"
+    )
