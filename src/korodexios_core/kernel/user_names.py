@@ -43,5 +43,9 @@ def validate_role(role: Any) -> str:
     return text
 
 
+class LastAdmin(UserError):
+    """Raised when a change would leave no admin and the caller asked to keep one."""
+
+
 class UsersDamaged(UserError):
     """Raised when the users file holds records that cannot be read: nothing may be made yet."""

@@ -194,10 +194,40 @@ def test_the_last_admin_cannot_be_demoted_or_removed(chassis: Chassis) -> None:
     assert chassis.ipc.users.get("boss") is None  # type: ignore[union-attr]
 
 
+def _cookie(chassis: Chassis, name: str, password: str) -> dict[str, str]:
+    status, _, response = call(
+        chassis, "POST", "/api/v1/ui/password-login", {}, {"name": name, "password": password}
+    )
+    assert status == 200
+    return {"Cookie": (response.getheader("Set-Cookie") or "").split(";", 1)[0]}
+
+
+def _who(chassis: Chassis, headers: dict[str, str]) -> str | None:
+    """Return the name the daemon knows the caller by; None when it is not signed in."""
+    status, data, _ = call(chassis, "GET", "/api/v1/whoami", headers)
+    assert status == 200
+    return data["name"]  # type: ignore[no-any-return]
+
+
 def test_a_removed_person_and_a_new_password_end_old_sessions(chassis: Chassis) -> None:
     who = _tokens(chassis)
-    _run(chassis, who["boss"], "ui users passwd", ["eve"], password=SECRET)
-    assert check_password(chassis.ipc.users, "eve", SECRET) is not None  # type: ignore[arg-type]
+    assert chassis.ipc is not None and chassis.ipc.users is not None
+    token = {TOKEN_HEADER: chassis.ipc.users.add("dora", "viewer", SECRET)}
+    old = _cookie(chassis, "dora", SECRET)
+    assert _who(chassis, old) == "dora"
+    _run(chassis, who["boss"], "ui users passwd", ["dora"], password=OTHER)
+    assert _who(chassis, old) is None  # the old session ended
+    assert _who(chassis, token) == "dora"  # the token is not a session
+    fresh = _cookie(chassis, "dora", OTHER)
+    assert _who(chassis, fresh) == "dora"
+    _, data, _ = _run(chassis, who["boss"], "ui users remove", ["dora"])
+    assert data["result"]["exit_code"] == 0
+    assert _who(chassis, fresh) is None
+    assert _who(chassis, token) is None
+    status, _, _ = call(
+        chassis, "POST", "/api/v1/ui/password-login", {}, {"name": "dora", "password": OTHER}
+    )
+    assert status == 401
     _, data, _ = _run(chassis, who["boss"], "ui users passwd", ["boss"], password="x")
     assert data["result"]["exit_code"] != 0
 

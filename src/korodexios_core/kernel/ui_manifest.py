@@ -442,9 +442,8 @@ def _fields(raw: Any, build: _Build, ident: str) -> dict[str, dict[str, Any]]:
             build.issue(f"field {name!r} must be a table named after a command argument", ident)
             continue
         kind = str(spec.get("kind") or "")
-        if kind and kind not in FIELD_KINDS:
-            known = ", ".join(FIELD_KINDS)
-            build.issue(f"field {name!r}: kind {kind!r} is not one of {known}", ident)
+        if problem := ui_actions.field_problem(name, kind, FIELD_KINDS):
+            build.issue(problem, ident)
             continue
         field: dict[str, Any] = {}
         if kind:

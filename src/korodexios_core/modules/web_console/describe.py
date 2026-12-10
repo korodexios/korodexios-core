@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from ...config.layered import is_secret_key
 from ...kernel.cli_contract import CliArgument
 
 
@@ -28,4 +29,5 @@ def describe_argument(argument: CliArgument) -> dict[str, Any]:
         "minimum": argument.minimum,
         "maximum": argument.maximum,
         "step": argument.step,
+        "secret": is_secret_key(argument.destination()),
     }

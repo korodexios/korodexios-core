@@ -22,6 +22,7 @@ from ...kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ...kernel.context import CoreContext
 from ...kernel.ipc import IpcRoute
 from ...kernel.passwords import PasswordError
+from ...kernel.user_names import LastAdmin
 from ...kernel.user_passwords import set_password
 from ...kernel.users import ROLES, UserError, UserStore, role_allows, validate_name
 
@@ -45,8 +46,8 @@ def _store(request: CliRequest) -> UserStore:
     return store  # type: ignore[no-any-return]
 
 
-def _other_admins(store: UserStore, name: str) -> bool:
-    return any(user.role == "admin" and user.name != name for user in store.users())
+def _last_admin(name: str) -> str:
+    return tr("{name} is the last admin; make another admin first", name=name)
 
 
 def _existing(store: UserStore, name: str) -> Any:
@@ -95,10 +96,11 @@ def _role(request: CliRequest) -> int:
     def act() -> str:
         name, role = str(request.option("name")), str(request.option("role"))
         store = _store(request)
-        demoting = _existing(store, name).role == "admin" and role != "admin"
-        if demoting and not _other_admins(store, name):
-            raise UserError(tr("{name} is the last admin; make another admin first", name=name))
-        store.set_role(name, role)
+        _existing(store, name)
+        try:
+            store.set_role(name, role, keep_admin=True)  # checked inside the store's lock
+        except LastAdmin:
+            raise UserError(_last_admin(name)) from None
         return tr("{name} is now {role}", name=name, role=role)
 
     return _attempt(act)
@@ -110,9 +112,11 @@ def _remove(request: CliRequest) -> int:
         store = _store(request)
         if request.caller is not None and request.caller.name == name:
             raise UserError(tr("you cannot remove yourself; ask another admin"))
-        if _existing(store, name).role == "admin" and not _other_admins(store, name):
-            raise UserError(tr("{name} is the last admin; make another admin first", name=name))
-        store.remove(name)
+        _existing(store, name)
+        try:
+            store.remove(name, keep_admin=True)  # checked inside the store's lock
+        except LastAdmin:
+            raise UserError(_last_admin(name)) from None
         return tr("user {name} removed; their token no longer works", name=name)
 
     return _attempt(act)

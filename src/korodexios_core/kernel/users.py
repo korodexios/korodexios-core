@@ -51,7 +51,7 @@ from .user_names import (
 from .user_names import (
     ROLES as ROLES,
 )
-from .user_names import AdminExists, UsersDamaged
+from .user_names import AdminExists, LastAdmin, UsersDamaged
 from .user_names import (
     UserError as UserError,
 )
@@ -232,10 +232,13 @@ class UserStore:
             self._write()
         return token
 
-    def remove(self, name: str) -> None:
+    def remove(self, name: str, *, keep_admin: bool = False) -> None:
+        """Delete *name*; with *keep_admin* refuse (LastAdmin) to delete the only admin."""
         with self._editing():
-            if self._users.pop(str(name), None) is None:
+            if str(name) not in self._users:
                 raise UserError(f"no user named {name!r}")
+            self._keep_an_admin(str(name), "", keep_admin)
+            del self._users[str(name)]
             self._write()
 
     def rotate(self, name: str, grace: float = 0.0) -> str:
@@ -255,12 +258,14 @@ class UserStore:
             self._write()
         return token
 
-    def set_role(self, name: str, role: str) -> UserRecord:
+    def set_role(self, name: str, role: str, *, keep_admin: bool = False) -> UserRecord:
+        """Give *name* *role*; with *keep_admin* refuse (LastAdmin) to demote the only admin."""
         validate_role(role)
         with self._editing():
             user = self._users.get(str(name))
             if user is None:
                 raise UserError(f"no user named {name!r}")
+            self._keep_an_admin(user.name, role, keep_admin)
             updated = replace(user, role=role)
             self._users[user.name] = updated
             self._write()
@@ -307,6 +312,13 @@ class UserStore:
             if hmac.compare_digest(digest, user.old_hash or "-") and now < user.old_until:
                 found = (user, True)
         return found
+
+    def _keep_an_admin(self, name: str, new_role: str, keep_admin: bool) -> None:
+        """Inside _editing: refuse when *name* is the last admin and would stop being one."""
+        if not keep_admin or new_role == "admin" or self._users[name].role != "admin":
+            return
+        if not any(u.role == "admin" and u.name != name for u in self._users.values()):
+            raise LastAdmin(f"{name!r} is the last admin; make another admin first")
 
     @contextlib.contextmanager
     def _editing(self) -> Iterator[None]:

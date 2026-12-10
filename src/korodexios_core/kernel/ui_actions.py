@@ -12,7 +12,23 @@ import re
 from collections.abc import Mapping
 from typing import Any
 
+from ..config.layered import is_secret_key
+
 _SECRET = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
+
+
+def secret_name_ok(name: str) -> bool:
+    """True when *name* can carry a secret: an argument name the masking knows, not 'argv'."""
+    return bool(_SECRET.match(name)) and name != "argv" and is_secret_key(name)
+
+
+def field_problem(name: str, kind: str, kinds: tuple[str, ...]) -> str:
+    """Return what is wrong with a form field of *kind* named *name*, or '' when it is fine."""
+    if kind and kind not in kinds:
+        return f"field {name!r}: kind {kind!r} is not one of {', '.join(kinds)}"
+    if kind == "password" and not secret_name_ok(name):
+        return f"field {name!r}: a password field needs a secret-looking name like 'password'"
+    return ""
 
 
 def row_action(
@@ -31,9 +47,11 @@ def row_action(
     secret = item.get("secret")
     if secret is None:
         return action
-    if not isinstance(secret, str) or not _SECRET.match(secret):
+    if not isinstance(secret, str) or not secret_name_ok(secret):
         build.issue(
-            f"row action {action_id!r}: secret must name an argument like 'password'", ident
+            f"row action {action_id!r}: secret must name an argument like 'password' "
+            "(a secret-looking name, not 'argv')",
+            ident,
         )
         return None
     action["secret"] = secret

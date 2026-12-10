@@ -1295,7 +1295,7 @@
     const argv = [];
     command.args.forEach((arg) => {
       const value = values[arg.dest];
-      if (value === undefined || value === null || value === "") return;
+      if (arg.secret || value === undefined || value === null || value === "") return; // a secret goes in the body, never in argv
       const flag = arg.flags[arg.flags.length - 1];
       if (arg.kind === "flag") {
         const on = value === true || value === "true";
@@ -1427,8 +1427,8 @@
     const numeric = (arg) => arg.kind === "int" || arg.kind === "float";
     const fields = command.args.map((arg) => {
       const spec = (panel.fields || {})[arg.dest] || {};
-      const secret = spec.kind === "password"; // masked, never remembered, sent in the body only
-      const label = secret ? t("Password") : arg.positional ? arg.dest : arg.flags[arg.flags.length - 1];
+      const secret = spec.kind === "password" || arg.secret === true; // masked, never remembered, sent in the body only
+      const label = spec.kind === "password" ? t("Password") : arg.positional ? arg.dest : arg.flags[arg.flags.length - 1];
       let input;
       let extra = null;
       const id = `f-${panel.id}-${arg.dest}`;
@@ -1443,8 +1443,8 @@
           step: arg.step != null ? String(arg.step) : (arg.kind === "float" ? "any" : "1"), placeholder: arg.default != null ? tf("default: {value}", { value: arg.default }) : "" });
         if (slide) { const shown = el("output", { class: "muted", text: input.value }); input.addEventListener("input", () => { shown.textContent = input.value; }); extra = shown; }
       } else input = el("input", { id, type: numeric(arg) ? "number" : "text", step: arg.kind === "float" ? "any" : null, placeholder: arg.default != null ? tf("default: {value}", { value: arg.default }) : (arg.metavar || "") });
-      inputs.set(arg.dest, { input, arg, spec });
-      const hint = el("small", { class: "muted", text: secret ? "At least 8 characters. The console does not remember it." : (arg.help || "") });
+      inputs.set(arg.dest, { input, arg, spec, secret });
+      const hint = el("small", { class: "muted", text: spec.kind === "password" ? "At least 8 characters. The console does not remember it." : (arg.help || "") });
       return arg.kind === "flag"
         ? el("div", { class: "field check" }, [input, el("label", { for: id, text: label }), hint])
         : el("div", { class: "field" }, [el("label", { for: id, text: label }), input, ...(extra ? [extra] : []), hint]);
@@ -1467,8 +1467,8 @@
     });
     const collect = () => {
       const out = {};
-      inputs.forEach(({ input, arg, spec }, dest) => {
-        if (spec.kind === "password") return; // a secret is never part of the remembered values
+      inputs.forEach(({ input, arg, spec, secret }, dest) => {
+        if (secret) return; // a secret is never part of the remembered values, the preview or argv
         if (arg.kind === "flag") out[dest] = input.checked;
         else if (input.value.trim() !== "") out[dest] = numeric(arg) ? Number(input.value) : (spec.kind === "textarea" ? input.value : input.value.trim());
       });
@@ -1476,7 +1476,7 @@
     };
     const secrets = () => {
       const out = {};
-      inputs.forEach(({ input, spec }, dest) => { if (spec.kind === "password" && input.value) { out[dest] = input.value; input.value = ""; } });
+      inputs.forEach(({ input, secret }, dest) => { if (secret && input.value) { out[dest] = input.value; input.value = ""; } });
       return out;
     };
     const forget = (stored, current) => { const wipe = {}; Object.keys(stored || {}).forEach((name) => { if (!(name in current)) wipe[name] = null; }); return Object.assign(wipe, current); };
