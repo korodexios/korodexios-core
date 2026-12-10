@@ -22,6 +22,7 @@ from .sign_in_settings import sign_in_settings
 from .sign_in_shared import (
     MAX_FIELD,
     changed_answer,
+    json_only,
     request_facts,
     strict_refusal,
     too_many_tries,
@@ -58,7 +59,7 @@ def _audit(context: CoreContext, name: str, address: str, outcome: str) -> None:
 def _change_route(request: IpcRequest, limiter: SignInLimiter, context: CoreContext) -> Any:
     found = sign_in_settings(context.config, context.logs)
     facts = request_facts(request, context, found)
-    refused = strict_refusal(facts)
+    refused = strict_refusal(facts) or json_only(request)
     if refused is not None:
         return refused
     who = _stored_user(request, context)

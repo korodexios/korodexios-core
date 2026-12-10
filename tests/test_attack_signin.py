@@ -31,8 +31,7 @@ LOGIN = "/api/v1/ui/password-login"
 CHANGE = "/api/v1/ui/password"
 ADMIN, ADMIN_PASSWORD = "keeper", "Lantern-Orchard-4417"
 READER = "reader"
-CURRENT = {READER: "Copper-Meadow-9021"}
-"""The reader's password as the tests change it."""
+CURRENT = {READER: "Copper-Meadow-9021"}  # the reader's password as the tests change it
 SECRETS = {ADMIN_PASSWORD, *CURRENT.values()}
 """Every password this file sends; none may be found in anything the daemon writes or sends."""
 
@@ -54,11 +53,7 @@ def _lan_address() -> str:
 
 
 def _from(n: int) -> str:
-    """Return the loopback address 127.0.0.n to send from, '' when only 127.0.0.1 exists.
-
-    Every test that may fail a password on purpose sends from its own address, so the
-    per-address waits of one test do not hold back the next.
-    """
+    """Return 127.0.0.n to send from, so one test's limiter waits stay its own; '' if none."""
     address = f"127.0.0.{n}"
     return address if _can_bind(address) else ""
 
@@ -180,6 +175,10 @@ def admin(daemon: Daemon) -> Daemon:
     return daemon
 
 
+def _reader() -> dict[str, str]:
+    return {"name": READER, "password": CURRENT[READER]}
+
+
 def _no_admin_yet(daemon: Daemon) -> None:
     users = daemon.root / "data" / "users.json"
     assert not users.exists() or '"admin"' not in users.read_text(encoding="utf-8")
@@ -221,12 +220,18 @@ def test_setup_through_a_same_host_proxy_without_the_code_is_refused(daemon: Dae
     _no_admin_yet(daemon)
 
 
-def test_a_foreign_origin_cannot_post_the_setup(daemon: Daemon) -> None:
+SIMPLE_POSTS = ("text/plain", "application/x-www-form-urlencoded", "multipart/form-data; b=x", "")
+"""Body types a browser sends cross-site without asking first (no CORS preflight)."""
+
+
+def test_a_foreign_origin_or_a_simple_post_cannot_make_the_admin(daemon: Daemon) -> None:
     password = _secret("Saffron-Glacier-7781")
-    code, _, body = daemon.request(
-        "POST", SETUP, {"name": "intruder", "password": password}, headers={"Origin": EVIL}
-    )
-    assert code == 403, body
+    tries = [({"Origin": EVIL}, 403)] + [({"Content-Type": kind}, 415) for kind in SIMPLE_POSTS]
+    for headers, refused in tries:
+        code, _, body = daemon.request(
+            "POST", SETUP, {"name": "intruder", "password": password}, headers=headers
+        )
+        assert code == refused, (headers, body)
     _no_admin_yet(daemon)
 
 
@@ -248,13 +253,13 @@ def test_password_guessing_hits_429(admin: Daemon) -> None:
     if not _can_bind(guesser):
         pytest.skip("no second loopback address to guess from")
     admin.kdx("users", "add", "target", "--role", "viewer", "--json")
-    admin.kdx("users", "passwd", "target", "--password-stdin", stdin="Walnut-Ember-2290\n")
-    SECRETS.add("Walnut-Ember-2290")
+    right = _secret("Walnut-Ember-2290")
+    admin.kdx("users", "passwd", "target", "--password-stdin", stdin=right + "\n")
     codes = [admin.sign_in("target", _secret(f"guess-{n:04d}-x"), guesser)[0] for n in range(8)]
     assert codes[:5] == [401] * 5, codes
     assert codes[-1] == 429, codes
     code, headers, _ = admin.request(
-        "POST", LOGIN, {"name": "target", "password": "Walnut-Ember-2290"}, source=guesser
+        "POST", LOGIN, {"name": "target", "password": right}, source=guesser
     )
     assert code == 429 and int(headers["retry-after"]) > 0, "a right guess must not stand out"
 
@@ -269,21 +274,23 @@ def test_unknown_and_known_names_get_the_same_401(admin: Daemon) -> None:
     assert len({tuple(sorted(set(h) - {"date"})) for _, h, _ in answers}) == 1
 
 
-def test_a_foreign_origin_cannot_post_sign_in_or_password_change(admin: Daemon) -> None:
-    code, _, _ = admin.request(
-        "POST", LOGIN, {"name": READER, "password": CURRENT[READER]}, headers={"Origin": EVIL}
-    )
-    assert code == 403
+def test_a_foreign_origin_or_a_simple_post_cannot_sign_in_or_change(admin: Daemon) -> None:
     _, cookie = admin.sign_in(READER, CURRENT[READER])
     new = _secret("Mosaic-Prairie-3370")
-    code, _, _ = admin.request(
-        "POST",
-        CHANGE,
-        {"old": CURRENT[READER], "new": new},
-        headers={"Cookie": cookie, "Origin": EVIL},
-    )
-    assert code == 403
+    tries = [({"Origin": EVIL}, 403)] + [({"Content-Type": kind}, 415) for kind in SIMPLE_POSTS]
+    for headers, refused in tries:
+        code, answer, _ = admin.request("POST", LOGIN, _reader(), headers=headers)
+        assert (code, "set-cookie" in answer) == (refused, False), headers
+        code, _, _ = admin.request(
+            "POST",
+            CHANGE,
+            {"old": CURRENT[READER], "new": new},
+            headers={"Cookie": cookie, **headers},
+        )
+        assert code == refused, headers
     assert admin.sign_in(READER, CURRENT[READER])[0] == 200, "the password is unchanged"
+    utf8 = {"Content-Type": "application/json; charset=utf-8"}
+    assert admin.request("POST", LOGIN, _reader(), headers=utf8)[0] == 200, "a charset is fine"
 
 
 def test_a_password_change_needs_the_right_old_one(admin: Daemon) -> None:

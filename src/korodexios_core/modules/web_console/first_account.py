@@ -36,6 +36,7 @@ from .login_cli import link_command
 from .sign_in_settings import sign_in_settings
 from .sign_in_shared import (
     MAX_FIELD,
+    json_only,
     request_facts,
     session_cookie,
     strict_refusal,
@@ -191,7 +192,7 @@ def _setup_route(
         return 409, {"error": "setup is already done; sign in"}
     if users.skipped:
         return 503, {"error": _damaged(users)}
-    refused = _refusal(context, facts)
+    refused = _refusal(context, facts) or json_only(request)
     fields = _fields(request)
     if refused is not None or fields is None:
         return refused or (400, {"error": "send name, password and code (text) in the JSON body"})

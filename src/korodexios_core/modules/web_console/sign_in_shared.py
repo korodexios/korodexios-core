@@ -59,6 +59,22 @@ def strict_refusal(facts: dict[str, Any]) -> Any:
     return None
 
 
+def json_only(request: IpcRequest) -> Any:
+    """Return the 415 answer unless the body comes as application/json (a charset may follow).
+
+    A browser sends text/plain, a form or no type across sites without asking first; a JSON
+    type makes it ask (a CORS preflight), which no foreign origin is granted. These routes
+    trust the peer's address or a cookie, so they never read a body that did not ask.
+    """
+    kind = ""
+    for key, value in (request.headers or {}).items():
+        if str(key).lower() == "content-type":
+            kind = str(value)
+    if kind.split(";", 1)[0].strip().lower() == "application/json":
+        return None
+    return 415, {"error": "send the body as JSON with Content-Type: application/json"}
+
+
 def too_many_tries(wait: int) -> IpcResponse:
     """Return the 429 answer that tells the client to wait *wait* seconds."""
     return IpcResponse.text(

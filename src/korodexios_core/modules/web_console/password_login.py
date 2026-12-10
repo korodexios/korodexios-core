@@ -24,6 +24,7 @@ from .sign_in_shared import (
     MAX_FIELD,
     WRONG,
     cookie_answer,
+    json_only,
     request_facts,
     strict_refusal,
     too_many_tries,
@@ -96,7 +97,7 @@ def _fields(request: IpcRequest) -> tuple[str, str, bool] | None:
 def _login_route(request: IpcRequest, limiter: SignInLimiter, context: CoreContext) -> Any:
     found = sign_in_settings(context.config, context.logs)
     facts = request_facts(request, context, found)
-    refused = _refusal(context, found, facts)
+    refused = _refusal(context, found, facts) or json_only(request)
     if refused is not None:
         return refused
     fields = _fields(request)
