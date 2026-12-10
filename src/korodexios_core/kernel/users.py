@@ -51,7 +51,7 @@ from .user_names import (
 from .user_names import (
     ROLES as ROLES,
 )
-from .user_names import AdminExists
+from .user_names import AdminExists, UsersDamaged
 from .user_names import (
     UserError as UserError,
 )
@@ -61,6 +61,8 @@ from .user_names import (
 from .user_names import (
     validate_role as validate_role,
 )
+from .user_records import UserRecord as UserRecord
+from .user_records import parse_records
 
 AGENT_NAME: Final[str] = "mcp-agent"
 """The name an AI agent is audited under, when it acts through the shared token."""
@@ -179,43 +181,6 @@ def rpc_refusal(caller: Caller | None, required: str, command: str) -> str:
     return ""
 
 
-@dataclass(frozen=True, slots=True)
-class UserRecord:
-    """One stored user; the token itself is never kept."""
-
-    name: str
-    role: str
-    token_hash: str
-    created_at: float
-    enabled_at: float = 0.0
-    """When 'kdx users enable' last woke the token: it counts as a use for the idle limit."""
-    old_hash: str = ""
-    old_until: float = 0.0
-    """The token a rotation replaced keeps working until then (0: it stopped at once)."""
-    password_hash: str = ""
-    """The scrypt hash of the console password; empty when the user has none."""
-
-    def as_dict(self, *, secret: bool = False) -> dict[str, Any]:
-        payload: dict[str, Any] = {
-            "name": self.name,
-            "role": self.role,
-            "created_at": round(self.created_at, 3),
-        }
-        if self.enabled_at:
-            payload["enabled_at"] = round(self.enabled_at, 3)
-        if self.old_until:
-            payload["old_until"] = round(self.old_until, 3)
-        if not secret:
-            payload["has_password"] = bool(self.password_hash)
-        if secret:
-            payload["token_sha256"] = self.token_hash
-            if self.password_hash:
-                payload["password_scrypt"] = self.password_hash
-            if self.old_hash:
-                payload["old_token_sha256"] = self.old_hash
-        return payload
-
-
 class UserStore:
     """Reads and writes '<durable_dir>/users.json'; safe across threads and processes.
 
@@ -232,6 +197,7 @@ class UserStore:
         self._lock = threading.Lock()
         self._stamp: tuple[int, int, int] | None = None
         self._users: dict[str, UserRecord] = {}
+        self.skipped = 0  # records the last read could not use; setup never reopens over them
         self.usage = UsageLog(self.path.with_name(USAGE_FILE_NAME))  # last use, batched
 
     def users(self) -> list[UserRecord]:
@@ -251,6 +217,8 @@ class UserStore:
         validate_role(role)
         hashed = hash_password(check_strength(password)) if password else ""
         with self._editing():
+            if unless_admin and self.skipped:
+                raise UsersDamaged(f"{self.path} holds {self.skipped} unreadable record(s)")
             if unless_admin and any(u.role == "admin" for u in self._users.values()):
                 raise AdminExists("setup is already done; sign in")
             if clean in self._users:
@@ -358,7 +326,7 @@ class UserStore:
         try:
             stat = self.path.stat()
         except OSError:
-            self._stamp, self._users = None, {}
+            self._stamp, self._users, self.skipped = None, {}, 0
             return
         # A rename-into-place write is a new file: its inode changes even when a rotated
         # token leaves the size alone and a coarse clock leaves the time alone.
@@ -369,23 +337,8 @@ class UserStore:
             raw = jsonio.load_path(self.path)
         except (OSError, ValueError) as exc:
             raise UserError(f"cannot read {self.path}: {exc}") from exc
-        users: dict[str, UserRecord] = {}
-        for item in raw.get("users", []) if isinstance(raw, dict) else []:
-            try:
-                record = UserRecord(
-                    name=validate_name(item["name"]),
-                    role=validate_role(item["role"]),
-                    token_hash=str(item["token_sha256"]),
-                    created_at=float(item.get("created_at", 0.0)),
-                    enabled_at=float(item.get("enabled_at", 0.0)),
-                    old_hash=str(item.get("old_token_sha256", "")),
-                    old_until=float(item.get("old_until", 0.0)),
-                    password_hash=str(item.get("password_scrypt", "")),
-                )
-            except (KeyError, TypeError, ValueError):
-                continue
-            users[record.name] = record
-        self._users, self._stamp = users, stamp
+        self._users, self.skipped = parse_records(raw)
+        self._stamp = stamp
 
     def _write(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)

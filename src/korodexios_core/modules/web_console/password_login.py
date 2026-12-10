@@ -15,8 +15,8 @@ from ...kernel.client_origin import client_address
 from ...kernel.context import CoreContext
 from ...kernel.ipc import IpcRequest, IpcResponse, IpcRoute
 from ...kernel.signin_limit import SignInLimiter
-from ...kernel.user_passwords import check_password, has_admin
-from .first_account import SetupCode, code_required, first_account_routes
+from ...kernel.user_passwords import check_password
+from .first_account import SetupCode, code_required, first_account_routes, setup_open
 from .login_link import login_routes
 from .password_change import password_change_routes
 from .sign_in_settings import SignInSettings, sign_in_settings
@@ -45,7 +45,7 @@ def _info_route(request: IpcRequest, context: CoreContext) -> dict[str, Any]:
     found = sign_in_settings(context.config, context.logs)
     facts = request_facts(request, context, found)
     users = getattr(getattr(context.chassis, "ipc", None), "users", None)
-    needed = users is not None and not has_admin(users)
+    needed = users is not None and setup_open(users)
     return {
         "methods": list(found.methods),
         "setup_needed": needed,

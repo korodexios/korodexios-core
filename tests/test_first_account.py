@@ -2,21 +2,26 @@
 
 from __future__ import annotations
 
+import json
 import re
 import threading
 from collections.abc import Iterator
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from korodexios_core.kernel.chassis import Chassis
-from korodexios_core.kernel.user_names import AdminExists
+from korodexios_core.kernel.ipc import IpcRequest
+from korodexios_core.kernel.user_names import AdminExists, UsersDamaged
 from korodexios_core.kernel.user_passwords import check_password, has_admin
+from korodexios_core.kernel.users import Caller
 from korodexios_core.modules.web_console.first_account import (
     SETUP_CODE_PATH,
     SETUP_PATH,
     SetupCode,
+    _code_route,
 )
 from korodexios_core.modules.web_console.password_login import SIGN_IN_INFO_PATH
 
@@ -102,6 +107,18 @@ def test_two_threads_make_exactly_one_admin(chassis: Chassis) -> None:
 def test_behind_a_same_host_proxy_the_code_is_required(chassis: Chassis) -> None:
     assert _setup(chassis, FAR)[0] == 403
     assert _setup(chassis, FAR, code=_code(chassis))[0] == 201
+
+
+def test_a_proxy_that_forwards_nothing_still_needs_the_code(project_root: Path) -> None:
+    """Peer 127.0.0.1, Host 127.0.0.1, no forwarding header: only the declared public URL tells."""
+    built = build(project_root, **{"core.ui.public_url": "https://console.example.org"})
+    try:
+        assert _setup(built)[0] == 403
+        code = call(built, "GET", SETUP_CODE_PATH, OWNER)
+        assert code[0] == 200 and code[1]["needed"], "the owner on the machine still reads it"
+        assert _setup(built, code=code[1]["code"])[0] == 201
+    finally:
+        built.shutdown()
 
 
 def test_a_declared_proxy_makes_every_request_remote(project_root: Path) -> None:
@@ -228,7 +245,10 @@ def test_the_code_route_is_for_the_local_owner_token_only(chassis: Chassis) -> N
     assert call(chassis, "GET", SETUP_CODE_PATH)[0] == 401
     status, data, _ = call(chassis, "GET", SETUP_CODE_PATH, OWNER)
     assert status == 200 and data["needed"] is True and re.fullmatch(r"\d{6}", data["code"])
-    assert call(chassis, "GET", SETUP_CODE_PATH, {**OWNER, **FAR})[0] == 403
+    foreign = IpcRequest("GET", SETUP_CODE_PATH, {}, None, {}, Caller("owner", "admin", "shared"))
+    context = chassis.registry.require("web_console").module.require_context()
+    refused = _code_route(replace(foreign, peer="203.0.113.5"), context, SetupCode())
+    assert refused[0] == 403, "a socket that is not loopback never gets the code"
     chassis.ipc.users.add("boss", "admin")
     admin_token = chassis.ipc.users.add("root", "admin")
     assert call(chassis, "GET", SETUP_CODE_PATH, {"X-Kdx-Token": admin_token})[0] == 403
@@ -267,3 +287,126 @@ def test_the_store_refuses_a_second_admin_when_asked(chassis: Chassis) -> None:
     with pytest.raises(AdminExists):
         users.add("bea", "admin", PASSWORD, unless_admin=True)
     users.add("bea", "viewer")  # the guard is only for those who ask
+
+
+def _module(chassis: Chassis) -> Any:
+    return chassis.registry.require("web_console").module
+
+
+def test_the_code_is_retired_by_a_setup_and_a_new_one_follows_a_reopening(
+    chassis: Chassis,
+) -> None:
+    old = _code(chassis)
+    assert _setup(chassis, FAR, code=old)[0] == 201
+    chassis.ipc.users.remove("ada")  # the last admin is gone: setup is open again
+    _module(chassis).sign_limiter.clear()
+    _module(chassis).sign_limiter.clear()
+    assert _setup(chassis, FAR, code=old)[0] == 403, "the code that made the account is spent"
+    fresh = _code(chassis)
+    assert fresh != old
+    assert _setup(chassis, FAR, code=fresh)[0] == 201
+
+
+def test_ten_wrong_codes_replace_the_code(chassis: Chassis) -> None:
+    original = _code(chassis)
+    for tries in range(10):
+        _module(chassis).sign_limiter.clear()  # the limiter is a second line, not the only one
+        assert _setup(chassis, FAR, code=_wrong(chassis))[0] == 403, tries
+    _module(chassis).sign_limiter.clear()
+    assert _setup(chassis, FAR, code=original)[0] == 403
+    assert _setup(chassis, FAR, code=_code(chassis))[0] == 201
+
+
+def test_the_code_object_replaces_itself_after_ten_wrong_tries() -> None:
+    code = SetupCode()
+    first = code.current()
+    wrong = "000000" if first != "000000" else "111111"
+    for _ in range(9):
+        assert not code.matches(wrong)
+    assert code.matches(first), "nine wrong tries leave it alone"
+    for _ in range(10):
+        code.matches(wrong)
+    assert code.current() != first, "the tenth wrong try replaced it"
+    code.retire()
+    assert code.current() != "" and len(code.current()) == 6
+
+
+def _damage(project_root: Path) -> Path:
+    """Make the admin's record unreadable (no token hash) the way a bad edit could."""
+    path = project_root / "data" / "users.json"
+    document = json.loads(path.read_text())
+    del document["users"][0]["token_sha256"]
+    path.write_text(json.dumps(document))
+    return path
+
+
+def test_a_damaged_users_file_never_reopens_setup(project_root: Path) -> None:
+    built = build(project_root)
+    built.ipc.users.add("boss", "admin")
+    path = _damage(project_root)
+    before = path.read_text()
+    try:
+        info = call(built, "GET", SIGN_IN_INFO_PATH)[1]
+        assert info["setup_needed"] is False
+        status, data, _ = _setup(built)
+        assert status == 503 and "users.json" in data["error"]
+        assert path.read_text() == before, "nothing was written over the damaged file"
+        assert call(built, "GET", SETUP_CODE_PATH, OWNER)[1] == {"code": "", "needed": False}
+        with pytest.raises(UsersDamaged):
+            built.ipc.users.add("ada", "admin", PASSWORD, unless_admin=True)
+    finally:
+        built.shutdown()
+
+
+def test_start_up_names_a_damaged_file_instead_of_offering_setup(
+    project_root: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    built = build(project_root)
+    built.ipc.users.add("boss", "admin")
+    built.shutdown()
+    _damage(project_root)
+    capsys.readouterr()
+    built = build(project_root)
+    try:
+        err = capsys.readouterr().err
+        assert "users.json" in err and "first account: open" not in err
+    finally:
+        built.shutdown()
+
+
+def test_a_viewer_does_not_close_setup_and_stays_as_it_was(chassis: Chassis) -> None:
+    chassis.ipc.users.add("vera", "viewer")
+    before = chassis.ipc.users.get("vera")
+    assert call(chassis, "GET", SIGN_IN_INFO_PATH)[1]["setup_needed"] is True
+    status, data, _ = _setup(chassis)
+    assert status == 201 and data["role"] == "admin"
+    assert chassis.ipc.users.get("vera") == before
+
+
+def test_a_name_that_exists_is_a_400(chassis: Chassis) -> None:
+    chassis.ipc.users.add("vera", "viewer")
+    status, data, _ = _setup(chassis, name="vera")
+    assert status == 400 and "already exists" in data["error"]
+    assert chassis.ipc.users.get("vera").role == "viewer"
+
+
+def test_kdx_ui_setup_code_works_under_a_declared_proxy(project_root: Path) -> None:
+    built = build(project_root, **{"core.ui.public_url": "https://console.example.org"})
+    try:
+        done = _kdx(project_root, "ui", "setup-code")
+        code = _code(built)
+        assert done.returncode == 0, done.stdout + done.stderr
+        assert f"{code[:3]} {code[3:]}" in done.stdout
+    finally:
+        built.shutdown()
+
+
+def test_the_start_up_listener_is_withdrawn_at_stop(
+    project_root: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    built = build(project_root)
+    bus = built.bus
+    built.shutdown()
+    capsys.readouterr()
+    bus.publish("core.ipc.started", {}, source="chassis")
+    assert capsys.readouterr().err == ""

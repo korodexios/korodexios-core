@@ -68,7 +68,7 @@ from ...kernel.users import current_caller, role_rank
 from ...logging.engine import tail_lines
 from .caller_rules import prefs_user, refuse_over_rpc
 from .describe import describe_argument
-from .first_account import SetupCode, sign_in_commands, watch_start
+from .first_account import SetupCode, sign_in_commands
 from .login_cli import UI_PREFIX, announce_link, daemon_link, local_link
 from .login_link import LoginCodes
 from .page_i18n import WEB_DOMAIN, WEB_LOCALES_DIR, accept_language, page_locale, page_messages
@@ -90,8 +90,7 @@ PREFS_PATH = "/api/v1/ui/prefs"
 THEME_PATH = "/api/v1/ui/theme"
 SYSTEM_THEME = "system"
 SHELL_PAGE = "shell.html"
-# 0.9.0: the classic console is part of the shell; 'console' is kept for older configs
-FRONTENDS = {"shell": SHELL_PAGE, "console": SHELL_PAGE}
+FRONTENDS = {"shell": SHELL_PAGE, "console": SHELL_PAGE}  # since 0.9.0 both: the shell
 EVENT_QUEUE_SIZE = 500
 KEEPALIVE_SECONDS = 15.0
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -134,7 +133,7 @@ class WebConsoleModule(Module):
         """Register the page's own message domain with the language service."""
         super().init(context)
         self.sign_limiter.clear()
-        watch_start(context, self.setup_code)
+        self.setup_code.watch(context)
         context.i18n.register(WEB_DOMAIN, WEB_LOCALES_DIR)
 
     def start(self) -> None:
@@ -145,6 +144,7 @@ class WebConsoleModule(Module):
     def stop(self) -> None:
         """End every open event feed, so no browser holds a server thread past shutdown."""
         self._closing.set()
+        self.setup_code.close()
         with self._feeds_lock:
             feeds = list(self._feeds)
         for feed in feeds:

@@ -666,6 +666,10 @@ msgstr "Dar a un proyecto existente un nivel de GUI (los archivos que escribe 'k
 msgid "Give each module an icon, a one-line help, Home cards ([[ui.cards]]) and a 'terminal' line per panel; 'kdx ui manifest' names every mistake with its fix."
 msgstr "Dé a cada módulo un icono, una ayuda de una línea, tarjetas de Inicio ([[ui.cards]]) y una línea 'terminal' por panel; 'kdx ui manifest' nombra cada error con su solución."
 
+#: modules/web_console/first_account.py
+msgid "HTTP {status}"
+msgstr "HTTP {status}"
+
 #: modules/job_queue/module.py
 msgid "Handler kind."
 msgstr "Tipo de manejador."
@@ -2350,6 +2354,10 @@ msgstr "core.ipc.token no se envía a {host}; indique --token para un daemon rem
 msgid "core.locale = {value} saved in {path}"
 msgstr "core.locale = {value} guardado en {path}"
 
+#: modules/web_console/first_account.py
+msgid "core.ui.setup_code is off: whoever opens the page first becomes admin"
+msgstr "core.ui.setup_code está desactivado: quien abra la página primero será administrador"
+
 #: renderer
 msgid "count"
 msgstr "cantidad"
@@ -2545,6 +2553,14 @@ msgstr "files (fusionar en DIR) o json (imprimir un paquete)."
 #: cli/commands.py
 msgid "files written"
 msgstr "archivos escritos"
+
+#: modules/web_console/first_account.py
+msgid "first account: open {url}"
+msgstr "primera cuenta: abre {url}"
+
+#: modules/web_console/first_account.py
+msgid "first account: open {url} — code {code}"
+msgstr "primera cuenta: abre {url} — código {code}"
 
 #: cli/commands.py
 msgid "follow it: kdx jobs show {job_id} --follow"
@@ -3451,6 +3467,10 @@ msgid "service"
 msgstr "servicio"
 
 #: modules/web_console/first_account.py
+msgid "setup code: {code}"
+msgstr "código de configuración: {code}"
+
+#: modules/web_console/first_account.py
 msgid "setup needed; no code is asked (core.ui.setup_code is off)"
 msgstr "hace falta configurar; no se pide código (core.ui.setup_code está desactivado)"
 
@@ -4049,6 +4069,10 @@ msgstr "{directory} ya contiene un módulo"
 #: modules/backup_engine/module.py
 msgid "{expired_now} copy(ies) stand past the window; the next sweep removes them"
 msgstr "{expired_now} copia(s) superan la ventana; la próxima limpieza las elimina"
+
+#: modules/web_console/first_account.py
+msgid "{file} holds records that cannot be read; no first account is made until it is fixed"
+msgstr "{file} contiene registros ilegibles; no se crea la primera cuenta hasta que se corrija"
 
 #: cli/jobs.py
 msgid "{id}  {state}  {command}  (by {value}, {seconds}s)"

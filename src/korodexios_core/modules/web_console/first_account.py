@@ -19,15 +19,15 @@ import threading
 from collections.abc import Callable, Mapping
 from typing import Any, Final
 
-from ...cli.render import write_line
+from ...cli.render import tr, write_line
 from ...constants import TAG_ERROR, TAG_NOTE, ExitCode
 from ...kernel.cli_contract import CliCommand, CliRequest
-from ...kernel.client_origin import client_address
+from ...kernel.client_origin import client_address, is_local
 from ...kernel.context import CoreContext
 from ...kernel.ipc import DISCOVERY_NAME, IpcDiscovery, IpcRequest, IpcResponse, IpcRoute
-from ...kernel.passwords import PasswordError, check_strength
+from ...kernel.passwords import PasswordError
 from ...kernel.signin_limit import SignInLimiter
-from ...kernel.user_names import AdminExists, UserError
+from ...kernel.user_names import AdminExists, UserError, UsersDamaged
 from ...kernel.user_passwords import has_admin
 from ...kernel.users import OWNER_NAME, UserStore
 from .caller_rules import refuse_over_rpc
@@ -49,36 +49,72 @@ __all__ = [
     "announce_setup",
     "code_required",
     "first_account_routes",
+    "setup_open",
     "sign_in_commands",
-    "watch_start",
 ]
 SETUP_PATH: Final[str] = "/api/v1/ui/setup"
 SETUP_CODE_PATH: Final[str] = "/api/v1/ui/setup-code"
 CODE_DIGITS: Final[int] = 6
+MAX_WRONG: Final[int] = 10
 LIMIT_KEY: Final[str] = "!setup"
 """The limiter's name key for wrong codes: no user name can look like it (names start a-z0-9)."""
 NO_CODE: Final[str] = "the setup code is wrong or missing"
 
 
 class SetupCode:
-    """The 6-digit code that lets another device make the first account; in memory only."""
+    """The 6-digit code that lets another device make the first account; in memory only.
+
+    It is replaced after MAX_WRONG wrong tries (a count of its own, so it holds even when the
+    sign-in limiter has forgotten a key) and retired by a successful setup; the next
+    ``current()`` makes a fresh one, which only 'kdx ui setup-code' shows.
+    """
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self._code = ""
+        self._wrong = 0
+        self._bus: Any = None
+        self._watch: Any = None
+
+    def _made(self) -> str:
+        if not self._code:
+            self._code = f"{secrets.randbelow(10**CODE_DIGITS):0{CODE_DIGITS}d}"
+        return self._code
 
     def current(self) -> str:
-        """Return this daemon start's code, made on first use."""
+        """Return this code, made on first use."""
         with self._lock:
-            if not self._code:
-                self._code = f"{secrets.randbelow(10**CODE_DIGITS):0{CODE_DIGITS}d}"
-            return self._code
+            return self._made()
+
+    def retire(self) -> None:
+        """Drop the code and the count: the next one is new."""
+        with self._lock:
+            self._code, self._wrong = "", 0
 
     def matches(self, code: str) -> bool:
         """True when *code* is the current code; digits only, spaces ignored, constant time."""
         text = "".join(str(code)[:MAX_FIELD].split())
         digits = text if text.isascii() and text.isdigit() else "x"  # never equal to 6 digits
-        return hmac.compare_digest(digits.encode("ascii"), self.current().encode("ascii"))
+        with self._lock:
+            right = hmac.compare_digest(digits.encode("ascii"), self._made().encode("ascii"))
+            self._wrong = 0 if right else self._wrong + 1
+            if self._wrong >= MAX_WRONG:
+                self._code, self._wrong = "", 0
+            return right
+
+    def watch(self, context: CoreContext) -> None:
+        """Announce the first-account page whenever the control plane comes up."""
+        self.close()
+        self._bus = context.bus
+        self._watch = context.bus.subscribe(
+            "core.ipc.started", lambda _: announce_setup(context, self), name="web_console.setup"
+        )
+
+    def close(self) -> None:
+        """Withdraw the start-up listener."""
+        if self._watch is not None:
+            self._watch.unsubscribe(self._bus)
+            self._watch = None
 
 
 def spaced(code: str) -> str:
@@ -89,6 +125,11 @@ def spaced(code: str) -> str:
 def code_required(context: CoreContext, facts: Mapping[str, Any]) -> bool:
     """True when this request must bring the code: not local, and the switch is not off."""
     return bool(context.config.get_bool("core.ui.setup_code", True) and not facts["local"])
+
+
+def setup_open(users: UserStore) -> bool:
+    """True when nobody can administer and the users file is fully readable."""
+    return not has_admin(users) and not users.skipped
 
 
 def _store(context: CoreContext) -> UserStore | None:
@@ -123,6 +164,20 @@ def _refusal(context: CoreContext, facts: Mapping[str, Any]) -> Any:
     return strict_refusal(dict(facts))
 
 
+def _create(users: UserStore, name: str, password: str) -> Any:
+    """Return the new admin's token, or the (status, body) refusal when it cannot be made."""
+    try:
+        if not password:  # the store reads "" as 'no password': an admin must have one
+            raise PasswordError("a password is required")
+        return users.add(name, "admin", password, unless_admin=True)
+    except AdminExists as exc:
+        return 409, {"error": str(exc)}
+    except UsersDamaged as exc:
+        return 503, {"error": str(exc)}
+    except (UserError, PasswordError) as exc:
+        return 400, {"error": str(exc)}
+
+
 def _setup_route(
     request: IpcRequest, context: CoreContext, setup: SetupCode, limiter: SignInLimiter
 ) -> Any:
@@ -133,6 +188,8 @@ def _setup_route(
         return 404, {"error": "no user store here"}
     if has_admin(users):
         return 409, {"error": "setup is already done; sign in"}
+    if users.skipped:
+        return 503, {"error": _damaged(users)}
     refused = _refusal(context, facts)
     fields = _fields(request)
     if refused is not None or fields is None:
@@ -143,12 +200,11 @@ def _setup_route(
         wrong = _code_refusal(context, setup, limiter, code, address)
         if wrong is not None:
             return wrong
-    try:
-        token = users.add(name, "admin", check_strength(password), unless_admin=True)
-    except AdminExists as exc:
-        return 409, {"error": str(exc)}
-    except (UserError, PasswordError) as exc:
-        return 400, {"error": str(exc)}
+    made = _create(users, name, password)
+    if not isinstance(made, str):
+        return made
+    token = made
+    setup.retire()
     _audit(context, "ok", name, address)
     line = session_cookie(request, context, name, facts["secure"], remember=False)
     return IpcResponse.text(
@@ -181,14 +237,13 @@ def _code_refusal(
 
 def _code_route(request: IpcRequest, context: CoreContext, setup: SetupCode) -> Any:
     """Return the code to the owner token on the daemon's own machine, nobody else."""
-    found = sign_in_settings(context.config, context.logs)
     caller = request.caller
     if caller is None or caller.name != OWNER_NAME or caller.source != "shared":
         return 403, {"error": "the setup code is for the owner token only"}
-    if not request_facts(request, context, found)["local"]:
+    if not is_local(request.peer, {"host": "127.0.0.1"}):  # the socket, not a header or a proxy
         return 403, {"error": "the setup code is shown on the daemon's own machine only"}
     users = _store(context)
-    needed = users is not None and not has_admin(users)
+    needed = users is not None and setup_open(users)
     shown = needed and context.config.get_bool("core.ui.setup_code", True)
     return {"code": setup.current() if shown else "", "needed": needed}
 
@@ -217,6 +272,10 @@ def first_account_routes(
     )
 
 
+def _damaged(users: UserStore) -> str:
+    return f"{users.path} holds records that cannot be read; no first account is made until fixed"
+
+
 def announce_setup(context: CoreContext, setup: SetupCode) -> None:
     """At start, while nobody can administer: print where to open the console and the code.
 
@@ -226,24 +285,32 @@ def announce_setup(context: CoreContext, setup: SetupCode) -> None:
     users, discovery = getattr(server, "users", None), getattr(server, "discovery", None)
     if users is None or discovery is None or has_admin(users):
         return
+    log = context.logs.get("web_console.setup")
+    if users.skipped:
+        log.error(_damaged(users))
+        write_line(
+            f"{TAG_ERROR} "
+            + tr(
+                "{file} holds records that cannot be read; no first account is made until it is "
+                "fixed",
+                file=users.path,
+            ),
+            stream=sys.stderr,
+            raw=True,
+        )
+        return
     url = console_url(discovery)
     wants = context.config.get_bool("core.ui.setup_code", True)
-    tail = f" — code {spaced(setup.current())}" if wants else ""
-    write_line(f"{TAG_NOTE} first account: open {url}{tail}", stream=sys.stderr, raw=True)
-    context.logs.get("web_console.setup").info(
-        f"first account: open {url}" + (" (code on the terminal)" if wants else "")
-    )
+    if wants:
+        line = tr("first account: open {url} — code {code}", url=url, code=spaced(setup.current()))
+    else:
+        line = tr("first account: open {url}", url=url)
+    write_line(f"{TAG_NOTE} {line}", stream=sys.stderr, raw=True)
+    log.info(f"first account: open {url}" + (" (code on the terminal)" if wants else ""))
     if not wants and getattr(server, "lan_accessible", False):
-        warning = "core.ui.setup_code is off: whoever opens the page first becomes admin"
+        warning = tr("core.ui.setup_code is off: whoever opens the page first becomes admin")
         write_line(f"{TAG_ERROR} {warning}", stream=sys.stderr, raw=True)
-        context.logs.get("web_console.setup").warning(warning)
-
-
-def watch_start(context: CoreContext, setup: SetupCode) -> None:
-    """Announce the first-account page whenever the control plane comes up."""
-    context.bus.subscribe(
-        "core.ipc.started", lambda _: announce_setup(context, setup), name="web_console.setup"
-    )
+        log.warning("setup_code is off on a LAN console: the first visitor becomes admin")
 
 
 def _setup_code_command(request: CliRequest) -> int:
@@ -259,12 +326,12 @@ def _setup_code_command(request: CliRequest) -> int:
         return int(ExitCode.ERROR)
     if status != 200 or not isinstance(body, dict):
         reason = body.get("error") if isinstance(body, dict) else ""
-        write_line(f"{TAG_ERROR} {reason or f'HTTP {status}'}")
+        write_line(f"{TAG_ERROR} {reason or tr('HTTP {status}', status=status)}")
         return int(ExitCode.ERROR)
     if not body.get("needed"):
         write_line("no setup needed: an admin exists")
     elif body.get("code"):
-        write_line(f"setup code: {spaced(str(body['code']))}")
+        write_line(tr("setup code: {code}", code=spaced(str(body["code"]))))
     else:
         write_line("setup needed; no code is asked (core.ui.setup_code is off)")
     return int(ExitCode.SUCCESS)

@@ -41,3 +41,7 @@ def validate_role(role: Any) -> str:
     if text not in ROLES:
         raise UserError(f"role {text!r} is not one of {', '.join(ROLES)}")
     return text
+
+
+class UsersDamaged(UserError):
+    """Raised when the users file holds records that cannot be read: nothing may be made yet."""

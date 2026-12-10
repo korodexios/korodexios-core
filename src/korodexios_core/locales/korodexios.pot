@@ -664,6 +664,10 @@ msgstr ""
 msgid "Give each module an icon, a one-line help, Home cards ([[ui.cards]]) and a 'terminal' line per panel; 'kdx ui manifest' names every mistake with its fix."
 msgstr ""
 
+#: modules/web_console/first_account.py
+msgid "HTTP {status}"
+msgstr ""
+
 #: modules/job_queue/module.py
 msgid "Handler kind."
 msgstr ""
@@ -2348,6 +2352,10 @@ msgstr ""
 msgid "core.locale = {value} saved in {path}"
 msgstr ""
 
+#: modules/web_console/first_account.py
+msgid "core.ui.setup_code is off: whoever opens the page first becomes admin"
+msgstr ""
+
 #: renderer
 msgid "count"
 msgstr ""
@@ -2542,6 +2550,14 @@ msgstr ""
 
 #: cli/commands.py
 msgid "files written"
+msgstr ""
+
+#: modules/web_console/first_account.py
+msgid "first account: open {url}"
+msgstr ""
+
+#: modules/web_console/first_account.py
+msgid "first account: open {url} — code {code}"
 msgstr ""
 
 #: cli/commands.py
@@ -3449,6 +3465,10 @@ msgid "service"
 msgstr ""
 
 #: modules/web_console/first_account.py
+msgid "setup code: {code}"
+msgstr ""
+
+#: modules/web_console/first_account.py
 msgid "setup needed; no code is asked (core.ui.setup_code is off)"
 msgstr ""
 
@@ -4046,6 +4066,10 @@ msgstr ""
 
 #: modules/backup_engine/module.py
 msgid "{expired_now} copy(ies) stand past the window; the next sweep removes them"
+msgstr ""
+
+#: modules/web_console/first_account.py
+msgid "{file} holds records that cannot be read; no first account is made until it is fixed"
 msgstr ""
 
 #: cli/jobs.py

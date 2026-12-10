@@ -666,6 +666,10 @@ msgstr "Pridať existujúcemu projektu úroveň GUI (súbory, ktoré zapíše 'k
 msgid "Give each module an icon, a one-line help, Home cards ([[ui.cards]]) and a 'terminal' line per panel; 'kdx ui manifest' names every mistake with its fix."
 msgstr "Daj každému modulu ikonu, jednoriadkovú nápovedu, karty na Domove ([[ui.cards]]) a pri každom paneli riadok 'terminal'; 'kdx ui manifest' pomenuje každú chybu aj s opravou."
 
+#: modules/web_console/first_account.py
+msgid "HTTP {status}"
+msgstr "HTTP {status}"
+
 #: modules/job_queue/module.py
 msgid "Handler kind."
 msgstr "Druh handlera."
@@ -2350,6 +2354,10 @@ msgstr "core.ipc.token sa na {host} neposiela; pre vzdialeného démona zadajte 
 msgid "core.locale = {value} saved in {path}"
 msgstr "core.locale = {value} uložené v {path}"
 
+#: modules/web_console/first_account.py
+msgid "core.ui.setup_code is off: whoever opens the page first becomes admin"
+msgstr "core.ui.setup_code je vypnuté: kto otvorí stránku ako prvý, stane sa administrátorom"
+
 #: renderer
 msgid "count"
 msgstr "počet"
@@ -2545,6 +2553,14 @@ msgstr "files (zlúčiť do DIR) alebo json (vypísať balík)."
 #: cli/commands.py
 msgid "files written"
 msgstr "zapísané súbory"
+
+#: modules/web_console/first_account.py
+msgid "first account: open {url}"
+msgstr "prvý účet: otvor {url}"
+
+#: modules/web_console/first_account.py
+msgid "first account: open {url} — code {code}"
+msgstr "prvý účet: otvor {url} — kód {code}"
 
 #: cli/commands.py
 msgid "follow it: kdx jobs show {job_id} --follow"
@@ -3451,6 +3467,10 @@ msgid "service"
 msgstr "služba"
 
 #: modules/web_console/first_account.py
+msgid "setup code: {code}"
+msgstr "kód na nastavenie: {code}"
+
+#: modules/web_console/first_account.py
 msgid "setup needed; no code is asked (core.ui.setup_code is off)"
 msgstr "treba nastavenie; kód sa nepýta (core.ui.setup_code je vypnuté)"
 
@@ -4049,6 +4069,10 @@ msgstr "{directory} už obsahuje modul"
 #: modules/backup_engine/module.py
 msgid "{expired_now} copy(ies) stand past the window; the next sweep removes them"
 msgstr "{expired_now} kópií presahuje okno; ďalšie čistenie ich odstráni"
+
+#: modules/web_console/first_account.py
+msgid "{file} holds records that cannot be read; no first account is made until it is fixed"
+msgstr "{file} obsahuje záznamy, ktoré sa nedajú prečítať; kým sa to neopraví, nevytvorí sa žiadny prvý účet"
 
 #: cli/jobs.py
 msgid "{id}  {state}  {command}  (by {value}, {seconds}s)"
