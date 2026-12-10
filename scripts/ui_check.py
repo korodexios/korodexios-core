@@ -32,6 +32,10 @@ Status colours: Settings, Look, Status colours refuses a pale colour live (namin
 the old one, saves a good one, switches bubbles to dots, drops one state's bubble, keeps every bubble's
 text readable (4.5:1) on its colour, keeps the icons, survives a reload, and "Reset to defaults" leaves
 nothing stored.
+After a person acts (the "Cases" table): a row button that resolves a case drops the area bubble count
+and shows the new state in the inspector within 2 s; a button that removes the row clears the inspector;
+a table drawn again by a live event leaves another panel's inspected row alone; a live event of a
+panel in an area with counts asks the counts at once.
 Screenshots (every mode, light and dark) go to --out [ui-check-out]; look at them.
 
 Playwright is not a dependency of the package: run this with uv as above. The browser is
@@ -557,6 +561,123 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
             page.context.close()
 
+        def desk_reset(page: Any) -> None:
+            body = '{"command": "tickets reset", "args": {"argv": []}, "background": false}'
+            report.expect(post(page, "/api/v1/rpc", body) == 200, "cases: reset to the two pending cases")
+
+        def waiting_in_label(page: Any) -> int:
+            label = page.locator("#ribbon [data-area=tickets]").get_attribute("aria-label") or ""
+            found = re.search(r"Waiting for you: (\d+)", label)
+            return int(found.group(1)) if found else -1
+
+        def after_action(mode: str, scheme: str) -> None:
+            # proposal 016: after a row button the bubbles and the inspector change at once (no 15 s wait)
+            where = f"after an action {mode} {scheme}"
+            page = open_page(mode, scheme)
+            goto_tickets(page)
+            desk_reset(page)
+            page.reload()
+            page.wait_for_selector("#ribbon [data-area=tickets] .bubble", timeout=10000)
+            page.locator("#ribbon [data-area=tickets]").click()
+            if page.locator("#btn-list").is_visible():
+                page.click("#btn-list")
+            page.locator("#side-body .tree-node[data-panel=cases]").click()
+            page.wait_for_selector("#surface tbody tr", timeout=10000)
+            report.expect(waiting_in_label(page) == 3, f"{where}: the area starts with 3 waiting ({waiting_in_label(page)})")
+            inspector = page.locator("#inspector-body")
+            page.locator("#surface tbody tr", has_text="Cable request").locator("td").first.click()
+            report.expect("pending" in inspector.inner_text(), f"{where}: the inspector shows the row as it is")
+            page.locator("#surface tbody tr", has_text="Cable request").get_by_role("button", name="Resolve").click()
+            for _ in range(20):  # 2 s in all, the real clock: the 15 s round cannot be what did it
+                if waiting_in_label(page) == 2 and "resolved" in inspector.inner_text():
+                    break
+                page.wait_for_timeout(100)
+            report.expect(waiting_in_label(page) == 2, f"{where}: the waiting count dropped by one within 2 s ({waiting_in_label(page)})")
+            report.expect(
+                "resolved" in inspector.inner_text() and "pending" not in inspector.inner_text(),
+                f"{where}: the inspector follows the reloaded row (now resolved)",
+            )
+            page.screenshot(path=str(out / f"{mode}-{scheme}-15-after-resolve.png"))
+            page.locator("#surface tbody tr", has_text="Monitor swap").locator("td").first.click()
+            report.expect("Monitor swap" in inspector.inner_text(), f"{where}: the second row is inspected")
+            page.locator("#surface tbody tr", has_text="Monitor swap").get_by_role("button", name="Close case").click()
+            for _ in range(20):
+                if waiting_in_label(page) == 1 and page.locator("#app.no-inspect").count():
+                    break
+                page.wait_for_timeout(100)
+            report.expect(waiting_in_label(page) == 1, f"{where}: the count dropped again after the row left ({waiting_in_label(page)})")
+            report.expect(
+                page.locator("#surface tbody tr", has_text="Monitor swap").count() == 0
+                and page.locator("#app.no-inspect").count() == 1
+                and "Monitor swap" not in inspector.inner_text(),
+                f"{where}: the row left the table, so the inspector is cleared (no stale row)",
+            )
+            page.screenshot(path=str(out / f"{mode}-{scheme}-16-after-close.png"))
+            desk_reset(page)
+            report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
+            page.context.close()
+
+        def other_panel_stays() -> None:
+            # the Cases table draws again (a live event) while a row of another panel is inspected
+            page = open_page("desktop", "light")
+            goto_tickets(page)
+            desk_reset(page)
+            report.expect(
+                post(page, "/api/v1/ui/prefs", '{"layout": {"split": "vertical"}}', "PATCH") == 200,
+                "split view on",
+            )
+            page.route(
+                "**/api/v1/ui/events",
+                lambda r: r.fulfill(
+                    status=200,
+                    headers={"Content-Type": "text/event-stream"},
+                    body='data: {"name": "tickets.changed"}\n\n',
+                ),
+            )
+            page.reload()
+            page.wait_for_selector("#ribbon [data-area=tickets] .bubble", timeout=10000)
+            page.locator("#ribbon [data-area=tickets]").click()
+            page.locator("#side-body .tree-node[data-panel=recent]").click()
+            page.wait_for_selector("#surface tbody tr", timeout=10000)
+            page.locator("#surface-b").click()
+            page.locator("#side-body .tree-node[data-panel=cases]").click()
+            page.wait_for_selector("#surface-b tbody tr", timeout=10000)
+            inspector = page.locator("#inspector-body")
+            page.locator("#surface tbody tr", has_text="Login loop").locator("td").first.click()
+            report.expect("Login loop" in inspector.inner_text(), "split: a row of Recent is inspected")
+            redraws: list[int] = []
+            page.on("request", lambda r: redraws.append(1) if r.url.endswith("/api/v1/tickets/cases") else None)
+            page.wait_for_timeout(4000)  # the stream repeats its event every 3 s: Cases draws again
+            report.expect(len(redraws) >= 1, f"split: the Cases table was drawn again meanwhile ({len(redraws)})")
+            report.expect(
+                "Login loop" in inspector.inner_text() and page.locator("#app.no-inspect").count() == 0,
+                "split: the inspector of the other panel is left alone",
+            )
+            desk_reset(page)
+            post(page, "/api/v1/ui/prefs", '{"layout": {"split": null}}', "PATCH")
+            page.context.close()
+
+        def live_event() -> None:
+            # an event the Cases panel listens for asks the counts once, with no command from this page
+            page = open_page("desktop", "light")
+            asked: list[int] = []
+            page.route(
+                "**/api/v1/ui/events",
+                lambda r: r.fulfill(
+                    status=200,
+                    headers={"Content-Type": "text/event-stream"},
+                    body='data: {"name": "tickets.changed"}\n\n',
+                ),
+            )
+            goto_tickets(page)
+            page.locator("#ribbon [data-area=tickets]").click()
+            page.locator("#side-body .tree-node[data-panel=cases]").click()
+            page.wait_for_selector("#surface tbody tr", timeout=10000)
+            page.on("request", lambda r: asked.append(1) if r.url.endswith("/api/v1/tickets/counts") else None)
+            page.wait_for_timeout(2500)  # the stream repeats every 3 s; each event is one debounced ask
+            report.expect(1 <= len(asked) <= 2, f"live event: the area counts were asked at once, not by the clock ({len(asked)})")
+            page.context.close()
+
         def mapped() -> None:
             # the chip, the row colour and the sorting read one state: status.map in any case,
             # and a word nothing names stays uncoloured (not a grey "done")
@@ -1017,7 +1138,13 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                             False,
                             f"{scenario.__name__} {mode} {scheme} stopped: {str(error).splitlines()[0]}",
                         )
-        for extra in (personal, row_without_column, escalate, heuristic, secret_by_name, mapped):
+        for mode in modes:
+            for scheme in ("light", "dark"):
+                try:
+                    after_action(mode, scheme)
+                except Exception as error:
+                    report.expect(False, f"after_action {mode} {scheme} stopped: {str(error).splitlines()[0]}")
+        for extra in (other_panel_stays, live_event, personal, row_without_column, escalate, heuristic, secret_by_name, mapped):
             try:
                 extra()
             except Exception as error:

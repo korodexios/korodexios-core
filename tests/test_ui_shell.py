@@ -947,3 +947,28 @@ def test_the_sign_in_page_holds_the_keyboard() -> None:
     assert "behindGate(false)" in shell[shell.index("async function boot") :]
     keys = shell[shell.index("function shortcuts(event)") :]
     assert '!$("token-gate").hidden' in keys[: keys.index('event.key === "?"')]
+
+
+# -- the console after a person acts (core-proposal 016) -----------------------------------
+
+
+def _function_body(source: str, name: str) -> str:
+    start = source.index(f"function {name}(")
+    return source[start : source.index("\n  }\n", start)]
+
+
+def test_shell_refreshes_counts_after_a_command() -> None:
+    from korodexios_core.modules.web_console.module import STATIC_DIR
+
+    shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
+    run = _function_body(shell, "runCommand")
+    assert run.index("await followJob(") < run.index("refreshCounts()")  # success or failure alike
+    assert "finally" in run
+    # a live event of a panel in an area with counts asks again, once, debounced
+    assert "countsSoon" in _function_body(shell, "watchTopics")
+    # the inspector follows the reloaded row, or clears; another panel's inspector is left alone
+    assert "state.inspected = " in _function_body(shell, "renderInspector")
+    table = _function_body(shell, "renderTable")
+    assert "state.inspected.panelId !== panel.id" in table and "K.rows.rowKey(" in table
+    rows = (STATIC_DIR / "shell-rows.js").read_text(encoding="utf-8")
+    assert "function rowKey(columns, row)" in rows and "rowKey" in rows.split("K.rows = {")[1]

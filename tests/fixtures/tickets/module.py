@@ -52,6 +52,37 @@ INTAKE = {
 }
 
 
+# cases a person works through in the console (the "Cases" table): a button changes this state
+# inside the daemon, so the counts and the table answer differently afterwards; "reset" restores it
+CASES = [
+    {"id": "c-1", "title": "Cable request", "state": "pending"},
+    {"id": "c-2", "title": "Monitor swap", "state": "pending"},
+]
+_CASES_AT_START = [dict(case) for case in CASES]
+
+
+def _cases(request: Any) -> dict[str, Any]:
+    return {"cases": [dict(case) for case in CASES]}
+
+
+def _counts(request: Any) -> dict[str, Any]:
+    pending = sum(1 for case in CASES if case["state"] == "pending")
+    return {**COUNTS, "waiting": COUNTS["waiting"] - len(_CASES_AT_START) + pending}
+
+
+def _act(request: CliRequest) -> int:
+    wanted = request.option("ticket", "")
+    if request.command.endswith("close"):
+        CASES[:] = [case for case in CASES if case["id"] != wanted]
+    elif request.command.endswith("resolve"):
+        for case in CASES:
+            if case["id"] == wanted:
+                case["state"] = "resolved"
+    else:
+        CASES[:] = [dict(case) for case in _CASES_AT_START]
+    return 0
+
+
 def _ticket(request: Any) -> dict[str, Any]:
     wanted = request.query.get("id", [""])[0]
     return {"ticket": next((row for row in QUEUE["tickets"] if row["id"] == wanted), {})}
@@ -85,6 +116,16 @@ class TicketsModule(Module):
                             CliArgument(("--note",), dest="note", help="What to tell them."),
                         ),
                     ),
+                    *(
+                        CliCommand(
+                            name=name,
+                            help=f"{name.title()} one case.",
+                            module_name=self.name,
+                            handler=_act,
+                            args=(CliArgument(("--ticket",), dest="ticket", help="Which case."),),
+                        )
+                        for name in ("close", "resolve", "reset")
+                    ),
                 ),
             )
         )
@@ -93,14 +134,18 @@ class TicketsModule(Module):
         fixed = tuple(
             IpcRoute(path=path, handler=lambda request, body=body: dict(body), module=self.name)
             for path, body in (
-                ("/api/v1/tickets/counts", COUNTS),
                 ("/api/v1/tickets/open/counts", OPEN),
                 ("/api/v1/tickets/archive/counts", ARCHIVE),
                 ("/api/v1/tickets/queue", QUEUE),
                 ("/api/v1/tickets/intake", INTAKE),
             )
         )
-        return (*fixed, IpcRoute(path="/api/v1/tickets/ticket", handler=_ticket, module=self.name))
+        return (
+            *fixed,
+            IpcRoute(path="/api/v1/tickets/ticket", handler=_ticket, module=self.name),
+            IpcRoute(path="/api/v1/tickets/counts", handler=_counts, module=self.name),
+            IpcRoute(path="/api/v1/tickets/cases", handler=_cases, module=self.name),
+        )
 
 
 MODULE = TicketsModule()

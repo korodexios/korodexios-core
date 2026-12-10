@@ -73,3 +73,18 @@ source = "/api/v1/tickets/intake"
 path = "tickets"
 columns = ["title", { key = "state", kind = "chip" }]
 status = { column = "state", map = { new = "waiting" } }
+
+# cases a button works on: the daemon keeps the state, so counts and rows change after a command
+[[ui.panels]]
+id = "cases"
+type = "table"
+title = "Cases"
+source = "/api/v1/tickets/cases"
+path = "cases"
+actions = [
+  { id = "resolve", label = "Resolve", command = "tickets resolve", args = { ticket = "{id}" } },
+  { id = "close", label = "Close case", command = "tickets close", args = { ticket = "{id}" } },
+]
+columns = ["title", { key = "state", kind = "chip", states = { pending = "waiting", resolved = "ok" } }]
+status = { column = "state", map = { pending = "waiting", resolved = "ok" } }
+refresh_on = ["tickets."]

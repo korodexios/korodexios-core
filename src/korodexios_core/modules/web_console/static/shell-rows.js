@@ -142,5 +142,13 @@
     return menu;
   }
 
-  K.rows = { stateOf, rowState, withStatus, sortRows, viewOf, viewMenu, markRow };
+  // the key of a row: the value of its first column, "" when there is none; the inspector finds the
+  // same row again by it after a table is drawn anew
+  function rowKey(columns, row) {
+    const first = (columns || [])[0];
+    const value = first && first.key ? dig(row, first.key) : undefined;
+    return value === undefined || value === null ? "" : String(value);
+  }
+
+  K.rows = { rowKey, stateOf, rowState, withStatus, sortRows, viewOf, viewMenu, markRow };
 });

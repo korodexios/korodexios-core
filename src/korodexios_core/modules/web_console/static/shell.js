@@ -48,6 +48,7 @@
   };
 
   const state = {
+    inspected: null, // { panelId, key } of the table row shown in the inspector
     token: "", manifest: null, prefs: null, themes: null, status: null,
     catalog: [], me: null,
     area: "", tabs: [], active: "", activeB: "", focus: "a", selected: null,
@@ -528,6 +529,14 @@
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshCounts().catch(() => {}); });
 
+  // a live event of a panel in an area that has counts asks them again, once for a burst of events
+  const hasCounts = (area) => Boolean(area && area.entry && (area.entry.counts || (area.entry.panels || []).some((panel) => panel.counts)));
+  let countsTimer = 0;
+  function countsSoon() {
+    clearTimeout(countsTimer);
+    countsTimer = setTimeout(() => { refreshCounts().catch(() => {}); }, LIVE_DEBOUNCE_MS);
+  }
+
   function selectArea(id) {
     state.area = id;
     state.selected = null;
@@ -712,6 +721,8 @@
 
   function renderInspector(pairs, ctx) {
     const body = $("inspector-body");
+    // which row of which table is shown, so a table drawn anew can refresh or clear it (renderTable)
+    state.inspected = pairs.length && ctx && ctx.panel && ctx.key !== undefined ? { panelId: ctx.panel.id, key: ctx.key } : null;
     $("app").classList.toggle("no-inspect", !pairs.length); // the inspector opens when something is picked
     if (!pairs.length) { body.replaceChildren(el("div", { class: "side-note", text: "Click a row in a table or an item in the side list: its properties show here." })); return; }
     body.replaceChildren(pairList(pairs, null, ctx));
@@ -955,9 +966,13 @@
   const LIVE_RETRY_MS = 3000;
   const LIVE_DEBOUNCE_MS = 250;
 
-  function watchTopics(prefixes, draw, card) {
+  function watchTopics(prefixes, draw, card, area) {
     let timer = 0;
-    const fire = () => { clearTimeout(timer); timer = setTimeout(draw, LIVE_DEBOUNCE_MS); };
+    const fire = () => {
+      clearTimeout(timer);
+      timer = setTimeout(draw, LIVE_DEBOUNCE_MS);
+      if (hasCounts(area)) countsSoon();
+    };
     state.live.add({ prefixes, card, fire });
     // the card is put into the page right after this returns: start once it is connected
     setTimeout(streamLive, 0);
@@ -1043,7 +1058,7 @@
     };
     draw();
     if (panel.refresh > 0) timers.push(setInterval(draw, panel.refresh * 1000));
-    if ((panel.refresh_on || []).length) watchTopics(panel.refresh_on, draw, card);
+    if ((panel.refresh_on || []).length) watchTopics(panel.refresh_on, draw, card, area);
     return card;
   }
 
@@ -1233,7 +1248,14 @@
     const list = Array.isArray(rows) ? rows : Object.entries(rows).map(([name, value]) => ({ name, value }));
     const declared = (panel.columns && panel.columns.length) ? panel.columns : Object.keys(list[0] || {}).map((key) => ({ key, label: key }));
     const columns = K.rows.withStatus(declared, panel.status); // chip and row read one state (shell-rows.js)
-    if (!list.length) { content.replaceChildren(el("p", { class: "muted", text: "Nothing to show." })); return; }
+    const inspect = (row) => ({ area, panel, technical: panel.technical, show: panel.show, key: K.rows.rowKey(columns, row) });
+    // this panel's row is in the inspector: show the row with the same key as it is now, or clear it
+    const followInspector = () => {
+      if (!state.inspected || state.inspected.panelId !== panel.id) return; // another panel's row stays
+      const row = list.find((item) => K.rows.rowKey(columns, item) === state.inspected.key);
+      if (row) renderInspector(Object.entries(row), inspect(row)); else renderInspector([]);
+    };
+    if (!list.length) { content.replaceChildren(el("p", { class: "muted", text: "Nothing to show." })); followInspector(); return; }
     const actions = panel.actions || [];
     const extra = actions.length || panel.detail ? 1 : 0;
     const runs = el("div", { class: "runs" });
@@ -1276,13 +1298,14 @@
     const view = panel.status && area ? K.rows.viewOf(area, panel) : null;
     const shown = view ? K.rows.sortRows(list, panel.status, view.sort) : list;
     const body = shown.map((row) => {
-      const tr = el("tr", { onclick: () => renderInspector(Object.entries(row), { area, panel, technical: panel.technical, show: panel.show }) },
+      const tr = el("tr", { onclick: () => renderInspector(Object.entries(row), inspect(row)) },
         [...columns.map((c) => cellNode(c, c.key ? dig(row, c.key) : row)), ...(extra ? [actionCell(row)] : [])]);
       if (view && view.highlight) K.rows.markRow(tr, panel.status, row);
       return tr;
     });
     const tools = view ? [el("div", { class: "table-tools" }, [K.rows.viewMenu(area, panel, view, () => renderTable(content, panel, rows, area))])] : [];
     content.replaceChildren(...tools, el("div", { class: "scroll-x" }, [el("table", {}, [el("thead", {}, [head]), el("tbody", { class: view && view.highlight ? "tinted" : "" }, body)])]), detail, runs);
+    followInspector();
   }
 
   // ---- running commands: forms, buttons, output ------------------------------------------
@@ -1410,6 +1433,8 @@
       await followJob(payload.job.id, card);
     } catch (error) {
       if (error instanceof AuthError) showGate(error.message); else finishCard(card, error.message, "failed", true);
+    } finally {
+      refreshCounts().catch(() => {}); // the bubbles follow a command at once, success or failure
     }
   }
 
