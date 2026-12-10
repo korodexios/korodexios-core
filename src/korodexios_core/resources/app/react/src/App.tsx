@@ -84,6 +84,7 @@ function SignIn({ onDone }: { onDone: () => void }) {
     void attempt(async () => {
       const who = name.trim().toLowerCase();
       const { token: first } = await createFirstAccount(who, password, info?.setup_needs_code ? code.trim() : undefined);
+      // a remembered session from the new password; where the daemon takes no passwords (core.ui.sign_in) the new account's token signs in
       await signInWithPassword(who, password, true).catch(() => signIn(first));
     });
   };

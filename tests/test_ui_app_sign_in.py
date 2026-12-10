@@ -59,3 +59,11 @@ def test_a_seeded_vue_project_carries_the_new_client(tmp_path) -> None:
     seeded = _read(root / "web" / "src" / "kdx" / "auth.ts")
     assert "signInWithPassword" in seeded
     assert "STATE_ORDER" in _read(root / "web" / "src" / "kdx" / "types.ts")
+
+
+def test_the_token_fallback_after_the_first_account_says_why() -> None:
+    for path in (APP_ROOT / "vue" / "src" / "SignIn.vue", APP_ROOT / "react" / "src" / "App.tsx"):
+        lines = _read(path).splitlines()
+        at = next(i for i, line in enumerate(lines) if ".catch(() => signIn(first))" in line)
+        above = lines[at - 1].strip()
+        assert above.startswith("//") and "token" in above and "core.ui.sign_in" in above, path.name
