@@ -5,6 +5,12 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+### Fixed
+
+- The daemon starts at once when it listens on every address (`0.0.0.0`): binding no longer
+  waits on a reverse name lookup, which took over 30 s on macOS.
+- The sign-in attack tests say why their daemon did not start (exit code and its output).
+
 ## [0.11.0] - 2026-12-10
 
 People sign in to the console with a name and a password, the first account is made in the
