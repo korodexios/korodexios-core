@@ -9,6 +9,7 @@ account when the daemon stops.
 
 from __future__ import annotations
 
+import socketserver
 import threading
 import time
 from collections.abc import Callable
@@ -29,6 +30,19 @@ class TrackedHTTPServer(ThreadingHTTPServer):
         self.turned_away = 0
         self._idle = threading.Condition()
         super().__init__(*args, **kwargs)
+
+    def server_bind(self) -> None:
+        """Bind without asking the name service who this machine is.
+
+        http.server's own server_bind sets server_name from socket.getfqdn(host): for a
+        wildcard bind that is a reverse lookup of the host name, which can stall the start
+        for as long as the resolver likes (a macOS runner took more than 30 s). Nothing
+        here reads server_name, so it keeps the bound address instead.
+        """
+        socketserver.TCPServer.server_bind(self)
+        host, port = self.server_address[:2]
+        self.server_name = str(host)
+        self.server_port = int(port)
 
     def process_request(self, request: Any, client_address: Any) -> None:
         """Serve the connection on a thread, or turn it away when MAX_CONNECTIONS are busy."""

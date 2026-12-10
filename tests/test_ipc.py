@@ -311,6 +311,35 @@ def test_wildcard_host_binds_and_announces_loopback(tmp_path: Path) -> None:
         server.stop()
 
 
+@pytest.mark.parametrize("host", ["0.0.0.0", "127.0.0.1"])
+def test_binding_asks_no_name_service(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, host: str
+) -> None:
+    """The bind never waits on a reverse lookup of this machine's name.
+
+    http.server's own server_bind asks socket.getfqdn(host); for 0.0.0.0 that is a reverse
+    lookup of the host name, which a macOS runner answered only after the 30 s start budget.
+    """
+
+    def no_lookup(*_: object) -> str:
+        raise AssertionError("the control plane asked the name service while binding")
+
+    monkeypatch.setattr(socket, "getfqdn", no_lookup)
+    monkeypatch.setattr(socket, "gethostbyaddr", no_lookup)
+    server = IpcServer(
+        status_fn=lambda: {},
+        shutdown_fn=lambda: None,
+        state_fn=lambda: "running",
+        options=IpcOptions(host=host, port=0, discovery_path=tmp_path / DISCOVERY_NAME),
+    )
+    try:
+        server.start()
+        assert server.running is True
+        assert (tmp_path / DISCOVERY_NAME).exists()
+    finally:
+        server.stop()
+
+
 def test_process_memory_reports_resident_size() -> None:
     memory = process_memory()
     assert memory["source"] in ("proc/statm", "getrusage", "unavailable")
