@@ -6,6 +6,10 @@ a key cost nothing; each further failure makes the key
 wait min(30 * 2**k, 900) seconds, k being the failures past the free ones minus one.
 Success clears the name's record, never the address's: one address cannot reset its
 own count by signing in to an account it owns.
+
+At most 4096 keys are remembered. A new key takes the place of the oldest key that is not
+waiting; a waiting key is never forgotten to make room, so a flood of fresh names or addresses
+cannot buy a blocked one new free tries. When every key waits, a new one waits too (429).
 """
 
 from __future__ import annotations
@@ -26,7 +30,7 @@ _EXPONENT_CAP = 5  # 30 * 2**5 already exceeds MAX_WAIT
 
 
 class SignInLimiter:
-    """Thread-safe failure counter with exponential waits, at most 4096 keys."""
+    """Thread-safe failure counter with exponential waits, at most 4096 keys (see above)."""
 
     def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
         self._clock = clock
@@ -48,7 +52,23 @@ class SignInLimiter:
             )
             if until > now:
                 return math.ceil(until - now)
+            full = self._make_room(self._keys(name, address), now)
+            if full:
+                return full
             self._count(name, address, now, 1)
+        return 0
+
+    def _make_room(self, keys: tuple[str, ...], now: float) -> int:
+        """Free a place for each new key in *keys*; return the wait when every key is waiting."""
+        needed = len(self._table) + sum(key not in self._table for key in keys) - _TRACKED
+        if needed <= 0:
+            return 0
+        free = [key for key, (_, until, _) in self._table.items() if until <= now][:needed]
+        if len(free) < needed:
+            soonest = min(until for _, until, _ in self._table.values() if until > now)
+            return max(1, math.ceil(soonest - now))
+        for key in free:  # the oldest first: the table keeps the order of the last change
+            del self._table[key]
         return 0
 
     def settle(self, name: str, address: str, *, ok: bool) -> None:
@@ -74,8 +94,6 @@ class SignInLimiter:
                 until = 0.0
             if count:
                 self._table[key] = (count, until, last if step < 0 else now)
-            while len(self._table) > _TRACKED:
-                self._table.popitem(last=False)  # the oldest key makes room
 
     def clear(self) -> None:
         """Forget every failure (a new chassis starts clean)."""
