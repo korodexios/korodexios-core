@@ -2024,3 +2024,39 @@ msgstr "En cours"
 #: static/shell-rows.js
 msgid "OK"
 msgstr "OK"
+
+#: static/shell-detail.js
+msgid "Technical details ({count})"
+msgstr "Détails techniques ({count})"
+
+#: static/shell-detail.js
+msgid "Show to everyone"
+msgstr "Afficher pour tous"
+
+#: static/shell-detail.js
+msgid "Show {field} to everyone"
+msgstr "Afficher le champ {field} pour tous"
+
+#: static/shell-detail.js
+msgid "Copy {field}"
+msgstr "Copier le champ {field}"
+
+#: static/shell-detail.js
+msgid "Copied"
+msgstr "Copié"
+
+#: static/shell-detail.js
+msgid "Shown to everyone"
+msgstr "Affiché pour tous"
+
+#: static/shell-detail.js
+msgid "Always show technical details"
+msgstr "Toujours afficher les détails techniques"
+
+#: static/shell-detail.js
+msgid "{action}: {row}"
+msgstr "{action} : {row}"
+
+#: static/shell-detail.js
+msgid "Filled in from the row."
+msgstr "Rempli à partir de la ligne."

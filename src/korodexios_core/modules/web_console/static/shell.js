@@ -246,10 +246,14 @@
     return document.createTextNode(text);
   }
 
-  function pairList(pairs, kinds) {
-    const list = el("dl", { class: "kv" });
-    pairs.forEach(([key, value]) => list.append(el("dt", { plain: key }), el("dd", {}, [valueNode(value, (kinds || {})[key])])));
-    return list;
+  // with a context ({area, panel, technical, show}) hashes, ids and the like fold under "Technical details" (shell-detail.js)
+  function pairList(pairs, kinds, ctx) {
+    const make = (items) => {
+      const list = el("dl", { class: "kv" });
+      items.forEach(([key, value]) => list.append(el("dt", { plain: key }), el("dd", {}, [valueNode(value, (kinds || {})[key])])));
+      return list;
+    };
+    return ctx && K.technical ? K.technical.view(pairs, kinds, ctx, make) : make(pairs);
   }
 
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
@@ -705,11 +709,11 @@
     if (((area.entry && area.entry.panels) || []).some((panel) => panel.dock === "bottom" && usesNode(panel))) renderDock();
   }
 
-  function renderInspector(pairs) {
+  function renderInspector(pairs, ctx) {
     const body = $("inspector-body");
     $("app").classList.toggle("no-inspect", !pairs.length); // the inspector opens when something is picked
     if (!pairs.length) { body.replaceChildren(el("div", { class: "side-note", text: "Click a row in a table or an item in the side list: its properties show here." })); return; }
-    body.replaceChildren(pairList(pairs));
+    body.replaceChildren(pairList(pairs, null, ctx));
   }
 
   // ---- tabs and the main surface ---------------------------------------------------
@@ -1058,7 +1062,7 @@
       case "text": content.replaceChildren(el("p", { text: panel.text || "" })); return;
       case "keyvalue": {
         const data = dig(await api(withNode(panel.source)), panel.path) || {};
-        content.replaceChildren(pairList(Object.entries(data)));
+        content.replaceChildren(pairList(Object.entries(data), null, { area, panel, technical: panel.technical, show: panel.show }));
         return;
       }
       case "log": {
@@ -1250,6 +1254,13 @@
     const runs = el("div", { class: "runs" });
     const detail = el("div", { class: "detail" });
     const reload = () => fill(content, panel, area).catch(() => {});
+    // a form opened from a row: what the row knows is filled in and folded away, the rest is asked
+    const openRowForm = (action, row) => {
+      const command = commandEntry(action.command);
+      const secret = (dest) => Boolean(command && command.args.some((arg) => arg.dest === dest && arg.secret === true));
+      const shape = K.rowForm.plan(action, row, columns, secret);
+      renderForm(detail, { id: `${panel.id || "table"}-${action.id}`, command: action.command, args: {}, fields: {} }, area, { plan: shape, after: reload, close: () => detail.replaceChildren() });
+    };
     const actionCell = (row) => {
       const cell = el("td", { class: "row-actions" });
       if (panel.detail) {
@@ -1257,7 +1268,7 @@
           try {
             const value = dig(await api(fillRow(panel.detail.source, row, true)), panel.detail.path);
             const pairs = value && typeof value === "object" ? Object.entries(value) : [["value", value]];
-            detail.replaceChildren(pairList(pairs, panel.detail.kinds), el("button", { type: "button", class: "plain", text: "Close", onclick: () => detail.replaceChildren() }));
+            detail.replaceChildren(pairList(pairs, panel.detail.kinds, { area, panel, technical: panel.detail.technical, show: panel.detail.show }), el("button", { type: "button", class: "plain", text: "Close", onclick: () => detail.replaceChildren() }));
           } catch (error) { toast(error.message, true); }
         } }));
       }
@@ -1266,6 +1277,7 @@
         const button = el("button", { type: "button", class: action.danger ? "plain danger" : "plain", text: action.label });
         if (!command || !command.remote || !can(command.role)) button.disabled = true;
         button.addEventListener("click", () => {
+          if (action.form) { openRowForm(action, row); return; }
           if ((action.confirm || action.danger) && !armed(button, "Click again to run")) return;
           if (action.secret) { askSecret(runs, action, row, reload); return; }
           runCommand(runs, action.command, rowArgs(action.args, row)).then(reload);
@@ -1279,7 +1291,7 @@
     const view = panel.status && area ? K.rows.viewOf(area, panel) : null;
     const shown = view ? K.rows.sortRows(list, panel.status, view.sort) : list;
     const body = shown.map((row) => {
-      const tr = el("tr", { onclick: () => renderInspector(Object.entries(row)) },
+      const tr = el("tr", { onclick: () => renderInspector(Object.entries(row), { area, panel, technical: panel.technical, show: panel.show }) },
         [...columns.map((c) => cellNode(c, c.key ? dig(row, c.key) : row)), ...(extra ? [actionCell(row)] : [])]);
       if (view && view.highlight) K.rows.markRow(tr, panel.status, row);
       return tr;
@@ -1439,13 +1451,14 @@
     content.replaceChildren(row, runs);
   }
 
-  function renderForm(content, panel, area) {
+  function renderForm(content, panel, area, options) {
     const command = commandEntry(panel.command);
     if (!command) { content.replaceChildren(el("p", { class: "error", text: tf("unknown command: {command}", { command: panel.command }) })); return; }
-    const formKey = `${area.id}.${panel.id}`;
+    const rowPlan = options && options.plan; // opened from a table row: its values lead, nothing of it is remembered
+    const formKey = `${area ? area.id : "row"}.${panel.id}`;
     const prefs = () => state.prefs;
-    const fresh = () => Object.assign({}, nodeArgs(panel.args),(prefs().defaults || {})[formKey] || {});
-    const remembered = () => Object.assign(fresh(), (prefs().values || {})[formKey] || {});
+    const fresh = () => Object.assign({}, nodeArgs(panel.args), rowPlan ? rowPlan.values : ((prefs().defaults || {})[formKey] || {}));
+    const remembered = () => (rowPlan ? fresh() : Object.assign(fresh(), (prefs().values || {})[formKey] || {}));
     const inputs = new Map();
     const later = [];
     const numeric = (arg) => arg.kind === "int" || arg.kind === "float";
@@ -1469,10 +1482,15 @@
       } else input = el("input", { id, type: numeric(arg) ? "number" : "text", step: arg.kind === "float" ? "any" : null, placeholder: arg.default != null ? tf("default: {value}", { value: arg.default }) : (arg.metavar || "") });
       inputs.set(arg.dest, { input, arg, spec, secret });
       const hint = el("small", { class: "muted", text: spec.kind === "password" ? "At least 8 characters. The console does not remember it." : (arg.help || "") });
-      return arg.kind === "flag"
+      const field = arg.kind === "flag"
         ? el("div", { class: "field check" }, [input, el("label", { for: id, text: label }), hint])
         : el("div", { class: "field" }, [el("label", { for: id, text: label }), input, ...(extra ? [extra] : []), hint]);
+      field.dataset.dest = arg.dest;
+      return field;
     });
+    const folded = rowPlan ? fields.filter((node) => rowPlan.hidden.has(node.dataset.dest)) : [];
+    const visible = rowPlan ? fields.filter((node) => !rowPlan.hidden.has(node.dataset.dest)) : fields;
+    const fold = rowPlan ? K.rowForm.formFold(folded) : null;
     later.forEach(({ input, arg, spec }) => api(spec.choices_from).then((payload) => {
       const wanted = remembered()[arg.dest];
       const items = dig(payload, spec.path);
@@ -1513,14 +1531,16 @@
     const preview = el("code", { class: "preview" });
     const showPreview = () => { preview.textContent = ["kdx", ...command.path.split(" "), ...argvFrom(command, collect())].map(shellQuote).join(" "); };
     const run = el("button", { type: "submit", text: "Run", disabled: !allowed });
-    const form = el("form", {}, [...(notice ? [el("p", { class: `notice${allowed ? " warning" : ""}`, plain: notice })] : []), ...fields,
-      el("div", { class: "preview-row" }, [el("span", { class: "muted", text: "Same in a terminal:" }), preview]),
-      el("div", { class: "row" }, [
-      run,
+    const personal = [
       el("button", { type: "button", class: "plain", text: "Save as default", onclick: () => savePrefs({ defaults: { [formKey]: forget((prefs().defaults || {})[formKey], collect()) } }).then(() => toast("Default saved")).catch((e) => toast(e.message, true)) }),
       el("button", { type: "button", class: "plain", text: "Restore defaults", onclick: () => apply(fresh()) }),
       el("button", { type: "button", class: "plain", text: "Add to Home as a button", disabled: !allowed, onclick: () => askButton(form, command, collect()) }),
-    ])]);
+    ];
+    const close = rowPlan ? [el("button", { type: "button", class: "plain", text: "Close", onclick: options.close })] : [];
+    const form = el("form", rowPlan ? { class: "row-form" } : {}, [...(rowPlan ? [el("h3", { class: "form-title", plain: rowPlan.title })] : []),
+      ...(notice ? [el("p", { class: `notice${allowed ? " warning" : ""}`, plain: notice })] : []), ...visible, ...(fold ? [fold] : []),
+      el("div", { class: "preview-row" }, [el("span", { class: "muted", text: "Same in a terminal:" }), preview]),
+      el("div", { class: "row" }, [run, ...(rowPlan ? close : personal)])]);
     form.addEventListener("input", showPreview);
     form.addEventListener("change", showPreview);
     showPreview();
@@ -1529,10 +1549,15 @@
       if (!allowed) return;
       if (command.danger && !armed(run, t("Click again to run"))) return;
       const values = collect();
-      savePrefs({ values: { [formKey]: forget((prefs().values || {})[formKey], values) } }).catch(() => {});
-      runCommand(runs, panel.command, values, secrets());
+      if (!rowPlan) savePrefs({ values: { [formKey]: forget((prefs().values || {})[formKey], values) } }).catch(() => {});
+      runCommand(runs, panel.command, values, secrets()).then(() => { if (rowPlan && options.after) options.after(); });
     });
     content.replaceChildren(form, runs);
+    if (rowPlan) {
+      const first = visible.map((node) => node.querySelector("input, select, textarea")).find(Boolean);
+      if (first) first.focus();
+      form.scrollIntoView({ block: "nearest" });
+    }
   }
 
   // a person's own button: this command with these values, one click away on Home (prefs.buttons)
@@ -1650,7 +1675,7 @@
   }
 
   Object.assign(K, {
-    state, el, t, tf, api, call, toast, fmt, icon, ICONS, can, armed, go, pairList, cellNode, renderTable, renderInspector,
+    state, el, t, tf, api, call, toast, fmt, icon, ICONS, can, armed, go, pairList, valueNode, dig, fillRow, nodeId, cellNode, renderTable, renderInspector,
     renderForm, runCommand, runCard, followJob, commandEntry, watchEvents, fmtDuration, fmtBytes, fmtTime, AuthError,
     areas, panelsOf, savePrefs, problem, narrow, openShortcuts, shortcuts: () => SHORTCUTS, afterBoot: [],
     declaredAreas, declaredPanels, layout, saveLayout, applyLayout, setSize, sizeOf, LIMITS, loadTheme, chooseTheme,

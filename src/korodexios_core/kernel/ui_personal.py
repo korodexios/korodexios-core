@@ -42,6 +42,8 @@ MAX_DOCKED = 12
 MAX_TEXT = 200
 DENSITIES = ("comfortable", "compact")
 FONT_SIZES = ("small", "normal", "large")
+TECHNICAL_MODES = ("folded", "shown")
+"""Technical fields (hashes, ids, ETags) fold away by default; "shown" keeps them open."""
 SETTING_KEYS = (
     "locale",
     "theme",
@@ -51,6 +53,7 @@ SETTING_KEYS = (
     "tour",
     "accent",
     "font_size",
+    "technical",
 )
 _KEY = re.compile(r"^[a-z][a-z0-9_.\-]{0,95}$")
 _NODE_ID = re.compile(r"^[A-Za-z0-9_.:/\-]{1,96}$")
@@ -94,6 +97,8 @@ def setting(name: str, value: Any) -> str:
         return _choice(name, item, DENSITIES)
     if name == "font_size":
         return _choice(name, item, FONT_SIZES)
+    if name == "technical":
+        return _choice(name, item, TECHNICAL_MODES)
     if name == "start_area" and item != "last":
         return key(item, "settings.start_area")
     return item.lower() if name == "accent" else item

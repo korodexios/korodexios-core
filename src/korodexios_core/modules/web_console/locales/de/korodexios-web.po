@@ -2024,3 +2024,39 @@ msgstr "Läuft"
 #: static/shell-rows.js
 msgid "OK"
 msgstr "OK"
+
+#: static/shell-detail.js
+msgid "Technical details ({count})"
+msgstr "Technische Details ({count})"
+
+#: static/shell-detail.js
+msgid "Show to everyone"
+msgstr "Für alle anzeigen"
+
+#: static/shell-detail.js
+msgid "Show {field} to everyone"
+msgstr "Feld {field} für alle anzeigen"
+
+#: static/shell-detail.js
+msgid "Copy {field}"
+msgstr "Feld {field} kopieren"
+
+#: static/shell-detail.js
+msgid "Copied"
+msgstr "Kopiert"
+
+#: static/shell-detail.js
+msgid "Shown to everyone"
+msgstr "Wird für alle angezeigt"
+
+#: static/shell-detail.js
+msgid "Always show technical details"
+msgstr "Technische Details immer anzeigen"
+
+#: static/shell-detail.js
+msgid "{action}: {row}"
+msgstr "{action}: {row}"
+
+#: static/shell-detail.js
+msgid "Filled in from the row."
+msgstr "Aus der Zeile übernommen."

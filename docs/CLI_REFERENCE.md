@@ -482,6 +482,7 @@ kdx status --target http://HOST:18123 --token my-static-lan-key
 | Console session cookie | `core.ipc.ui_token_cookie` (default `false`) | `KDX_CORE__IPC__UI_TOKEN_COOKIE` | `kdx config set` |
 | Reverse proxies believed for `X-Forwarded-*` (IP addresses or CIDRs) | `core.ipc.trusted_proxies` (default `[]`) | `KDX_CORE__IPC__TRUSTED_PROXIES` | - |
 | Ways to sign in to the console (`password`, `link`, `token`; header tokens always work) | `core.ui.sign_in` (default `["password", "link", "token"]`) | `KDX_CORE__UI__SIGN_IN` | `kdx config set` |
+| Technical fields an admin chose to show to everyone in the console (entries `area/panel:field`, at most 200, each at most 160 characters) | `core.ui.show_fields` (default `[]`) | `KDX_CORE__UI__SHOW_FIELDS` | `kdx config set` |
 | Public address of the console (`""` or an http(s) URL) | `core.ui.public_url` (default `""`) | `KDX_CORE__UI__PUBLIC_URL` | - |
 | Whether another device needs the 6-digit code (printed at start, `kdx ui setup-code`) to make the first account in the browser; `false`: whoever opens the page first becomes admin | `core.ui.setup_code` (default `true`) | `KDX_CORE__UI__SETUP_CODE` | `kdx config set` |
 

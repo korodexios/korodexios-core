@@ -510,3 +510,18 @@ button.undock { margin-left: auto; font-size: 12px; font-weight: 400; }
   .card .content td { max-width: 16em; }
 }
 .terminal-line { margin: 0; padding: 0 12px 10px; display: flex; gap: 6px; flex-wrap: wrap; align-items: baseline; }
+
+/* technical fields: closed by default, one fold per detail or form (shell-detail.js) */
+details.technical { margin: 8px 12px 12px; border: 1px dashed var(--kdx-line); border-radius: 6px; }
+details.technical > summary { cursor: pointer; color: var(--kdx-muted); padding: 6px 10px; font-size: 13px; }
+details.technical > summary:focus-visible { outline: 2px solid var(--kdx-accent); outline-offset: 1px; }
+details.technical[open] > summary { border-bottom: 1px dashed var(--kdx-line); }
+details.technical > .kv { padding: 10px; }
+details.technical > p.muted { margin: 8px 10px 0; font-size: 12px; }
+details.technical > .field { margin: 10px; }
+.tech-value { display: block; font: 12.5px/1.5 var(--mono); overflow-wrap: anywhere; user-select: all; }
+.tech-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+button.plain.small { height: 24px; padding: 0 8px; font-size: 12px; }
+.row-form { border: 1px solid var(--kdx-line); border-radius: 8px; padding: 12px; margin-top: 12px; }
+.row-form .form-title { margin: 0 0 10px; font-size: 15px; overflow-wrap: anywhere; }
+@media (max-width: 699px) { button.plain.small { min-height: 40px; } .tech-tools { gap: 8px; } }

@@ -47,6 +47,7 @@ CORE_DEFAULTS: Final[dict[str, Any]] = {
     "core.ui.public_url": "",
     "core.ui.sign_in": ["password", "link", "token"],
     "core.ui.setup_code": True,
+    "core.ui.show_fields": [],
     "core.security.level": "standard",
     "core.ipc.tls": False,
     "core.ipc.tls_cert": "",

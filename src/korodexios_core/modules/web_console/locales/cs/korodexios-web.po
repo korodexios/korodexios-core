@@ -2024,3 +2024,39 @@ msgstr "Běží"
 #: static/shell-rows.js
 msgid "OK"
 msgstr "OK"
+
+#: static/shell-detail.js
+msgid "Technical details ({count})"
+msgstr "Technické údaje ({count})"
+
+#: static/shell-detail.js
+msgid "Show to everyone"
+msgstr "Zobrazit všem"
+
+#: static/shell-detail.js
+msgid "Show {field} to everyone"
+msgstr "Zobrazit pole {field} všem"
+
+#: static/shell-detail.js
+msgid "Copy {field}"
+msgstr "Kopírovat pole {field}"
+
+#: static/shell-detail.js
+msgid "Copied"
+msgstr "Zkopírováno"
+
+#: static/shell-detail.js
+msgid "Shown to everyone"
+msgstr "Zobrazeno všem"
+
+#: static/shell-detail.js
+msgid "Always show technical details"
+msgstr "Vždy zobrazovat technické údaje"
+
+#: static/shell-detail.js
+msgid "{action}: {row}"
+msgstr "{action}: {row}"
+
+#: static/shell-detail.js
+msgid "Filled in from the row."
+msgstr "Vyplněno z řádku."

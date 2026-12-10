@@ -1,0 +1,155 @@
+// Technical fields and forms opened from a row.
+// Hashes, ETags, revisions and ids are out of the way: in a detail, a key/value panel or the
+// inspector they sit in a closed "Technical details" fold. A field is technical when its name matches
+// the core's patterns (sent in the manifest as technical_fields.patterns, never copied here) or the
+// panel's own `technical` list, or when its value looks like a hash (hex or base64, 32+ characters).
+// A name the panel lists in `show`, or an admin chose to show to everyone (core.ui.show_fields,
+// entries "area/panel:field"), stays visible: show always wins over every guess. A person can also
+// keep everything open for themselves (Settings -> Look, settings.technical = "shown").
+// Nothing is lost: the fold is a native <details> (keyboard and screen reader), every value in it
+// can be selected or copied. A form opened from a table row fills each argument that comes from a
+// {column}; those fields move under the form's own fold, so a person fills only what is left.
+// Everything is written with textContent, never as HTML.
+"use strict";
+
+(window.kdxShellParts = window.kdxShellParts || []).push((K) => {
+  const { el, t, tf, state } = K;
+
+  const HEX = /^[0-9a-fA-F]{32,}$/;
+  const BASE64 = /^[A-Za-z0-9+/_-]{32,}={0,2}$/;
+  const ENTRY = /^[A-Za-z0-9_.-]{1,64}\/[A-Za-z0-9_.-]{1,64}:[A-Za-z0-9_.-]{1,64}$/;
+  const SHOW_KEY = "core.ui.show_fields";
+  const globs = new Map();
+
+  // a name pattern with * and ? (the fnmatch of the manifest), case does not matter
+  function glob(pattern) {
+    if (!globs.has(pattern)) {
+      const source = pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".");
+      globs.set(pattern, new RegExp(`^${source}$`, "i"));
+    }
+    return globs.get(pattern);
+  }
+
+  const matches = (list, name) => (list || []).some((pattern) => glob(String(pattern)).test(name));
+  const declared = () => (state.manifest && state.manifest.technical_fields) || { patterns: [], show: [] };
+  const always = () => ((state.prefs && state.prefs.settings) || {}).technical === "shown";
+  const entryOf = (ctx, name) => (ctx.area && ctx.panel && ctx.panel.id ? `${ctx.area.id}/${ctx.panel.id}:${name}` : "");
+
+  // a random-looking long string: hex, or base64 with digits and both cases (a long lowercase word or path is not)
+  function looksHashed(value) {
+    if (typeof value !== "string") return false;
+    return HEX.test(value) || (BASE64.test(value) && /\d/.test(value) && /[a-z]/.test(value) && /[A-Z]/.test(value));
+  }
+
+  const isShown = (ctx, name) => matches(ctx.show, name) || (declared().show || []).includes(entryOf(ctx, name));
+  const isTechnical = (ctx, name, value) => matches(ctx.technical, name) || matches(declared().patterns, name) || looksHashed(value);
+
+  // [key, value] pairs into what stays in view and what folds away
+  function split(pairs, ctx) {
+    const shown = [];
+    const folded = [];
+    pairs.forEach((pair) => {
+      const [name, value] = pair;
+      const fold = !always() && !isShown(ctx, name) && isTechnical(ctx, name, value);
+      (fold ? folded : shown).push(pair);
+    });
+    return { shown, folded };
+  }
+
+  function copy(text, node) {
+    const done = () => K.toast(t("Copied"));
+    const select = () => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      try { if (document.execCommand("copy")) done(); } catch (error) { /* the text stays selected for ctrl+c */ }
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, select); else select();
+  }
+
+  // the saved list is read fresh, so two admins do not overwrite each other's choice
+  async function showToEveryone(ctx, name, redraw) {
+    const entry = entryOf(ctx, name);
+    let list = declared().show || [];
+    try {
+      const answer = await K.api(`/api/v1/ui/config/schema?group=${SHOW_KEY}`);
+      const row = (answer.keys || []).find((item) => item.key === SHOW_KEY);
+      if (row && Array.isArray(row.value)) list = row.value;
+    } catch (error) { if (error instanceof K.AuthError) throw error; }
+    const next = list.includes(entry) ? list : [...list, entry];
+    const { ok, payload } = await K.call("/api/v1/ui/config/edit", { method: "POST", body: { set: { [SHOW_KEY]: next } } });
+    if (!ok) { K.toast([payload.error, payload.hint].filter(Boolean).join(" - "), true); return; }
+    if (state.manifest && state.manifest.technical_fields) state.manifest.technical_fields.show = next;
+    K.toast(t("Shown to everyone"));
+    redraw();
+  }
+
+  function foldedField(name, value, kinds, ctx, redraw) {
+    const shown = K.valueNode(value, (kinds || {})[name]);
+    const holder = el("code", { class: "tech-value" }, [shown]);
+    const tools = [el("button", { type: "button", class: "plain small", text: "Copy", "aria-label": tf("Copy {field}", { field: name }),
+      onclick: () => copy(typeof value === "object" && value !== null ? JSON.stringify(value) : String(value), holder) })];
+    if (K.can("admin") && ENTRY.test(entryOf(ctx, name))) {
+      tools.push(el("button", { type: "button", class: "plain small", text: "Show to everyone", "aria-label": tf("Show {field} to everyone", { field: name }),
+        onclick: () => showToEveryone(ctx, name, redraw).catch((error) => K.toast(error.message, true)) }));
+    }
+    return [el("dt", { plain: name }), el("dd", {}, [holder, el("div", { class: "tech-tools" }, tools)])];
+  }
+
+  // pairs drawn by `make` (the shell's key/value list); what folds goes in a closed details beneath
+  function view(pairs, kinds, ctx, make) {
+    const wrap = el("div", { class: "kv-wrap" });
+    let open = false;
+    const draw = () => {
+      const { shown, folded } = split(pairs, ctx);
+      const parts = [make(shown)];
+      if (folded.length) {
+        const list = el("dl", { class: "kv" });
+        folded.forEach(([name, value]) => list.append(...foldedField(name, value, kinds, ctx, draw)));
+        const fold = el("details", { class: "technical" }, [el("summary", { plain: tf("Technical details ({count})", { count: folded.length }) }), list]);
+        fold.open = open;
+        fold.addEventListener("toggle", () => { open = fold.open; });
+        parts.push(fold);
+      }
+      wrap.replaceChildren(...parts);
+    };
+    draw();
+    return wrap;
+  }
+
+  // ---- forms opened from a row -------------------------------------------------------------
+
+  const PLACEHOLDER = /\{([^{}]+)\}/g;
+
+  // what a row action's arguments become in its form: values to fill, which of them go under the
+  // fold (those that come from a {column} of this row), and the form's title (the row's first column)
+  function plan(action, row, columns, isSecret) {
+    const values = {};
+    const hidden = new Set();
+    Object.entries(action.args || {}).forEach(([dest, template]) => {
+      if (typeof template !== "string") { values[dest] = template; return; }
+      const names = [...template.matchAll(PLACEHOLDER)].map((match) => match[1]);
+      if (!names.length) { values[dest] = template; return; }
+      if (isSecret(dest)) return; // a secret is never filled from a row
+      const lacking = names.some((name) => { const found = K.dig(row, name); return (found === null || found === undefined) && !(name === "node" && K.nodeId()); });
+      if (lacking) return; // the row does not have it: the field stays visible and empty
+      values[dest] = K.fillRow(template, row, false);
+      hidden.add(dest);
+    });
+    const first = columns && columns[0] && columns[0].key ? K.dig(row, columns[0].key) : undefined;
+    const label = first === null || first === undefined || first === "" ? action.label : tf("{action}: {row}", { action: action.label, row: first });
+    return { values, hidden, title: label };
+  }
+
+  // the form's own fold: the fields that were filled from the row
+  function formFold(nodes) {
+    if (!nodes.length) return null;
+    return el("details", { class: "technical" }, [el("summary", { plain: tf("Technical details ({count})", { count: nodes.length }) }),
+      el("p", { class: "muted", text: "Filled in from the row." }), ...nodes]);
+  }
+
+  K.technical = { split, view, looksHashed, always };
+  K.rowForm = { plan, formFold };
+});

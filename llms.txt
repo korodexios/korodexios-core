@@ -654,7 +654,12 @@ console can count and colour them; a state is never shown by colour alone); comm
 `failed`, `queued`) get a state without any declaration, and the colours are the renderer's business. `actions = [{ id, label, command, args,
 confirm, danger }]` puts buttons in every row; an `args` value may hold `{column}` placeholders
 (`args = { id = "{id}" }`, dotted names reach into nested rows) that are filled from that row, and
-the command must be a runnable command path like any button. `detail = { source =
+the command must be a runnable command path like any button. An action with `form = true` opens
+the command's form under the table instead of running it: each argument written as `{column}` is
+filled from the row and put under the form's "Technical details", the form is titled with the
+row's first column, and a person fills only what is left. A secret argument is never filled from a
+row, and an argument whose column the row lacks stays visible and empty (`form` and `secret` cannot
+be combined). `detail = { source =
 "/api/v1/queue?id={id}", path = "task" }` opens a key/value view of a route from a row. The view draws a long text (over 200 characters or with a line break) as a wrapped, scrolling block and folds a list or object away; `kinds = { body = "text", title = "line" }` in `detail` forces one field either way.
 
 **The selected node.** A panel `source` (and a `detail` source, form `args` or button `args`) may hold `{node}`: the shell fills it with the id of the tree node chosen in the side list (URL-encoded in a route, empty until one is chosen) and draws the panel again when the choice changes, so `source = "/api/v1/kb/list?under={node}"` filters a table by the folder that was clicked. It is the only placeholder a panel `source` may hold.
@@ -763,8 +768,17 @@ optional time column); `counts = "/api/v1/library/loans/counts"` is a route answ
 `{"<state>": <int>}` (also allowed on `[ui]`); `technical = ["checksum", "*_key"]` and
 `show = ["owner_id"]` (table, keyvalue and `detail`) list field names or globs folded under
 "Technical details" or kept visible; `id`, `*_id`, `hash`, `*_hash`, `etag`, `rev`,
-`revision` and `sha*` are technical by default. A column or state that does not exist, a name
-in both lists or a counts route outside `/api/v1/` is listed under `issues`.
+`revision` and `sha*` are technical by default, and so is any value that looks like a hash (hex
+or base64, 32 or more characters). `show` always wins over those defaults, so
+show = ["id"] keeps a default-technical field visible
+(on a table, a keyvalue or a `detail`). Names match without regard to case. The manifest carries the
+default patterns and the chosen fields as `technical_fields = { patterns, show }`, so a renderer
+never keeps its own list. An admin can show one field to everyone from the fold ("Show to
+everyone"), which appends `area/panel:field` to `core.ui.show_fields`; a person can keep every
+technical field open for themselves (Settings, Look: `settings.technical = "shown"`). The fold is
+a native `<details>`: nothing is lost, every value in it can be selected or copied. A column or
+state that does not exist, a name in both lists or a counts route outside `/api/v1/` is listed
+under `issues`.
 
 **For a window with a ribbon, side list, bottom panel and inspector** (a shell), a module's
 `[ui]` may also say `position = "bottom"` and `counts = "/api/v1/..."` (its ribbon entry;

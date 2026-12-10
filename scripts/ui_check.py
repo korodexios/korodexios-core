@@ -20,6 +20,12 @@ order, no row mark); its View menu works from the keyboard; colouring tints the 
 each with an icon and a word without changing the text colour; "what waits first" and "longest
 waiting" give the exact order (ties keep their place, an unreadable time sorts last); the choice
 survives a reload and the default leaves nothing stored.
+Technical fields: a detail (and the inspector) folds id, etag, revision and a hash-looking value
+under a closed "Technical details" that opens from the keyboard and keeps every value copyable; an
+admin's "Show to everyone" keeps a field in view for all (and is removed again); the personal
+"Always show technical details" switch keeps all in view. A form opened from a row ("Reply") is
+titled with the row's first column, asks only for what the row cannot fill (a secret is never
+filled), keeps the filled fields in a fold, and remembers nothing from one row to the next.
 Screenshots (every mode, light and dark) go to --out [ui-check-out]; look at them.
 
 This is the maintained check; scripts/ui-check.mjs is the older node walker over every panel.
@@ -171,7 +177,9 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             )
             label = item.get_attribute("aria-label") or ""
             report.expect(
-                "Waiting for you: 3" in label and "Errors: 1" in label and "done" not in label.lower(),
+                "Waiting for you: 3" in label
+                and "Errors: 1" in label
+                and "done" not in label.lower(),
                 f"{where}: the menu item says it in words ({label!r})",
             )
             report.expect(
@@ -215,12 +223,45 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
             page.context.close()
 
-        QUEUE = ["Printer jams", "Login loop", "Refund asked", "New desk", "Backup slow", "Report build", "Lost badge", "Odd one", "Digits only"]
-        WAITING_FIRST = ["Login loop", "Refund asked", "New desk", "Odd one", "Digits only", "Backup slow", "Report build", "Lost badge", "Printer jams"]
-        OLDEST_FIRST = ["New desk", "Refund asked", "Backup slow", "Login loop", "Report build", "Printer jams", "Lost badge", "Odd one", "Digits only"]
+        QUEUE = [
+            "Printer jams",
+            "Login loop",
+            "Refund asked",
+            "New desk",
+            "Backup slow",
+            "Report build",
+            "Lost badge",
+            "Odd one",
+            "Digits only",
+        ]
+        WAITING_FIRST = [
+            "Login loop",
+            "Refund asked",
+            "New desk",
+            "Odd one",
+            "Digits only",
+            "Backup slow",
+            "Report build",
+            "Lost badge",
+            "Printer jams",
+        ]
+        OLDEST_FIRST = [
+            "New desk",
+            "Refund asked",
+            "Backup slow",
+            "Login loop",
+            "Report build",
+            "Printer jams",
+            "Lost badge",
+            "Odd one",
+            "Digits only",
+        ]
 
         def titles(page: Any) -> list[str]:
-            return [c.inner_text().strip() for c in page.locator("#surface tbody tr td:nth-child(1)").all()]
+            return [
+                c.inner_text().strip()
+                for c in page.locator("#surface tbody tr td:nth-child(1)").all()
+            ]
 
         def pick_queue(page: Any) -> None:
             goto_tickets(page)
@@ -236,14 +277,18 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                 if page.evaluate(js):
                     return
                 page.wait_for_timeout(100)
-            raise TimeoutError(f"never true: {js}; focus is on {page.evaluate('() => document.activeElement.outerHTML.slice(0, 120)')}")
+            raise TimeoutError(
+                f"never true: {js}; focus is on {page.evaluate('() => document.activeElement.outerHTML.slice(0, 120)')}"
+            )
 
         def rows(mode: str, scheme: str) -> None:
             where = f"rows {mode} {scheme}"
             page = open_page(mode, scheme)
             pick_queue(page)
             names = lambda: [t.splitlines()[-1] for t in titles(page)]  # noqa: E731 - a row mark adds a line first
-            plain_colour = page.evaluate("getComputedStyle(document.querySelector('#surface tbody td')).color")
+            plain_colour = page.evaluate(
+                "getComputedStyle(document.querySelector('#surface tbody td')).color"
+            )
             report.expect(
                 page.locator("#surface tbody.tinted").count() == 0
                 and page.locator("#surface tbody tr[class*=state-]").count() == 0
@@ -263,7 +308,9 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             page.keyboard.press("Tab")
             page.keyboard.press("Space")
             page.wait_for_selector("#surface tbody.tinted")
-            until(page, "() => !!document.activeElement && document.activeElement.type === 'checkbox'")
+            until(
+                page, "() => !!document.activeElement && document.activeElement.type === 'checkbox'"
+            )
             report.expect(
                 page.locator("#surface .view-menu").get_attribute("open") is not None
                 and page.evaluate("document.activeElement.type") == "checkbox",
@@ -272,21 +319,29 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             report.expect(
                 page.locator("#surface tbody tr[class*=state-]").count() == 9
                 and page.locator("#surface tbody .row-state svg").count() == 9
-                and "State: Waiting" in page.locator("#surface tbody tr", has_text="Refund asked").inner_text(),
+                and "State: Waiting"
+                in page.locator("#surface tbody tr", has_text="Refund asked").inner_text(),
                 f"{where}: colouring marks every row with an icon and a word",
             )
             report.expect(
-                page.evaluate("getComputedStyle(document.querySelector('#surface tbody td')).color") == plain_colour
+                page.evaluate("getComputedStyle(document.querySelector('#surface tbody td')).color")
+                == plain_colour
                 and names() == QUEUE,
                 f"{where}: colouring leaves the text colour and the order alone",
             )
             page.screenshot(path=str(out / f"{mode}-{scheme}-4-rows-colour.png"))
             page.locator("#surface .view-menu input[value=waiting_first]").check()
-            until(page, "() => document.querySelector('#surface tbody tr td').innerText.includes('Login loop')")
+            until(
+                page,
+                "() => document.querySelector('#surface tbody tr td').innerText.includes('Login loop')",
+            )
             report.expect(names() == WAITING_FIRST, f"{where}: what waits first {names()}")
             page.screenshot(path=str(out / f"{mode}-{scheme}-5-rows-sorted.png"))
             page.locator("#surface .view-menu input[value=oldest_first]").check()
-            until(page, "() => document.querySelector('#surface tbody tr td').innerText.includes('New desk')")
+            until(
+                page,
+                "() => document.querySelector('#surface tbody tr td').innerText.includes('New desk')",
+            )
             report.expect(names() == OLDEST_FIRST, f"{where}: longest waiting {names()}")
             page.wait_for_timeout(1200)  # the choice is saved a moment after it is made
             page.reload()
@@ -306,6 +361,218 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                 f"{where}: back to the default restores the table exactly",
             )
             report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
+            page.context.close()
+
+        DIGEST = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+        DETAIL_KEYS = [
+            "title",
+            "state",
+            "opened",
+            "owner",
+            "token",
+        ]  # what stays in view; the rest folds
+        EDIT = "/api/v1/ui/config/edit"
+
+        def post(page: Any, path: str, body: str, method: str = "POST") -> int:
+            return int(
+                page.evaluate(
+                    "([path, body, method]) => fetch(path, { method, headers: { 'Content-Type': 'application/json' }, body }).then((r) => r.status)",
+                    [path, body, method],
+                )
+            )
+
+        def details_of(page: Any, title: str) -> None:
+            page.locator("#surface tbody tr", has_text=title).get_by_role(
+                "button", name="Details"
+            ).click()
+            page.wait_for_selector("#surface .detail .kv-wrap")
+
+        def keys(page: Any) -> list[str]:
+            return [d.inner_text() for d in page.locator("#surface .detail .kv-wrap > dl dt").all()]
+
+        def technical(mode: str, scheme: str) -> None:
+            where = f"technical {mode} {scheme}"
+            page = open_page(mode, scheme)
+            pick_queue(page)
+            details_of(page, "Login loop")
+            fold = page.locator("#surface .detail details.technical")
+            summary = fold.locator("summary")
+            report.expect(
+                fold.count() == 1
+                and fold.get_attribute("open") is None
+                and summary.inner_text().strip() == "Technical details (4)",
+                f"{where}: one closed fold, labelled with its count",
+            )
+            report.expect(
+                keys(page) == DETAIL_KEYS
+                and DIGEST not in page.locator("#surface .detail").inner_text(),
+                f"{where}: id, etag, revision and a hash-looking value are out of view {keys(page)}",
+            )
+            report.expect(
+                page.locator("#inspector-body details.technical").count() == 1,
+                f"{where}: the inspector folds the same fields",
+            )
+            page.screenshot(path=str(out / f"{mode}-{scheme}-6-detail-closed.png"))
+            summary.focus()
+            page.keyboard.press("Enter")
+            report.expect(
+                fold.get_attribute("open") is not None
+                and DIGEST in fold.inner_text()
+                and "W/" in fold.inner_text(),
+                f"{where}: the fold opens from the keyboard and keeps every value",
+            )
+            report.expect(
+                fold.locator("button[aria-label='Copy checksum']").count() == 1
+                and fold.locator(".tech-value").first.evaluate(
+                    "(n) => getComputedStyle(n).userSelect"
+                )
+                == "all",
+                f"{where}: each value can be copied or selected whole",
+            )
+            page.screenshot(path=str(out / f"{mode}-{scheme}-7-detail-open.png"))
+            button = fold.locator("button[aria-label='Show id to everyone']")
+            if report.expect(
+                button.count() == 1, f"{where}: an admin sees Show to everyone beside a field"
+            ):
+                button.click()
+                page.wait_for_selector("#surface .detail details.technical summary:has-text('(3)')")
+                report.expect(
+                    keys(page) == ["id", *DETAIL_KEYS] and fold.get_attribute("open") is not None,
+                    f"{where}: the chosen field is out of the fold, the fold stays open",
+                )
+                page.reload()
+                pick_queue(page)
+                details_of(page, "Login loop")
+                report.expect(
+                    keys(page)[0] == "id",
+                    f"{where}: the choice is kept for everyone (after a reload)",
+                )
+                report.expect(
+                    post(page, EDIT, '{"unset": ["core.ui.show_fields"]}') == 200,
+                    f"{where}: the choice is removed again",
+                )
+            report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
+            page.context.close()
+
+        def personal() -> None:
+            page = open_page("desktop", "light")
+            goto_tickets(page)
+            report.expect(
+                post(page, "/api/v1/ui/prefs", '{"settings": {"technical": "maybe"}}', "PATCH")
+                == 400,
+                "personal switch: a bad value is refused by the daemon",
+            )
+            page.locator("#ribbon [data-area=settings]").click()
+            page.locator("#side-body .tree-node[data-panel=appearance]").click()
+            box = page.locator("#look-technical")
+            box.check()
+            page.wait_for_timeout(800)
+            page.locator("#ribbon [data-area=tickets]").click()
+            page.locator("#side-body .tree-node[data-panel=queue]").click()
+            page.wait_for_selector("#surface tbody tr")
+            details_of(page, "Login loop")
+            report.expect(
+                page.locator("#surface .detail details.technical").count() == 0
+                and len(keys(page)) == 9,
+                "personal switch: 'Always show technical details' keeps every field in view",
+            )
+            page.locator("#ribbon [data-area=settings]").click()
+            page.locator("#side-body .tree-node[data-panel=appearance]").click()
+            page.locator("#look-technical").uncheck()
+            page.wait_for_timeout(800)
+            page.locator("#ribbon [data-area=tickets]").click()
+            page.locator("#side-body .tree-node[data-panel=queue]").click()
+            page.wait_for_selector("#surface tbody tr")
+            details_of(page, "Login loop")
+            report.expect(
+                page.locator("#surface .detail details.technical").count() == 1,
+                "personal switch: off again folds again",
+            )
+            page.context.close()
+
+        def reply(page: Any, title: str) -> Any:
+            page.locator("#surface tbody tr", has_text=title).get_by_role(
+                "button", name="Reply"
+            ).click()
+            form = page.locator("#surface form.row-form")
+            form.wait_for()
+            return form
+
+        def row_form(mode: str, scheme: str) -> None:
+            where = f"row form {mode} {scheme}"
+            page = open_page(mode, scheme)
+            pick_queue(page)
+            form = reply(page, "Login loop")
+            report.expect(
+                form.locator("h3").inner_text() == "Reply: Login loop",
+                f"{where}: the form is titled with the row's first column",
+            )
+            asked = [n.inner_text() for n in form.locator(":scope > .field label").all()]
+            report.expect(
+                asked == ["--token", "--note"],
+                f"{where}: only what a person must fill is in view {asked}",
+            )
+            report.expect(
+                page.evaluate("document.activeElement.id") == "f-queue-reply-token",
+                f"{where}: the keyboard starts on the first field to fill",
+            )
+            token = form.locator("#f-queue-reply-token")
+            report.expect(
+                token.get_attribute("type") == "password"
+                and token.input_value() == ""
+                and form.locator(":scope > .field #f-queue-reply-token").count() == 1,
+                f"{where}: a secret is never filled from the row and stays in view",
+            )
+            fold = form.locator("details.technical")
+            report.expect(
+                fold.get_attribute("open") is None
+                and fold.locator("summary").inner_text().strip() == "Technical details (2)",
+                f"{where}: the filled fields sit in a closed fold of their own",
+            )
+            page.screenshot(path=str(out / f"{mode}-{scheme}-8-row-form.png"))
+            fold.locator("summary").focus()
+            page.keyboard.press("Enter")
+            report.expect(
+                form.locator("#f-queue-reply-ticket").input_value() == "t-2"
+                and form.locator("#f-queue-reply-etag").input_value() == 'W/"07a2"'
+                and "--ticket t-2" in form.locator(".preview").inner_text(),
+                f"{where}: ticket and etag come from the row (and the command line shows them)",
+            )
+            page.screenshot(path=str(out / f"{mode}-{scheme}-9-row-form-open.png"))
+            form.get_by_role("button", name="Close").click()
+            report.expect(
+                page.locator("#surface form.row-form").count() == 0,
+                f"{where}: Close removes the form",
+            )
+            form = reply(page, "Refund asked")
+            report.expect(
+                form.locator("#f-queue-reply-ticket").input_value() == "t-3",
+                f"{where}: the next row fills its own values, nothing is remembered",
+            )
+            report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
+            page.context.close()
+
+        def row_without_column() -> None:
+            page = open_page("desktop", "light")
+
+            def strip(route: Any) -> None:
+                response = route.fetch()
+                body = response.json()
+                for item in body["tickets"]:
+                    item.pop("etag", None)
+                route.fulfill(response=response, json=body)
+
+            page.route("**/api/v1/tickets/queue", strip)
+            pick_queue(page)
+            form = reply(page, "Login loop")
+            asked = [n.inner_text() for n in form.locator(":scope > .field label").all()]
+            report.expect(
+                asked == ["--etag", "--token", "--note"]
+                and form.locator("#f-queue-reply-etag").input_value() == ""
+                and form.locator("details.technical summary").inner_text().strip()
+                == "Technical details (1)",
+                f"a row without the column: the field stays in view and empty {asked}",
+            )
             page.context.close()
 
         def two_tabs() -> None:
@@ -407,7 +674,8 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             page.on("request", lambda r: asked.append(r.url) if "/counts" in r.url else None)
             page.wait_for_timeout(31000)  # two ticks of the 15 s timer
             report.expect(
-                not asked, f"signed out: no counts request in 31 s with the sign-in page up ({len(asked)})"
+                not asked,
+                f"signed out: no counts request in 31 s with the sign-in page up ({len(asked)})",
             )
             page.context.close()
 
@@ -428,7 +696,24 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                 try:
                     rows(mode, scheme)
                 except Exception as error:
-                    report.expect(False, f"rows {mode} {scheme} stopped: {str(error).splitlines()[0]}")
+                    report.expect(
+                        False, f"rows {mode} {scheme} stopped: {str(error).splitlines()[0]}"
+                    )
+        for mode in modes:
+            for scheme in ("light", "dark"):
+                for scenario in (technical, row_form):
+                    try:
+                        scenario(mode, scheme)
+                    except Exception as error:
+                        report.expect(
+                            False,
+                            f"{scenario.__name__} {mode} {scheme} stopped: {str(error).splitlines()[0]}",
+                        )
+        for extra in (personal, row_without_column):
+            try:
+                extra()
+            except Exception as error:
+                report.expect(False, f"{extra.__name__} stopped: {str(error).splitlines()[0]}")
         try:
             two_tabs()
         except Exception as error:

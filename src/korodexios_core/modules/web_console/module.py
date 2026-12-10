@@ -66,7 +66,7 @@ from ...kernel.ui_theme import (
 from ...kernel.ui_tiers import probe_environment
 from ...kernel.users import current_caller, role_rank
 from ...logging.engine import tail_lines
-from . import users_screen
+from . import technical_fields, users_screen
 from .addresses import reachable_for
 from .caller_rules import prefs_user, refuse_over_rpc
 from .describe import describe_argument
@@ -703,7 +703,7 @@ class WebConsoleModule(Module):
             locale=view.locale,
         )
         manifest["issues"].extend(failures)
-        return manifest
+        return technical_fields.annotate(manifest, self.config)
 
     def _manifest_route(self, request: IpcRequest) -> dict[str, Any]:
         requested = request.query.get("locale", [""])[0]

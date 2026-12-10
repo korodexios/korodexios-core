@@ -26,6 +26,7 @@ from .defaults import CORE_DEFAULTS
 from .keys import MODULE_SCOPE
 from .layered import is_secret_key
 from .schema import ConfigField, ConfigKind, ConfigSchema
+from .ui_fields import SHOW_FIELDS_KEY, show_fields_problem
 
 __all__ = [
     "CORE_LIVE_KEYS",
@@ -241,7 +242,9 @@ def plan_edits(
         value = _parse(item.field, raw_value) if isinstance(raw_value, str) else raw_value
         if item.key in _UPPERCASE and isinstance(value, str):
             value = value.strip().upper()
-        problem = item.field.check(value)
+        problem = item.field.check(value) or (
+            show_fields_problem(value) if item.key == SHOW_FIELDS_KEY else ""
+        )
         if problem:
             raise ConfigEditError(problem, key=item.key, hint=_hint(item))
         chosen[item.key] = _stored(item.field, value)

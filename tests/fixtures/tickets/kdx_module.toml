@@ -39,6 +39,10 @@ type = "table"
 title = "Queue"
 source = "/api/v1/tickets/queue"
 path = "tickets"
+detail = { source = "/api/v1/tickets/ticket?id={id}", path = "ticket" }
+actions = [
+  { id = "reply", label = "Reply", command = "tickets reply", form = true, args = { ticket = "{id}", etag = "{etag}", token = "{token}" } },
+]
 columns = [
   "title",
   { key = "state", kind = "chip", states = { pending = "waiting", failed = "error", slow = "warning", working = "running", resolved = "ok", closed = "done" } },

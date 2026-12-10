@@ -46,10 +46,14 @@
       (value) => saveLook({ density: value === "comfortable" ? null : value }, content));
     const size = select("look-size", [["small", t("Small")], ["normal", t("Normal")], ["large", t("Large")]], look.font_size || "normal",
       (value) => saveLook({ font_size: value === "normal" ? null : value }, content));
+    const technical = el("input", { id: "look-technical", type: "checkbox" });
+    technical.checked = look.technical === "shown";
+    technical.addEventListener("change", () => saveLook({ technical: technical.checked ? "shown" : null }, content));
     const language = select("look-language", K.languages(), document.documentElement.lang || "en", K.setLocale);
     content.replaceChildren(
       row("Theme", "look-theme", theme), row("Accent colour", "look-accent", accent), ...(contrastNote ? [contrastNote] : []), row("Density", "look-density", density),
       row("Text size", "look-size", size), row("Language", "look-language", language),
+      row("Always show technical details", "look-technical", technical),
       el("p", { class: "muted", text: "Themes are CSS token files: built in, <project>/themes/ and data/ui/themes/." }),
       terminal("kdx ui theme set NAME · kdx ui look --accent #5b3fd1 --density compact --font-size large · kdx locale set sk"));
   }
