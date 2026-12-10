@@ -253,7 +253,7 @@ def test_the_code_route_is_for_the_local_owner_token_only(chassis: Chassis) -> N
     admin_token = chassis.ipc.users.add("root", "admin")
     assert call(chassis, "GET", SETUP_CODE_PATH, {"X-Kdx-Token": admin_token})[0] == 403
     status, data, _ = call(chassis, "GET", SETUP_CODE_PATH, OWNER)
-    assert status == 200 and data == {"code": "", "needed": False}
+    assert status == 200 and data == {"code": "", "needed": False, "damaged": False}
 
 
 def test_kdx_ui_setup_code_prints_the_code_or_says_none_is_needed(
@@ -351,7 +351,14 @@ def test_a_damaged_users_file_never_reopens_setup(project_root: Path) -> None:
         status, data, _ = _setup(built)
         assert status == 503 and "users.json" in data["error"]
         assert path.read_text() == before, "nothing was written over the damaged file"
-        assert call(built, "GET", SETUP_CODE_PATH, OWNER)[1] == {"code": "", "needed": False}
+        assert call(built, "GET", SETUP_CODE_PATH, OWNER)[1] == {
+            "code": "",
+            "needed": False,
+            "damaged": True,
+        }
+        done = _kdx(project_root, "ui", "setup-code")
+        assert done.returncode == 1, done.stdout + done.stderr
+        assert "users.json" in done.stdout and "an admin exists" not in done.stdout
         with pytest.raises(UsersDamaged):
             built.ipc.users.add("ada", "admin", PASSWORD, unless_admin=True)
     finally:

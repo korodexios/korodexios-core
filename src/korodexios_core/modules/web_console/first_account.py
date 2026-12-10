@@ -29,7 +29,7 @@ from ...kernel.passwords import PasswordError
 from ...kernel.signin_limit import SignInLimiter
 from ...kernel.user_names import AdminExists, UserError, UsersDamaged
 from ...kernel.user_passwords import has_admin
-from ...kernel.users import OWNER_NAME, UserStore
+from ...kernel.users import OWNER_NAME, USERS_FILE_NAME, UserStore
 from .addresses import reachable_for
 from .caller_rules import refuse_over_rpc
 from .login_cli import link_command
@@ -246,7 +246,8 @@ def _code_route(request: IpcRequest, context: CoreContext, setup: SetupCode) -> 
     users = _store(context)
     needed = users is not None and setup_open(users)
     shown = needed and context.config.get_bool("core.ui.setup_code", True)
-    return {"code": setup.current() if shown else "", "needed": needed}
+    damaged = users is not None and bool(users.skipped) and not has_admin(users)
+    return {"code": setup.current() if shown else "", "needed": needed, "damaged": damaged}
 
 
 def first_account_routes(
@@ -328,6 +329,14 @@ def _setup_code_command(request: CliRequest) -> int:
     if status != 200 or not isinstance(body, dict):
         reason = body.get("error") if isinstance(body, dict) else ""
         write_line(f"{TAG_ERROR} {reason or tr('HTTP {status}', status=status)}")
+        return int(ExitCode.ERROR)
+    if body.get("damaged"):
+        users = request.context.paths.durable_dir / USERS_FILE_NAME
+        line = tr(
+            "{file} holds records that cannot be read; no first account is made until it is fixed",
+            file=users,
+        )
+        write_line(f"{TAG_ERROR} {line}")
         return int(ExitCode.ERROR)
     if not body.get("needed"):
         write_line("no setup needed: an admin exists")
