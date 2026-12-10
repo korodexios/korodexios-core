@@ -423,6 +423,47 @@ def test_row_actions_use_column_placeholders_and_known_commands() -> None:
     assert "unbalanced" in joined and "not a column name" in joined and "unique id" in joined
 
 
+def _when_panel(when: Any) -> tuple[dict[str, Any], list[str]]:
+    action = {"id": "approve", "command": "queue purge", "when": when}
+    return panel_of({"id": "jobs", "type": "table", "source": "/api/v1/queue", "actions": [action]})
+
+
+def test_row_action_when_is_kept() -> None:
+    panel, problems = _when_panel({"status": ["open", "stale"]})
+    assert panel["actions"][0]["when"] == {"status": ["open", "stale"]}
+    assert problems == []
+    plain = {"id": "jobs", "type": "table", "source": "/api/v1/queue"}
+    panel, _ = panel_of({**plain, "actions": [{"id": "a", "command": "queue purge"}]})
+    assert "when" not in panel["actions"][0]
+
+
+def test_row_action_when_bad_shape_is_reported() -> None:
+    too_many_columns = {f"c{n}": ["x"] for n in range(9)}
+    bad_shapes = ("waiting", ["open"], {"status": "open"}, {"bad name": ["x"]}, {"status": [["x"]]})
+    for bad in (*bad_shapes, too_many_columns):
+        panel, problems = _when_panel(bad)
+        assert [a["id"] for a in panel["actions"]] == ["approve"], bad  # the action stays
+        assert "when" not in panel["actions"][0], bad  # the key goes
+        message = "row action 'approve': when must be a table of column = [values]"
+        assert any(message in p for p in problems), bad
+    panel, _ = _when_panel({"status": [str(n) for n in range(20)]})
+    assert len(panel["actions"][0]["when"]["status"]) == 16
+
+
+def test_row_action_when_numbers_become_strings() -> None:
+    panel, problems = _when_panel({"level": [1, 2.5, True], "n.sub": ["a"]})
+    assert panel["actions"][0]["when"] == {"level": ["1", "2.5", "true"], "n.sub": ["a"]}
+    assert problems == []
+
+
+def test_row_action_unknown_key_gets_a_hint() -> None:
+    action = {"id": "approve", "command": "queue purge", "wen": {"status": ["open"]}}
+    plain = {"id": "jobs", "type": "table", "source": "/api/v1/queue"}
+    panel, problems = panel_of({**plain, "actions": [action]})
+    assert [a["id"] for a in panel["actions"]] == ["approve"]
+    assert any("row action key 'wen' is not read; did you mean 'when'?" in p for p in problems)
+
+
 def test_row_actions_are_capped() -> None:
     many = [{"id": f"a{n}", "command": "queue purge"} for n in range(12)]
     panel, _ = panel_of({"id": "jobs", "type": "table", "source": "/api/v1/queue", "actions": many})

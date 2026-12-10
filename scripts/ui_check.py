@@ -617,6 +617,56 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
             page.context.close()
 
+        def when_actions(mode: str, scheme: str) -> None:
+            # proposal 011: a row action is drawn only on rows it applies to; the cell itself stays
+            where = f"when {mode} {scheme}"
+            page = open_page(mode, scheme)
+            goto_tickets(page)
+            desk_reset(page)
+            page.reload()
+            page.wait_for_selector("#ribbon [data-area=tickets] .bubble", timeout=10000)
+            page.locator("#ribbon [data-area=tickets]").click()
+            if page.locator("#btn-list").is_visible():
+                page.click("#btn-list")
+            page.locator("#side-body .tree-node[data-panel=cases]").click()
+            page.wait_for_selector("#surface tbody tr", timeout=10000)
+
+            def buttons(title: str) -> list[str]:
+                row = page.locator("#surface tbody tr", has_text=title)
+                return [text.strip() for text in row.locator("td.row-actions button").all_inner_texts()]
+
+            report.expect(
+                buttons("Cable request") == ["Resolve", "Close case"],
+                f"{where}: a pending case gets Resolve and Close case only ({buttons('Cable request')})",
+            )
+            page.locator("#surface tbody tr", has_text="Cable request").get_by_role("button", name="Resolve").click()
+            for _ in range(20):
+                if buttons("Cable request") == ["Archive", "Close case"]:
+                    break
+                page.wait_for_timeout(100)
+            report.expect(
+                buttons("Cable request") == ["Archive", "Close case"],
+                f"{where}: once resolved the case loses Resolve and gains Archive ({buttons('Cable request')})",
+            )
+            report.expect(
+                buttons("Monitor swap") == ["Resolve", "Close case"],
+                f"{where}: the other (still pending) case is unchanged ({buttons('Monitor swap')})",
+            )
+            report.expect(
+                page.get_by_role("button", name="Review").count() == 0,
+                f"{where}: a when on a column no row has draws no button (and raises no error)",
+            )
+            heads = page.locator("#surface thead th").count()
+            cells = [page.locator("#surface tbody tr").nth(i).locator("td").count() for i in range(2)]
+            report.expect(
+                cells == [heads, heads] and page.locator("#surface tbody td.row-actions").count() == 2,
+                f"{where}: every row keeps its actions cell, no gap in the columns ({cells} of {heads})",
+            )
+            page.screenshot(path=str(out / f"{mode}-{scheme}-17-when-actions.png"))
+            desk_reset(page)
+            report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
+            page.context.close()
+
         def other_panel_stays() -> None:
             # the Cases table draws again (a live event) while a row of another panel is inspected
             page = open_page("desktop", "light")
@@ -1144,6 +1194,12 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                     after_action(mode, scheme)
                 except Exception as error:
                     report.expect(False, f"after_action {mode} {scheme} stopped: {str(error).splitlines()[0]}")
+        for mode in modes:
+            for scheme in ("light", "dark"):
+                try:
+                    when_actions(mode, scheme)
+                except Exception as error:
+                    report.expect(False, f"when_actions {mode} {scheme} stopped: {str(error).splitlines()[0]}")
         for extra in (other_panel_stays, live_event, personal, row_without_column, escalate, heuristic, secret_by_name, mapped):
             try:
                 extra()

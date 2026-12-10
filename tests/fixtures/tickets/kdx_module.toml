@@ -82,8 +82,11 @@ title = "Cases"
 source = "/api/v1/tickets/cases"
 path = "cases"
 actions = [
-  { id = "resolve", label = "Resolve", command = "tickets resolve", args = { ticket = "{id}" } },
+  { id = "resolve", label = "Resolve", command = "tickets resolve", args = { ticket = "{id}" }, when = { state = ["pending"] } },
+  { id = "archive", label = "Archive", command = "tickets close", args = { ticket = "{id}" }, when = { state = ["resolved"] } },
   { id = "close", label = "Close case", command = "tickets close", args = { ticket = "{id}" } },
+  # names a column no case has: the button is never drawn (and it is not an error)
+  { id = "review", label = "Review", command = "tickets reset", when = { severity = ["high"] } },
 ]
 columns = ["title", { key = "state", kind = "chip", states = { pending = "waiting", resolved = "ok" } }]
 status = { column = "state", map = { pending = "waiting", resolved = "ok" } }

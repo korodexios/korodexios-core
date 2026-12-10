@@ -972,3 +972,18 @@ def test_shell_refreshes_counts_after_a_command() -> None:
     assert "state.inspected.panelId !== panel.id" in table and "K.rows.rowKey(" in table
     rows = (STATIC_DIR / "shell-rows.js").read_text(encoding="utf-8")
     assert "function rowKey(columns, row)" in rows and "rowKey" in rows.split("K.rows = {")[1]
+
+
+def test_row_actions_are_drawn_only_where_they_apply() -> None:
+    from korodexios_core.modules.web_console.module import STATIC_DIR
+
+    shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
+    rows = (STATIC_DIR / "shell-rows.js").read_text(encoding="utf-8")
+    assert "function applies(action, row)" in rows and "applies" in rows.split("K.rows = {")[1]
+    applies = _function_body(rows, "applies")
+    assert "String(value)" in applies and "undefined" in applies  # a missing column never matches
+    # the filter sits on the buttons only: the cell is always drawn, so the column keeps its place
+    start = shell.index("const actionCell = ")
+    cell = shell[start : shell.index("const head = el(", start)]
+    assert "actions.filter((action) => K.rows.applies(action, row))" in cell
+    assert 'el("td", { class: "row-actions" })' in cell

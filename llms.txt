@@ -674,7 +674,11 @@ the command's form under the table instead of running it: each argument written 
 filled from the row and put under the form's "Technical details", the form is titled with the
 row's first column, and a person fills only what is left. A secret argument is never filled from a
 row, and an argument whose column the row lacks stays visible and empty (`form` and `secret` cannot
-be combined). `detail = { source =
+be combined). `when = { status = ["open", "stale"] }` on an action draws its button only on rows
+whose column holds one of the listed values (compared as text, case matters; at most 8 columns of
+16 values; every named column must match). A row that lacks a named column does not get the button;
+that is not an error. The row's actions cell is always drawn, so the columns keep their place. A
+`when` of another shape is reported and dropped (the button then shows on every row). `detail = { source =
 "/api/v1/queue?id={id}", path = "task" }` opens a key/value view of a route from a row. The view draws a long text (over 200 characters or with a line break) as a wrapped, scrolling block and folds a list or object away; `kinds = { body = "text", title = "line" }` in `detail` forces one field either way.
 
 **The selected node.** A panel `source` (and a `detail` source, form `args` or button `args`) may hold `{node}`: the shell fills it with the id of the tree node chosen in the side list (URL-encoded in a route, empty until one is chosen) and draws the panel again when the choice changes, so `source = "/api/v1/kb/list?under={node}"` filters a table by the folder that was clicked. It is the only placeholder a panel `source` may hold.

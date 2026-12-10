@@ -1279,7 +1279,7 @@
           } catch (error) { toast(error.message, true); }
         } }));
       }
-      actions.forEach((action) => {
+      actions.filter((action) => K.rows.applies(action, row)).forEach((action) => {
         const command = commandEntry(action.command);
         const button = el("button", { type: "button", class: action.danger ? "plain danger" : "plain", text: action.label });
         if (!command || !command.remote || !can(command.role)) button.disabled = true;

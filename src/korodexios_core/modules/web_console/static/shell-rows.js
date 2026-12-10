@@ -150,5 +150,17 @@
     return value === undefined || value === null ? "" : String(value);
   }
 
-  K.rows = { rowKey, stateOf, rowState, withStatus, sortRows, viewOf, viewMenu, markRow };
+  // does a row action apply to this row? `when = { column = [values] }` on the action: every named column
+  // must hold one of its values, compared as text (case matters). A column the row lacks (or holds null)
+  // never matches, so the button is simply not drawn; an action without `when` applies to every row.
+  function applies(action, row) {
+    const when = action && action.when;
+    if (!when) return true;
+    return Object.entries(when).every(([column, values]) => {
+      const value = dig(row, column);
+      return value !== undefined && value !== null && Array.isArray(values) && values.includes(String(value));
+    });
+  }
+
+  K.rows = { applies, rowKey, stateOf, rowState, withStatus, sortRows, viewOf, viewMenu, markRow };
 });
