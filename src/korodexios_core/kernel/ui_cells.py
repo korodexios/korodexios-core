@@ -1,7 +1,7 @@
 """Typed table cells and live refresh: two small parts of a ``[ui]`` panel declaration.
 
 A ``table`` column may carry a ``kind`` the renderer draws in its own way (``chip`` with
-``tones``, ``bytes``, ``duration``, ``time``, ``link``, ``code``, ``media``). ``media`` holds a
+``states``, ``bytes``, ``duration``, ``time``, ``link``, ``code``, ``media``). ``media`` holds a
 path under a static mount of this daemon (audio, video, an image, a PDF): the renderer plays or
 shows it, loading the path itself with the session cookie and a blob with a header token, and
 never follows another host.
@@ -17,29 +17,16 @@ import re
 from collections.abc import Mapping
 from typing import Any
 
+from .ui_states import states_map
+
 CELL_KINDS = ("text", "chip", "bytes", "duration", "time", "link", "code", "media")
-TONES = ("ok", "warn", "bad", "busy", "muted")
-MAX_TONES = 32
 MAX_TOPICS = 8
 _PATH = re.compile(r"^[A-Za-z0-9_.\-]{0,128}$")
 _TOPIC = re.compile(r"^(\*|[A-Za-z0-9_][A-Za-z0-9_.\-]{0,63})$")
 
 
-def tones(value: Any, build: Any, ident: str) -> dict[str, str]:
-    """Return the ``{word: tone}`` map of a chip column; an unknown tone is reported."""
-    if not isinstance(value, Mapping):
-        return {}
-    found: dict[str, str] = {}
-    for word, tone in list(value.items())[:MAX_TONES]:
-        if str(tone) in TONES:
-            found[str(word)] = str(tone)
-        else:
-            build.issue(f"tone {tone!s} for {word!s} is not one of {', '.join(TONES)}", ident)
-    return found
-
-
 def column(item: Any, build: Any, ident: str) -> dict[str, Any] | None:
-    """Return one table column (``key``, ``label``, optional ``kind``/``tones``) or None."""
+    """Return one table column (``key``, ``label``, optional ``kind``/``states``) or None."""
     if isinstance(item, Mapping):
         key, label = str(item.get("key") or ""), build.say(item.get("label") or item.get("key"))
         kind = str(item.get("kind") or "text")
@@ -50,13 +37,17 @@ def column(item: Any, build: Any, ident: str) -> dict[str, Any] | None:
     if kind not in CELL_KINDS:
         build.issue(f"column {key!r}: kind {kind!r} is not one of {', '.join(CELL_KINDS)}", ident)
         kind = "text"
+    if isinstance(item, Mapping):
+        from .ui_extras import unknown_keys  # late: ui_extras imports this module
+
+        unknown_keys(item, ("key", "label", "kind", "states"), "column", build, ident)
     result: dict[str, Any] = {"key": key, "label": label}
     if kind != "text":
         result["kind"] = kind
     if kind == "chip" and isinstance(item, Mapping):
-        chosen = tones(item.get("tones"), build, ident)
+        chosen = states_map(item.get("states"), build, ident)
         if chosen:
-            result["tones"] = chosen
+            result["states"] = chosen
     return result
 
 

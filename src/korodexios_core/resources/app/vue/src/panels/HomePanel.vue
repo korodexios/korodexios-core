@@ -2,7 +2,7 @@
 import { computed, reactive, watch } from "vue";
 
 import { cardValue, upTime } from "../kdx";
-import type { Area, PanelSpec, Status, Tone } from "../kdx";
+import type { Area, PanelSpec, Status, State } from "../kdx";
 import { store, t } from "../state";
 
 // Home: what runs, how long, and the screens the person pinned (layout.favorites, the star in
@@ -22,7 +22,7 @@ const favourites = computed(() =>
 const modules = computed(() => props.areas.filter((area) => !area.builtin));
 // the cards modules declare ([[ui.cards]]): one value each, a click opens the named panel
 const cards = computed(() => modules.value.flatMap((area) => (area.cards ?? []).map((card) => ({ area, card, key: `${area.id}.${card.id}` }))));
-const values = reactive<Record<string, { text: string; tone?: Tone }>>({});
+const values = reactive<Record<string, { text: string; state?: State }>>({});
 watch(
   () => cards.value.map((item) => item.key).join(","),
   () =>
@@ -42,7 +42,7 @@ watch(
         v-for="{ area, card, key } in cards"
         :key="key"
         class="tile"
-        :class="values[key]?.tone ? `tone-${values[key]?.tone}` : ''"
+        :class="values[key]?.state ? `state-${values[key]?.state}` : ''"
         :data-card="key"
         :title="area.title"
         @click="card.opens && emit('go', area.id, card.opens)"

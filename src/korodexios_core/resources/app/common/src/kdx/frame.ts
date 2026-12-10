@@ -4,7 +4,7 @@
 // formatters. The built-in shell (kdx ui) reads the same preferences, so a choice made in one
 // front end shows in the other.
 import { api, dig } from "./api";
-import type { CardSpec, ModuleSpec, Overlay, PanelSpec, Prefs, Tone } from "./types";
+import type { CardSpec, ModuleSpec, Overlay, PanelSpec, Prefs, State } from "./types";
 
 export const HOME = "home";
 export const SETTINGS = "settings";
@@ -175,8 +175,8 @@ export function fmtBytes(value: unknown): string {
   return `${unit ? size.toFixed(1) : size} ${units[unit]}`;
 }
 
-/** Read one Home card's value and the tone its declaration gives that value. */
-export async function cardValue(card: CardSpec): Promise<{ text: string; tone?: Tone }> {
+/** Read one Home card's value and the state its declaration gives that value. */
+export async function cardValue(card: CardSpec): Promise<{ text: string; state?: State }> {
   const value = dig(await api<unknown>(card.source), card.path);
   const text =
     value === null || value === undefined ? "-"
@@ -184,5 +184,5 @@ export async function cardValue(card: CardSpec): Promise<{ text: string; tone?: 
         : card.kind === "duration" ? upTime(Number(value)) || "-"
           : card.kind === "time" ? new Date(Number(value) * 1000).toLocaleString()
             : typeof value === "object" ? JSON.stringify(value) : String(value);
-  return { text, tone: card.tones?.[String(value)] };
+  return { text, state: card.states?.[String(value)] };
 }

@@ -40,7 +40,7 @@ def test_cards_help_icon_terminal_and_heading_reach_the_entry() -> None:
                 "source": "/api/v1/library/stats",
                 "path": "overdue",
                 "kind": "number",
-                "tones": {"0": "ok"},
+                "states": {"0": "ok"},
                 "opens": "loans",
             }
         ],
@@ -50,7 +50,7 @@ def test_cards_help_icon_terminal_and_heading_reach_the_entry() -> None:
     assert (entry["icon"], entry["help"]) == ("folder", "Your books: search, borrow, return.")
     (card,) = entry["cards"]
     assert card["id"] == "overdue" and card["kind"] == "number" and card["opens"] == "loans"
-    assert card["tones"] == {"0": "ok"}
+    assert card["states"] == {"0": "ok"}
     panel = entry["panels"][0]
     assert (panel["terminal"], panel["heading"]) == ("kdx library loans --json", "Reports")
 

@@ -26,7 +26,7 @@ label = "Failed queue tasks"
 source = "/api/v1/queue"
 path = "stats.failed"
 kind = "number"
-tones = { "0" = "ok" }
+states = { "0" = "ok" }
 opens = "tasks"
 
 [[ui.cards]]
@@ -55,7 +55,7 @@ path = "tasks"
 columns = [
   "id",
   "kind",
-  { key = "state", kind = "chip", tones = { failed = "bad", cancelled = "muted", queued = "busy" } },
+  { key = "state", kind = "chip", states = { failed = "error", cancelled = "done", queued = "running" } },
   "attempts",
   { key = "created_at", label = "created", kind = "time" },
   "error",

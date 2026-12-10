@@ -33,7 +33,7 @@ terminal = "kdx users list"
 columns = [
   "name",
   { key = "role", kind = "chip" },
-  { key = "password", kind = "chip", tones = { "set" = "ok", "not set" = "warn" } },
+  { key = "password", kind = "chip", states = { "set" = "ok", "not set" = "warning" } },
   { key = "last_used", label = "last used", kind = "time" },
 ]
 

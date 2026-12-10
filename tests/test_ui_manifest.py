@@ -360,7 +360,7 @@ def panel_of(declaration: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     return (modules[0]["panels"][0] if modules else {}), problems
 
 
-def test_table_columns_carry_a_kind_and_tones_and_stay_plain_without_one() -> None:
+def test_table_columns_carry_a_kind_and_states_and_stay_plain_without_one() -> None:
     panel, problems = panel_of(
         {
             "id": "jobs",
@@ -369,10 +369,10 @@ def test_table_columns_carry_a_kind_and_tones_and_stay_plain_without_one() -> No
             "path": "tasks",
             "columns": [
                 "id",
-                {"key": "state", "kind": "chip", "tones": {"done": "ok", "weird": "loud"}},
+                {"key": "state", "kind": "chip", "states": {"done": "ok", "weird": "loud"}},
                 {"key": "size", "kind": "bytes"},
                 {"key": "age", "kind": "sparkle"},
-                {"key": "note", "tones": {"x": "ok"}},  # tones mean nothing off a chip
+                {"key": "note", "states": {"x": "ok"}},  # states mean nothing off a chip
             ],
         }
     )
@@ -381,12 +381,12 @@ def test_table_columns_carry_a_kind_and_tones_and_stay_plain_without_one() -> No
         "key": "state",
         "label": "state",
         "kind": "chip",
-        "tones": {"done": "ok"},
+        "states": {"done": "ok"},
     }
     assert panel["columns"][2]["kind"] == "bytes"
-    assert "kind" not in panel["columns"][3] and "tones" not in panel["columns"][4]
+    assert "kind" not in panel["columns"][3] and "states" not in panel["columns"][4]
     joined = " | ".join(problems)
-    assert "tone 'loud'" in joined or "loud" in joined
+    assert "state 'loud'" in joined
     assert "sparkle" in joined
 
 

@@ -30,8 +30,9 @@ TOKENS = (
     "accent",
     "on-accent",
     "ok",
-    "warn",
-    "bad",
+    "waiting",
+    "warning",
+    "error",
 )
 DEFAULT_THEME = "graphite"
 MAX_THEME_BYTES = 16 * 1024
@@ -51,8 +52,9 @@ BUILTIN: dict[str, dict[str, str]] = {
         "accent": "#a78bfa",
         "on-accent": "#17161c",
         "ok": "#6ee7a8",
-        "warn": "#f5c26b",
-        "bad": "#f28b8b",
+        "waiting": "#f4a261",
+        "warning": "#f5c26b",
+        "error": "#f28b8b",
     },
     "light": {
         "bg": "#f6f5fa",
@@ -64,8 +66,9 @@ BUILTIN: dict[str, dict[str, str]] = {
         "accent": "#5b3fd1",
         "on-accent": "#ffffff",
         "ok": "#17794a",
-        "warn": "#85560a",
-        "bad": "#b42323",
+        "waiting": "#a34e0b",
+        "warning": "#85560a",
+        "error": "#b42323",
     },
     "contrast": {
         "bg": "#000000",
@@ -77,8 +80,9 @@ BUILTIN: dict[str, dict[str, str]] = {
         "accent": "#c4b0ff",
         "on-accent": "#000000",
         "ok": "#7dffb4",
-        "warn": "#ffd37a",
-        "bad": "#ff9a9a",
+        "waiting": "#ffb27a",
+        "warning": "#ffd37a",
+        "error": "#ff9a9a",
     },
 }
 HIGH_CONTRAST = frozenset({"contrast"})
@@ -91,8 +95,9 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "line": ("--line",),
     "accent": ("--accent", "--acc"),
     "ok": ("--ok",),
-    "warn": ("--warn",),
-    "bad": ("--bad",),
+    "waiting": ("--waiting",),
+    "warning": ("--warning",),
+    "error": ("--error",),
 }
 
 # (foreground token, background token, what it is) - every pair a person must be able to read
@@ -103,8 +108,9 @@ PAIRS = (
     ("muted", "panel", "secondary text on a panel"),
     ("on-accent", "accent", "text on an accent button"),
     ("ok", "panel", "ok state on a panel"),
-    ("warn", "panel", "warning state on a panel"),
-    ("bad", "panel", "error state on a panel"),
+    ("waiting", "panel", "waiting state on a panel"),
+    ("warning", "panel", "warning state on a panel"),
+    ("error", "panel", "error state on a panel"),
     ("accent", "panel", "accent on a panel"),
 )
 

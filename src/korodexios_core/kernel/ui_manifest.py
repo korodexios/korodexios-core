@@ -15,7 +15,7 @@ Panel types (every field is plain data; nothing here runs in a browser)::
     actions    buttons that run commands                buttons
     settings   typed form of declared config keys       module or group
 
-A ``table`` column may carry a ``kind`` (``chip`` with optional ``tones``, ``bytes``,
+A ``table`` column may carry a ``kind`` (``chip`` with optional ``states``, ``bytes``,
 ``duration``, ``time``, ``link``, ``code``, ``media``; see :mod:`.ui_cells`), the table may
 list per-row ``actions`` whose ``args`` use ``{column}`` placeholders, and a ``detail`` route
 opened from a row. A ``form`` may say, per argument, where its choices come from

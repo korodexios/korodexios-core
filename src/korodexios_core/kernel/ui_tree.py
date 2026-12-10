@@ -5,7 +5,7 @@ control-plane route that returns the nodes of its tree. The route is the module'
 the chassis knows nothing about what the nodes mean. This file only fixes the shape, so a
 shell can draw any module's tree and an agent can read it::
 
-    {"nodes": [{"id": "c0412", "label": "Case 0412", "meta": "review", "tone": "warn",
+    {"nodes": [{"id": "c0412", "label": "Case 0412", "meta": "review", "state": "warning",
                 "has_children": true, "opens": "case-detail"}]}
 
 ``id`` is unique inside the section. A node with ``has_children`` is fetched again with
@@ -19,7 +19,7 @@ import re
 from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
-from .ui_cells import TONES
+from .ui_states import STATES
 
 MAX_NODES = 500
 MAX_LABEL = 200
@@ -36,7 +36,7 @@ def node(
     label: str,
     *,
     meta: str = "",
-    tone: str = "",
+    state: str = "",
     has_children: bool = False,
     opens: str = "",
     more: bool = False,
@@ -52,8 +52,8 @@ def node(
     text = str(label).strip()
     if not text or len(text) > MAX_LABEL or any(ord(ch) < 32 for ch in text):
         raise TreeError(f"node {node_id!r}: label must be one line of 1-{MAX_LABEL} characters")
-    if tone and tone not in TONES:
-        raise TreeError(f"node {node_id!r}: tone {tone!r} is not one of {', '.join(TONES)}")
+    if state and state not in STATES:
+        raise TreeError(f"node {node_id!r}: state {state!r} is not one of {', '.join(STATES)}")
     if opens and not _PANEL.match(opens):
         raise TreeError(f"node {node_id!r}: opens must be a panel id such as 'case-detail'")
     if more:
@@ -72,8 +72,8 @@ def node(
         result["next"] = str(next)
     if meta:
         result["meta"] = str(meta)[:MAX_LABEL]
-    if tone:
-        result["tone"] = tone
+    if state:
+        result["state"] = state
     if has_children:
         result["has_children"] = True
     if opens:
@@ -92,7 +92,7 @@ def nodes_payload(items: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
             str(item.get("id", "")),
             str(item.get("label", "")),
             meta=str(item.get("meta", "")),
-            tone=str(item.get("tone", "")),
+            state=str(item.get("state", "")),
             has_children=bool(item.get("has_children", False)),
             opens=str(item.get("opens", "")),
             more=bool(item.get("more", False)),

@@ -667,7 +667,7 @@
       });
       row.style.paddingLeft = `${8 + depth * 16}px`;
       row.append(chevron(isOpen, !node.has_children), el("span", { class: "name", plain: node.label }));
-      if (node.meta) row.append(el("span", { class: `meta${node.tone ? ` tone-${node.tone}` : ""}`, plain: node.meta }));
+      if (node.meta) row.append(el("span", { class: `meta${node.state ? ` state-${node.state}` : ""}`, plain: node.meta }));
       rows.push(row);
       if (isOpen) rows.push(...levelRows(area, section, node.id, depth + 1));
     });
@@ -676,7 +676,7 @@
 
   function showNode(area, node) {
     $("crumb-item").textContent = node.label;
-    renderInspector(Object.entries({ id: node.id, label: node.label, meta: node.meta, tone: node.tone, opens: node.opens }).filter(([, v]) => v));
+    renderInspector(Object.entries({ id: node.id, label: node.label, meta: node.meta, state: node.state, opens: node.opens }).filter(([, v]) => v));
     if (node.opens) {
       const panel = ((area.entry && area.entry.panels) || []).find((p) => p.id === node.opens);
       if (panel) openPanel(area, panel); else refreshNodePanels(area);
@@ -1091,22 +1091,23 @@
     content.replaceChildren(frame);
   }
 
-  function chip(text, tones) {
-    const tone = (tones && tones[String(text).toLowerCase()]) || "";
-    return el("span", { class: `chip${tone ? ` tone-${tone}` : ""}`, plain: t(fmt(text)) }); // a state word: translated when known
+  function chip(text, states) {
+    const state = (states && states[String(text).toLowerCase()]) || "";
+    return el("span", { class: `chip${state ? ` state-${state}` : ""}`, plain: t(fmt(text)) }); // a state word: translated when known
   }
 
-  const TONE_WORDS = {
+  const STATE_WORDS = {
     ok: ["ok", "done", "ready", "success", "succeeded", "passed", "running", "active", "enabled", "up", "true", "yes"],
-    warn: ["warn", "warning", "degraded", "stale", "retrying", "slow"],
-    bad: ["bad", "error", "failed", "failure", "dead", "down", "refused", "denied", "cancelled", "false", "no"],
-    busy: ["busy", "queued", "pending", "starting", "stopping", "waiting"],
+    warning: ["warn", "warning", "degraded", "stale", "retrying", "slow"],
+    error: ["bad", "error", "failed", "failure", "dead", "down", "refused", "denied", "cancelled", "false", "no"],
+    waiting: ["waiting", "pending"],
+    running: ["busy", "queued", "starting", "stopping"],
   };
 
-  function toneOf(column, text) {
-    if (column.tones && Object.prototype.hasOwnProperty.call(column.tones, text)) return column.tones[text];
+  function stateOf(column, text) {
+    if (column.states && Object.prototype.hasOwnProperty.call(column.states, text)) return column.states[text];
     const word = String(text).toLowerCase();
-    return Object.keys(TONE_WORDS).find((tone) => TONE_WORDS[tone].includes(word)) || "muted";
+    return Object.keys(STATE_WORDS).find((state) => STATE_WORDS[state].includes(word)) || "done";
   }
 
   function fmtBytes(value) {
@@ -1141,7 +1142,7 @@
     if (value === null || value === undefined) return el("td", { plain: "-" });
     const text = fmt(value);
     switch (column.kind) {
-      case "chip": return el("td", {}, [el("span", { class: `chip tone-${toneOf(column, text)}`, plain: t(text) })]);
+      case "chip": return el("td", {}, [el("span", { class: `chip state-${stateOf(column, text)}`, plain: t(text) })]);
       case "bytes": return el("td", { plain: fmtBytes(value) });
       case "duration": return el("td", { plain: fmtDuration(value) });
       case "time": return el("td", { plain: fmtTime(value) });
@@ -1551,9 +1552,9 @@
       inputs.set(item.key, { input, item });
       const badges = el("span", { class: "row" }, [
         el("span", { class: "chip", plain: item.layer }),
-        el("span", { class: `chip tone-${item.live ? "ok" : "warn"}`, text: item.live ? "applies live" : "needs restart" }),
-        ...(item.overridden ? [el("span", { class: "chip tone-bad", text: "overridden by environment or CLI" })] : []),
-        ...(item.secret ? [el("span", { class: `chip tone-${item.sealed ? "ok" : "bad"}`, text: item.sealed ? "secret: kept encrypted" : "secret: set it in .env" })] : []),
+        el("span", { class: `chip state-${item.live ? "ok" : "warning"}`, text: item.live ? "applies live" : "needs restart" }),
+        ...(item.overridden ? [el("span", { class: "chip state-error", text: "overridden by environment or CLI" })] : []),
+        ...(item.secret ? [el("span", { class: `chip state-${item.sealed ? "ok" : "error"}`, text: item.sealed ? "secret: kept encrypted" : "secret: set it in .env" })] : []),
       ]);
       const unset = el("button", { type: "button", class: "plain", text: "Reset", hidden: !String(item.layer).startsWith("local") || !mayEdit, onclick: () => submit({}, [item.key]) });
       return el("div", { class: "field" }, [el("label", { for: id, text: name }), input, el("small", { class: "muted", text: item.description || "" }), badges, unset]);

@@ -50,8 +50,8 @@
     const id = setInterval(() => { if (!node.isConnected) { clearInterval(id); return; } fn(); }, ms);
   }
 
-  function tile(label, value, tone, go) {
-    const node = el(go ? "button" : "div", { type: go ? "button" : null, class: `tile${tone ? ` tone-${tone}` : ""}`, onclick: go || null }, [
+  function tile(label, value, state, go) {
+    const node = el(go ? "button" : "div", { type: go ? "button" : null, class: `tile${state ? ` state-${state}` : ""}`, onclick: go || null }, [
       el("strong", { plain: String(value) }), el("span", { text: label }),
     ]);
     return node;
@@ -87,12 +87,12 @@
     const running = modulesOf(status).filter((m) => m.state === "running").length;
     const failed = modulesOf(status).filter((m) => m.state === "failed").length;
     const tiles = el("div", { class: "tiles" }, [
-      tile("Modules running", `${running}/${modules.total || modulesOf(status).length}`, failed ? "bad" : "ok", () => K.go("system", "modules")),
-      tile("Problems", tf("{errors} errors · {warnings} warnings", { errors: diag.errors || 0, warnings: diag.warnings || 0 }), diag.errors ? "bad" : diag.warnings ? "warn" : "ok", () => K.go("system", "diagnostics")),
-      tile("Scheduled tasks", tf("{count} tasks · {failures} failures", { count: (sched.tasks || []).length, failures: sched.failures || 0 }), sched.failures ? "warn" : "", () => K.go("system", "tasks")),
+      tile("Modules running", `${running}/${modules.total || modulesOf(status).length}`, failed ? "error" : "ok", () => K.go("system", "modules")),
+      tile("Problems", tf("{errors} errors · {warnings} warnings", { errors: diag.errors || 0, warnings: diag.warnings || 0 }), diag.errors ? "error" : diag.warnings ? "warning" : "ok", () => K.go("system", "diagnostics")),
+      tile("Scheduled tasks", tf("{count} tasks · {failures} failures", { count: (sched.tasks || []).length, failures: sched.failures || 0 }), sched.failures ? "warning" : "", () => K.go("system", "tasks")),
       tile("Up for", K.fmtDuration(app.uptime_seconds || 0), "", () => K.go("system", "daemon")),
       tile("Memory", (status.memory || {}).rss || "-", ""),
-      tile("Requests", tf("{served} served · {errors} errors", { served: ipc.requests || 0, errors: ipc.errors || 0 }), ipc.errors ? "warn" : ""),
+      tile("Requests", tf("{served} served · {errors} errors", { served: ipc.requests || 0, errors: ipc.errors || 0 }), ipc.errors ? "warning" : ""),
     ]);
     const list = tableOf([
       { key: "name", label: "Module", kind: "code" },
@@ -117,8 +117,8 @@
         const shown = card.kind === "bytes" ? K.fmtBytes(value) : card.kind === "duration" ? K.fmtDuration(value)
           : card.kind === "time" ? K.fmtTime(value) : value == null ? "-" : K.fmt(value);
         node.querySelector("strong").textContent = shown;
-        const tone = (card.tones || {})[String(value)];
-        if (tone) node.classList.add(`tone-${tone}`);
+        const state = (card.states || {})[String(value)];
+        if (state) node.classList.add(`state-${state}`);
       }).catch((error) => { node.querySelector("strong").textContent = "-"; node.title = error.message; });
     }));
     return [el("h2", { text: "Your modules" }), row];
@@ -236,7 +236,7 @@
     const draw = () => {
       const shown = checks.filter((c) => showInfo.checked || c.severity !== "info");
       list.replaceChildren(...(shown.length ? shown.map((c) => el("li", { class: `check ${c.severity}` }, [
-        el("span", { class: `chip tone-${c.severity === "error" ? "bad" : c.severity === "warning" ? "warn" : "muted"}`, plain: t(c.severity) }),
+        el("span", { class: `chip state-${c.severity === "error" ? "error" : c.severity === "warning" ? "warning" : "done"}`, plain: t(c.severity) }),
         el("strong", { plain: `${c.module} · ${c.name}` }),
         el("div", { plain: c.message }),
         ...(c.hint ? [el("div", { class: "muted", plain: c.hint })] : []),
@@ -246,7 +246,7 @@
     draw();
     content.replaceChildren(
       el("div", { class: "tiles" }, [
-        tile("Errors", diag.errors || 0, diag.errors ? "bad" : "ok"), tile("Warnings", diag.warnings || 0, diag.warnings ? "warn" : "ok"), tile("Notes", diag.info || 0, ""),
+        tile("Errors", diag.errors || 0, diag.errors ? "error" : "ok"), tile("Warnings", diag.warnings || 0, diag.warnings ? "warning" : "ok"), tile("Notes", diag.info || 0, ""),
       ]),
       el("label", { class: "inline" }, [showInfo, el("span", { text: "Show notes too" })]), list,
       el("p", { class: "muted", text: "Same in a terminal: kdx doctor." }));

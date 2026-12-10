@@ -563,7 +563,7 @@ label = "Books overdue"
 source = "/api/v1/library/stats"
 path = "overdue"             # dotted key into the answer
 kind = "number"              # text | number | bytes | duration | time
-tones = { "0" = "ok" }       # value -> ok | warn | bad | busy | muted (the card's colour)
+states = { "0" = "ok" }      # value -> error|waiting|warning|running|ok|done (the card's colour)
 opens = "loans"              # a panel of this module; a click on the card opens it
 
 [[ui.panels]]
@@ -643,14 +643,15 @@ pick another prefix (the `react` and `vue` tiers use `/app/`), so its client rou
 `/api/v1/` or with the console.
 
 **Typed cells, row actions and detail (table).** A column is a string or a table
-`{ key, label, kind, tones }`; `kind` is `text` (default), `chip`, `bytes`, `duration` (seconds),
+`{ key, label, kind, states }`; `kind` is `text` (default), `chip`, `bytes`, `duration` (seconds),
 `time` (epoch seconds or an ISO string), `link` (only `http(s)` or a path of the same host is ever
 followed), `code` or `media` (a path under a static mount of this daemon, such as
 `/takes/a.mp3`: audio and video play, images show, anything else is a link; with the session
 cookie the element loads the path itself with Range requests, with a header token the file is
-fetched once and played from a blob; another host or an `/api/` path is shown as text). A `chip` takes `tones = { done = "ok", failed = "bad" }` with the tones `ok`,
-`warn`, `bad`, `busy`, `muted`; common words (`done`, `failed`, `queued`) get a tone without any
-declaration, and the colours are the renderer's business. `actions = [{ id, label, command, args,
+fetched once and played from a blob; another host or an `/api/` path is shown as text). A `chip` takes `states = { pending = "waiting", failed = "error" }` with the six states, most severe
+first: `error`, `waiting`, `warning`, `running`, `ok`, `done` (the same words every project uses, so the
+console can count and colour them; a state is never shown by colour alone); common words (`done`,
+`failed`, `queued`) get a state without any declaration, and the colours are the renderer's business. `actions = [{ id, label, command, args,
 confirm, danger }]` puts buttons in every row; an `args` value may hold `{column}` placeholders
 (`args = { id = "{id}" }`, dotted names reach into nested rows) that are filled from that row, and
 the command must be a runnable command path like any button. `detail = { source =
@@ -759,7 +760,7 @@ state in a module's `[ui]`.
 `[ui]` may also say `position = "bottom"` and `badge = "/api/v1/..."` (its ribbon entry),
 declare `[[ui.sections]]` (`id`, `title`, `tree` route, `empty` text: one collapsible tree each
 in the side list), and mark a panel `dock = "bottom"` or `locked = true`. A tree route answers
-`{"nodes": [...]}` built with `kernel/ui_tree.py` (`id`, `label`, `meta`, `tone`,
+`{"nodes": [...]}` built with `kernel/ui_tree.py` (`id`, `label`, `meta`, `state`,
 `has_children`, `opens`); a node with `has_children` is asked again with `?parent=<id>`. A long list ends with a marker node `{"id": "more.100", "label": "Load more (40)", "more": true, "next": "100"}`; the shell shows it as a button and asks the same route again with `?after=<next>`, appending the answer (`page_nodes(items, after=..., size=...)` builds a page and its marker; a page still holds at most 500 nodes). Below 700 px the shell is a phone layout: a bottom bar of areas (System and Settings included), the side list as a page of its own with a back button, theme and language under Settings, targets of at least 40 px. The
 person's window shape lives in prefs `layout` (`sizes`, `hidden`, `ribbon`, `split`, `tabs` - off unless set to `on`, `open`, `area`;
 `kdx ui layout show|set|reset`). Colours are one token set: `GET /api/v1/ui/theme` returns the

@@ -11,7 +11,6 @@ export type PanelType =
   | "settings"
   | "embed";
 export type CellKind = "text" | "chip" | "bytes" | "duration" | "time" | "link" | "code" | "media";
-export type Tone = "ok" | "warn" | "bad" | "busy" | "muted";
 export type Scalar = string | number | boolean;
 
 export interface ButtonSpec {
@@ -27,7 +26,7 @@ export interface ColumnSpec {
   key: string;
   label: string;
   kind?: CellKind;
-  tones?: Record<string, Tone>;
+  states?: Record<string, State>;
 }
 
 export interface PanelSpec {
@@ -67,7 +66,7 @@ export interface CardSpec {
   source: string;
   path: string;
   kind?: "number" | "bytes" | "duration" | "time";
-  tones?: Record<string, Tone>;
+  states?: Record<string, State>;
   opens?: string;
 }
 

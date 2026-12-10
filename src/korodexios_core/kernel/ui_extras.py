@@ -15,7 +15,7 @@ These are optional parts of a ``[ui]`` table (see :mod:`.ui_manifest` for the pa
     source = "/api/v1/library/stats"
     path = "overdue"
     kind = "number"                       # text, number, bytes, duration, time
-    tones = { "0" = "ok" }                # value -> ok|warn|bad|busy|muted (else: none)
+    states = { "0" = "ok" }               # value -> error|waiting|warning|running|ok|done
     opens = "loans"                       # a panel id of this module
 
 and, per panel, ``terminal = "kdx library loans --json"`` (the same screen from a terminal,
@@ -33,8 +33,8 @@ import re
 from collections.abc import Iterable, Mapping
 from typing import Any
 
-from . import ui_cells
 from .browser_features import FEATURES, declared
+from .ui_states import RENAMED, states_map
 from .users import ROLES
 
 ICONS = (
@@ -114,7 +114,11 @@ def unknown_keys(
     """Report each key the core does not read, with the nearest known one when there is one."""
     names = tuple(known)
     for name in sorted(str(key) for key in raw if str(key) not in names):
-        near = difflib.get_close_matches(name, names, n=1)
+        near = (
+            [RENAMED[name]]
+            if RENAMED.get(name) in names
+            else difflib.get_close_matches(name, names, n=1)
+        )
         fix = f"; did you mean {near[0]!r}?" if near else f"; known keys: {', '.join(names)}"
         build.issue(f"{what} key {name!r} is not read{fix}", ident)
 
@@ -205,7 +209,7 @@ def _card(
         build.issue(f"card id {ident!r} must be unique and look like 'overdue'")
         return None
     unknown_keys(
-        item, ("id", "label", "source", "path", "kind", "tones", "opens"), "card", build, ident
+        item, ("id", "label", "source", "path", "kind", "states", "opens"), "card", build, ident
     )
     source = route(item.get("source"), "card source", build, ident)
     path = str(item.get("path") or "")
@@ -223,9 +227,9 @@ def _card(
         build.issue(f"card kind {kind!r} is not one of {', '.join(CARD_KINDS)}", ident)
     elif kind != "text":
         card["kind"] = kind
-    found = ui_cells.tones(item.get("tones"), build, ident)
+    found = states_map(item.get("states"), build, ident)
     if found:
-        card["tones"] = found
+        card["states"] = found
     opens = str(item.get("opens") or "")
     if opens and opens not in panels:
         build.issue(f"card opens {opens!r}, which is not a panel of this module", ident)

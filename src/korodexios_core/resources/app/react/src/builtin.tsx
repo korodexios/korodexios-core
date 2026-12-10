@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { ComponentType } from "react";
 
 import { HOME, SETTINGS, applyLook, cardValue, contrast, loadTheme, locales, moveArea, upTime } from "./kdx";
-import type { Area, Status, Tone } from "./kdx";
+import type { Area, Status, State } from "./kdx";
 import { useApp, useT } from "./state";
 
 // The app's own screens: Home (what runs, the person's pinned screens) and Settings
@@ -44,7 +44,7 @@ function HomePanel({ status, areas, go }: FrameProps) {
   const modules = areas.filter((area) => !area.builtin);
   // the cards modules declare ([[ui.cards]]): one value each, a click opens the named panel
   const cards = modules.flatMap((area) => (area.cards ?? []).map((card) => ({ area, card, key: `${area.id}.${card.id}` })));
-  const [values, setValues] = useState<Record<string, { text: string; tone?: Tone }>>({});
+  const [values, setValues] = useState<Record<string, { text: string; state?: State }>>({});
   const cardKeys = cards.map((item) => item.key).join(",");
   useEffect(() => {
     cards.forEach(({ card, key }) => {
@@ -62,12 +62,12 @@ function HomePanel({ status, areas, go }: FrameProps) {
             {cards.map(({ area, card, key }) => {
               const value = values[key];
               const inner = (<><strong>{value?.text ?? "…"}</strong><span className="muted">{card.label}</span></>);
-              const tone = value?.tone ? ` tone-${value.tone}` : "";
+              const state = value?.state ? ` state-${value.state}` : "";
               return card.opens ? (
-                <button key={key} type="button" className={`tile${tone}`} data-card={key} title={area.title}
+                <button key={key} type="button" className={`tile${state}`} data-card={key} title={area.title}
                   onClick={() => go(area.id, card.opens ?? "")}>{inner}</button>
               ) : (
-                <div key={key} className={`tile${tone}`} data-card={key} title={area.title}>{inner}</div>
+                <div key={key} className={`tile${state}`} data-card={key} title={area.title}>{inner}</div>
               );
             })}
           </div>
