@@ -21,6 +21,7 @@ from .password_change import password_change_routes
 from .sign_in_settings import SignInSettings, sign_in_settings
 from .sign_in_shared import (
     MAX_FIELD,
+    WRONG,
     cookie_answer,
     request_facts,
     strict_refusal,
@@ -37,7 +38,6 @@ __all__ = [
 ]
 SIGN_IN_INFO_PATH: Final[str] = "/api/v1/ui/sign-in"
 PASSWORD_LOGIN_PATH: Final[str] = "/api/v1/ui/password-login"
-WRONG: Final[str] = "wrong name or password"
 
 
 def _info_route(request: IpcRequest, context: CoreContext) -> dict[str, Any]:
@@ -119,7 +119,7 @@ def _login_route(request: IpcRequest, limiter: SignInLimiter, context: CoreConte
         limiter.settle(name, address, ok=False)
         return 401, {"error": WRONG}
     limiter.settle(name, address, ok=True)
-    answer = cookie_answer(request, context, user.name, facts["secure"], remember)
+    answer = cookie_answer(request, context, user, facts["secure"], remember)
     if isinstance(answer, IpcResponse):
         _record(context, user.name, address, True)
     return answer

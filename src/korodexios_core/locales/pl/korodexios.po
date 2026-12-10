@@ -1006,6 +1006,10 @@ msgstr "Przejdź na 'static' dla jednej małej własnej strony albo na 'react' l
 msgid "Need"
 msgstr "Wymagane"
 
+#: cli/password_prompt.py
+msgid "New password: "
+msgstr "Nowe hasło: "
+
 #: kernel/ui_tier_data.py
 msgid "Newer npm versions may block the esbuild install script. The build normally works anyway; if vite fails with an esbuild error, approve it ('npm install-scripts approve esbuild') and reinstall."
 msgstr "Nowsze wersje npm mogą blokować skrypt instalacyjny esbuild. Budowanie zwykle i tak działa; jeśli vite zawiedzie z błędem esbuild, zatwierdź go ('npm install-scripts approve esbuild') i zainstaluj ponownie."
@@ -1377,6 +1381,10 @@ msgstr "Usuwa jedno ustawienie z lokalnej warstwy demona."
 #: modules/wiki/module.py
 msgid "Rename exported pages NAME-<page> to avoid clashes."
 msgstr "Zmienia nazwy eksportowanych stron na NAME-<strona>, by uniknąć kolizji."
+
+#: cli/password_prompt.py
+msgid "Repeat the password: "
+msgstr "Powtórz hasło: "
 
 #: cli/tls.py
 msgid "Replace an existing certificate."

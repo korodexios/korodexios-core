@@ -16,12 +16,12 @@ from ...kernel.context import CoreContext
 from ...kernel.ipc import IpcRequest, IpcRoute
 from ...kernel.passwords import PasswordError
 from ...kernel.signin_limit import SignInLimiter
-from ...kernel.user_passwords import check_password, set_password
+from ...kernel.user_passwords import NO_PASSWORD, check_password, set_password
 from ...kernel.users import OWNER_NAME, UserStore
 from .sign_in_settings import sign_in_settings
 from .sign_in_shared import (
     MAX_FIELD,
-    cookie_answer,
+    changed_answer,
     request_facts,
     strict_refusal,
     too_many_tries,
@@ -29,7 +29,6 @@ from .sign_in_shared import (
 
 __all__ = ["PASSWORD_CHANGE_PATH", "password_change_routes"]
 PASSWORD_CHANGE_PATH: Final[str] = "/api/v1/ui/password"
-NO_PASSWORD: Final[str] = "the shared token has no password; create a user"
 
 
 def _fields(request: IpcRequest) -> tuple[str, str] | None:
@@ -83,7 +82,7 @@ def _change_route(request: IpcRequest, limiter: SignInLimiter, context: CoreCont
     except PasswordError as exc:
         return 400, {"error": str(exc)}
     _audit(context, name, address, "ok")
-    return cookie_answer(request, context, name, facts["secure"], False)
+    return changed_answer(request, context, name, facts["secure"])
 
 
 def password_change_routes(

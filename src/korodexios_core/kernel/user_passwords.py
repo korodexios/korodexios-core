@@ -5,6 +5,8 @@ from __future__ import annotations
 from .passwords import check_strength, dummy_hash, hash_password, verify_password
 from .users import UserRecord, UserStore
 
+NO_PASSWORD = "the shared token has no password; create a user"
+
 
 def set_password(store: UserStore, name: str, password: str) -> UserRecord:
     """Store the scrypt hash of *password* for *name*; PasswordError if its length is off."""

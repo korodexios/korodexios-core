@@ -1004,6 +1004,10 @@ msgstr ""
 msgid "Need"
 msgstr ""
 
+#: cli/password_prompt.py
+msgid "New password: "
+msgstr ""
+
 #: kernel/ui_tier_data.py
 msgid "Newer npm versions may block the esbuild install script. The build normally works anyway; if vite fails with an esbuild error, approve it ('npm install-scripts approve esbuild') and reinstall."
 msgstr ""
@@ -1374,6 +1378,10 @@ msgstr ""
 
 #: modules/wiki/module.py
 msgid "Rename exported pages NAME-<page> to avoid clashes."
+msgstr ""
+
+#: cli/password_prompt.py
+msgid "Repeat the password: "
 msgstr ""
 
 #: cli/tls.py

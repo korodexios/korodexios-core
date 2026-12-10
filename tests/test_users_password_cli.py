@@ -26,6 +26,11 @@ def _stored(project_root: Path, args: list[str]) -> UserStore:
     return UserStore(Path(paths.durable_dir) / "users.json")
 
 
+class _Tty(io.StringIO):
+    def isatty(self) -> bool:
+        return True
+
+
 def _feed(monkeypatch: pytest.MonkeyPatch, *answers: str) -> list[str]:
     asked: list[str] = []
     queue = list(answers)
@@ -35,6 +40,7 @@ def _feed(monkeypatch: pytest.MonkeyPatch, *answers: str) -> list[str]:
         return queue.pop(0)
 
     monkeypatch.setattr(getpass, "getpass", fake)
+    monkeypatch.setattr(sys, "stdin", _Tty())
     return asked
 
 
@@ -126,3 +132,34 @@ def test_add_with_password_from_stdin_and_a_mismatch_creates_nobody(
     _feed(monkeypatch, GOOD, "other password")
     assert main([*args, "users", "add", "eva", "--password"]) == int(ExitCode.ERROR)
     assert _stored(project_root, args).get("eva") is None
+
+
+def test_prompts_need_a_terminal(
+    project_root: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = base_args(project_root)
+    assert main([*args, "users", "add", "jana"]) == 0
+    monkeypatch.setattr(sys, "stdin", io.StringIO(""))
+    assert main([*args, "users", "passwd", "jana"]) == int(ExitCode.ERROR)
+    assert "no terminal; use --password-stdin" in capsys.readouterr().out
+
+
+def test_passwd_for_the_owner_says_the_shared_token_has_no_password(
+    project_root: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(sys, "stdin", io.StringIO(GOOD + "\n"))
+    code = main([*base_args(project_root), "users", "passwd", "owner", "--password-stdin"])
+    assert code == int(ExitCode.ERROR)
+    assert "the shared token has no password; create a user" in capsys.readouterr().out
+
+
+def test_add_checks_the_name_before_it_prompts(
+    project_root: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = base_args(project_root)
+    assert main([*args, "users", "add", "jana"]) == 0
+    asked = _feed(monkeypatch, GOOD, GOOD)
+    assert main([*args, "users", "add", "jana", "--password"]) == int(ExitCode.ERROR)
+    assert main([*args, "users", "add", "Bad Name", "--password"]) == int(ExitCode.ERROR)
+    assert asked == []
+    capsys.readouterr()

@@ -136,6 +136,12 @@ def _fields(value: str | None) -> tuple[str, int, int, int] | None:
     return name, int(tail[0]), int(tail[1]), int(tail[2])
 
 
+def session_span(value: str) -> int:
+    """Return the Max-Age the session *value* was issued with (0: until the browser closes)."""
+    fields = _fields(value)
+    return fields[3] if fields is not None else 0
+
+
 def signing_keys(
     name: str, shared: str, users: UserStore | None, limits: Limits | None = None
 ) -> list[str]:

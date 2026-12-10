@@ -9,12 +9,22 @@ from ...kernel.client_origin import is_local, is_secure
 from ...kernel.context import CoreContext
 from ...kernel.ipc import IpcRequest, IpcResponse
 from ...kernel.owner_secret import shared_base
-from ...kernel.ui_session import cookie_line, cookie_name, mint, session_limits, signing_key
+from ...kernel.ui_session import (
+    cookie_line,
+    cookie_name,
+    credentials,
+    mint,
+    session_limits,
+    session_span,
+    signing_key,
+)
+from ...kernel.users import UserRecord
 from ...security.level import configured_level
 from .sign_in_settings import SignInSettings
 from .token_session import cookie_seconds, token_policy
 
 MAX_FIELD: Final[int] = 1024
+WRONG: Final[str] = "wrong name or password"
 
 
 def request_facts(
@@ -59,26 +69,58 @@ def too_many_tries(wait: int) -> IpcResponse:
     )
 
 
-def cookie_answer(
-    request: IpcRequest,
-    context: CoreContext,
-    user: str,
-    secure: bool,
-    remember: bool,
-) -> Any:
-    """Mint the session cookie for *user* and answer with it."""
+def session_cookie(
+    request: IpcRequest, context: CoreContext, user: str, secure: bool, remember: bool
+) -> str:
+    """Return the Set-Cookie line of a new session for *user*; '' when sessions are off."""
     limits, policy = session_limits(context.config), token_policy(context.config)
     server = getattr(context.chassis, "ipc", None)
     skey = signing_key(user, shared_base(server), getattr(server, "users", None), limits)
     if not policy["cookie"] or not skey:
-        return 403, {"error": "cookie sessions are off", "hint": "core.ipc.ui_token_cookie: true"}
-    headers = request.headers or {}
+        return ""
     idle, cap, _ = limits
     seconds = cookie_seconds(policy, 0, persistent=remember, idle=idle)
     value = mint(user, skey, seconds, idle=idle, cap=cap)
-    line = cookie_line(cookie_name(headers), value, seconds, secure=secure)
+    return cookie_line(cookie_name(request.headers or {}), value, seconds, secure=secure)
+
+
+def cookie_answer(
+    request: IpcRequest, context: CoreContext, user: UserRecord, secure: bool, remember: bool
+) -> Any:
+    """Answer a sign-in with a session cookie for *user*, whose password was just verified.
+
+    The key is derived from the stored hashes, so a password changed after the check would
+    sign this cookie under the new key: the answer is then a refusal, never a session.
+    """
+    line = session_cookie(request, context, user.name, secure, remember)
+    if not line:
+        return 403, {"error": "cookie sessions are off", "hint": "core.ipc.ui_token_cookie: true"}
+    users = getattr(getattr(context.chassis, "ipc", None), "users", None)
+    now = users.get(user.name) if users is not None else None
+    if now is None or now.password_hash != user.password_hash:
+        return 401, {"error": WRONG}
     return IpcResponse.text(
-        json.dumps({"authenticated": True, "user": user}),
+        json.dumps({"authenticated": True, "user": user.name}),
         content_type="application/json",
         headers=(("Set-Cookie", line),),
+    )
+
+
+def changed_answer(request: IpcRequest, context: CoreContext, user: str, secure: bool) -> Any:
+    """Answer a finished password change: a fresh cookie only for a caller who held a session.
+
+    The new password ended every session of *user*; a browser that asked with its session
+    cookie gets a new one (as persistent as the old), a token caller gets none. Never an error:
+    the password is already changed.
+    """
+    headers = request.headers or {}
+    policy = token_policy(context.config)
+    _, session = credentials(headers, bool(policy["cookie"]))
+    line = ""
+    if session:
+        line = session_cookie(request, context, user, secure, session_span(session) > 0)
+    return IpcResponse.text(
+        json.dumps({"changed": True}),
+        content_type="application/json",
+        headers=(("Set-Cookie", line),) if line else (),
     )

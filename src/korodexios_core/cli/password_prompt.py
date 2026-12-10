@@ -7,6 +7,7 @@ import sys
 
 from ..kernel.passwords import PasswordError, check_strength
 from ..kernel.users import UserError
+from .render import tr
 
 
 def ask_new_password(stdin: bool) -> str:
@@ -20,8 +21,10 @@ def ask_new_password(stdin: bool) -> str:
         if not password:
             raise UserError("no password on stdin; send one line")
     else:
-        password = getpass.getpass("New password: ")
-        if getpass.getpass("Repeat the password: ") != password:
+        if not sys.stdin.isatty():
+            raise UserError("no terminal; use --password-stdin")
+        password = getpass.getpass(tr("New password: "))
+        if getpass.getpass(tr("Repeat the password: ")) != password:
             raise UserError("the two passwords differ")
     try:
         return check_strength(password)

@@ -1006,6 +1006,10 @@ msgstr "Přejděte na 'static' pro jednu malou vlastní stránku, nebo na 'react
 msgid "Need"
 msgstr "Potřeba"
 
+#: cli/password_prompt.py
+msgid "New password: "
+msgstr "Nové heslo: "
+
 #: kernel/ui_tier_data.py
 msgid "Newer npm versions may block the esbuild install script. The build normally works anyway; if vite fails with an esbuild error, approve it ('npm install-scripts approve esbuild') and reinstall."
 msgstr "Novější verze npm mohou blokovat instalační skript esbuild. Build obvykle funguje i tak; pokud vite selže s chybou esbuild, povolte ho ('npm install-scripts approve esbuild') a nainstalujte znovu."
@@ -1377,6 +1381,10 @@ msgstr "Odstraní jedno nastavení z lokální vrstvy démona."
 #: modules/wiki/module.py
 msgid "Rename exported pages NAME-<page> to avoid clashes."
 msgstr "Přejmenuje exportované stránky na NAME-<stránka>, aby nekolidovaly."
+
+#: cli/password_prompt.py
+msgid "Repeat the password: "
+msgstr "Zopakujte heslo: "
 
 #: cli/tls.py
 msgid "Replace an existing certificate."

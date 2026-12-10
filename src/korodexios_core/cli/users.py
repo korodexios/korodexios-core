@@ -17,8 +17,8 @@ from ..kernel.audit import AUDIT_FILE_NAME, read_audit
 from ..kernel.caller_check import asleep
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
 from ..kernel.passwords import PasswordError
-from ..kernel.user_passwords import set_password
-from ..kernel.users import ROLES, UserError, UserStore
+from ..kernel.user_passwords import NO_PASSWORD, set_password
+from ..kernel.users import OWNER_NAME, ROLES, UserError, UserStore, validate_name
 from ..security.level import policy_for
 from ..validate import parse_duration
 from .password_prompt import ask_new_password
@@ -255,19 +255,32 @@ def _add(request: CliRequest) -> int:
     def act() -> int:
         name = str(request.option("name"))
         role = str(request.option("role", "operator"))
-        wanted = request.flag("password") or request.flag("password_stdin")
-        password = ask_new_password(request.flag("password_stdin")) if wanted else ""
-        token = _store(request).add(name, role, password)
+        store = _store(request)
+        token = store.add(name, role, _password_for_new(request, store, name))
         _show_token(request, name, role, token, f"user {name} created")
         return 0
 
     return _run(act)
 
 
+def _password_for_new(request: CliRequest, store: UserStore, name: str) -> str:
+    """Return the password asked for 'add --password', after the name is known to be free."""
+    if not (request.flag("password") or request.flag("password_stdin")):
+        return ""
+    clean = validate_name(name)
+    if store.get(clean) is not None:
+        raise UserError(
+            f"user {clean!r} already exists; 'kdx users passwd {clean}' sets a password"
+        )
+    return ask_new_password(request.flag("password_stdin"))
+
+
 def _passwd(request: CliRequest) -> int:
     def act() -> int:
         name = str(request.option("name"))
         store = _store(request)
+        if name == OWNER_NAME:
+            raise UserError(NO_PASSWORD)
         if store.get(name) is None:
             raise UserError(f"no user named {name!r}")
         set_password(store, name, ask_new_password(request.flag("password_stdin")))
