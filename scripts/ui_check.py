@@ -706,6 +706,49 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                 "states" not in stored.get("settings", {}),
                 f"{where}: the reset leaves nothing stored",
             )
+            # untick all four: no bubble anywhere, and it survives a reload (an empty list is not "default")
+            for name in ("error", "waiting", "warning", "running"):
+                page.locator(f"#look-state-bubble-{name}").uncheck()
+                page.wait_for_timeout(500)
+            page.reload()
+            page.wait_for_selector("#ribbon .ribbon-item", timeout=10000)
+            page.wait_for_timeout(1500)
+            page.locator("#ribbon [data-area=tickets]").click()
+            if page.locator("#btn-list").is_visible():
+                page.click("#btn-list")
+            page.wait_for_selector("#side-body .tree-node[data-panel=open]")
+            page.wait_for_timeout(1000)
+            report.expect(
+                page.locator(".bubble").count() == 0,
+                f"{where}: all four unticked and reloaded: no bubble anywhere ({page.locator('.bubble').count()})",
+            )
+            # a pale colour for a dark-theme person; a theme switch falls back to the default
+            warn = "#side-body .tree-node[data-panel=open] .bubble.state-warning"
+            patch = '{"settings": {"theme": "graphite", "states": {"colors": {"warning": "#ffff00"}}}}'
+            report.expect(post(page, "/api/v1/ui/prefs", patch, "PATCH") == 200, f"{where}: pale yellow is accepted on a dark theme")
+            page.reload()
+            page.locator("#ribbon [data-area=tickets]").click()
+            if page.locator("#btn-list").is_visible():
+                page.click("#btn-list")
+            page.wait_for_selector(warn, timeout=10000)
+            fill = page.locator(warn).evaluate("(e) => getComputedStyle(e).backgroundColor")
+            report.expect(rgb(fill) == (255, 255, 0), f"{where}: the pale colour shows on the dark theme ({fill})")
+            report.expect(post(page, "/api/v1/ui/prefs", '{"settings": {"theme": "light"}}', "PATCH") == 200, f"{where}: switching theme is not refused")
+            page.reload()
+            page.locator("#ribbon [data-area=tickets]").click()
+            if page.locator("#btn-list").is_visible():
+                page.click("#btn-list")
+            page.wait_for_selector(warn, timeout=10000)
+            fill = page.locator(warn).evaluate("(e) => getComputedStyle(e).backgroundColor")
+            report.expect(rgb(fill) != (255, 255, 0), f"{where}: on the light theme the default shows, not the faint colour ({fill})")
+            bubbles_ok(page, where)
+            open_settings_look(page)
+            report.expect(
+                "default is used" in page.locator(".state-line", has_text="Warning").inner_text(),
+                f"{where}: Settings says the saved colour is too faint on this theme",
+            )
+            page.screenshot(path=str(out / f"{mode}-{scheme}-14-states-faint.png"))
+            post(page, "/api/v1/ui/prefs", '{"settings": {"theme": null, "states": null}}', "PATCH")
             report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
             page.context.close()
 

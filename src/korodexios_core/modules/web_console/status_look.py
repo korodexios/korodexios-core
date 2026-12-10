@@ -27,7 +27,7 @@ STATE_ARGS = (
         metavar="STATE=COLOUR",
         help=N_(
             "Colour of a status word, like waiting=#b45309; several, comma-separated "
-            "('waiting=none': the core's colour). Needs 3:1 on every scheme."
+            "('waiting=none': the core's colour). Needs 3:1 on the theme you use."
         ),
     ),
     CliArgument(
@@ -61,12 +61,12 @@ STATE_ARGS = (
 
 
 def _words(value: Any) -> list[str]:
-    return [word.strip() for word in str(value or "").split(",") if word.strip()]
+    return [word.strip().lower() for word in str(value or "").split(",") if word.strip()]
 
 
 def _colours(text: str, colours: dict[str, str]) -> None:
     for pair in _words(text):
-        state, sign, colour = pair.partition("=")
+        state, sign, colour = pair.partition("=")  # the words are lower-cased by _words
         if not sign or not colour:
             raise ValueError(
                 f"--state-color wants STATE=COLOUR, like waiting=#b45309, not {pair!r}"
@@ -91,7 +91,7 @@ def look_change(request: CliRequest, settings: Mapping[str, Any]) -> dict[str, A
         states["colors"], asked = colours, True
     if request.option("bubbles") is not None:
         chosen = request.option("bubbles")
-        states["bubbles"] = [] if chosen == "none" else _words(chosen)
+        states["bubbles"] = [] if str(chosen).strip().lower() == "none" else _words(chosen)
         asked = True
     if request.option("bubble_style") is not None:
         states["bubble_style"], asked = str(request.option("bubble_style")), True

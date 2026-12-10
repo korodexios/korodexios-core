@@ -331,8 +331,8 @@ msgid "Collect translatable strings into the template and update translations."
 msgstr "Sbírá přeložitelné texty do šablony a doplňuje překlady."
 
 #: modules/web_console/status_look.py
-msgid "Colour of a status word, like waiting=#b45309; several, comma-separated ('waiting=none': the core's colour). Needs 3:1 on every scheme."
-msgstr "Barva stavového slova, například waiting=#b45309; více najednou oddělených čárkami ('waiting=none': barva jádra). Vyžaduje 3:1 na každém schématu."
+msgid "Colour of a status word, like waiting=#b45309; several, comma-separated ('waiting=none': the core's colour). Needs 3:1 on the theme you use."
+msgstr "Barva stavového slova, například waiting=#b45309; více najednou oddělených čárkami ('waiting=none': barva jádra). Vyžaduje 3:1 v motivu, který používáte."
 
 #: modules/web_console/view_commands.py
 msgid "Colour the rows of that table by their state (off by default)."

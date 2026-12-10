@@ -819,8 +819,10 @@ kdx ui look [--accent COLOUR] [--density comfortable|compact] [--font-size small
             [--state-color STATE=COLOUR[,...]] [--bubbles STATES|none] [--bubble-style number|dot]
             [--states-reset] [--technical always|fold]
             # the personal look; no flag shows it. A state colour (error, waiting, warning, running, ok, done)
-            # is #rgb or #rrggbb and needs 3:1 on every built-in scheme's panel, light and dark, or it is
-            # refused naming the ratio and the scheme; 'STATE=none' goes back to the core's colour.
+            # is #rgb or #rrggbb and needs 3:1 on the panel of the theme you use (a light and a dark one
+            # when your theme follows the system), or it is refused naming the ratio and the theme;
+            # a saved colour that a later theme makes too faint is not applied (the core's colour
+            # shows). 'STATE=none' goes back to the core's colour; words are case-insensitive.
             # --bubbles lists only error, waiting, warning, running (ok and done never become bubbles);
             # 'none' shows no bubbles; --states-reset forgets colours, bubbles and style at once.
 kdx ui theme list|show [NAME] [--css]|set NAME [--user NAME]   # built in + themes/ + per user

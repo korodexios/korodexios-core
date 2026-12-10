@@ -329,7 +329,7 @@ msgid "Collect translatable strings into the template and update translations."
 msgstr ""
 
 #: modules/web_console/status_look.py
-msgid "Colour of a status word, like waiting=#b45309; several, comma-separated ('waiting=none': the core's colour). Needs 3:1 on every scheme."
+msgid "Colour of a status word, like waiting=#b45309; several, comma-separated ('waiting=none': the core's colour). Needs 3:1 on the theme you use."
 msgstr ""
 
 #: modules/web_console/view_commands.py

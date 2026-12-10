@@ -79,22 +79,61 @@ def test_anything_else_is_refused(states: object) -> None:
         validate_prefs({"settings": {"states": states}})
 
 
-def test_a_colour_too_pale_or_too_dark_is_refused_with_the_ratio_and_scheme() -> None:
-    with pytest.raises(PrefsError) as pale:
-        validate_prefs({"settings": {"states": {"colors": {"warning": "#ffff00"}}}})
-    text = str(pale.value)
-    assert "warning" in text and "#ffff00" in text and "3:1" in text
-    assert re.search(r"1\.\d+:1", text) and "light" in text  # the failing scheme and its ratio
+def settings_of(theme: str | None, colors: dict) -> dict:
+    settings: dict = {"states": {"colors": colors}}
+    if theme:
+        settings["theme"] = theme
+    return {"settings": settings}
+
+
+def test_contrast_is_checked_on_the_theme_the_person_uses(tmp_path: Path) -> None:
+    store = PrefsStore(tmp_path / "ui")
+    # a pale colour suits a person who only uses a dark theme
+    kept = store.patch("dark", settings_of("graphite", {"warning": "#ffff00"}))
+    assert states_of(kept)["colors"] == {"warning": "#ffff00"}
+    # and not one who uses a light theme, or follows the system (light and dark)
+    for theme in ("light", None, "system", "my-own-theme"):
+        with pytest.raises(PrefsError) as pale:
+            store.patch("p", settings_of(theme, {"warning": "#ffff00"}))
+        text = str(pale.value)
+        assert "warning" in text and "#ffff00" in text and "3:1" in text, text
+        assert re.search(r"1\.\d+:1", text) and "light" in text, text
+    # a dark colour is the other way round, and the message names the scheme
     with pytest.raises(PrefsError) as dark:
-        validate_prefs({"settings": {"states": {"colors": {"error": "#202020"}}}})
+        store.patch("p", settings_of("graphite", {"error": "#202020"}))
     assert "graphite" in str(dark.value) and re.search(r"1\.\d+:1", str(dark.value))
+    assert states_of(store.patch("light", settings_of("light", {"error": "#202020"})))["colors"]
+    # the theme and the colours of the same request are read together
+    with pytest.raises(PrefsError):
+        store.patch("p", settings_of("light", {"warning": "#ffff00"}))
+
+
+def test_a_theme_switch_never_breaks_a_stored_colour(tmp_path: Path) -> None:
+    store = PrefsStore(tmp_path / "ui")
+    store.patch("ann", settings_of("graphite", {"warning": "#ffff00"}))
+    prefs = store.patch("ann", {"settings": {"theme": "light"}})  # the browser falls back
+    assert prefs["settings"]["theme"] == "light"
+    assert states_of(store.load("ann"))["colors"] == {"warning": "#ffff00"}
+    assert not list((tmp_path / "ui").glob("*.bad"))
+
+
+def test_every_core_default_passes_on_its_own_theme() -> None:
+    from korodexios_core.kernel.ui_theme import BUILTIN, contrast_ratio
+
+    css = (STATIC_DIR / "shell.css").read_text(encoding="utf-8")
+    dark_done, light_done = re.findall(r"--state-done:\s*(#[0-9a-f]{6})", css)
+    for theme, done in (("graphite", dark_done), ("light", light_done), ("contrast", dark_done)):
+        tokens = BUILTIN[theme]
+        defaults = [tokens[n] for n in ("error", "waiting", "warning", "ok", "accent")] + [done]
+        for colour in defaults:
+            assert contrast_ratio(colour, tokens["panel"]) >= 3.0, (theme, colour)
 
 
 def test_the_terminal_twin_sets_shows_and_resets(project_root, capsys) -> None:
     base = [*base_args(project_root), "ui", "look", "--user", "t"]
     colours = f"waiting={ORANGE},done=#778"
     flags = ["--bubbles", "error,waiting", "--bubble-style", "dot", "--technical", "always"]
-    assert main([*base, "--state-color", colours, *flags]) == 0
+    assert main([*base, "--state-color", colours.replace("waiting", "WAITING"), *flags]) == 0
     capsys.readouterr()
     assert main([*base, "--json"]) == 0
     look = json.loads(capsys.readouterr().out)
@@ -105,12 +144,12 @@ def test_the_terminal_twin_sets_shows_and_resets(project_root, capsys) -> None:
     }
     assert look["technical"] == "always"
     # one colour back to the default; the others stay
-    assert main([*base, "--state-color", "waiting=none", "--technical", "fold"]) == 0
+    assert main([*base, "--state-color", "Waiting=NONE", "--technical", "fold"]) == 0
     capsys.readouterr()
     assert main([*base, "--json"]) == 0
     look = json.loads(capsys.readouterr().out)
     assert look["states"]["colors"] == {"done": "#777788"} and look["technical"] == "fold"
-    assert main([*base, "--bubbles", "none"]) == 0
+    assert main([*base, "--bubbles", "None"]) == 0
     capsys.readouterr()
     assert main([*base, "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["states"]["bubbles"] == []
@@ -153,11 +192,19 @@ def test_the_shell_applies_the_choice_and_keeps_bubble_text_readable() -> None:
     settings = (STATIC_DIR / "shell-settings.js").read_text(encoding="utf-8")
     for word in ("Reset to defaults", "look-state-", "bubble_style", "kdx ui look --state-color"):
         assert word in settings, word
+    assert 'typeof value === "object"' not in settings  # an empty bubbles list is "no bubbles"
+    assert "ignored" in status and "Too faint on this theme" in settings
 
 
 def test_every_new_word_is_in_the_catalogues() -> None:
     settings = (STATIC_DIR / "shell-settings.js").read_text(encoding="utf-8")
-    words = ("Status colours", "Reset to defaults", "Show as a bubble", "Bubbles show")
+    words = (
+        "Status colours",
+        "Reset to defaults",
+        "Show as a bubble",
+        "Bubbles show",
+        "Too faint on this theme; the default is used.",
+    )
     pot = (LOCALES / "korodexios-web.pot").read_text(encoding="utf-8")
     for word in words:
         assert word in settings

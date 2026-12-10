@@ -48,7 +48,7 @@ from .ui_personal import (
 )
 from .ui_personal import key as _key
 from .ui_personal import text as _text
-from .ui_state_look import validate_look
+from .ui_state_look import check_contrast, validate_look
 from .ui_status_view import validate_layout_views
 
 __all__ = [
@@ -118,6 +118,7 @@ class PrefsStore:
     def replace(self, user: str | None, prefs: Any) -> dict[str, Any]:
         """Validate and store *prefs* as the whole set."""
         clean = validate_prefs(prefs)
+        check_contrast(clean["settings"])
         with self._lock:
             self._save(user, clean)
         return clean
@@ -159,7 +160,7 @@ class PrefsStore:
                     else:
                         target[str(key)] = value
                 merged[section] = target
-            clean = validate_prefs(merged)
+            clean = _contrast_checked(validate_prefs(merged), changes)
             self._save(user, clean)
         return clean
 
@@ -222,6 +223,13 @@ def validate_prefs(prefs: Any) -> dict[str, Any]:
     size = len(json.dumps(clean, ensure_ascii=False).encode("utf-8"))
     if size > MAX_BYTES:
         raise PrefsError(f"preferences are {size} bytes; the limit is {MAX_BYTES}")
+    return clean
+
+
+def _contrast_checked(clean: dict[str, Any], changes: Mapping[str, Any]) -> dict[str, Any]:
+    """Check the state colours against the theme, but only when this change touches them."""
+    if "states" in (changes.get("settings") or {}):
+        check_contrast(clean["settings"])
     return clean
 
 

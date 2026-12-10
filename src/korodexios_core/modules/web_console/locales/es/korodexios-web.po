@@ -2090,5 +2090,9 @@ msgid "This colour is hard to see on the {scheme} theme: contrast {ratio}:1, at 
 msgstr "Este color se ve mal con el tema {scheme}: contraste {ratio}:1, se necesita al menos 3:1."
 
 #: static/shell-settings.js
-msgid "Colours must stand out on every theme (3:1). The icon of each state stays, so colour is never the only sign."
-msgstr "Los colores deben destacar en cada tema (3:1). El icono de cada estado se mantiene, así que el color nunca es la única señal."
+msgid "A colour must stand out on the theme you use (3:1). The icon of each state stays, so colour is never the only sign."
+msgstr "Un color debe destacar en el tema que usa (3:1). El icono de cada estado se mantiene, así que el color nunca es la única señal."
+
+#: static/shell-settings.js
+msgid "Too faint on this theme; the default is used."
+msgstr "Demasiado tenue con este tema; se usa el predeterminado."

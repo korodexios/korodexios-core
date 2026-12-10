@@ -778,7 +778,9 @@ everyone"), which appends `area/panel:field` to `core.ui.show_fields`; a person 
 technical field open for themselves (Settings, Look: `settings.technical = "shown"`). A person may recolour each state, choose which of `error`, `waiting`, `warning`, `running` show as bubbles
 (never `ok` or `done`) and whether a bubble shows a number or a dot (Settings, Look, Status colours:
 `settings.states = { colors, bubbles, bubble_style }`, `kdx ui look --state-color`; a colour needs 3:1
-on every scheme's panel, and the icon of each state stays, so colour is never the only sign). The fold is
+on the panel of the theme the person uses - a light and a dark one when it follows the system - and
+is refused naming the ratio; after a theme switch a colour too faint on the new theme is not applied
+and the core's default shows; the icon of each state stays, so colour is never the only sign). The fold is
 a native `<details>`: nothing is lost, every value in it can be selected or copied. A column or
 state that does not exist, a name in both lists or a counts route outside `/api/v1/` is listed
 under `issues`.

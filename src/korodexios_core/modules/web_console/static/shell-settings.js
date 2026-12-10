@@ -33,14 +33,15 @@
   const BUBBLE_STATES = ["error", "waiting", "warning", "running"];
   const statesOf = () => settingsOf().states || {};
 
-  // the first theme a colour is lost on (the panel it sits on needs 3:1, as the server asks), else null
+  // the first theme in use a colour is lost on (its panel needs 3:1, as the server asks), else null
   function weakOn(colour) {
-    const found = ((state.themes && state.themes.themes) || []).find((theme) => theme.panel && K.contrast(colour, theme.panel) < 3);
+    const found = K.status.themesInUse().find((theme) => K.contrast(colour, theme.panel) < 3);
     return found ? { scheme: found.name, ratio: K.contrast(colour, found.panel) } : null;
   }
 
   async function saveStates(next, content) {
-    const clean = Object.fromEntries(Object.entries(next).filter(([, value]) => (typeof value === "object" ? Object.keys(value).length : true) && value !== null));
+    const clean = { ...next };
+    if (clean.colors && !Object.keys(clean.colors).length) delete clean.colors; // an empty bubbles list stays: no bubbles
     try { await K.savePrefs({ settings: { states: Object.keys(clean).length ? clean : null } }); } catch (error) { fail(error); return; }
     K.applyLook();
     K.renderRibbon();
@@ -65,13 +66,14 @@
       const box = el("input", { id: `look-state-bubble-${name}`, type: "checkbox", disabled: !BUBBLE_STATES.includes(name) });
       box.checked = shown.includes(name);
       box.addEventListener("change", () => saveStates({ ...mine, bubbles: BUBBLE_STATES.filter((item) => (item === name ? box.checked : shown.includes(item))) }, content));
-      return el("div", { class: "state-line" }, [el("label", { for: `look-state-${name}`, text: word }), input, sample,
+      const faint = K.status.ignored().includes(name) ? [el("span", { class: "muted", role: "status", text: "Too faint on this theme; the default is used." })] : [];
+      return el("div", { class: "state-line" }, [el("label", { for: `look-state-${name}`, text: word }), input, sample, ...faint,
         ...(BUBBLE_STATES.includes(name) ? [el("label", { class: "inline" }, [box, el("span", { text: "Show as a bubble" })])] : [])]);
     });
     const style = select("look-bubble-style", [["number", t("Number")], ["dot", t("Dot")]], mine.bubble_style || "number", (value) => saveStates({ ...mine, bubble_style: value }, content));
     const reset = el("button", { type: "button", class: "plain", text: "Reset to defaults", disabled: !Object.keys(mine).length, onclick: () => saveStates({}, content) });
     return [el("h2", { text: "Status colours" }), el("div", { class: "state-look" }, lines), note, row("Bubbles show", "look-bubble-style", style), reset,
-      el("p", { class: "muted", text: "Colours must stand out on every theme (3:1). The icon of each state stays, so colour is never the only sign." }),
+      el("p", { class: "muted", text: "A colour must stand out on the theme you use (3:1). The icon of each state stays, so colour is never the only sign." }),
       terminal("kdx ui look --state-color waiting=#b45309 --bubbles error,waiting --bubble-style dot --states-reset")];
   }
 

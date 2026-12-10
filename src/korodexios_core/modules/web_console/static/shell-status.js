@@ -123,10 +123,23 @@
 
   // the person's colours over the core's, and the text colour of each bubble: of the two inks the one
   // that contrasts more with the bubble (called again whenever the theme or the choice changes)
+  let ignoredNow = []; // states whose saved colour is too faint on this theme: the core's colour shows
+  const ignored = () => ignoredNow;
+
+  // the themes the person sees: the chosen one, or the dark and the light one when it follows the system
+  function themesInUse() {
+    const all = ((state.themes && state.themes.themes) || []).filter((theme) => theme.panel);
+    const active = state.themes && state.themes.active;
+    const mine = all.filter((theme) => (active === "system" ? ["graphite", "light"].includes(theme.name) : theme.name === active));
+    return mine.length ? mine : all.filter((theme) => ["graphite", "light"].includes(theme.name));
+  }
+
   function applyStates() {
     const root = document.documentElement;
     const colours = choice().colors || {};
-    ALL.forEach((name) => (colours[name] ? root.style.setProperty(`--state-${name}`, colours[name]) : root.style.removeProperty(`--state-${name}`)));
+    const panel = getComputedStyle(root).getPropertyValue("--kdx-panel").trim(); // the theme on screen now
+    ignoredNow = ALL.filter((name) => colours[name] && /^#[0-9a-f]{6}$/i.test(panel) && K.contrast(colours[name], panel) < 3);
+    ALL.forEach((name) => (colours[name] && !ignoredNow.includes(name) ? root.style.setProperty(`--state-${name}`, colours[name]) : root.style.removeProperty(`--state-${name}`)));
     SHOWN.forEach((name) => {
       const colour = colourOf(name);
       if (colour) root.style.setProperty(`--bubble-ink-${name}`, INK.reduce((best, ink) => (K.contrast(colour, ink) > K.contrast(colour, best) ? ink : best)));
@@ -166,5 +179,5 @@
     return node;
   }
 
-  K.status = { refresh, forget, areaCounts, panelCounts, sideBubbles, ribbonBubble, describe, applyStates, colourOf };
+  K.status = { refresh, forget, areaCounts, panelCounts, sideBubbles, ribbonBubble, describe, applyStates, colourOf, ignored, themesInUse };
 });
