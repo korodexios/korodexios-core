@@ -178,6 +178,10 @@ msgstr "Pide a un demonio en ejecución que vuelva a leer su configuración (SIG
 msgid "Ask before destructive module actions."
 msgstr "Preguntar antes de acciones destructivas de los módulos."
 
+#: cli/users.py
+msgid "Ask for a console password (twice) and set it."
+msgstr "Pide una contraseña de la consola (dos veces) y la establece."
+
 #: modules/backup_engine/module.py
 msgid "Backup engine: plan, run, or configure a backup."
 msgstr "Motor de copias de seguridad: planificar, ejecutar o configurar una copia."
@@ -1330,6 +1334,10 @@ msgstr "Lee los logs, la configuración y la auditoría de un daemon en ejecuci�
 msgid "Read or change the daemon's configuration."
 msgstr "Lee o cambia la configuración del daemon."
 
+#: cli/users.py
+msgid "Read the console password from one line of stdin."
+msgstr "Lee la contraseña de la consola de una línea de stdin."
+
 #: modules/web_console/tier_commands.py
 msgid "Read the contract from a file ('kdx api schema --json') instead of a daemon."
 msgstr "Leer el contrato de un archivo ('kdx api schema --json') en lugar de un daemon."
@@ -1553,6 +1561,10 @@ msgstr "Nombre del servicio [korodexios-<proyecto>]."
 #: cli/config_edit.py
 msgid "Set a key in the local layer (kdx.local.yml), checked against its declaration."
 msgstr "Establece una clave en la capa local (kdx.local.yml), comprobada contra su declaración."
+
+#: cli/users.py
+msgid "Set a user's console password; their other sessions end."
+msgstr "Establece la contraseña de consola de un usuario; sus otras sesiones terminan."
 
 #: cli/container_doctor.py
 msgid "Set up rootless-engine ids: explains why sudo is needed, shows the commands, asks, then lets sudo ask for the password."
@@ -3169,6 +3181,10 @@ msgstr "pasa --force para reemplazar sus archivos"
 #: cli/commands.py
 msgid "pass --token TOKEN, or set core.ipc.token / KDX_CORE__IPC__TOKEN"
 msgstr "pasa --token TOKEN o define core.ipc.token / KDX_CORE__IPC__TOKEN"
+
+#: cli/users.py
+msgid "password of {name} set; their other sessions ended"
+msgstr "contraseña de {name} establecida; sus otras sesiones terminaron"
 
 #: cli/commands.py
 msgid "path"

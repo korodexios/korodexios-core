@@ -178,6 +178,10 @@ msgstr "Poproś działającego demona o ponowne wczytanie konfiguracji (SIGHUP p
 msgid "Ask before destructive module actions."
 msgstr "Pytać przed destrukcyjnymi akcjami modułów."
 
+#: cli/users.py
+msgid "Ask for a console password (twice) and set it."
+msgstr "Pyta o hasło do konsoli (dwukrotnie) i je ustawia."
+
 #: modules/backup_engine/module.py
 msgid "Backup engine: plan, run, or configure a backup."
 msgstr "Silnik kopii zapasowych: zaplanuj, uruchom lub skonfiguruj kopię zapasową."
@@ -1330,6 +1334,10 @@ msgstr "Odczytuje logi, konfigurację i audyt działającego demona."
 msgid "Read or change the daemon's configuration."
 msgstr "Odczytuje lub zmienia konfigurację demona."
 
+#: cli/users.py
+msgid "Read the console password from one line of stdin."
+msgstr "Wczytuje hasło do konsoli z jednego wiersza stdin."
+
 #: modules/web_console/tier_commands.py
 msgid "Read the contract from a file ('kdx api schema --json') instead of a daemon."
 msgstr "Odczytaj kontrakt z pliku ('kdx api schema --json') zamiast z demona."
@@ -1553,6 +1561,10 @@ msgstr "Nazwa usługi [korodexios-<projekt>]."
 #: cli/config_edit.py
 msgid "Set a key in the local layer (kdx.local.yml), checked against its declaration."
 msgstr "Ustawia klucz w warstwie lokalnej (kdx.local.yml) po sprawdzeniu względem jego deklaracji."
+
+#: cli/users.py
+msgid "Set a user's console password; their other sessions end."
+msgstr "Ustawia hasło do konsoli użytkownika; jego inne sesje się kończą."
 
 #: cli/container_doctor.py
 msgid "Set up rootless-engine ids: explains why sudo is needed, shows the commands, asks, then lets sudo ask for the password."
@@ -3169,6 +3181,10 @@ msgstr "użyj --force, aby zastąpić jego pliki"
 #: cli/commands.py
 msgid "pass --token TOKEN, or set core.ipc.token / KDX_CORE__IPC__TOKEN"
 msgstr "podaj --token TOKEN albo ustaw core.ipc.token / KDX_CORE__IPC__TOKEN"
+
+#: cli/users.py
+msgid "password of {name} set; their other sessions ended"
+msgstr "hasło użytkownika {name} ustawione; jego inne sesje zakończono"
 
 #: cli/commands.py
 msgid "path"

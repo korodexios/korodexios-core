@@ -14,7 +14,7 @@ from korodexios_core.kernel.chassis import Chassis
 from korodexios_core.kernel.ipc import TOKEN_HEADER
 from korodexios_core.kernel.signin_limit import SignInLimiter
 from korodexios_core.kernel.user_passwords import set_password
-from korodexios_core.modules.web_console import password_login
+from korodexios_core.modules.web_console import password_login, sign_in_shared
 from korodexios_core.modules.web_console.login_link import LOGIN_CODE_PATH, LOGIN_PATH
 from korodexios_core.modules.web_console.password_login import (
     PASSWORD_LOGIN_PATH,
@@ -349,7 +349,7 @@ def test_a_non_list_trusted_proxies_is_reported_and_read_as_empty(
 def test_no_sign_in_is_recorded_when_no_session_could_be_issued(
     chassis: Chassis, monkeypatch: Any
 ) -> None:
-    monkeypatch.setattr(password_login, "signing_key", lambda *a: "")
+    monkeypatch.setattr(sign_in_shared, "signing_key", lambda *a: "")
     seen: list[Any] = []
     chassis.context.bus.subscribe("*", seen.append, name="t")
     assert _login(chassis, "alice", PASSWORD)[0] == 403

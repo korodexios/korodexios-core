@@ -178,6 +178,10 @@ msgstr "Požiada bežiaceho démona, aby znova načítal konfiguráciu (SIGHUP c
 msgid "Ask before destructive module actions."
 msgstr "Pýtať sa pred ničivými akciami modulov."
 
+#: cli/users.py
+msgid "Ask for a console password (twice) and set it."
+msgstr "Opýta sa na heslo do konzoly (dvakrát) a nastaví ho."
+
 #: modules/backup_engine/module.py
 msgid "Backup engine: plan, run, or configure a backup."
 msgstr "Zálohovanie: naplánuje, spustí alebo nastaví zálohu."
@@ -1330,6 +1334,10 @@ msgstr "Prečíta logy, konfiguráciu a audit bežiaceho démona."
 msgid "Read or change the daemon's configuration."
 msgstr "Prečíta alebo zmení konfiguráciu démona."
 
+#: cli/users.py
+msgid "Read the console password from one line of stdin."
+msgstr "Načíta heslo do konzoly z jedného riadka na stdin."
+
 #: modules/web_console/tier_commands.py
 msgid "Read the contract from a file ('kdx api schema --json') instead of a daemon."
 msgstr "Načítať kontrakt zo súboru ('kdx api schema --json') namiesto z daemona."
@@ -1553,6 +1561,10 @@ msgstr "Názov služby [korodexios-<projekt>]."
 #: cli/config_edit.py
 msgid "Set a key in the local layer (kdx.local.yml), checked against its declaration."
 msgstr "Nastaví kľúč v lokálnej vrstve (kdx.local.yml) po kontrole voči jeho deklarácii."
+
+#: cli/users.py
+msgid "Set a user's console password; their other sessions end."
+msgstr "Nastaví používateľovi heslo do konzoly; jeho ostatné relácie sa skončia."
 
 #: cli/container_doctor.py
 msgid "Set up rootless-engine ids: explains why sudo is needed, shows the commands, asks, then lets sudo ask for the password."
@@ -3169,6 +3181,10 @@ msgstr "ak chceš nahradiť jeho súbory, pridaj --force"
 #: cli/commands.py
 msgid "pass --token TOKEN, or set core.ipc.token / KDX_CORE__IPC__TOKEN"
 msgstr "zadaj --token TOKEN alebo nastav core.ipc.token / KDX_CORE__IPC__TOKEN"
+
+#: cli/users.py
+msgid "password of {name} set; their other sessions ended"
+msgstr "heslo používateľa {name} nastavené; jeho ostatné relácie sa skončili"
 
 #: cli/commands.py
 msgid "path"

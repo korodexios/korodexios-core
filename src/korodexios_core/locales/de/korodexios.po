@@ -178,6 +178,10 @@ msgstr "Bittet einen laufenden Daemon, seine Konfiguration neu zu laden (SIGHUP 
 msgid "Ask before destructive module actions."
 msgstr "Vor zerstörerischen Modulaktionen nachfragen."
 
+#: cli/users.py
+msgid "Ask for a console password (twice) and set it."
+msgstr "Fragt zweimal nach einem Konsolenpasswort und setzt es."
+
 #: modules/backup_engine/module.py
 msgid "Backup engine: plan, run, or configure a backup."
 msgstr "Backup-Engine: ein Backup planen, ausführen oder konfigurieren."
@@ -1330,6 +1334,10 @@ msgstr "Liest Logs, Konfiguration und Audit eines laufenden Daemons."
 msgid "Read or change the daemon's configuration."
 msgstr "Liest oder ändert die Konfiguration des Daemons."
 
+#: cli/users.py
+msgid "Read the console password from one line of stdin."
+msgstr "Liest das Konsolenpasswort aus einer Zeile von stdin."
+
 #: modules/web_console/tier_commands.py
 msgid "Read the contract from a file ('kdx api schema --json') instead of a daemon."
 msgstr "Den Vertrag aus einer Datei lesen ('kdx api schema --json') statt von einem Daemon."
@@ -1553,6 +1561,10 @@ msgstr "Dienstname [korodexios-<Projekt>]."
 #: cli/config_edit.py
 msgid "Set a key in the local layer (kdx.local.yml), checked against its declaration."
 msgstr "Setzt einen Schlüssel in der lokalen Ebene (kdx.local.yml), geprüft gegen seine Deklaration."
+
+#: cli/users.py
+msgid "Set a user's console password; their other sessions end."
+msgstr "Setzt das Konsolenpasswort eines Benutzers; seine anderen Sitzungen enden."
 
 #: cli/container_doctor.py
 msgid "Set up rootless-engine ids: explains why sudo is needed, shows the commands, asks, then lets sudo ask for the password."
@@ -3169,6 +3181,10 @@ msgstr "füge --force hinzu, um die Dateien zu ersetzen"
 #: cli/commands.py
 msgid "pass --token TOKEN, or set core.ipc.token / KDX_CORE__IPC__TOKEN"
 msgstr "gib --token TOKEN an oder setze core.ipc.token / KDX_CORE__IPC__TOKEN"
+
+#: cli/users.py
+msgid "password of {name} set; their other sessions ended"
+msgstr "Passwort von {name} gesetzt; die anderen Sitzungen wurden beendet"
 
 #: cli/commands.py
 msgid "path"

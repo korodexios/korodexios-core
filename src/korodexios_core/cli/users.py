@@ -16,9 +16,12 @@ from ..constants import TAG_ERROR, TAG_NOTE, TAG_OK, ExitCode
 from ..kernel.audit import AUDIT_FILE_NAME, read_audit
 from ..kernel.caller_check import asleep
 from ..kernel.cli_contract import CliArgument, CliCommand, CliRequest
+from ..kernel.passwords import PasswordError
+from ..kernel.user_passwords import set_password
 from ..kernel.users import ROLES, UserError, UserStore
 from ..security.level import policy_for
 from ..validate import parse_duration
+from .password_prompt import ask_new_password
 from .render import dump_json, print_key_values, print_table, tr, write_line
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -32,6 +35,21 @@ GRACE_ARG = CliArgument(
     metavar="DURATION",
     help="How long the old token keeps working, e.g. 7d, 12h [by level].",
 )
+ROLE_HELP = f"Role: {', '.join(ROLES)}."
+ROLE_OPTION = CliArgument(("--role",), choices=ROLES, default="operator", help=ROLE_HELP)
+PASSWORD_ARG = CliArgument(
+    ("--password",),
+    dest="password",
+    action="store_true",
+    help="Ask for a console password (twice) and set it.",
+)
+PASSWORD_STDIN_ARG = CliArgument(
+    ("--password-stdin",),
+    dest="password_stdin",
+    action="store_true",
+    help="Read the console password from one line of stdin.",
+)
+PASSWORD_ARGS = (PASSWORD_ARG, PASSWORD_STDIN_ARG)
 NOW_ARG = CliArgument(
     ("--now",), dest="now", action="store_true", help="Stop the old token at once (it leaked)."
 )
@@ -39,8 +57,6 @@ NOW_ARG = CliArgument(
 
 def users_command() -> CliCommand:
     """Return the 'kdx users' command group."""
-    role_help = f"Role: {', '.join(ROLES)}."
-    role = CliArgument(("--role",), choices=ROLES, default="operator", help=role_help)
     return CliCommand(
         name="users",
         help="Manage named control-plane users and their roles.",
@@ -58,8 +74,9 @@ def users_command() -> CliCommand:
                 help="Create a user; prints the new token once.",
                 handler=_add,
                 group="core",
-                args=(NAME_ARG, role, JSON_ARG),
+                args=(NAME_ARG, ROLE_OPTION, *PASSWORD_ARGS, JSON_ARG),
             ),
+            _passwd_command(),
             CliCommand(
                 name="remove",
                 help="Delete a user; their token stops working at once.",
@@ -89,10 +106,20 @@ def users_command() -> CliCommand:
                 group="core",
                 args=(
                     NAME_ARG,
-                    CliArgument(("role",), metavar="ROLE", choices=ROLES, help=role_help),
+                    CliArgument(("role",), metavar="ROLE", choices=ROLES, help=ROLE_HELP),
                 ),
             ),
         ),
+    )
+
+
+def _passwd_command() -> CliCommand:
+    return CliCommand(
+        name="passwd",
+        help="Set a user's console password; their other sessions end.",
+        handler=_passwd,
+        group="core",
+        args=(NAME_ARG, PASSWORD_STDIN_ARG),
     )
 
 
@@ -141,7 +168,7 @@ def _when(stamp: float) -> str:
 def _run(action: Any) -> int:
     try:
         return int(action())
-    except UserError as exc:
+    except (UserError, PasswordError) as exc:
         write_line(f"{TAG_ERROR} {exc}")
         return int(ExitCode.ERROR)
 
@@ -228,8 +255,25 @@ def _add(request: CliRequest) -> int:
     def act() -> int:
         name = str(request.option("name"))
         role = str(request.option("role", "operator"))
-        token = _store(request).add(name, role)
+        wanted = request.flag("password") or request.flag("password_stdin")
+        password = ask_new_password(request.flag("password_stdin")) if wanted else ""
+        token = _store(request).add(name, role, password)
         _show_token(request, name, role, token, f"user {name} created")
+        return 0
+
+    return _run(act)
+
+
+def _passwd(request: CliRequest) -> int:
+    def act() -> int:
+        name = str(request.option("name"))
+        store = _store(request)
+        if store.get(name) is None:
+            raise UserError(f"no user named {name!r}")
+        set_password(store, name, ask_new_password(request.flag("password_stdin")))
+        write_line(
+            f"{TAG_OK} " + tr("password of {name} set; their other sessions ended", name=name)
+        )
         return 0
 
     return _run(act)

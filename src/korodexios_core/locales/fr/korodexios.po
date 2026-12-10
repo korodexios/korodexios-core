@@ -178,6 +178,10 @@ msgstr "Demande à un démon en cours de relire sa configuration (SIGHUP via IPC
 msgid "Ask before destructive module actions."
 msgstr "Demander avant les actions destructrices des modules."
 
+#: cli/users.py
+msgid "Ask for a console password (twice) and set it."
+msgstr "Demande un mot de passe de la console (deux fois) et le définit."
+
 #: modules/backup_engine/module.py
 msgid "Backup engine: plan, run, or configure a backup."
 msgstr "Moteur de sauvegarde : planifier, lancer ou configurer une sauvegarde."
@@ -1330,6 +1334,10 @@ msgstr "Lit les journaux, la configuration et l'audit d'un daemon en cours d'ex�
 msgid "Read or change the daemon's configuration."
 msgstr "Lit ou modifie la configuration du daemon."
 
+#: cli/users.py
+msgid "Read the console password from one line of stdin."
+msgstr "Lit le mot de passe de la console sur une ligne de stdin."
+
 #: modules/web_console/tier_commands.py
 msgid "Read the contract from a file ('kdx api schema --json') instead of a daemon."
 msgstr "Lire le contrat depuis un fichier ('kdx api schema --json') au lieu d'un démon."
@@ -1553,6 +1561,10 @@ msgstr "Nom du service [korodexios-<projet>]."
 #: cli/config_edit.py
 msgid "Set a key in the local layer (kdx.local.yml), checked against its declaration."
 msgstr "Définit une clé dans la couche locale (kdx.local.yml), vérifiée selon sa déclaration."
+
+#: cli/users.py
+msgid "Set a user's console password; their other sessions end."
+msgstr "Définit le mot de passe de console d'un utilisateur ; ses autres sessions se terminent."
 
 #: cli/container_doctor.py
 msgid "Set up rootless-engine ids: explains why sudo is needed, shows the commands, asks, then lets sudo ask for the password."
@@ -3169,6 +3181,10 @@ msgstr "ajoutez --force pour remplacer ses fichiers"
 #: cli/commands.py
 msgid "pass --token TOKEN, or set core.ipc.token / KDX_CORE__IPC__TOKEN"
 msgstr "passez --token JETON ou définissez core.ipc.token / KDX_CORE__IPC__TOKEN"
+
+#: cli/users.py
+msgid "password of {name} set; their other sessions ended"
+msgstr "mot de passe de {name} défini ; ses autres sessions ont pris fin"
 
 #: cli/commands.py
 msgid "path"

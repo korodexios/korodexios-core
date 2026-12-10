@@ -176,6 +176,10 @@ msgstr ""
 msgid "Ask before destructive module actions."
 msgstr ""
 
+#: cli/users.py
+msgid "Ask for a console password (twice) and set it."
+msgstr ""
+
 #: modules/backup_engine/module.py
 msgid "Backup engine: plan, run, or configure a backup."
 msgstr ""
@@ -1328,6 +1332,10 @@ msgstr ""
 msgid "Read or change the daemon's configuration."
 msgstr ""
 
+#: cli/users.py
+msgid "Read the console password from one line of stdin."
+msgstr ""
+
 #: modules/web_console/tier_commands.py
 msgid "Read the contract from a file ('kdx api schema --json') instead of a daemon."
 msgstr ""
@@ -1550,6 +1558,10 @@ msgstr ""
 
 #: cli/config_edit.py
 msgid "Set a key in the local layer (kdx.local.yml), checked against its declaration."
+msgstr ""
+
+#: cli/users.py
+msgid "Set a user's console password; their other sessions end."
 msgstr ""
 
 #: cli/container_doctor.py
@@ -3166,6 +3178,10 @@ msgstr ""
 
 #: cli/commands.py
 msgid "pass --token TOKEN, or set core.ipc.token / KDX_CORE__IPC__TOKEN"
+msgstr ""
+
+#: cli/users.py
+msgid "password of {name} set; their other sessions ended"
 msgstr ""
 
 #: cli/commands.py

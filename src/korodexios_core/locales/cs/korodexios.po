@@ -178,6 +178,10 @@ msgstr "Požádá běžícího démona, aby znovu načetl konfiguraci (SIGHUP p�
 msgid "Ask before destructive module actions."
 msgstr "Ptát se před ničivými akcemi modulů."
 
+#: cli/users.py
+msgid "Ask for a console password (twice) and set it."
+msgstr "Zeptá se na heslo do konzole (dvakrát) a nastaví ho."
+
 #: modules/backup_engine/module.py
 msgid "Backup engine: plan, run, or configure a backup."
 msgstr "Zálohování: naplánuje, spustí nebo nastaví zálohu."
@@ -1330,6 +1334,10 @@ msgstr "Přečte logy, konfiguraci a audit běžícího démona."
 msgid "Read or change the daemon's configuration."
 msgstr "Přečte nebo změní konfiguraci démona."
 
+#: cli/users.py
+msgid "Read the console password from one line of stdin."
+msgstr "Načte heslo do konzole z jednoho řádku na stdin."
+
 #: modules/web_console/tier_commands.py
 msgid "Read the contract from a file ('kdx api schema --json') instead of a daemon."
 msgstr "Načíst kontrakt ze souboru ('kdx api schema --json') místo z démona."
@@ -1553,6 +1561,10 @@ msgstr "Název služby [korodexios-<projekt>]."
 #: cli/config_edit.py
 msgid "Set a key in the local layer (kdx.local.yml), checked against its declaration."
 msgstr "Nastaví klíč v lokální vrstvě (kdx.local.yml) po kontrole vůči jeho deklaraci."
+
+#: cli/users.py
+msgid "Set a user's console password; their other sessions end."
+msgstr "Nastaví uživateli heslo do konzole; jeho ostatní relace skončí."
 
 #: cli/container_doctor.py
 msgid "Set up rootless-engine ids: explains why sudo is needed, shows the commands, asks, then lets sudo ask for the password."
@@ -3169,6 +3181,10 @@ msgstr "pokud chceš nahradit jeho soubory, přidej --force"
 #: cli/commands.py
 msgid "pass --token TOKEN, or set core.ipc.token / KDX_CORE__IPC__TOKEN"
 msgstr "zadej --token TOKEN nebo nastav core.ipc.token / KDX_CORE__IPC__TOKEN"
+
+#: cli/users.py
+msgid "password of {name} set; their other sessions ended"
+msgstr "heslo uživatele {name} nastaveno; jeho ostatní relace skončily"
 
 #: cli/commands.py
 msgid "path"
