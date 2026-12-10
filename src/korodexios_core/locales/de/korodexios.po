@@ -1230,6 +1230,10 @@ msgstr "Gibt die aktive Sprache aus und woher die Wahl stammt."
 msgid "Print the chassis and core API version."
 msgstr "Gibt die Version von Chassis und Core-API aus."
 
+#: modules/web_console/first_account.py
+msgid "Print the code that lets another device make the first account."
+msgstr "Gibt den Code aus, mit dem ein anderes Gerät das erste Konto anlegen kann."
+
 #: modules/web_console/module.py
 msgid "Print the console URL instead of opening a browser."
 msgstr "Gibt die Konsolen-URL aus, statt einen Browser zu öffnen."
@@ -2962,7 +2966,7 @@ msgstr "kein Daemon antwortet; starte einen mit 'kdx run'"
 msgid "no daemon is running and this command has no chassis"
 msgstr "es läuft kein Daemon und dieser Befehl hat kein Chassis"
 
-#: modules/web_console/login_cli.py
+#: modules/web_console/first_account.py
 msgid "no daemon is running here; start one with 'kdx run'"
 msgstr "hier läuft kein Daemon; starte einen mit 'kdx run'"
 
@@ -3037,6 +3041,10 @@ msgstr "keine Zeilen"
 #: cli/container_doctor.py
 msgid "no safe automatic change is possible; see 'kdx container doctor'"
 msgstr "keine sichere automatische Änderung möglich; siehe 'kdx container doctor'"
+
+#: modules/web_console/first_account.py
+msgid "no setup needed: an admin exists"
+msgstr "keine Einrichtung nötig: Es gibt bereits einen Admin"
 
 #: modules/job_queue/module.py
 msgid "no such task"
@@ -3441,6 +3449,10 @@ msgstr "sensible Werte sind maskiert; mit --reveal im Klartext ausgeben"
 #: cli/service.py
 msgid "service"
 msgstr "Dienst"
+
+#: modules/web_console/first_account.py
+msgid "setup needed; no code is asked (core.ui.setup_code is off)"
+msgstr "Einrichtung nötig; es wird kein Code verlangt (core.ui.setup_code ist aus)"
 
 #: cli/commands.py
 msgid "shared token for a remote endpoint with auth enabled"

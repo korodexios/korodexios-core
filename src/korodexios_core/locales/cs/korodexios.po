@@ -1230,6 +1230,10 @@ msgstr "Vypíše aktivní jazyk a odkud se jeho volba vzala."
 msgid "Print the chassis and core API version."
 msgstr "Vypíše verzi šasi a core API."
 
+#: modules/web_console/first_account.py
+msgid "Print the code that lets another device make the first account."
+msgstr "Vypíše kód, kterým může jiné zařízení vytvořit první účet."
+
 #: modules/web_console/module.py
 msgid "Print the console URL instead of opening a browser."
 msgstr "Vypíše adresu konzole místo otevření prohlížeče."
@@ -2962,7 +2966,7 @@ msgstr "žádný démon neodpovídá; spusť ho přes 'kdx run'"
 msgid "no daemon is running and this command has no chassis"
 msgstr "neběží žádný démon a tento příkaz nemá šasi"
 
-#: modules/web_console/login_cli.py
+#: modules/web_console/first_account.py
 msgid "no daemon is running here; start one with 'kdx run'"
 msgstr "zde neběží žádný démon; spusť ho přes 'kdx run'"
 
@@ -3037,6 +3041,10 @@ msgstr "žádné řádky"
 #: cli/container_doctor.py
 msgid "no safe automatic change is possible; see 'kdx container doctor'"
 msgstr "bezpečná automatická změna není možná; viz 'kdx container doctor'"
+
+#: modules/web_console/first_account.py
+msgid "no setup needed: an admin exists"
+msgstr "nastavení není potřeba: administrátor již existuje"
 
 #: modules/job_queue/module.py
 msgid "no such task"
@@ -3441,6 +3449,10 @@ msgstr "citlivé hodnoty jsou maskované; pro otevřený výpis přidej --reveal
 #: cli/service.py
 msgid "service"
 msgstr "služba"
+
+#: modules/web_console/first_account.py
+msgid "setup needed; no code is asked (core.ui.setup_code is off)"
+msgstr "je potřeba nastavení; kód se nevyžaduje (core.ui.setup_code je vypnuto)"
 
 #: cli/commands.py
 msgid "shared token for a remote endpoint with auth enabled"

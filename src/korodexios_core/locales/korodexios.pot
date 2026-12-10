@@ -1228,6 +1228,10 @@ msgstr ""
 msgid "Print the chassis and core API version."
 msgstr ""
 
+#: modules/web_console/first_account.py
+msgid "Print the code that lets another device make the first account."
+msgstr ""
+
 #: modules/web_console/module.py
 msgid "Print the console URL instead of opening a browser."
 msgstr ""
@@ -2960,7 +2964,7 @@ msgstr ""
 msgid "no daemon is running and this command has no chassis"
 msgstr ""
 
-#: modules/web_console/login_cli.py
+#: modules/web_console/first_account.py
 msgid "no daemon is running here; start one with 'kdx run'"
 msgstr ""
 
@@ -3034,6 +3038,10 @@ msgstr ""
 
 #: cli/container_doctor.py
 msgid "no safe automatic change is possible; see 'kdx container doctor'"
+msgstr ""
+
+#: modules/web_console/first_account.py
+msgid "no setup needed: an admin exists"
 msgstr ""
 
 #: modules/job_queue/module.py
@@ -3438,6 +3446,10 @@ msgstr ""
 
 #: cli/service.py
 msgid "service"
+msgstr ""
+
+#: modules/web_console/first_account.py
+msgid "setup needed; no code is asked (core.ui.setup_code is off)"
 msgstr ""
 
 #: cli/commands.py

@@ -18,6 +18,10 @@ class UserError(ValueError):
     """Raised for a bad user name, an unknown role, or a user that does not exist."""
 
 
+class AdminExists(UserError):
+    """Raised when a first admin is asked for and one already exists (the setup is done)."""
+
+
 def validate_name(name: Any) -> str:
     """Return *name* when it is a lower-case user name of 1-32 characters."""
     text = str(name or "").strip()

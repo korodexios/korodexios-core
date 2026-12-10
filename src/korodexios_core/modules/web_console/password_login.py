@@ -16,6 +16,7 @@ from ...kernel.context import CoreContext
 from ...kernel.ipc import IpcRequest, IpcResponse, IpcRoute
 from ...kernel.signin_limit import SignInLimiter
 from ...kernel.user_passwords import check_password, has_admin
+from .first_account import SetupCode, code_required, first_account_routes
 from .login_link import login_routes
 from .password_change import password_change_routes
 from .sign_in_settings import SignInSettings, sign_in_settings
@@ -45,11 +46,10 @@ def _info_route(request: IpcRequest, context: CoreContext) -> dict[str, Any]:
     facts = request_facts(request, context, found)
     users = getattr(getattr(context.chassis, "ipc", None), "users", None)
     needed = users is not None and not has_admin(users)
-    wants_code = context.config.get_bool("core.ui.setup_code", True)
     return {
         "methods": list(found.methods),
         "setup_needed": needed,
-        "setup_needs_code": needed and wants_code and not facts["local"],
+        "setup_needs_code": needed and code_required(context, facts),
         "secure": facts["secure"],
         "local": facts["local"],
         "public_url": found.public_url,
@@ -151,11 +151,16 @@ def password_routes(
 
 
 def sign_in_routes(
-    module: str, context: Callable[[], CoreContext], codes: Any, limiter: SignInLimiter
+    module: str,
+    context: Callable[[], CoreContext],
+    codes: Any,
+    limiter: SignInLimiter,
+    setup: SetupCode,
 ) -> tuple[IpcRoute, ...]:
-    """Return every way into the console: the link routes and the password routes."""
+    """Return every way into the console: the link, password and first-account routes."""
     return (
         *login_routes(module, context, codes),
+        *first_account_routes(module, context, setup, limiter),
         *password_routes(module, context, limiter),
         *password_change_routes(module, context, limiter),
     )

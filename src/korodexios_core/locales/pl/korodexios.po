@@ -1230,6 +1230,10 @@ msgstr "Wypisz aktywny język i źródło tego wyboru."
 msgid "Print the chassis and core API version."
 msgstr "Wypisz wersję szkieletu i API rdzenia."
 
+#: modules/web_console/first_account.py
+msgid "Print the code that lets another device make the first account."
+msgstr "Wypisuje kod, którym inne urządzenie może utworzyć pierwsze konto."
+
 #: modules/web_console/module.py
 msgid "Print the console URL instead of opening a browser."
 msgstr "Wypisz adres URL konsoli zamiast otwierać przeglądarkę."
@@ -2962,7 +2966,7 @@ msgstr "żaden demon nie odpowiada; uruchom go poleceniem 'kdx run'"
 msgid "no daemon is running and this command has no chassis"
 msgstr "żaden demon nie działa, a to polecenie nie ma szkieletu"
 
-#: modules/web_console/login_cli.py
+#: modules/web_console/first_account.py
 msgid "no daemon is running here; start one with 'kdx run'"
 msgstr "tu nie działa żaden demon; uruchom go przez 'kdx run'"
 
@@ -3037,6 +3041,10 @@ msgstr "brak wierszy"
 #: cli/container_doctor.py
 msgid "no safe automatic change is possible; see 'kdx container doctor'"
 msgstr "bezpieczna automatyczna zmiana nie jest możliwa; zob. 'kdx container doctor'"
+
+#: modules/web_console/first_account.py
+msgid "no setup needed: an admin exists"
+msgstr "konfiguracja niepotrzebna: administrator już istnieje"
 
 #: modules/job_queue/module.py
 msgid "no such task"
@@ -3441,6 +3449,10 @@ msgstr "wartości poufne są zamaskowane; użyj --reveal, aby wypisać je jawnie
 #: cli/service.py
 msgid "service"
 msgstr "usługa"
+
+#: modules/web_console/first_account.py
+msgid "setup needed; no code is asked (core.ui.setup_code is off)"
+msgstr "potrzebna konfiguracja; kod nie jest wymagany (core.ui.setup_code jest wyłączone)"
 
 #: cli/commands.py
 msgid "shared token for a remote endpoint with auth enabled"

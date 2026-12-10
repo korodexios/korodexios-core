@@ -51,6 +51,7 @@ from .user_names import (
 from .user_names import (
     ROLES as ROLES,
 )
+from .user_names import AdminExists
 from .user_names import (
     UserError as UserError,
 )
@@ -244,12 +245,14 @@ class UserStore:
             self._refresh()
             return self._users.get(str(name))
 
-    def add(self, name: str, role: str, password: str = "") -> str:
+    def add(self, name: str, role: str, password: str = "", *, unless_admin: bool = False) -> str:
         """Create *name* with *role*; return the new token, which is never stored in clear."""
         clean = validate_name(name)
         validate_role(role)
         hashed = hash_password(check_strength(password)) if password else ""
         with self._editing():
+            if unless_admin and any(u.role == "admin" for u in self._users.values()):
+                raise AdminExists("setup is already done; sign in")
             if clean in self._users:
                 raise UserError(
                     f"user {clean!r} already exists; 'kdx users rotate {clean}' issues a new token"

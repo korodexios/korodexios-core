@@ -68,7 +68,8 @@ from ...kernel.users import current_caller, role_rank
 from ...logging.engine import tail_lines
 from .caller_rules import prefs_user, refuse_over_rpc
 from .describe import describe_argument
-from .login_cli import UI_PREFIX, announce_link, daemon_link, link_command, local_link
+from .first_account import SetupCode, sign_in_commands, watch_start
+from .login_cli import UI_PREFIX, announce_link, daemon_link, local_link
 from .login_link import LoginCodes
 from .page_i18n import WEB_DOMAIN, WEB_LOCALES_DIR, accept_language, page_locale, page_messages
 from .password_login import SignInLimiter, sign_in_routes
@@ -127,11 +128,13 @@ class WebConsoleModule(Module):
         self._feeds: set[queue.Queue[Event | None]] = set()
         self._feeds_lock = threading.Lock()
         self.login_codes, self.sign_limiter = LoginCodes(), SignInLimiter()  # in memory
+        self.setup_code = SetupCode()
 
     def init(self, context: CoreContext) -> None:
         """Register the page's own message domain with the language service."""
         super().init(context)
         self.sign_limiter.clear()
+        watch_start(context, self.setup_code)
         context.i18n.register(WEB_DOMAIN, WEB_LOCALES_DIR)
 
     def start(self) -> None:
@@ -238,7 +241,7 @@ class WebConsoleModule(Module):
                 summary="the caller's own GUI preferences: read, replace, merge, reset",
             ),
             *token_routes(self.name, self.require_context),
-            *sign_in_routes(self.name, self.require_context, self.login_codes, self.sign_limiter),
+            *self._sign_in_routes(),
             IpcRoute(
                 path=THEME_PATH,
                 handler=self._theme_route,
@@ -261,6 +264,10 @@ class WebConsoleModule(Module):
                 content_type="text/event-stream",
             ),
         )
+
+    def _sign_in_routes(self) -> tuple[IpcRoute, ...]:
+        codes, limiter, setup = self.login_codes, self.sign_limiter, self.setup_code
+        return sign_in_routes(self.name, self.require_context, codes, limiter, setup)
 
     def register_cli(self, surface: CliSurface) -> None:
         """Contribute 'kdx ui' to the root surface."""
@@ -305,7 +312,7 @@ class WebConsoleModule(Module):
                         ),
                     ),
                     *tier_commands(self.name, self._test_command),
-                    link_command(self.name),
+                    *sign_in_commands(self.name),
                     CliCommand(
                         name="prefs",
                         help="Show, change or reset the remembered GUI choices.",
@@ -357,7 +364,7 @@ class WebConsoleModule(Module):
                             ),
                         ),
                     ),
-                    *personal_commands(self.name, lambda: self.prefs, self._prefs_user),
+                    *personal_commands(self.name, lambda: self.prefs, prefs_user),
                     CliCommand(
                         name="theme",
                         help="List, show, choose or check themes (CSS tokens every console reads).",
@@ -489,9 +496,6 @@ class WebConsoleModule(Module):
                         write_line(f"    {line}")
         return int(ExitCode.SUCCESS if report.ok else ExitCode.ERROR)
 
-    def _prefs_user(self, request: CliRequest) -> str | None:
-        return prefs_user(request)
-
     def _prefs_emit(self, request: CliRequest, prefs: dict[str, Any]) -> int:
         if request.flag("as_json"):
             dump_json(prefs)
@@ -502,12 +506,12 @@ class WebConsoleModule(Module):
         return int(ExitCode.SUCCESS)
 
     def _prefs_show(self, request: CliRequest) -> int:
-        return self._prefs_emit(request, self.prefs.load(self._prefs_user(request)))
+        return self._prefs_emit(request, self.prefs.load(prefs_user(request)))
 
     def _prefs_patch(self, request: CliRequest) -> int:
         try:
             changes = json.loads(str(request.option("changes") or ""))
-            prefs = self.prefs.patch(self._prefs_user(request), changes)
+            prefs = self.prefs.patch(prefs_user(request), changes)
         except (ValueError, PrefsError) as exc:
             write_line(f"{TAG_ERROR} {exc}")
             return int(ExitCode.USAGE_ERROR)
@@ -516,7 +520,7 @@ class WebConsoleModule(Module):
     def _prefs_reset(self, request: CliRequest) -> int:
         sections = tuple(str(s) for s in (request.option("sections") or ()))
         try:
-            prefs = self.prefs.reset(self._prefs_user(request), sections)
+            prefs = self.prefs.reset(prefs_user(request), sections)
         except PrefsError as exc:
             write_line(f"{TAG_ERROR} {exc}")
             return int(ExitCode.USAGE_ERROR)
@@ -562,7 +566,7 @@ class WebConsoleModule(Module):
         return self.theme_payload(user, request.query.get("name", [""])[0] or None)
 
     def _theme_list(self, request: CliRequest) -> int:
-        payload = self.theme_payload(self._prefs_user(request))
+        payload = self.theme_payload(prefs_user(request))
         if request.flag("as_json"):
             dump_json(
                 {
@@ -582,7 +586,7 @@ class WebConsoleModule(Module):
         return int(ExitCode.SUCCESS)
 
     def _theme_show(self, request: CliRequest) -> int:
-        payload = self.theme_payload(self._prefs_user(request), request.option("name"))
+        payload = self.theme_payload(prefs_user(request), request.option("name"))
         if request.flag("css"):
             write_line(payload["css"].rstrip("\n"))
         elif request.flag("as_json"):
@@ -600,7 +604,7 @@ class WebConsoleModule(Module):
             except ThemeError as exc:
                 write_line(f"{TAG_ERROR} {exc}")
                 return int(ExitCode.USAGE_ERROR)
-        self.prefs.patch(self._prefs_user(request), {"settings": {"theme": name}})
+        self.prefs.patch(prefs_user(request), {"settings": {"theme": name}})
         if request.flag("as_json"):
             dump_json({"active": name})
         else:
@@ -872,11 +876,7 @@ class WebConsoleModule(Module):
         refuse_over_rpc(request)
         context = request.context
         open_browser = self.config.get_bool("open_browser", True) and not request.flag("no_browser")
-        page = ""
-        if request.flag("shell"):
-            page = SHELL_PAGE
-        elif request.flag("console"):
-            page = SHELL_PAGE  # the classic console is part of the shell since 0.9.0
+        page = SHELL_PAGE if request.flag("shell") or request.flag("console") else ""
         discovery = IpcDiscovery.load(context.paths.state_dir / DISCOVERY_NAME)
         if discovery is not None and discovery.is_process_alive():
             self._announce(*daemon_link(discovery, page), open_browser)

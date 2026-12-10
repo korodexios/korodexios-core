@@ -483,6 +483,7 @@ kdx status --target http://HOST:18123 --token my-static-lan-key
 | Reverse proxies believed for `X-Forwarded-*` (IP addresses or CIDRs) | `core.ipc.trusted_proxies` (default `[]`) | `KDX_CORE__IPC__TRUSTED_PROXIES` | - |
 | Ways to sign in to the console (`password`, `link`, `token`; header tokens always work) | `core.ui.sign_in` (default `["password", "link", "token"]`) | `KDX_CORE__UI__SIGN_IN` | `kdx config set` |
 | Public address of the console (`""` or an http(s) URL) | `core.ui.public_url` (default `""`) | `KDX_CORE__UI__PUBLIC_URL` | - |
+| Whether another device needs the 6-digit code (printed at start, `kdx ui setup-code`) to make the first account in the browser; `false`: whoever opens the page first becomes admin | `core.ui.setup_code` (default `true`) | `KDX_CORE__UI__SETUP_CODE` | `kdx config set` |
 
 A wildcard bind (`0.0.0.0`, `::`) is announced as `127.0.0.1` in `var/chassis.ipc`, so
 local clients need no change; remote clients pass `--target`. On a LAN bind, list the
