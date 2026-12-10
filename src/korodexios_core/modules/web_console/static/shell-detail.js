@@ -16,7 +16,8 @@
   const { el, t, tf, state } = K;
 
   const HEX = /^[0-9a-fA-F]{32,}$/;
-  const BASE64 = /^[A-Za-z0-9+/_-]{32,}={0,2}$/;
+  const BASE64 = /^[A-Za-z0-9+/_.=-]{32,}$/;
+  const SECRET_NAME = /(^|[._-])(token|password|passwd|passphrase|secret|credentials?|key)([._-]|$)/i; // never filled from a row, whatever the catalogue says
   const ENTRY = /^[A-Za-z0-9_.-]{1,64}\/[A-Za-z0-9_.-]{1,64}:[A-Za-z0-9_.-]{1,64}$/;
   const SHOW_KEY = "core.ui.show_fields";
   const globs = new Map();
@@ -35,10 +36,16 @@
   const always = () => ((state.prefs && state.prefs.settings) || {}).technical === "shown";
   const entryOf = (ctx, name) => (ctx.area && ctx.panel && ctx.panel.id ? `${ctx.area.id}/${ctx.panel.id}:${name}` : "");
 
-  // a random-looking long string: hex, or base64 with digits and both cases (a long lowercase word or path is not)
+  // A value that looks like a hash. An ETag is read without its W/ and quotes. Then: hex of 32+ characters; or
+  // 32+ base64/base64url characters (letters, digits, + / _ = . -) with a digit, a lower and an upper case letter
+  // and no word in it: split at - _ / . no piece may be four or more plain letters, so a slug, a path, a domain
+  // or a file name stays in view. No space, @ or : is allowed, so sentences, addresses and URLs never match.
   function looksHashed(value) {
     if (typeof value !== "string") return false;
-    return HEX.test(value) || (BASE64.test(value) && /\d/.test(value) && /[a-z]/.test(value) && /[A-Z]/.test(value));
+    const text = value.replace(/^W\//, "").replace(/^"(.*)"$/, "$1");
+    if (HEX.test(text)) return true;
+    if (!BASE64.test(text) || !/\d/.test(text) || !/[a-z]/.test(text) || !/[A-Z]/.test(text)) return false;
+    return !text.split(/[-_/.]+/).some((piece) => /^[A-Za-z]{4,}$/.test(piece));
   }
 
   const isShown = (ctx, name) => matches(ctx.show, name) || (declared().show || []).includes(entryOf(ctx, name));
@@ -132,7 +139,7 @@
       if (typeof template !== "string") { values[dest] = template; return; }
       const names = [...template.matchAll(PLACEHOLDER)].map((match) => match[1]);
       if (!names.length) { values[dest] = template; return; }
-      if (isSecret(dest)) return; // a secret is never filled from a row
+      if (isSecret(dest) || SECRET_NAME.test(dest)) return; // a secret is never filled from a row
       const lacking = names.some((name) => { const found = K.dig(row, name); return (found === null || found === undefined) && !(name === "node" && K.nodeId()); });
       if (lacking) return; // the row does not have it: the field stays visible and empty
       values[dest] = K.fillRow(template, row, false);

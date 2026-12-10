@@ -214,6 +214,18 @@ CLIMB_REFUSED = (403, 404)  # 404: the command is not offered over the wire at a
         ("viewer", "POST", "/api/v1/shutdown", {}),
         ("contributor", "POST", "/api/v1/rpc", {"command": "heartbeat status"}),
         ("operator", "POST", "/api/v1/ui/config/edit", {"set": {"core.log.level": "DEBUG"}}),
+        (
+            "viewer",
+            "POST",
+            "/api/v1/ui/config/edit",
+            {"set": {"core.ui.show_fields": ["tickets/queue:id"]}},
+        ),
+        (
+            "operator",
+            "POST",
+            "/api/v1/ui/config/edit",
+            {"set": {"core.ui.show_fields": ["tickets/queue:id"]}},
+        ),
         ("operator", "POST", "/api/v1/rpc", {"command": "users add", "args": {"argv": ["x"]}}),
         ("operator", "POST", "/api/v1/ui/login-code", {"user": "admin"}),
     ],

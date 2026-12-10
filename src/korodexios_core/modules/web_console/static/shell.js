@@ -1259,7 +1259,7 @@
       const command = commandEntry(action.command);
       const secret = (dest) => Boolean(command && command.args.some((arg) => arg.dest === dest && arg.secret === true));
       const shape = K.rowForm.plan(action, row, columns, secret);
-      renderForm(detail, { id: `${panel.id || "table"}-${action.id}`, command: action.command, args: {}, fields: {} }, area, { plan: shape, after: reload, close: () => detail.replaceChildren() });
+      renderForm(detail, { id: `${panel.id || "table"}-${action.id}`, command: action.command, args: {}, fields: {} }, area, { plan: shape, after: reload, close: () => detail.replaceChildren(), confirm: Boolean(action.confirm || action.danger) });
     };
     const actionCell = (row) => {
       const cell = el("td", { class: "row-actions" });
@@ -1547,7 +1547,7 @@
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       if (!allowed) return;
-      if (command.danger && !armed(run, t("Click again to run"))) return;
+      if ((command.danger || (rowPlan && options.confirm)) && !armed(run, t("Click again to run"))) return; // a row action's confirm/danger survives the form
       const values = collect();
       if (!rowPlan) savePrefs({ values: { [formKey]: forget((prefs().values || {})[formKey], values) } }).catch(() => {});
       runCommand(runs, panel.command, values, secrets()).then(() => { if (rowPlan && options.after) options.after(); });

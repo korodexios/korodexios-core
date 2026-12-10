@@ -216,6 +216,7 @@ def test_the_shell_folds_by_the_manifests_patterns_in_one_place() -> None:
     assert script.index("const isShown") < script.index("const isTechnical")  # show wins
     shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
     assert "K.technical" in shell and "K.rowForm" in shell
+    assert "SECRET_NAME" in script and "isSecret(dest) || SECRET_NAME.test(dest)" in script
     assert "core.ui.show_fields" in script and "/api/v1/ui/config/edit" in shell + script
 
 

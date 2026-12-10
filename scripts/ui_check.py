@@ -552,6 +552,93 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
             page.context.close()
 
+        def escalate() -> None:
+            # a danger action that opens a form still asks for a second click on Run
+            page = open_page("desktop", "light")
+            sent: list[str] = []
+            page.on(
+                "request",
+                lambda r: (
+                    sent.append(r.url)
+                    if r.method == "POST" and r.url.endswith("/api/v1/rpc")
+                    else None
+                ),
+            )
+            pick_queue(page)
+            page.locator("#surface tbody tr", has_text="Login loop").get_by_role(
+                "button", name="Escalate"
+            ).click()
+            form = page.locator("#surface form.row-form")
+            form.wait_for()
+            run = form.locator("button[type=submit]")
+            run.click()
+            page.wait_for_timeout(500)
+            report.expect(
+                not sent and "again" in run.inner_text().lower(),
+                f"danger + form: the first Run click only arms it ({len(sent)} sent, {run.inner_text()!r})",
+            )
+            run.click()
+            page.wait_for_timeout(1500)
+            report.expect(
+                len(sent) == 1, f"danger + form: the second Run click runs it ({len(sent)} sent)"
+            )
+            page.context.close()
+
+        POSITIVE = {
+            "pos_sha256": DIGEST,
+            "pos_jwt": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I1v",
+            "pos_blob": "q83vEjRWeJq0XU2d8kQp1zLmN7bT5yHc9AaBcDeF+gHzIj==",
+            "pos_etag": '"33a64df551425fcc55e4d42a148795d9f25f89d4"',
+            "pos_weak_etag": 'W/"33a64df551425fcc55e4d42a148795d9f25f89d4"',
+        }
+        NEGATIVE = {
+            "neg_slug": "Quarterly-Report-2024-Final-Draft-Version",
+            "neg_path": "/srv/Backups/Site2024/Weekly/Full",
+            "neg_email": "Someone.Surname2024@example-company.organisation.eu",
+            "neg_url": "https://Example.com/Reports/2024/Quarterly/Final",
+            "neg_sentence": "This is a long sentence with more than thirty-two characters 2024",
+            "neg_name": "Bartholomew Alexander Montgomery Fitzgerald",
+            "neg_short": "a1B2c3",
+        }
+
+        def heuristic() -> None:
+            # what looks like a hash folds by its value; slugs, paths, addresses and sentences stay in view
+            page = open_page("desktop", "light")
+            ticket = {"title": "Odd values", **POSITIVE, **NEGATIVE}
+            page.route("**/api/v1/tickets/ticket**", lambda r: r.fulfill(json={"ticket": ticket}))
+            pick_queue(page)
+            details_of(page, "Login loop")
+            folded = [
+                d.text_content()
+                for d in page.locator("#surface .detail details.technical dl dt").all()
+            ]  # the fold is closed
+            report.expect(
+                folded == list(POSITIVE), f"hash-looking values fold, nothing else does {folded}"
+            )
+            page.context.close()
+
+        def secret_by_name() -> None:
+            # even when the catalogue does not flag an argument secret, a secret-looking name is never filled
+            page = open_page("desktop", "light")
+
+            def strip(route: Any) -> None:
+                response = route.fetch()
+                body = response.json()
+                for command in body["commands"]:
+                    for arg in command.get("args", []):
+                        arg["secret"] = False
+                route.fulfill(response=response, json=body)
+
+            page.route("**/api/v1/ui/catalog", strip)
+            pick_queue(page)
+            form = reply(page, "Login loop")
+            asked = [n.inner_text() for n in form.locator(":scope > .field label").all()]
+            report.expect(
+                "--token" in asked and form.locator("#f-queue-reply-token").input_value() == "",
+                f"a secret-looking name is never filled from a row, flagged or not {asked}",
+            )
+            page.context.close()
+
         def row_without_column() -> None:
             page = open_page("desktop", "light")
 
@@ -709,7 +796,7 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                             False,
                             f"{scenario.__name__} {mode} {scheme} stopped: {str(error).splitlines()[0]}",
                         )
-        for extra in (personal, row_without_column):
+        for extra in (personal, row_without_column, escalate, heuristic, secret_by_name):
             try:
                 extra()
             except Exception as error:

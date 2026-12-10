@@ -42,6 +42,7 @@ path = "tickets"
 detail = { source = "/api/v1/tickets/ticket?id={id}", path = "ticket" }
 actions = [
   { id = "reply", label = "Reply", command = "tickets reply", form = true, args = { ticket = "{id}", etag = "{etag}", token = "{token}" } },
+  { id = "escalate", label = "Escalate", command = "tickets reply", form = true, danger = true, args = { ticket = "{id}" } },
 ]
 columns = [
   "title",
