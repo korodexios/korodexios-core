@@ -212,6 +212,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 75 | `v0.10.1`: review fixes - outcome codes from the served command, diagnostics that cannot break a status read or deadlock | done |
 | 76 | `v0.10.2`: diagnostics stay current in a running daemon (30 s age, new state, config reload) | done |
 | 77 | `v0.11.0`: password sign-in, the first account in the browser, one status vocabulary with bubbles, rows by state on request, technical fields folded | done |
+| 78 | `v0.11.1`: the daemon binds to `0.0.0.0` without a reverse name lookup (slow on macOS); macOS CI gives the attack tests their loopback aliases | done |
 
 ## Next
 

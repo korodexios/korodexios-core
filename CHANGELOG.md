@@ -5,11 +5,16 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-10
+
 ### Fixed
 
 - The daemon starts at once when it listens on every address (`0.0.0.0`): binding no longer
   waits on a reverse name lookup, which took over 30 s on macOS.
 - The sign-in attack tests say why their daemon did not start (exit code and its output).
+- The sign-in attack tests skip with a clear reason when the loopback alias they send from
+  is missing, instead of sharing 127.0.0.1; macOS CI adds those aliases.
+- A file-privacy test counts only its own files, so a leftover thread cannot fail it.
 
 ## [0.11.0] - 2026-12-10
 
