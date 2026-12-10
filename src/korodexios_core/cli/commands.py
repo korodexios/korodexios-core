@@ -26,6 +26,7 @@ from ..kernel.ipc import (
 from ..security.doctor import security_summary
 from ..version import format_version
 from .config_edit import edit_commands, show_json
+from .init_command import init_command
 from .render import (
     dump_json,
     format_bool,
@@ -140,74 +141,7 @@ def core_commands(chassis: Chassis) -> list[CliCommand]:
             handler=_logs_command,
             group="core",
         ),
-        CliCommand(
-            name="init",
-            help="Scaffold a new project from the chassis template.",
-            args=(
-                CliArgument(
-                    ("name",),
-                    nargs="?",
-                    metavar="NAME",
-                    help="project name; prompted when omitted",
-                ),
-                CliArgument(
-                    ("--path",),
-                    dest="path",
-                    metavar="DIR",
-                    help="target directory (default: ./<name>)",
-                ),
-                CliArgument(
-                    ("--author",),
-                    dest="author",
-                    metavar="TEXT",
-                    help="author or owner [Korodexios]",
-                ),
-                CliArgument(
-                    ("--ecosystem",),
-                    dest="ecosystem",
-                    metavar="CHOICE",
-                    help="python | fullstack (older word; --ui is the precise one)",
-                ),
-                CliArgument(
-                    ("--ui",),
-                    dest="ui",
-                    metavar="TIER",
-                    help="GUI tier: none | static | react | vue [none]; see 'kdx ui guide'",
-                ),
-                CliArgument(
-                    ("--container",),
-                    dest="container",
-                    action="store_true",
-                    help="also write a Dockerfile, compose.yaml and .dockerignore",
-                ),
-                CliArgument(
-                    ("--pm",),
-                    dest="pm",
-                    metavar="MANAGER",
-                    help="package manager of an app tier (react, vue): npm | bun | pnpm [npm]",
-                ),
-                CliArgument(
-                    ("--minimal",),
-                    dest="minimal",
-                    action="store_true",
-                    help="bare chassis: no example modules",
-                ),
-                CliArgument(
-                    ("--force",),
-                    dest="force",
-                    action="store_true",
-                    help="write into a directory that already holds files",
-                ),
-                CliArgument(
-                    ("--chassis-source",),
-                    dest="chassis_source",
-                    metavar="CHOICE",
-                    help="how the project resolves the chassis: git | index [git]",
-                ),
-            ),
-            handler=_init_command,
-            group="core",
-        ),
+        init_command(),
         CliCommand(
             name="status",
             help="Query a running chassis over its control plane (local or remote).",
@@ -951,68 +885,6 @@ def _logs_command(request: CliRequest) -> int:
         note(f"{log_path} ({log_path.stat().st_size} bytes)")
     for line in tail_lines(log_path, count):
         emit(line)
-    return int(ExitCode.SUCCESS)
-
-
-def _init_command(request: CliRequest) -> int:
-    """Scaffold a brand-new chassis project from a template."""
-    from .init_project import (
-        CHASSIS_SOURCES,
-        ECOSYSTEMS,
-        ProjectError,
-        init_project,
-        prompt_project,
-    )
-    from .ux import UserExperience
-
-    chassis = _chassis(request)
-    ux = UserExperience(chassis.config)
-    try:
-        project = prompt_project(
-            ux,
-            name=str(request.option("name") or "").strip(),
-            author=str(request.option("author") or "").strip(),
-            ecosystem=str(request.option("ecosystem") or "").strip(),
-            minimal=bool(request.flag("minimal")),
-            chassis_source=str(request.option("chassis_source") or "").strip(),
-            ui=str(request.option("ui") or "").strip(),
-            pm=str(request.option("pm") or "").strip(),
-            container=bool(request.flag("container")),
-        )
-        target_text = str(request.option("path") or "").strip()
-        target = Path(target_text).expanduser() if target_text else Path.cwd() / project.package
-        result = init_project(target, project, force=bool(request.flag("force")))
-    except ProjectError as exc:
-        write_line(f"{TAG_ERROR} {exc}")
-        if exc.hint:
-            write_line(f"{TAG_NOTE} {exc.hint}")
-        return int(ExitCode.ERROR)
-    write_status(tr("project {name} created", name=project.name))
-    print_key_values(
-        [
-            ("root", str(result.root)),
-            ("package", project.package),
-            ("ecosystem", ECOSYSTEMS[project.ecosystem]),
-            ("ui", project.ui),
-            ("container", "Dockerfile + compose.yaml" if project.container else "no"),
-            ("modules", "(bare chassis)" if project.minimal else "app"),
-            ("files written", len(result.files)),
-            ("chassis", f"korodexios-core {project.core_version}"),
-            ("chassis dependency", CHASSIS_SOURCES[project.chassis_source]),
-        ]
-    )
-    write_line(
-        f"{TAG_NOTE} "
-        + tr(
-            "next: cd {root} && uv sync --extra dev && uv run {script} run",
-            root=result.root,
-            script=project.script,
-        )
-    )
-    write_line(
-        f"{TAG_NOTE} "
-        + tr("without uv: pip install -e '.[dev]' && {script} run", script=project.script)
-    )
     return int(ExitCode.SUCCESS)
 
 

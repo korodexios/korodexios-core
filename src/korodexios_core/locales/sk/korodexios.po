@@ -570,6 +570,10 @@ msgstr "Názov udalosti, napríklad order.paid."
 msgid "Event pattern: 'backup.*', 'core.job.**', '*' for all [*]."
 msgstr "Vzor udalostí: 'backup.*', 'core.job.**', '*' pre všetky [*]."
 
+#: cli/first_account_prompt.py
+msgid "Everyone on your network can open this console. The first account will ask for a code from this terminal (core.ui.setup_code)."
+msgstr "Každý vo vašej sieti môže otvoriť túto konzolu. Prvý účet si vypýta kód z tohto terminálu (core.ui.setup_code)."
+
 #: kernel/ui_tiers.py
 msgid "Everything the GUI can do must also work from the kdx CLI (terminal first)."
 msgstr "Všetko, čo vie GUI, musí fungovať aj z kdx CLI (terminál na prvom mieste)."
@@ -646,7 +650,7 @@ msgstr "Zabudne uložené rozloženie okna."
 msgid "From"
 msgstr "Zdroj"
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "GUI tier: none | static | react | vue [none]; see 'kdx ui guide'"
 msgstr "úroveň GUI: none | static | react | vue [none]; pozri 'kdx ui guide'"
 
@@ -1005,6 +1009,10 @@ msgstr "Vráti zapečatené tajomstvá do kdx.local.yml ako otvorený text."
 #: kernel/ui_tiers.py
 msgid "Move to 'static' for one small page of your own, or to 'react' or 'vue' for many screens with shared state; an existing project adopts one with 'kdx ui add'."
 msgstr "Prejdite na 'static' pre jednu malú vlastnú stránku, alebo na 'react' či 'vue' pre veľa obrazoviek so spoločným stavom; existujúci projekt si úroveň pridá cez 'kdx ui add'."
+
+#: cli/first_account_prompt.py
+msgid "Name of the first administrator"
+msgstr "Meno prvého správcu"
 
 #: modules/web_console/module.py
 msgid "Need"
@@ -1538,7 +1546,7 @@ msgstr "Vytvorí modul v adresári modulov projektu spolu s testom."
 msgid "Scaffold a new module package (asks for a name when omitted)."
 msgstr "Vytvorí kostru nového modulu (bez názvu sa ho opýta)."
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "Scaffold a new project from the chassis template."
 msgstr "Vytvorí kostru nového projektu zo šablóny šasi."
 
@@ -1970,6 +1978,10 @@ msgstr "Ktorého klienta nastaviť [all]."
 msgid "Which wiki [all]."
 msgstr "Ktorá wiki [all]."
 
+#: cli/first_account_prompt.py
+msgid "Who may open the console?"
+msgstr "Kto smie otvoriť konzolu?"
+
 #: cli/brief.py
 msgid "Who uses it, and how (terminal, web page, other programs)?"
 msgstr "Kto ju používa a ako (terminál, webová stránka, iné programy)?"
@@ -2106,7 +2118,7 @@ msgstr "už odoslané: {url} (--again ho pošle znova)"
 msgid "also restart the running modules that depend on it"
 msgstr "reštartuje aj bežiace moduly, ktoré od neho závisia"
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "also write a Dockerfile, compose.yaml and .dockerignore"
 msgstr "zapísať aj Dockerfile, compose.yaml a .dockerignore"
 
@@ -2162,7 +2174,7 @@ msgstr "pokusy"
 msgid "auth"
 msgstr "overenie"
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "author or owner [Korodexios]"
 msgstr "autor alebo vlastník [Korodexios]"
 
@@ -2170,7 +2182,7 @@ msgstr "autor alebo vlastník [Korodexios]"
 msgid "available"
 msgstr "dostupné"
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "bare chassis: no example modules"
 msgstr "holé šasi: bez ukážkových modulov"
 
@@ -2238,7 +2250,7 @@ msgstr "certifikát je pripravený; spusti démona cez 'kdx run --tls'"
 msgid "changed"
 msgstr "zmenené"
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "chassis"
 msgstr "šasi"
 
@@ -2246,7 +2258,7 @@ msgstr "šasi"
 msgid "chassis daemon is not running"
 msgstr "démon šasi nebeží"
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "chassis dependency"
 msgstr "závislosť na šasi"
 
@@ -2314,7 +2326,7 @@ msgstr "nastavené, ale nespustené"
 msgid "console"
 msgstr "konzola"
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "container"
 msgstr "kontajner"
 
@@ -2366,6 +2378,10 @@ msgstr "počet"
 msgid "covers"
 msgstr "pokrýva"
 
+#: cli/first_account_prompt.py
+msgid "create the first account later: {command}"
+msgstr "prvý účet vytvoríte neskôr: {command}"
+
 #: modules/web_console/tier_commands.py
 msgid "create: {command}"
 msgstr "vytvorenie: {command}"
@@ -2413,6 +2429,10 @@ msgstr "závisí od"
 #: cli/commands.py
 msgid "description"
 msgstr "popis"
+
+#: cli/first_account_prompt.py
+msgid "devices on my network"
+msgstr "zariadenia v mojej sieti"
 
 #: modules/module_admin/module.py
 msgid "did not restart: {names}"
@@ -2470,7 +2490,7 @@ msgstr "trvalý priečinok"
 msgid "e.g. '{\"defaults\": {\"job_queue.submit\":{\"kind\": \"demo\"}}}'."
 msgstr "napr. '{\"defaults\": {\"job_queue.submit\": {\"kind\": \"demo\"}}}'."
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "ecosystem"
 msgstr "ekosystém"
 
@@ -2550,9 +2570,13 @@ msgstr "súbory"
 msgid "files (merge into DIR) or json (print a bundle)."
 msgstr "files (zlúčiť do DIR) alebo json (vypísať balík)."
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "files written"
 msgstr "zapísané súbory"
+
+#: cli/first_account_prompt.py
+msgid "first account {name} created; this token is shown only now"
+msgstr "prvý účet {name} je vytvorený; tento token sa zobrazí iba teraz"
 
 #: modules/web_console/first_account.py
 msgid "first account: open {url}"
@@ -2622,7 +2646,7 @@ msgstr "modul heartbeat nie je registrovaný"
 msgid "heartbeat {version} is {value}"
 msgstr "heartbeat {version} je {value}"
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "how the project resolves the chassis: git | index [git]"
 msgstr "ako projekt získa šasi: git | index [git]"
 
@@ -2878,7 +2902,7 @@ msgstr "modul {name} znovu načítaný ({before} -> {after})"
 msgid "module {name} was not reloaded: {error}"
 msgstr "modul {name} sa nenačítal znovu: {error}"
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "modules"
 msgstr "moduly"
 
@@ -2906,7 +2930,7 @@ msgstr "na stroj pre build sa nedá nainštalovať ani Node, ani Bun"
 msgid "next"
 msgstr "ďalej"
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "next: cd {root} && uv sync --extra dev && uv run {script} run"
 msgstr "ďalej: cd {root} && uv sync --extra dev && uv run {script} run"
 
@@ -3154,6 +3178,10 @@ msgstr "na inom počítači mu dôveruj cez: kdx --tls-ca cert.pem status --targ
 msgid "one ask outstanding at a time; never retry a token the server refused"
 msgstr "naraz len jedna otvorená otázka; token, ktorý server odmietol, nikdy neskúšať znova"
 
+#: cli/first_account_prompt.py
+msgid "only this computer (default)"
+msgstr "iba tento počítač (predvolené)"
+
 #: cli/proposal.py
 msgid "open {url} and paste the text of {path}"
 msgstr "otvorte {url} a vložte text zo {path}"
@@ -3186,11 +3214,11 @@ msgstr "výsledok"
 msgid "owner"
 msgstr "vlastník"
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "package"
 msgstr "balík"
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "package manager of an app tier (react, vue): npm | bun | pnpm [npm]"
 msgstr "správca balíkov aplikačnej úrovne (react, vue): npm | bun | pnpm [npm]"
 
@@ -3282,11 +3310,11 @@ msgstr "pamäť procesu"
 msgid "project keys"
 msgstr "kľúče projektu"
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "project name; prompted when omitted"
 msgstr "názov projektu; ak chýba, opýta sa"
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "project {name} created"
 msgstr "projekt {name} bol vytvorený"
 
@@ -3302,7 +3330,7 @@ msgstr "publikované {event}"
 msgid "python"
 msgstr "python"
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "python | fullstack (older word; --ui is the precise one)"
 msgstr "python | fullstack (staršie slovo; presnejšie je --ui)"
 
@@ -3317,6 +3345,10 @@ msgstr "opýta sa tohto hostiteľa (s --port) namiesto lokálneho koncového bod
 #: modules/job_queue/module.py
 msgid "queued task {id} ({kind})"
 msgstr "úloha {id} ({kind}) zaradená do frontu"
+
+#: cli/init_command.py
+msgid "read the first admin's password from one line of stdin."
+msgstr "prečíta heslo prvého správcu z jedného riadku stdin."
 
 #: cli/reset.py
 msgid "really delete (without it the command only lists what it would remove)"
@@ -3386,7 +3418,7 @@ msgstr "reštartujte agenta, aby načítal server kdx"
 msgid "restarted with it: {names}"
 msgstr "reštartované spolu s ním: {names}"
 
-#: cli/remote.py
+#: cli/first_account_prompt.py
 msgid "role"
 msgstr "rola"
 
@@ -3606,7 +3638,7 @@ msgstr "štítky"
 msgid "talk to http(s)://host:port instead of the local daemon"
 msgstr "komunikuje s http(s)://host:port namiesto lokálneho démona"
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "target directory (default: ./<name>)"
 msgstr "cieľový adresár (predvolene: ./<názov>)"
 
@@ -3834,7 +3866,7 @@ msgstr "časovanie"
 msgid "title"
 msgstr "názov"
 
-#: cli/users.py
+#: cli/first_account_prompt.py
 msgid "token"
 msgstr "token"
 
@@ -3866,7 +3898,7 @@ msgstr "vyprázdni logový súbor (najprv sa opýta)"
 msgid "type"
 msgstr "typ"
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "ui"
 msgstr "ui"
 
@@ -3938,7 +3970,11 @@ msgstr "kto"
 msgid "why sudo: /etc/subuid and /etc/subgid are owned by root and say which user ids your containers may use; no other file is changed"
 msgstr "prečo sudo: /etc/subuid a /etc/subgid vlastní root a určujú, ktoré id môžu tvoje kontajnery používať; žiadny iný súbor sa nemení"
 
-#: cli/commands.py
+#: cli/init_command.py
+msgid "with a network address: create this first admin (needs --password-stdin)."
+msgstr "so sieťovou adresou: vytvorí tohto prvého správcu (vyžaduje --password-stdin)."
+
+#: cli/init_command.py
 msgid "without uv: pip install -e '.[dev]' && {script} run"
 msgstr "bez uv: pip install -e '.[dev]' && {script} run"
 
@@ -3954,7 +3990,7 @@ msgstr "sledované vlákna"
 msgid "write AGENTS.md first ('kdx init' seeds one)"
 msgstr "najprv napíšte AGENTS.md ('kdx init' ho vytvorí)"
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "write into a directory that already holds files"
 msgstr "zapíše do adresára, ktorý už obsahuje súbory"
 

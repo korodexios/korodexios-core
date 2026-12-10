@@ -30,6 +30,7 @@ from ..kernel.ipc import RELOAD_PATH
 from ..kernel.users import Caller
 from ..security.level import policy_for
 from ..security.sealing import prepare
+from .first_account_prompt import announce_lan
 from .render import dump_json, print_key_values, print_table, tr, write_line
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -310,11 +311,11 @@ def _run_edit(request: CliRequest, *, sets: dict[str, Any], unsets: list[str]) -
 
 
 def _set_command(request: CliRequest) -> int:
-    return _run_edit(
-        request,
-        sets={str(request.option("key")): str(request.option("value"))},
-        unsets=[],
-    )
+    key, value = str(request.option("key")), str(request.option("value"))
+    code = _run_edit(request, sets={key: value}, unsets=[])
+    if code == int(ExitCode.SUCCESS) and key == "core.ipc.host":
+        announce_lan(value)
+    return code
 
 
 def _unset_command(request: CliRequest) -> int:

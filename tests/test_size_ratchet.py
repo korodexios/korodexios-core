@@ -18,7 +18,7 @@ FUNCTION_LINES = 40
 ARGUMENTS = 5
 
 FILES: dict[str, int] = {
-    "cli/commands.py": 1705,
+    "cli/commands.py": 1577,
     "cli/entry.py": 722,
     "cli/init_project.py": 1775,
     "cli/language.py": 617,
@@ -63,7 +63,6 @@ FUNCTIONS: dict[str, int] = {
     "cli/commands.py::_config_check_command": 73,
     "cli/commands.py::_contracts_check_command": 85,
     "cli/commands.py::_doctor_command": 225,
-    "cli/commands.py::_init_command": 60,
     "cli/commands.py::_logs_command": 112,
     "cli/commands.py::_modules_create_command": 66,
     "cli/commands.py::_modules_list_command": 62,
@@ -71,7 +70,7 @@ FUNCTIONS: dict[str, int] = {
     "cli/commands.py::_reload_command": 41,
     "cli/commands.py::_rpc_command": 48,
     "cli/commands.py::_status_command": 120,
-    "cli/commands.py::core_commands": 470,
+    "cli/commands.py::core_commands": 403,
     "cli/config_edit.py::_run_edit": 43,
     "cli/config_edit.py::apply_edits": 59,
     "cli/container.py::_dockerfile": 73,

@@ -46,7 +46,6 @@ CHASSIS_SOURCE_DEFAULT = "git"
 
 COVERAGE_FLOOR = 80
 """Coverage floor a seeded project starts with: under what the skeleton measures."""
-"""The chassis is not on an index yet, so seeds pin it to the repository."""
 ECOSYSTEMS: dict[str, str] = {
     "python": "Python (uv-managed)",
     "fullstack": "Fullstack (Python Core + Node/Web UI)",
@@ -85,6 +84,7 @@ class ProjectTemplate:
     """Package manager of an app tier's web/ (react or vue: npm, bun or pnpm)."""
     container: bool = False
     """Also seed a Dockerfile, compose.yaml and .dockerignore (Docker and Podman)."""
+    host: str = "127.0.0.1"
 
     def __post_init__(self) -> None:
         if not self.ui:
@@ -508,7 +508,7 @@ def _config_yml(project: ProjectTemplate) -> str:
             "    stop_timeout: 5.0",
             "  ipc:",
             "    enabled: true",
-            "    host: 127.0.0.1    # 0.0.0.0 exposes the control plane to the LAN",
+            f"    host: {project.host}    # 0.0.0.0 exposes the control plane to the LAN",
             "    port: 0            # ephemeral: never collides with a neighbour",
             "    timeout: 2.0",
             '    token: ""          # static shared secret; empty means one per boot',

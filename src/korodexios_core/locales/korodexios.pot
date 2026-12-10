@@ -568,6 +568,10 @@ msgstr ""
 msgid "Event pattern: 'backup.*', 'core.job.**', '*' for all [*]."
 msgstr ""
 
+#: cli/first_account_prompt.py
+msgid "Everyone on your network can open this console. The first account will ask for a code from this terminal (core.ui.setup_code)."
+msgstr ""
+
 #: kernel/ui_tiers.py
 msgid "Everything the GUI can do must also work from the kdx CLI (terminal first)."
 msgstr ""
@@ -644,7 +648,7 @@ msgstr ""
 msgid "From"
 msgstr ""
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "GUI tier: none | static | react | vue [none]; see 'kdx ui guide'"
 msgstr ""
 
@@ -1002,6 +1006,10 @@ msgstr ""
 
 #: kernel/ui_tiers.py
 msgid "Move to 'static' for one small page of your own, or to 'react' or 'vue' for many screens with shared state; an existing project adopts one with 'kdx ui add'."
+msgstr ""
+
+#: cli/first_account_prompt.py
+msgid "Name of the first administrator"
 msgstr ""
 
 #: modules/web_console/module.py
@@ -1536,7 +1544,7 @@ msgstr ""
 msgid "Scaffold a new module package (asks for a name when omitted)."
 msgstr ""
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "Scaffold a new project from the chassis template."
 msgstr ""
 
@@ -1968,6 +1976,10 @@ msgstr ""
 msgid "Which wiki [all]."
 msgstr ""
 
+#: cli/first_account_prompt.py
+msgid "Who may open the console?"
+msgstr ""
+
 #: cli/brief.py
 msgid "Who uses it, and how (terminal, web page, other programs)?"
 msgstr ""
@@ -2104,7 +2116,7 @@ msgstr ""
 msgid "also restart the running modules that depend on it"
 msgstr ""
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "also write a Dockerfile, compose.yaml and .dockerignore"
 msgstr ""
 
@@ -2160,7 +2172,7 @@ msgstr ""
 msgid "auth"
 msgstr ""
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "author or owner [Korodexios]"
 msgstr ""
 
@@ -2168,7 +2180,7 @@ msgstr ""
 msgid "available"
 msgstr ""
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "bare chassis: no example modules"
 msgstr ""
 
@@ -2236,7 +2248,7 @@ msgstr ""
 msgid "changed"
 msgstr ""
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "chassis"
 msgstr ""
 
@@ -2244,7 +2256,7 @@ msgstr ""
 msgid "chassis daemon is not running"
 msgstr ""
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "chassis dependency"
 msgstr ""
 
@@ -2312,7 +2324,7 @@ msgstr ""
 msgid "console"
 msgstr ""
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "container"
 msgstr ""
 
@@ -2364,6 +2376,10 @@ msgstr ""
 msgid "covers"
 msgstr ""
 
+#: cli/first_account_prompt.py
+msgid "create the first account later: {command}"
+msgstr ""
+
 #: modules/web_console/tier_commands.py
 msgid "create: {command}"
 msgstr ""
@@ -2410,6 +2426,10 @@ msgstr ""
 
 #: cli/commands.py
 msgid "description"
+msgstr ""
+
+#: cli/first_account_prompt.py
+msgid "devices on my network"
 msgstr ""
 
 #: modules/module_admin/module.py
@@ -2468,7 +2488,7 @@ msgstr ""
 msgid "e.g. '{\"defaults\": {\"job_queue.submit\":{\"kind\": \"demo\"}}}'."
 msgstr ""
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "ecosystem"
 msgstr ""
 
@@ -2548,8 +2568,12 @@ msgstr ""
 msgid "files (merge into DIR) or json (print a bundle)."
 msgstr ""
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "files written"
+msgstr ""
+
+#: cli/first_account_prompt.py
+msgid "first account {name} created; this token is shown only now"
 msgstr ""
 
 #: modules/web_console/first_account.py
@@ -2620,7 +2644,7 @@ msgstr ""
 msgid "heartbeat {version} is {value}"
 msgstr ""
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "how the project resolves the chassis: git | index [git]"
 msgstr ""
 
@@ -2876,7 +2900,7 @@ msgstr ""
 msgid "module {name} was not reloaded: {error}"
 msgstr ""
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "modules"
 msgstr ""
 
@@ -2904,7 +2928,7 @@ msgstr ""
 msgid "next"
 msgstr ""
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "next: cd {root} && uv sync --extra dev && uv run {script} run"
 msgstr ""
 
@@ -3152,6 +3176,10 @@ msgstr ""
 msgid "one ask outstanding at a time; never retry a token the server refused"
 msgstr ""
 
+#: cli/first_account_prompt.py
+msgid "only this computer (default)"
+msgstr ""
+
 #: cli/proposal.py
 msgid "open {url} and paste the text of {path}"
 msgstr ""
@@ -3184,11 +3212,11 @@ msgstr ""
 msgid "owner"
 msgstr ""
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "package"
 msgstr ""
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "package manager of an app tier (react, vue): npm | bun | pnpm [npm]"
 msgstr ""
 
@@ -3280,11 +3308,11 @@ msgstr ""
 msgid "project keys"
 msgstr ""
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "project name; prompted when omitted"
 msgstr ""
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "project {name} created"
 msgstr ""
 
@@ -3300,7 +3328,7 @@ msgstr ""
 msgid "python"
 msgstr ""
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "python | fullstack (older word; --ui is the precise one)"
 msgstr ""
 
@@ -3314,6 +3342,10 @@ msgstr ""
 
 #: modules/job_queue/module.py
 msgid "queued task {id} ({kind})"
+msgstr ""
+
+#: cli/init_command.py
+msgid "read the first admin's password from one line of stdin."
 msgstr ""
 
 #: cli/reset.py
@@ -3384,7 +3416,7 @@ msgstr ""
 msgid "restarted with it: {names}"
 msgstr ""
 
-#: cli/remote.py
+#: cli/first_account_prompt.py
 msgid "role"
 msgstr ""
 
@@ -3604,7 +3636,7 @@ msgstr ""
 msgid "talk to http(s)://host:port instead of the local daemon"
 msgstr ""
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "target directory (default: ./<name>)"
 msgstr ""
 
@@ -3832,7 +3864,7 @@ msgstr ""
 msgid "title"
 msgstr ""
 
-#: cli/users.py
+#: cli/first_account_prompt.py
 msgid "token"
 msgstr ""
 
@@ -3864,7 +3896,7 @@ msgstr ""
 msgid "type"
 msgstr ""
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "ui"
 msgstr ""
 
@@ -3936,7 +3968,11 @@ msgstr ""
 msgid "why sudo: /etc/subuid and /etc/subgid are owned by root and say which user ids your containers may use; no other file is changed"
 msgstr ""
 
-#: cli/commands.py
+#: cli/init_command.py
+msgid "with a network address: create this first admin (needs --password-stdin)."
+msgstr ""
+
+#: cli/init_command.py
 msgid "without uv: pip install -e '.[dev]' && {script} run"
 msgstr ""
 
@@ -3952,7 +3988,7 @@ msgstr ""
 msgid "write AGENTS.md first ('kdx init' seeds one)"
 msgstr ""
 
-#: cli/commands.py
+#: cli/init_command.py
 msgid "write into a directory that already holds files"
 msgstr ""
 
