@@ -95,3 +95,16 @@ def test_a_hung_counts_request_ends_so_the_next_round_can_ask_again() -> None:
     assert "api(route, { signal: AbortSignal.timeout(ASK_TIMEOUT_MS) })" in script
     shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
     assert "signal: opts.signal" in shell  # call() hands the signal to fetch
+
+
+def test_home_tiles_name_a_count_without_a_plural_of_their_own() -> None:
+    # "1 tasks" is wrong in English and "{n} úlohy" in Slovak: a label before the number reads right
+    builtin = (STATIC_DIR / "shell-builtin.js").read_text(encoding="utf-8")
+    for word in (
+        "Errors: {errors} · warnings: {warnings}",
+        "Tasks: {count} · failed: {failures}",
+        "Served: {served} · errors: {errors}",
+    ):
+        assert f'"{word}"' in builtin, word
+    for old in ("{count} tasks", "{errors} errors", "{served} served"):
+        assert old not in builtin, old

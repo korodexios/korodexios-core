@@ -834,16 +834,16 @@ msgid "Daemon"
 msgstr "Demon"
 
 #: static/shell-builtin.js
-msgid "{errors} errors · {warnings} warnings"
-msgstr "błędy: {errors} · ostrzeżenia: {warnings}"
+msgid "Errors: {errors} · warnings: {warnings}"
+msgstr "Błędy: {errors} · ostrzeżenia: {warnings}"
 
 #: static/shell-builtin.js
-msgid "{count} tasks · {failures} failures"
-msgstr "zadania: {count} · niepowodzenia: {failures}"
+msgid "Tasks: {count} · failed: {failures}"
+msgstr "Zadania: {count} · nieudane: {failures}"
 
 #: static/shell-builtin.js
-msgid "{served} served · {errors} errors"
-msgstr "obsłużone: {served} · błędy: {errors}"
+msgid "Served: {served} · errors: {errors}"
+msgstr "Obsłużone: {served} · błędy: {errors}"
 
 #: static/shell-builtin.js
 msgid "Name"

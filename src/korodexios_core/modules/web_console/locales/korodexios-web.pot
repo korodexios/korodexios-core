@@ -833,15 +833,15 @@ msgid "Daemon"
 msgstr ""
 
 #: static/shell-builtin.js
-msgid "{errors} errors · {warnings} warnings"
+msgid "Errors: {errors} · warnings: {warnings}"
 msgstr ""
 
 #: static/shell-builtin.js
-msgid "{count} tasks · {failures} failures"
+msgid "Tasks: {count} · failed: {failures}"
 msgstr ""
 
 #: static/shell-builtin.js
-msgid "{served} served · {errors} errors"
+msgid "Served: {served} · errors: {errors}"
 msgstr ""
 
 #: static/shell-builtin.js

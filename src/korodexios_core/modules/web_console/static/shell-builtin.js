@@ -88,11 +88,11 @@
     const failed = modulesOf(status).filter((m) => m.state === "failed").length;
     const tiles = el("div", { class: "tiles" }, [
       tile("Modules running", `${running}/${modules.total || modulesOf(status).length}`, failed ? "error" : "ok", () => K.go("system", "modules")),
-      tile("Problems", tf("{errors} errors · {warnings} warnings", { errors: diag.errors || 0, warnings: diag.warnings || 0 }), diag.errors ? "error" : diag.warnings ? "warning" : "ok", () => K.go("system", "diagnostics")),
-      tile("Scheduled tasks", tf("{count} tasks · {failures} failures", { count: (sched.tasks || []).length, failures: sched.failures || 0 }), sched.failures ? "warning" : "", () => K.go("system", "tasks")),
+      tile("Problems", tf("Errors: {errors} · warnings: {warnings}", { errors: diag.errors || 0, warnings: diag.warnings || 0 }), diag.errors ? "error" : diag.warnings ? "warning" : "ok", () => K.go("system", "diagnostics")),
+      tile("Scheduled tasks", tf("Tasks: {count} · failed: {failures}", { count: (sched.tasks || []).length, failures: sched.failures || 0 }), sched.failures ? "warning" : "", () => K.go("system", "tasks")),
       tile("Up for", K.fmtDuration(app.uptime_seconds || 0), "", () => K.go("system", "daemon")),
       tile("Memory", (status.memory || {}).rss || "-", ""),
-      tile("Requests", tf("{served} served · {errors} errors", { served: ipc.requests || 0, errors: ipc.errors || 0 }), ipc.errors ? "warning" : ""),
+      tile("Requests", tf("Served: {served} · errors: {errors}", { served: ipc.requests || 0, errors: ipc.errors || 0 }), ipc.errors ? "warning" : ""),
     ]);
     const list = tableOf([
       { key: "name", label: "Module", kind: "code" },
@@ -179,7 +179,7 @@
       [t("Up for"), K.fmtDuration(app.uptime_seconds || 0)],
       [t("Control plane"), `${ipc.tls ? "https" : "http"}://${ipc.bound_host || ipc.host || "?"}:${ipc.port || "?"}${ipc.lan_accessible ? " (LAN)" : ""}`],
       [t("Memory"), (status.memory || {}).rss || "-"],
-      [t("Requests"), tf("{served} served · {errors} errors", { served: ipc.requests || 0, errors: ipc.errors || 0 })],
+      [t("Requests"), tf("Served: {served} · errors: {errors}", { served: ipc.requests || 0, errors: ipc.errors || 0 })],
     ];
     const result = el("div", { class: "runs" });
     const reload = el("button", { type: "button", text: "Reload config", onclick: async () => {
