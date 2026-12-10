@@ -29,6 +29,14 @@ export interface ColumnSpec {
   states?: Record<string, State>;
 }
 
+/** A table's `status`: the column with a row's state, the project's words mapped onto the six
+ * states, and the column with a time for "longest waiting". */
+export interface StatusSpec {
+  column: string;
+  map?: Record<string, State>;
+  since?: string;
+}
+
 export interface PanelSpec {
   id: string;
   type: PanelType;
@@ -57,6 +65,13 @@ export interface PanelSpec {
   terminal?: string;
   /** Panels with one heading are listed together in the side list. */
   heading?: string;
+  /** A route that answers a count per state ({ "waiting": 3 }): the panel's bubbles. */
+  counts?: string;
+  /** table: which column holds a row's state (chip, View menu colour and sort). */
+  status?: StatusSpec;
+  /** table, keyvalue: field names or globs folded under "Technical details", and kept in view. */
+  technical?: string[];
+  show?: string[];
 }
 
 /** A Home card ([[ui.cards]]): one value from a route; a click opens the panel 'opens'. */
@@ -80,6 +95,8 @@ export interface ModuleSpec {
   help?: string;
   position?: "top" | "bottom";
   cards?: CardSpec[];
+  /** A route that answers a count per state: the area's bubble on the ribbon. */
+  counts?: string;
 }
 
 export interface Manifest {

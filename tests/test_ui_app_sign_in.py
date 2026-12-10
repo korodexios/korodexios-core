@@ -44,6 +44,23 @@ def test_the_status_types_are_shared_by_every_app_tier() -> None:
     assert 'export * from "./types";' in _read(KDX / "index.ts")
 
 
+def _block(types: str, name: str) -> str:
+    found = re.search(rf"export interface {name} \{{(.*?)\n\}}", types, re.S)
+    assert found is not None, name
+    return found.group(1)
+
+
+def test_the_manifest_keys_for_states_and_counts_are_typed() -> None:
+    """Every key ui_status adds to a panel, and an area's counts, has a field in types.ts."""
+    types = _read(KDX / "types.ts")
+    panel, area, status = (_block(types, n) for n in ("PanelSpec", "ModuleSpec", "StatusSpec"))
+    assert "\n  counts?: string;" in panel and "\n  counts?: string;" in area
+    assert "\n  status?: StatusSpec;" in panel
+    assert "\n  technical?: string[];" in panel and "\n  show?: string[];" in panel
+    assert "\n  column: string;" in status
+    assert "\n  map?: Record<string, State>;" in status and "\n  since?: string;" in status
+
+
 def test_both_app_tiers_show_the_password_and_first_account_forms() -> None:
     vue = _read(APP_ROOT / "vue" / "src" / "SignIn.vue")
     react = _read(APP_ROOT / "react" / "src" / "App.tsx")
