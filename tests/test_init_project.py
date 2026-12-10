@@ -298,3 +298,11 @@ def test_default_author_reads_git_or_falls_back(monkeypatch) -> None:
 
     monkeypatch.setattr(module.subprocess, "run", broken)
     assert module.default_author() == DEFAULT_AUTHOR
+
+
+def test_the_static_page_fits_a_phone_and_links_the_console(tmp_path: Path) -> None:
+    project = project_from_inputs("web_phone", ui="static")
+    result = init_project(tmp_path / "web_phone", project)  # type: ignore[arg-type]
+    page = (result.root / "web/index.html").read_text(encoding="utf-8")
+    assert '<meta name="viewport" content="width=device-width, initial-scale=1" />' in page
+    assert '<a href="/ui/">' in page  # where to sign in, one click away
