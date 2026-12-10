@@ -119,7 +119,7 @@ def _console_host(ux: Any, given: str) -> str:
     host = choose_console_host(ux, given)
     if not valid_host(host):
         raise ProjectError(
-            tr("{host} is not a usable address", host=host),
+            tr("{host} is not a usable address", host=repr(host)),
             hint=tr("use an IP address or a host name, e.g. 0.0.0.0 or 127.0.0.1"),
         )
     return host

@@ -138,14 +138,35 @@ def test_console_choice_only_asked_when_interactive(monkeypatch) -> None:
     assert prompt.choose_console_host(Ux(True, 1), "10.0.0.5") == "10.0.0.5"
 
 
-@pytest.mark.parametrize("host", ["0.0.0.0\nauth: false", "host # x", "a b", "x-.org", "x" * 254])
+@pytest.mark.parametrize(
+    "host",
+    [
+        "0.0.0.0\nauth: false",
+        "host # x",
+        "fe80::1%a\nauth: false",
+        "fe80::1%x y",
+        "fe80::1%a#b",
+        "fe80::1%",
+        "fe80::1%" + "z" * 65,
+        "1.2.3.4%eth0",
+        "a\tb",
+        "a\x00b",
+        "a b",
+        "x-.org",
+        "x" * 254,
+    ],
+)
 def test_a_bad_host_is_refused_and_nothing_is_written(host: str, capsys, tmp_path: Path) -> None:
     assert main(init_args(tmp_path, "--ipc-host", host)) == int(ExitCode.ERROR)
-    assert "not a usable address" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "not a usable address" in out
+    assert "\nauth: false" not in out
     assert not (tmp_path / "lan_app").exists()
 
 
-@pytest.mark.parametrize("host", ["0.0.0.0", "::", "192.168.1.5", "my-host.example.org", "box"])
+@pytest.mark.parametrize(
+    "host", ["0.0.0.0", "::", "fe80::1%eth0", "192.168.1.5", "my-host.example.org", "box"]
+)
 def test_usable_hosts_pass(host: str) -> None:
     assert prompt.valid_host(host)
 

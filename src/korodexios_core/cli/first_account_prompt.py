@@ -23,6 +23,7 @@ from .render import print_key_values, tr, write_line
 LOOPBACK = "127.0.0.1"
 LAN = "0.0.0.0"
 HINT = "kdx users add NAME --role admin --password"
+_ZONE = re.compile(r"[A-Za-z0-9_.-]{1,64}")
 _HOSTNAME = re.compile(
     r"^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*$"
 )
@@ -30,11 +31,16 @@ _HOSTNAME = re.compile(
 
 def valid_host(host: str) -> bool:
     """True for an IP address or a host name: the only text that may reach the config file."""
+    if not host or any(c.isspace() or c == "#" or not c.isprintable() for c in host):
+        return False
+    address, scoped, zone = host.partition("%")
+    if scoped and not _ZONE.fullmatch(zone):
+        return False
     try:
-        ipaddress.ip_address(host)
+        parsed = ipaddress.ip_address(address)
     except ValueError:
-        return len(host) <= 253 and bool(_HOSTNAME.fullmatch(host))
-    return True
+        return not scoped and len(host) <= 253 and bool(_HOSTNAME.fullmatch(host))
+    return parsed.version == 6 or not scoped
 
 
 def is_loopback(host: str) -> bool:
