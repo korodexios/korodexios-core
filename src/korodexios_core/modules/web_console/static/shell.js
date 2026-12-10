@@ -7,7 +7,7 @@
 (function () {
   const TOKEN_HEADER = "X-Kdx-Token";
   const SAVE_DELAY_MS = 400;
-  const BADGE_MS = 15000;
+  const COUNTS_MS = 15000;
   const STEP = 12;
   const PANES = ["ribbon", "side", "bottom", "inspector"];
   const LIMITS = { side: [120, 600, 280], bottom: [60, 800, 150], inspector: [160, 700, 280] };
@@ -51,7 +51,7 @@
     token: "", manifest: null, prefs: null, themes: null, status: null,
     catalog: [], me: null,
     area: "", tabs: [], active: "", activeB: "", focus: "a", selected: null,
-    trees: {}, open: new Set(), badges: {}, timers: [], timersB: [], dockTimers: [],
+    trees: {}, open: new Set(), timers: [], timersB: [], dockTimers: [],
     live: new Set(), streaming: false, media: new Map(), sideFilter: {}, lastTab: {},
   };
   const K = {}; // what the parts (shell-builtin.js) may use; filled in below
@@ -476,7 +476,13 @@
         "aria-current": String(area.id === state.area), onclick: () => selectArea(area.id),
       });
       button.append(icon(area.icon), el("span", { class: "label", text: area.title }));
-      if (state.badges[area.id]) button.append(el("span", { class: "badge", text: String(state.badges[area.id]) }));
+      const counts = K.status.areaCounts(area);
+      const bubble = K.status.ribbonBubble(counts);
+      if (bubble) {
+        button.append(bubble);
+        button.setAttribute("aria-label", K.status.describe(area.title, counts));
+        button.title = K.status.describe(area.title, counts);
+      }
       return button;
     };
     const all = areas();
@@ -500,16 +506,9 @@
     items[(index + step + items.length) % items.length].focus();
   }
 
-  async function refreshBadges() {
-    for (const area of areas()) {
-      if (!area.entry || !area.entry.counts) continue;
-      try {
-        const payload = await api(area.entry.counts);
-        const count = typeof payload === "number" ? payload : (payload.count ?? payload.total ?? 0);
-        state.badges[area.id] = Number(count) || 0;
-      } catch (error) { if (error instanceof AuthError) throw error; }
-    }
-    renderRibbon();
+  // the bubbles beside the menu items (shell-status.js): drawn again only when a count changed
+  async function refreshCounts() {
+    if (await K.status.refresh()) { renderRibbon(); renderSide(); }
   }
 
   function selectArea(id) {
@@ -572,6 +571,9 @@
         const key = `${area.id}:${panel.id}`;
         const row = el("button", { type: "button", class: "tree-node", "data-panel": panel.id, "aria-current": state.active === key ? "page" : null, title: panel.help || null, onclick: () => openPanel(area, panel) });
         row.append(chevron(false, true), el("span", { class: "name", [panel.plainTitle ? "plain" : "text"]: panel.title || panel.id }));
+        const counts = K.status.panelCounts(panel);
+        const bubbles = K.status.sideBubbles(counts);
+        if (bubbles) { row.append(bubbles); row.setAttribute("aria-label", K.status.describe(panel.title || panel.id, counts)); }
         row.style.paddingLeft = "8px";
         parts.push(row);
       });
@@ -1628,7 +1630,7 @@
   }
 
   Object.assign(K, {
-    state, el, t, tf, api, call, toast, fmt, icon, can, armed, go, pairList, cellNode, renderTable, renderInspector,
+    state, el, t, tf, api, call, toast, fmt, icon, ICONS, can, armed, go, pairList, cellNode, renderTable, renderInspector,
     renderForm, runCommand, runCard, followJob, commandEntry, watchEvents, fmtDuration, fmtBytes, fmtTime, AuthError,
     areas, panelsOf, savePrefs, problem, narrow, openShortcuts, shortcuts: () => SHORTCUTS, afterBoot: [],
     declaredAreas, declaredPanels, layout, saveLayout, applyLayout, setSize, sizeOf, LIMITS, loadTheme, chooseTheme,
@@ -1707,9 +1709,9 @@
     (K.afterBoot || []).forEach((hook) => { try { hook(); } catch (error) { toast(error.message, true); } });
     if (narrow()) $("app").classList.add("hide-side"); // start on the content, the list is a tap away
     await refreshStatus();
-    try { await refreshBadges(); } catch (error) { /* a badge never blocks the shell */ }
+    try { await refreshCounts(); } catch (error) { /* a bubble never blocks the shell */ }
     // signing in again (after a sign-out, or with a link) boots once more: one timer is enough
-    if (!state.ticking) state.ticking = setInterval(() => { refreshStatus().catch(() => {}); refreshBadges().catch(() => {}); }, BADGE_MS);
+    if (!state.ticking) state.ticking = setInterval(() => { refreshStatus().catch(() => {}); refreshCounts().catch(() => {}); }, COUNTS_MS);
   }
 
   // ---- command palette and shortcut sheet --------------------------------------------------

@@ -1956,3 +1956,23 @@ msgstr "nastaveno"
 #: static/shell.js
 msgid "not set"
 msgstr "nenastaveno"
+
+#: static/shell-status.js
+msgid "Errors: {n}"
+msgstr "Chyby: {n}"
+
+#: static/shell-status.js
+msgid "Waiting for you: {n}"
+msgstr "Čeká na vás: {n}"
+
+#: static/shell-status.js
+msgid "Warnings: {n}"
+msgstr "Upozornění: {n}"
+
+#: static/shell-status.js
+msgid "Running: {n}"
+msgstr "Běží: {n}"
+
+#: static/shell-status.js
+msgid "{title}: {list}"
+msgstr "{title}: {list}"

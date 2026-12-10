@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// NOTE: scripts/ui_check.py is the maintained check (phone, tablet and desktop, bubbles); this older
+// node walker is kept for a machine that has node and wants every panel visited.
+//
 // Visit every area and panel of the web shell in a headless browser, save a screenshot of
 // each, and fail when the page logs an error, throws, or a request fails.
 //

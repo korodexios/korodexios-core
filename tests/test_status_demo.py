@@ -1,0 +1,86 @@
+"""The invented "tickets" area serves counts per state; the shell draws them as bubbles."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from korodexios_core.kernel.chassis import Chassis, ChassisOptions
+from korodexios_core.kernel.ui_states import STATES
+from korodexios_core.modules.web_console.module import STATIC_DIR
+from korodexios_core.paths import AppPaths
+
+from .test_ipc import http_call
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+def demo_chassis(root: Path) -> Chassis:
+    (root / "kdx.yml").write_text(
+        f"core:\n  log:\n    file_enabled: false\n  modules:\n    extra_paths: ['{FIXTURES}']\n",
+        encoding="utf-8",
+    )
+    paths = AppPaths.discover(root=str(root), environ={}, extra_module_dirs=[str(FIXTURES)])
+    return Chassis.create(
+        ChassisOptions(
+            home=paths.root,
+            environ={},
+            cli_overrides={"core.ipc.enabled": True, "core.ipc.port": 0},
+            install_signals=False,
+        )
+    )
+
+
+def test_the_tickets_area_serves_counts_and_declares_them(tmp_path: Path) -> None:
+    chassis = demo_chassis(tmp_path)
+    chassis.initialize()
+    chassis.start()
+    try:
+        base = chassis.ipc.discovery.base_url()  # type: ignore[union-attr]
+        token = chassis.ipc.discovery.token  # type: ignore[union-attr]
+        code, counts = http_call(base, "/api/v1/tickets/counts", token=token)
+        assert code == 200 and counts == {"waiting": 3, "error": 1, "done": 9}
+        _, manifest = http_call(base, "/api/v1/ui/manifest", token=token)
+        entry = next(item for item in manifest["modules"] if item["module"] == "tickets")  # type: ignore[index]
+        assert entry["counts"] == "/api/v1/tickets/counts"
+        assert [p.get("counts") for p in entry["panels"]][:2] == [
+            "/api/v1/tickets/open/counts",
+            "/api/v1/tickets/archive/counts",
+        ]
+        assert not manifest["issues"]  # type: ignore[index]
+    finally:
+        chassis.shutdown()
+        chassis.signals.uninstall()
+
+
+def test_the_shell_draws_bubbles_by_severity_and_never_for_ok_or_done() -> None:
+    page = (STATIC_DIR / "shell.html").read_text(encoding="utf-8")
+    assert page.index('src="shell-status.js"') < page.index('src="shell.js"')
+    script = (STATIC_DIR / "shell-status.js").read_text(encoding="utf-8")
+    assert "innerHTML" not in script and "eval(" not in script
+    shown = re.search(r"const SHOWN = \[(.*?)\]", script)
+    assert shown is not None
+    names = re.findall(r'"(\w+)"', shown.group(1))
+    assert names == [name for name in STATES if name not in ("ok", "done")]  # severity order
+    shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
+    assert "refreshCounts" in shell
+    assert "refreshBadges" not in shell and "state.badges" not in shell and '"badge"' not in shell
+
+
+def test_every_state_has_a_colour_variable_and_a_chip() -> None:
+    css = (STATIC_DIR / "shell.css").read_text(encoding="utf-8")
+    for name in STATES:
+        assert re.search(rf"--state-{name}:", css), name
+        assert f".chip.state-{name} " in css, name
+        assert f"var(--state-{name})" in css, name
+    assert ".badge" not in css
+
+
+def test_the_bubble_words_are_in_every_catalogue() -> None:
+    locales = STATIC_DIR.parent / "locales"
+    for path in [locales / "korodexios-web.pot", *sorted(locales.glob("*/korodexios-web.po"))]:
+        text = path.read_text(encoding="utf-8")
+        for word in ("Errors: {n}", "Waiting for you: {n}", "Warnings: {n}", "Running: {n}"):
+            assert f'msgid "{word}"' in text, (path.name, word)
+    slovak = (locales / "sk" / "korodexios-web.po").read_text(encoding="utf-8")
+    assert 'msgstr "Čaká na vás: {n}"' in slovak

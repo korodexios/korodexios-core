@@ -1956,3 +1956,23 @@ msgstr "défini"
 #: static/shell.js
 msgid "not set"
 msgstr "non défini"
+
+#: static/shell-status.js
+msgid "Errors: {n}"
+msgstr "Erreurs : {n}"
+
+#: static/shell-status.js
+msgid "Waiting for you: {n}"
+msgstr "En attente de votre action : {n}"
+
+#: static/shell-status.js
+msgid "Warnings: {n}"
+msgstr "Avertissements : {n}"
+
+#: static/shell-status.js
+msgid "Running: {n}"
+msgstr "En cours : {n}"
+
+#: static/shell-status.js
+msgid "{title}: {list}"
+msgstr "{title}: {list}"

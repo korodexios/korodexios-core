@@ -1,0 +1,34 @@
+# A made-up module for the bubble checks: an invented "tickets" area with things that wait.
+[module]
+name = "tickets"
+description = "Demo area: counts per state for the bubbles in the shell."
+version = "0.1.0"
+entrypoint = "module.MODULE"
+enabled = true
+requires_core = ">=0.1"
+
+[ui]
+title = "Tickets"
+icon = "task"
+order = 5
+counts = "/api/v1/tickets/counts"
+
+[[ui.panels]]
+id = "open"
+type = "text"
+title = "Open tickets"
+text = "Tickets that wait for a person."
+counts = "/api/v1/tickets/open/counts"
+
+[[ui.panels]]
+id = "archive"
+type = "text"
+title = "Archive"
+text = "Finished tickets."
+counts = "/api/v1/tickets/archive/counts"
+
+[[ui.panels]]
+id = "notes"
+type = "text"
+title = "Notes"
+text = "No counts here."

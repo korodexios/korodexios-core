@@ -13,6 +13,14 @@
   --kdx-waiting: #f4a261;
   --kdx-warning: #f5c26b;
   --kdx-error: #f28b8b;
+  /* One variable per status word (error, waiting, warning, running, ok, done): chips, bubbles and
+     tiles read these, so a setting can recolour a state in one place. */
+  --state-error: var(--kdx-error);
+  --state-waiting: var(--kdx-waiting);
+  --state-warning: var(--kdx-warning);
+  --state-running: var(--kdx-accent);
+  --state-ok: var(--kdx-ok);
+  --state-done: #8e8ba0;
   --side-w: 280px;
   --inspector-w: 280px;
   --bottom-h: 150px;
@@ -28,6 +36,7 @@
     --kdx-bg: #f6f5fa; --kdx-panel: #ecebf3; --kdx-sel: #ddd9ee; --kdx-text: #1d1b26;
     --kdx-muted: #5b5870; --kdx-line: #cfcce0; --kdx-accent: #5b3fd1; --kdx-on-accent: #ffffff;
     --kdx-ok: #17794a; --kdx-waiting: #a34e0b; --kdx-warning: #85560a; --kdx-error: #b42323;
+    --state-done: #6a677c;
     color-scheme: light;
   }
 }
@@ -92,10 +101,17 @@ select, input[type="password"], input[type="search"] {
 .ribbon.labels .ribbon-item span.label { display: inline; }
 .ribbon-item:hover { color: var(--kdx-text); }
 .ribbon-item[aria-current="true"] { background: var(--kdx-sel); color: var(--kdx-accent); }
-.badge {
-  position: absolute; top: 1px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px;
-  background: var(--kdx-accent); color: var(--kdx-on-accent); font-size: 11px; font-weight: 700; line-height: 16px; text-align: center;
+.bubbles { flex: none; display: inline-flex; gap: 3px; margin-right: 10px; }
+.bubble {
+  display: inline-flex; align-items: center; justify-content: center; gap: 2px; min-width: 16px; height: 16px; padding: 0 5px 0 3px;
+  border-radius: 8px; background: var(--state-error); color: var(--kdx-bg); font-size: 11px; font-weight: 700; line-height: 16px;
 }
+.bubble svg { flex: none; stroke-width: 2.4; }
+.bubble.on-ribbon { position: absolute; top: -4px; right: -5px; pointer-events: none; }
+.ribbon.labels .bubble.on-ribbon { top: 2px; right: 6px; }
+.bubble.state-waiting { background: var(--state-waiting); }
+.bubble.state-warning { background: var(--state-warning); }
+.bubble.state-running { background: var(--state-running); }
 
 .side, .inspector, .bottom { background: var(--kdx-panel); display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .side { flex: none; width: var(--side-w); }
@@ -156,10 +172,12 @@ select, input[type="password"], input[type="search"] {
 .tree-node[aria-current="page"], .tree-node[aria-current="true"] { background: var(--kdx-sel); border-left-color: var(--kdx-accent); }
 .tree-node .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tree-node .meta { flex: none; margin-right: 10px; font-size: 12px; color: var(--kdx-muted); }
-.tree-node .meta.state-ok { color: var(--kdx-ok); }
-.tree-node .meta.state-waiting { color: var(--kdx-waiting); }
-.tree-node .meta.state-warning { color: var(--kdx-warning); }
-.tree-node .meta.state-error { color: var(--kdx-error); }
+.tree-node .meta.state-ok { color: var(--state-ok); }
+.tree-node .meta.state-waiting { color: var(--state-waiting); }
+.tree-node .meta.state-warning { color: var(--state-warning); }
+.tree-node .meta.state-error { color: var(--state-error); }
+.tree-node .meta.state-running { color: var(--state-running); }
+.tree-node .meta.state-done { color: var(--state-done); }
 .chev { flex: none; width: 14px; height: 14px; transition: transform .1s; }
 .chev.open { transform: rotate(90deg); }
 .chev.none { visibility: hidden; }
@@ -177,11 +195,12 @@ th { color: var(--kdx-muted); font-weight: 600; }
 .kv dd { margin: 0; overflow-wrap: anywhere; }
 pre.log { margin: 0; padding: 8px 12px; font: 12.5px/1.5 var(--mono); white-space: pre-wrap; max-height: 320px; overflow: auto; }
 .chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--kdx-line); }
-.chip.state-ok { color: var(--kdx-ok); border-color: var(--kdx-ok); }
-.chip.state-waiting { color: var(--kdx-waiting); border-color: var(--kdx-waiting); }
-.chip.state-warning { color: var(--kdx-warning); border-color: var(--kdx-warning); }
-.chip.state-error { color: var(--kdx-error); border-color: var(--kdx-error); }
-.chip.state-running { color: var(--kdx-accent); border-color: var(--kdx-accent); }
+.chip.state-ok { color: var(--state-ok); border-color: var(--state-ok); }
+.chip.state-waiting { color: var(--state-waiting); border-color: var(--state-waiting); }
+.chip.state-warning { color: var(--state-warning); border-color: var(--state-warning); }
+.chip.state-error { color: var(--state-error); border-color: var(--state-error); }
+.chip.state-running { color: var(--state-running); border-color: var(--state-running); }
+.chip.state-done { color: var(--state-done); border-color: var(--state-done); }
 .error { color: var(--kdx-error); }
 button.primary, form button[type="submit"] {
   height: 30px; padding: 0 14px; border-radius: 6px; border: 0; background: var(--kdx-accent); color: var(--kdx-on-accent); font-weight: 600;
@@ -364,10 +383,12 @@ audio { max-width: 16rem; vertical-align: middle; }
 .tile strong { font-size: 16px; }
 .tile span { color: var(--kdx-muted); font-size: 12px; }
 button.tile:hover { background: var(--kdx-sel); }
-.tile.state-ok { border-left-color: var(--kdx-ok); }
-.tile.state-waiting { border-left-color: var(--kdx-waiting); }
-.tile.state-warning { border-left-color: var(--kdx-warning); }
-.tile.state-error { border-left-color: var(--kdx-error); }
+.tile.state-ok { border-left-color: var(--state-ok); }
+.tile.state-waiting { border-left-color: var(--state-waiting); }
+.tile.state-warning { border-left-color: var(--state-warning); }
+.tile.state-error { border-left-color: var(--state-error); }
+.tile.state-running { border-left-color: var(--state-running); }
+.tile.state-done { border-left-color: var(--state-done); }
 .tree-group { padding: 10px 12px 2px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--kdx-muted); }
 .side-filter { display: block; width: calc(100% - 16px); margin: 8px; padding: 5px 8px; border: 1px solid var(--kdx-line); border-radius: 6px; background: var(--kdx-bg); }
 .notice { margin: 0 0 12px; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--kdx-line); color: var(--kdx-muted); max-width: 720px; }
