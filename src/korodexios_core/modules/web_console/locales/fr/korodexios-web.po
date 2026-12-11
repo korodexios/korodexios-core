@@ -2108,3 +2108,11 @@ msgstr "Une couleur doit ressortir sur le thème que vous utilisez (3:1). L'icô
 #: static/shell-settings.js
 msgid "Too faint on this theme; the default is used."
 msgstr "Trop pâle avec ce thème ; la couleur par défaut est utilisée."
+
+#: static/shell.js
+msgid "more"
+msgstr "plus"
+
+#: static/shell.js
+msgid "less"
+msgstr "moins"

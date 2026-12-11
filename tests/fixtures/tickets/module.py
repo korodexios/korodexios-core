@@ -89,6 +89,41 @@ def _ticket(request: Any) -> dict[str, Any]:
     return {"ticket": next((row for row in QUEUE["tickets"] if row["id"] == wanted), {})}
 
 
+# long human text for the "Reviews" table: paragraphs on blank lines, far over six lines
+_LONG = "\n\n".join(
+    f"Paragraph {n}: the printer on the second floor jams whenever the tray holds thick paper, "
+    "so please check the rollers and tell the people who print the monthly report."
+    for n in range(1, 6)
+)
+REVIEWS = {
+    "reviews": [
+        {
+            "id": "r-1",
+            "title": "Printer rollers",
+            "text": _LONG,
+            "opened_at": 1764547200,
+            "case": "c-1",
+            "ref": "x-1",
+        },
+        {
+            "id": "r-2",
+            "title": "Short note",
+            "text": "Fine as it is.",
+            "opened_at": 1764979200,
+            "case": "c-2",
+            "ref": "x-2",
+        },
+        {
+            "id": "r-3",
+            "title": "Elsewhere",
+            "text": "Points nowhere.",
+            "opened_at": 1765152000,
+            "case": "c-1",
+            "ref": "x-3",
+        },
+    ]
+}
+
 STATS = {
     "zero": 0,
     "three": 3,
@@ -179,6 +214,7 @@ class TicketsModule(Module):
                 ("/api/v1/tickets/queue", QUEUE),
                 ("/api/v1/tickets/intake", INTAKE),
                 ("/api/v1/tickets/stats", STATS),
+                ("/api/v1/tickets/reviews", REVIEWS),
             )
         )
         return (

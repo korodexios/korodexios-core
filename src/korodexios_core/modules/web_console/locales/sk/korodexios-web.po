@@ -2108,3 +2108,11 @@ msgstr "Farba musí vynikať na téme, ktorú používate (3:1). Ikona každého
 #: static/shell-settings.js
 msgid "Too faint on this theme; the default is used."
 msgstr "Na tejto téme je príliš nevýrazná; použije sa predvolená."
+
+#: static/shell.js
+msgid "more"
+msgstr "viac"
+
+#: static/shell.js
+msgid "less"
+msgstr "menej"

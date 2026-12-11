@@ -31,6 +31,10 @@
     return globs.get(pattern);
   }
 
+  // what a person reads for a field: the column label when the table names the key, else the key itself
+  const labelOf = (ctx, name) => (ctx && ctx.labels && ctx.labels[name]) || name;
+  const labelsOf = (columns) => Object.fromEntries((columns || []).filter((c) => c.key && c.label).map((c) => [c.key, c.label]));
+
   const matches = (list, name) => (list || []).some((pattern) => glob(String(pattern)).test(name));
   const declared = () => (state.manifest && state.manifest.technical_fields) || { patterns: [], show: [] };
   const always = () => ((state.prefs && state.prefs.settings) || {}).technical === "shown";
@@ -102,7 +106,7 @@
       tools.push(el("button", { type: "button", class: "plain small", text: "Show to everyone", "aria-label": tf("Show {field} to everyone", { field: name }),
         onclick: () => showToEveryone(ctx, name, redraw).catch((error) => K.toast(error.message, true)) }));
     }
-    return [el("dt", { plain: name }), el("dd", {}, [holder, el("div", { class: "tech-tools" }, tools)])];
+    return [el("dt", { plain: labelOf(ctx, name) }), el("dd", {}, [holder, el("div", { class: "tech-tools" }, tools)])];
   }
 
   // pairs drawn by `make` (the shell's key/value list); what folds goes in a closed details beneath
@@ -165,6 +169,8 @@
       el("p", { class: "muted", text: note }), ...nodes]);
   }
 
+  K.labelOf = labelOf;
+  K.labelsOf = labelsOf;
   K.technical = { split, view, looksHashed, always };
   K.rowForm = { plan, formFold, folded };
 });

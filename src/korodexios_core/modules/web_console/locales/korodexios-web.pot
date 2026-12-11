@@ -2107,3 +2107,11 @@ msgstr ""
 #: static/shell-settings.js
 msgid "Too faint on this theme; the default is used."
 msgstr ""
+
+#: static/shell.js
+msgid "more"
+msgstr ""
+
+#: static/shell.js
+msgid "less"
+msgstr ""

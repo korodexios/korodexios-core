@@ -2108,3 +2108,11 @@ msgstr "Kolor musi się wyróżniać w używanym motywie (3:1). Ikona każdego s
 #: static/shell-settings.js
 msgid "Too faint on this theme; the default is used."
 msgstr "Zbyt blady w tym motywie; używany jest domyślny."
+
+#: static/shell.js
+msgid "more"
+msgstr "więcej"
+
+#: static/shell.js
+msgid "less"
+msgstr "mniej"

@@ -2108,3 +2108,11 @@ msgstr "Un color debe destacar en el tema que usa (3:1). El icono de cada estado
 #: static/shell-settings.js
 msgid "Too faint on this theme; the default is used."
 msgstr "Demasiado tenue con este tema; se usa el predeterminado."
+
+#: static/shell.js
+msgid "more"
+msgstr "más"
+
+#: static/shell.js
+msgid "less"
+msgstr "menos"

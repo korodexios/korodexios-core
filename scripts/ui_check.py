@@ -39,6 +39,11 @@ After a person acts (the "Cases" table): a row button that resolves a case drops
 and shows the new state in the inspector within 2 s; a button that removes the row clears the inspector;
 a table drawn again by a live event leaves another panel's inspected row alone; a live event of a
 panel in an area with counts asks the counts at once.
+Tables for people (the "Reviews" table): the inspector names a field by its column label ("Opened", not
+opened_at) and still folds technical fields by the raw key; a prose cell wraps, keeps its paragraphs, is
+clipped at six lines with a "more" button that opens and closes from the keyboard, and has no button when the
+text is short; an open cell jumps to the panel it names (also from the keyboard) and draws plain text when
+the target is not there.
 Screenshots (every mode, light and dark) go to --out [ui-check-out]; look at them.
 
 Playwright is not a dependency of the package: run this with uv as above. The browser is
@@ -715,7 +720,7 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                 f"{where}: the other (still pending) case is unchanged ({buttons('Monitor swap')})",
             )
             report.expect(
-                page.get_by_role("button", name="Review").count() == 0,
+                page.get_by_role("button", name="Review", exact=True).count() == 0,
                 f"{where}: a when on a column no row has draws no button (and raises no error)",
             )
             heads = page.locator("#surface thead th").count()
@@ -1147,6 +1152,78 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             for page in (first, second, third):
                 page.context.close()
 
+        def people(mode: str, scheme: str) -> None:
+            # proposal 015: labels in the inspector, prose cells, a cell that opens a panel
+            where = f"people {mode} {scheme}"
+            page = open_page(mode, scheme)
+            goto_tickets(page)
+            desk_reset(page)
+            page.reload()
+            page.wait_for_selector("#ribbon [data-area=tickets] .bubble", timeout=10000)
+            page.locator("#ribbon [data-area=tickets]").click()
+            if page.locator("#btn-list").is_visible():
+                page.click("#btn-list")
+            page.locator("#side-body .tree-node[data-panel=reviews]").click()
+            page.wait_for_selector("#surface tbody tr", timeout=10000)
+            row = page.locator("#surface tbody tr", has_text="Printer rollers")
+            row.locator("td").first.click()
+            names = [text.strip() for text in page.locator("#inspector-body dt").all_inner_texts()]
+            report.expect(
+                "Opened" in names and "Proposed text" in names and "Case" in names,
+                f"{where}: the inspector names fields by the column label {names}",
+            )
+            report.expect("opened_at" not in names, f"{where}: the inspector does not show opened_at")
+            box = row.locator(".prose-box")
+            more = row.locator(".prose button")
+            report.expect(box.locator("p").count() == 5, f"{where}: the paragraphs of the text are kept ({box.locator('p').count()})")
+            clipped = box.evaluate("e => e.scrollHeight > e.clientHeight + 1")
+            lines = box.evaluate("e => e.clientHeight / parseFloat(getComputedStyle(e).lineHeight)")
+            report.expect(clipped and lines <= 6.2, f"{where}: a long text is clipped at six lines ({lines})")
+            report.expect(more.count() == 1 and more.inner_text().strip() == "more", f"{where}: a 'more' button shows")
+            report.expect(more.get_attribute("aria-expanded") == "false", f"{where}: the button says it is closed")
+            page.screenshot(path=str(out / f"{mode}-{scheme}-17-prose-clipped.png"))
+            more.focus()
+            report.expect(
+                page.evaluate("document.activeElement && document.activeElement.textContent") == "more",
+                f"{where}: 'more' takes the keyboard focus",
+            )
+            page.keyboard.press("Enter")
+            report.expect(
+                box.evaluate("e => e.scrollHeight <= e.clientHeight + 1")
+                and more.inner_text().strip() == "less"
+                and more.get_attribute("aria-expanded") == "true",
+                f"{where}: Enter shows the whole text and the button says 'less'",
+            )
+            page.screenshot(path=str(out / f"{mode}-{scheme}-18-prose-open.png"))
+            page.keyboard.press("Enter")
+            report.expect(
+                box.evaluate("e => e.scrollHeight > e.clientHeight + 1") and more.inner_text().strip() == "more",
+                f"{where}: Enter again clips it",
+            )
+            short = page.locator("#surface tbody tr", has_text="Short note")
+            report.expect(
+                short.locator(".prose button").count() == 0 and short.locator(".prose p").count() == 1,
+                f"{where}: a short text has no 'more' button",
+            )
+            report.expect(
+                row.locator("td.cell-open button").count() == 1 and short.locator("td.cell-open button").count() == 1,
+                f"{where}: an open cell is a button",
+            )
+            report.expect(
+                row.locator("td", has_text="x-1").locator("button").count() == 0,
+                f"{where}: an open cell whose target is not there is plain text",
+            )
+            row.locator("td.cell-open button").focus()
+            page.keyboard.press("Enter")
+            page.wait_for_selector("#surface tbody tr:has-text('Cable request')", timeout=10000)
+            report.expect(
+                page.locator("#surface tbody tr", has_text="Printer rollers").count() == 0,
+                f"{where}: the open cell jumped to the Cases panel",
+            )
+            page.screenshot(path=str(out / f"{mode}-{scheme}-19-open-jumped.png"))
+            report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
+            page.context.close()
+
         def thresholds(mode: str, scheme: str) -> None:
             # proposal 014: cards coloured by range keys, the Problems tile names what is wrong,
             # Diagnostics leads to the area; a value that is no number has no colour and no error
@@ -1329,6 +1406,12 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                     thresholds(mode, scheme)
                 except Exception as error:
                     report.expect(False, f"thresholds {mode} {scheme} stopped: {str(error).splitlines()[0]}")
+        for mode in modes:
+            for scheme in ("light", "dark"):
+                try:
+                    people(mode, scheme)
+                except Exception as error:
+                    report.expect(False, f"people {mode} {scheme} stopped: {str(error).splitlines()[0]}")
         for extra in (other_panel_stays, live_event, personal, row_without_column, escalate, heuristic, secret_by_name, mapped):
             try:
                 extra()

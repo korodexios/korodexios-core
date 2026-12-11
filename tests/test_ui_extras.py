@@ -108,3 +108,68 @@ def test_extract_finds_the_texts_of_a_ui_table_that_names_the_domain(tmp_path: P
     assert {"Library", "Books overdue", "Reports", "id", "Borrower"} <= set(found)
     assert found["Library"] == "library/kdx_module.toml"
     assert "Library" not in scan_tree(tmp_path, (), domain="other")
+
+
+def _table(*columns: Any) -> dict[str, Any]:
+    return {
+        "id": "loans",
+        "type": "table",
+        "source": "/api/v1/library/loans",
+        "path": "rows",
+        "columns": list(columns),
+    }
+
+
+def _other_panel() -> dict[str, Any]:
+    return {"id": "review", "type": "text", "text": "x"}
+
+
+def test_open_column_validates_target() -> None:
+    good = [
+        {"key": "case", "kind": "open", "opens": "review"},
+        {"key": "case2", "kind": "open", "opens": "loans"},
+        {
+            "key": "case3",
+            "kind": "open",
+            "opens": "other:review",
+        },  # another module: the shell checks
+        {"key": "case4", "kind": "open", "opens": "library:review"},  # this module, spelled out
+    ]
+    manifest = one(panels=[_table(*good), _other_panel()])
+    assert not messages(manifest)
+    columns = manifest["modules"][0]["panels"][0]["columns"]
+    assert [c["opens"] for c in columns] == ["review", "loans", "other:review", "library:review"]
+    assert all(c["kind"] == "open" for c in columns)
+    bad = [
+        {"key": "a", "kind": "open"},  # no target
+        {"key": "b", "kind": "open", "opens": "Review"},  # not the format
+        {"key": "c", "kind": "open", "opens": "a:b:c"},
+        {"key": "d", "kind": "open", "opens": "missing"},  # own module, no such panel
+        {"key": "e", "kind": "open", "opens": "library:missing"},
+        {"key": "f", "kind": "text", "opens": "review"},  # opens means nothing off an open column
+    ]
+    manifest = one(panels=[_table(*bad), _other_panel()])
+    found = " | ".join(messages(manifest))
+    for key in "abcde":
+        assert f"column {key!r}" in found
+    assert "'missing'" in found and "'a:b:c'" in found and "'opens'" in found
+    columns = manifest["modules"][0]["panels"][0]["columns"]
+    assert [c["key"] for c in columns] == list("abcdef")
+    assert all(c.get("kind") != "open" and "opens" not in c for c in columns)  # broken: plain text
+
+
+def test_prose_is_a_cell_kind() -> None:
+    from korodexios_core.kernel.ui_cells import CELL_KINDS
+    from korodexios_core.modules.web_console.module import STATIC_DIR
+
+    assert "prose" in CELL_KINDS and "open" in CELL_KINDS
+    manifest = one(panels=[_table({"key": "text", "label": "Proposed text", "kind": "prose"})])
+    assert not messages(manifest)
+    assert manifest["modules"][0]["panels"][0]["columns"][0] == {
+        "key": "text",
+        "label": "Proposed text",
+        "kind": "prose",
+    }
+    shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
+    assert 'case "prose":' in shell and 'case "open":' in shell
+    assert "K.labelOf" in (STATIC_DIR / "shell-detail.js").read_text(encoding="utf-8")

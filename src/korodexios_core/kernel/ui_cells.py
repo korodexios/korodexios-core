@@ -1,10 +1,14 @@
 """Typed table cells and live refresh: two small parts of a ``[ui]`` panel declaration.
 
 A ``table`` column may carry a ``kind`` the renderer draws in its own way (``chip`` with
-``states``, ``bytes``, ``duration``, ``time``, ``link``, ``code``, ``media``). ``media`` holds a
-path under a static mount of this daemon (audio, video, an image, a PDF): the renderer plays or
-shows it, loading the path itself with the session cookie and a blob with a header token, and
-never follows another host.
+``states``, ``bytes``, ``duration``, ``time``, ``link``, ``code``, ``media``, ``prose``, ``open``).
+``media`` holds a path under a static mount of this daemon (audio, video, an image, a PDF): the
+renderer plays or shows it, loading the path itself with the session cookie and a blob with a
+header token, and never follows another host. prose is human text: wrapped, paragraphs kept
+(blank lines),
+clipped at six lines with a "more" button. ``open`` needs ``opens = "panel"`` or
+``"module:panel"``: the cell is a button that opens that panel (a target the shell does not know
+is drawn as plain text).
 
 Any panel may also say ``refresh_on = ["queue.", "player.track"]``: bus event name prefixes
 (``"*"`` is every event) that make a renderer load it again when such an event arrives on
@@ -19,9 +23,21 @@ from typing import Any
 
 from .ui_states import state_fields
 
-CELL_KINDS = ("text", "chip", "bytes", "duration", "time", "link", "code", "media")
+CELL_KINDS = (
+    "text",
+    "chip",
+    "bytes",
+    "duration",
+    "time",
+    "link",
+    "code",
+    "media",
+    "prose",
+    "open",
+)
 MAX_TOPICS = 8
 _PATH = re.compile(r"^[A-Za-z0-9_.\-]{0,128}$")
+_OPENS = re.compile(r"^([a-z0-9_-]+:)?[a-z0-9_-]+$")
 _TOPIC = re.compile(r"^(\*|[A-Za-z0-9_][A-Za-z0-9_.\-]{0,63})$")
 
 
@@ -37,16 +53,42 @@ def column(item: Any, build: Any, ident: str) -> dict[str, Any] | None:
     if kind not in CELL_KINDS:
         build.issue(f"column {key!r}: kind {kind!r} is not one of {', '.join(CELL_KINDS)}", ident)
         kind = "text"
+    opens = str(item.get("opens") or "") if isinstance(item, Mapping) else ""
+    if kind == "open" and not _OPENS.match(opens):
+        build.issue(
+            f"column {key!r}: open needs opens = 'panel' or 'module:panel', not {opens!r}", ident
+        )
+        kind = "text"
+    elif kind != "open" and opens:
+        build.issue(f"column {key!r}: 'opens' belongs on a column of kind open", ident)
     if isinstance(item, Mapping):
         from .ui_extras import unknown_keys  # late: ui_extras imports this module
 
-        unknown_keys(item, ("key", "label", "kind", "states"), "column", build, ident)
+        unknown_keys(item, ("key", "label", "kind", "states", "opens"), "column", build, ident)
     result: dict[str, Any] = {"key": key, "label": label}
     if kind != "text":
         result["kind"] = kind
+    if kind == "open":
+        result["opens"] = opens
     if kind == "chip" and isinstance(item, Mapping):
         result.update(state_fields(item.get("states"), build, ident))
     return result
+
+
+def check_opens(panels: list[dict[str, Any]], module: str, build: Any) -> None:
+    """Turn an open column into text when it names a panel this module does not have."""
+    known = {panel["id"] for panel in panels}
+    for panel in panels:
+        for col in panel.get("columns", ()):
+            target = col.get("opens", "")
+            owner, _, name = target.rpartition(":")
+            if col.get("kind") != "open" or (owner and owner != module) or name in known:
+                continue
+            message = (
+                f"column {col['key']!r}: opens {target!r}, which is not a panel of this module"
+            )
+            build.issue(message, panel["id"])
+            del col["kind"], col["opens"]
 
 
 def refresh_on(raw: Any, build: Any, ident: str) -> list[str]:

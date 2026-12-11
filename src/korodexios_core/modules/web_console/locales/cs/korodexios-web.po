@@ -2108,3 +2108,11 @@ msgstr "Barva musí vyniknout v motivu, který používáte (3:1). Ikona každé
 #: static/shell-settings.js
 msgid "Too faint on this theme; the default is used."
 msgstr "V tomto motivu je příliš nevýrazná; použije se výchozí."
+
+#: static/shell.js
+msgid "more"
+msgstr "více"
+
+#: static/shell.js
+msgid "less"
+msgstr "méně"

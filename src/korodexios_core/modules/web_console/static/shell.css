@@ -537,3 +537,11 @@ button.plain.small { height: 24px; padding: 0 8px; font-size: 12px; }
 .row-form { border: 1px solid var(--kdx-line); border-radius: 8px; padding: 12px; margin-top: 12px; }
 .row-form .form-title { margin: 0 0 10px; font-size: 15px; overflow-wrap: anywhere; }
 @media (max-width: 699px) { button.plain.small { min-height: 40px; } .tech-tools { gap: 8px; } }
+
+/* prose cells: wrapped human text, six lines, "more" opens the rest */
+td.cell-prose { min-width: 16em; max-width: 42em; }
+.prose-box { line-height: 1.45; max-height: calc(1.45em * 6); overflow: hidden; overflow-wrap: anywhere; }
+.prose-box.open { max-height: none; }
+.prose-box p { margin: 0 0 0.6em; white-space: pre-line; }
+.prose-box p:last-child { margin-bottom: 0; }
+.open-link { text-decoration: underline; }

@@ -96,6 +96,22 @@ columns = ["title", { key = "state", kind = "chip", states = { pending = "waitin
 status = { column = "state", map = { pending = "waiting", resolved = "ok" } }
 refresh_on = ["tickets."]
 
+# human text and a cell that opens another panel (proposal 015): the inspector says "Opened", not opened_at
+[[ui.panels]]
+id = "reviews"
+type = "table"
+title = "Reviews"
+source = "/api/v1/tickets/reviews"
+path = "reviews"
+columns = [
+  "title",
+  { key = "text", label = "Proposed text", kind = "prose" },
+  { key = "opened_at", label = "Opened", kind = "time" },
+  { key = "case", label = "Case", kind = "open", opens = "cases" },
+  # a target in another module that is not there: the shell draws plain text
+  { key = "ref", label = "Reference", kind = "open", opens = "nowhere:review" },
+]
+
 # Home cards: the value decides the colour by range keys (proposal 014)
 [[ui.cards]]
 id = "zero"

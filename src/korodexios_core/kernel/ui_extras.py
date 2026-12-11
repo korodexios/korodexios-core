@@ -33,6 +33,7 @@ import re
 from collections.abc import Iterable, Mapping
 from typing import Any
 
+from . import ui_cells
 from .browser_features import FEATURES, declared
 from .ui_states import RENAMED, state_fields
 from .users import ROLES
@@ -164,6 +165,7 @@ def area(declaration: Mapping[str, Any], entry: dict[str, Any], build: Any, rout
     counts = route(declaration.get("counts"), "ui.counts", build, "")
     if counts:
         entry["counts"] = counts
+    ui_cells.check_opens(entry["panels"], build.module, build)
     cards = _cards(declaration.get("cards"), {p["id"] for p in entry["panels"]}, build, route)
     if cards:
         entry["cards"] = cards

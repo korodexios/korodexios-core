@@ -14,6 +14,10 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 - **Problems tile says what, Diagnostics says where.** The Problems tile on Home names up to three
   of the worst checks as "module · name"; each check in Diagnostics whose module has an area gets an
   "Open {area}" button.
+- **Tables for people.** The inspector names a field by its column label (`Opened`, not `opened_at`);
+  new cell kind `prose` (wrapped human text, paragraphs kept, six lines with a keyboard-reachable
+  "more"/"less") and column kind `open` with `opens = "panel"` or `"module:panel"` (a cell that jumps
+  to a panel; an own-module panel that does not exist is reported, an unknown other module draws text).
 
 ## [0.11.1] - 2026-12-10
 

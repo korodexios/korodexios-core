@@ -2108,3 +2108,11 @@ msgstr "Eine Farbe muss im verwendeten Design hervortreten (3:1). Das Symbol jed
 #: static/shell-settings.js
 msgid "Too faint on this theme; the default is used."
 msgstr "In diesem Design zu blass; es wird die Standardfarbe verwendet."
+
+#: static/shell.js
+msgid "more"
+msgstr "mehr"
+
+#: static/shell.js
+msgid "less"
+msgstr "weniger"
