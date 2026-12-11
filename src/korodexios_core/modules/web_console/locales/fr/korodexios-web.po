@@ -2065,6 +2065,10 @@ msgstr "{action} : {row}"
 msgid "Filled in from the row."
 msgstr "Rempli à partir de la ligne."
 
+#: static/shell-detail.js
+msgid "Filled in from the row, or arguments most people leave alone."
+msgstr "Rempli depuis la ligne, ou arguments que la plupart des gens ne modifient pas."
+
 #: static/shell.js
 msgid "{field} is required."
 msgstr "{field} est obligatoire."

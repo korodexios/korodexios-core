@@ -13,6 +13,8 @@ else the chassis language. ``translate`` returns the source text when nothing tr
 
 from __future__ import annotations
 
+from functools import lru_cache
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from ..config.layered import ConfigSource
@@ -47,6 +49,12 @@ def translate(message: str, domain: str, locale: str, context: CoreContext) -> s
     directory = context.i18n.domains().get(domain)
     if directory is None:
         return message
+    return _view(domain, locale, directory).translate(message, domain=domain)
+
+
+@lru_cache(maxsize=64)
+def _view(domain: str, locale: str, directory: Path) -> I18n:
+    """Return the translator of *domain* in *locale*; its catalogue is parsed once per directory."""
     view = I18n(locale)
     view.register(domain, directory)
-    return view.translate(message, domain=domain)
+    return view

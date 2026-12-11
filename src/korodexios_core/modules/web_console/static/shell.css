@@ -544,4 +544,4 @@ td.cell-prose { min-width: 16em; max-width: 42em; }
 .prose-box.open { max-height: none; }
 .prose-box p { margin: 0 0 0.6em; white-space: pre-line; }
 .prose-box p:last-child { margin-bottom: 0; }
-.open-link { text-decoration: underline; }
+.open-link { text-decoration: underline; white-space: nowrap; }

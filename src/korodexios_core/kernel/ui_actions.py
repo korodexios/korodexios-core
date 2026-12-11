@@ -28,6 +28,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from ..config.layered import is_secret_key
+from .ui_extras import unknown_keys
 
 _SECRET = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
 _COLUMN = re.compile(r"^[A-Za-z0-9_.\-]{1,128}$")
@@ -80,8 +81,6 @@ def when_of(raw: Any) -> dict[str, list[str]] | None:
 
 def _add_when(action: dict[str, Any], item: Mapping[str, Any], build: Any, ident: str) -> None:
     """Check the action's keys, and keep its ``when`` when the shape is right."""
-    from .ui_extras import unknown_keys  # late: ui_extras imports ui_cells, which imports this
-
     unknown_keys(item, ROW_ACTION_KEYS, "row action", build, ident)
     if item.get("when") is None:
         return

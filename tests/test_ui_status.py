@@ -113,5 +113,11 @@ def test_technical_on_other_panel_types_is_reported() -> None:
     assert any("not on 'log'" in m for m in _messages(manifest))
 
 
+def test_a_range_key_in_status_map_is_reported() -> None:
+    manifest = _build({"status": {"column": "state", "map": {"pending": "waiting", ">0": "error"}}})
+    assert any("status.map takes exact values" in m for m in _messages(manifest))
+    assert manifest["issues"] and len(manifest["issues"]) == 1
+
+
 def test_default_patterns() -> None:
     assert "sha*" in TECHNICAL_PATTERNS and "*_id" in TECHNICAL_PATTERNS

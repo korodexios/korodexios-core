@@ -163,9 +163,12 @@
   }
 
   // the form's own fold: the fields that were filled from the row or are not for most people
+  // *filled* is how many of *nodes* the row filled; the note says only what is true of them all
   function formFold(nodes, filled) {
     if (!nodes.length) return null;
-    const note = filled ? "Filled in from the row." : "Arguments most people leave alone.";
+    const note = filled === 0 ? "Arguments most people leave alone."
+      : filled >= nodes.length ? "Filled in from the row."
+        : "Filled in from the row, or arguments most people leave alone.";
     return el("details", { class: "technical" }, [el("summary", { plain: tf("Technical details ({count})", { count: nodes.length }) }),
       el("p", { class: "muted", text: note }), ...nodes]);
   }

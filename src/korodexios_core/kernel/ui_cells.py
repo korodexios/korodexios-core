@@ -4,9 +4,8 @@ A ``table`` column may carry a ``kind`` the renderer draws in its own way (``chi
 ``states``, ``bytes``, ``duration``, ``time``, ``link``, ``code``, ``media``, ``prose``, ``open``).
 ``media`` holds a path under a static mount of this daemon (audio, video, an image, a PDF): the
 renderer plays or shows it, loading the path itself with the session cookie and a blob with a
-header token, and never follows another host. prose is human text: wrapped, paragraphs kept
-(blank lines),
-clipped at six lines with a "more" button. ``open`` needs ``opens = "panel"`` or
+header token, and never follows another host. ``prose`` is human text: wrapped, paragraphs kept
+(blank lines), clipped at six lines with a "more" button. ``open`` needs ``opens = "panel"`` or
 ``"module:panel"``: the cell is a button that opens that panel (a target the shell does not know
 is drawn as plain text).
 

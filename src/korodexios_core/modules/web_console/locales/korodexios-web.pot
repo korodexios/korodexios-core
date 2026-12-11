@@ -2064,6 +2064,10 @@ msgstr ""
 msgid "Filled in from the row."
 msgstr ""
 
+#: static/shell-detail.js
+msgid "Filled in from the row, or arguments most people leave alone."
+msgstr ""
+
 #: static/shell.js
 msgid "{field} is required."
 msgstr ""

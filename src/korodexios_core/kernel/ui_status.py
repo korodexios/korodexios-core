@@ -20,7 +20,7 @@ import re
 from collections.abc import Mapping
 from typing import Any
 
-from .ui_states import states_map
+from .ui_states import RANGE_KEY, states_map
 
 TECHNICAL_PATTERNS: tuple[str, ...] = (
     "hash",
@@ -81,7 +81,16 @@ def _status(raw: Any, panel: dict[str, Any], build: Any, ident: str) -> dict[str
     if "column" not in result:
         build.issue("status needs 'column': the column that holds a row's state", ident)
         return None
-    found = states_map(raw.get("map"), build, ident)
+    given = raw.get("map")
+    if isinstance(given, Mapping):
+        for word in given:
+            if RANGE_KEY.match(str(word)):
+                build.issue(
+                    f"status.map takes exact values, not {str(word)!r}; "
+                    "ranges work on cards and chip columns",
+                    ident,
+                )
+    found = states_map(given, build, ident)
     if found:
         result["map"] = found
     return result

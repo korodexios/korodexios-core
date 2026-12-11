@@ -44,6 +44,10 @@ opened_at) and still folds technical fields by the raw key; a prose cell wraps, 
 clipped at six lines with a "more" button that opens and closes from the keyboard, and has no button when the
 text is short; an open cell jumps to the panel it names (also from the keyboard) and draws plain text when
 the target is not there.
+Other scenarios (each in every mode and scheme): after_action (the "Cases" table above), when_actions (a row
+button shown only when its `when` holds), reject_form (the form for people above), thresholds (cards coloured by
+range keys; the Problems tile names what is wrong; Diagnostics leads to the area; a value that is no number has
+no colour), people (the "Reviews" table above) and slovak (the page and its help in Slovak, formal "vy").
 Screenshots (every mode, light and dark) go to --out [ui-check-out]; look at them.
 
 Playwright is not a dependency of the package: run this with uv as above. The browser is
@@ -1253,6 +1257,10 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                 f"{where}: the inspector names fields by the column label {names}",
             )
             report.expect("opened_at" not in names, f"{where}: the inspector does not show opened_at")
+            folded = [  # the fold is closed: read the text, not what is visible
+                (d.text_content() or "").strip() for d in page.locator("#inspector-body details.technical dl dt").all()
+            ]
+            report.expect("id" in folded, f"{where}: the technical fold names a field by its raw key {folded}")
             box = row.locator(".prose-box")
             more = row.locator(".prose button")
             report.expect(box.locator("p").count() == 5, f"{where}: the paragraphs of the text are kept ({box.locator('p').count()})")

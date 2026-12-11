@@ -1000,6 +1000,9 @@ def test_forms_for_people_fold_hidden_arguments_and_name_a_missing_required_one(
     form = _function_body(shell, "renderForm")
     assert "spec.label" in form and "spec.text" in form and "spec.label ?" not in form
     assert "K.rowForm.folded(" in form and "arg.required" in form
+    note = _function_body(detail, "formFold")  # the note says only what is true of the fields in it
+    assert "Filled in from the row." in note and "Arguments most people leave alone." in note
+    assert "Filled in from the row, or arguments most people leave alone." in note
     assert "fold.open = true" in form  # a required argument in the fold stays reachable
     assert '"{field} is required."' in form
     assert "fields: action.fields || {}" in shell

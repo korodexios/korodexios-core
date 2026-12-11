@@ -2065,6 +2065,10 @@ msgstr "{action}: {row}"
 msgid "Filled in from the row."
 msgstr "Vyplněno z řádku."
 
+#: static/shell-detail.js
+msgid "Filled in from the row, or arguments most people leave alone."
+msgstr "Vyplněno z řádku nebo argumenty, které většina lidí nemění."
+
 #: static/shell.js
 msgid "{field} is required."
 msgstr "{field} je povinné."

@@ -634,6 +634,18 @@ def test_translate_uses_the_domain_in_the_given_locale(tmp_path: Path) -> None:
     assert translate("hello", "nobody", "sk", context) == "hello"
 
 
+def test_translate_reads_a_catalogue_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from korodexios_core.kernel import i18n, translate
+
+    reads: list[Path] = []
+    real = i18n._read_entries
+    monkeypatch.setattr(i18n, "_read_entries", lambda path: (reads.append(path), real(path))[1])
+    context = _page_context(tmp_path)
+    assert translate("hello", "demo", "sk", context) == "ahoj"
+    assert translate("bye {name}", "demo", "sk", context) == "dovidenia {name}"
+    assert len(reads) == 1
+
+
 def test_manifest_carries_module_messages_for_locale(tmp_path: Path) -> None:
     from korodexios_core.kernel.ui_manifest import build_manifest
 

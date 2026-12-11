@@ -1550,7 +1550,7 @@
     const isFolded = (node) => K.rowForm.folded(node.dataset.dest, (panel.fields || {})[node.dataset.dest], rowPlan && rowPlan.hidden.has(node.dataset.dest));
     const folded = fields.filter(isFolded);
     const visible = fields.filter((node) => !isFolded(node));
-    const fold = K.rowForm.formFold(folded, Boolean(rowPlan && folded.some((node) => rowPlan.hidden.has(node.dataset.dest))));
+    const fold = K.rowForm.formFold(folded, rowPlan ? folded.filter((node) => rowPlan.hidden.has(node.dataset.dest)).length : 0);
     later.forEach(({ input, arg, spec }) => api(spec.choices_from).then((payload) => {
       const wanted = remembered()[arg.dest];
       const items = dig(payload, spec.path);
