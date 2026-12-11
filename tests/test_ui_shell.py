@@ -987,3 +987,19 @@ def test_row_actions_are_drawn_only_where_they_apply() -> None:
     cell = shell[start : shell.index("const head = el(", start)]
     assert "actions.filter((action) => K.rows.applies(action, row))" in cell
     assert 'el("td", { class: "row-actions" })' in cell
+
+
+def test_forms_for_people_fold_hidden_arguments_and_name_a_missing_required_one() -> None:
+    from korodexios_core.modules.web_console.module import STATIC_DIR
+
+    shell = (STATIC_DIR / "shell.js").read_text(encoding="utf-8")
+    detail = (STATIC_DIR / "shell-detail.js").read_text(encoding="utf-8")
+    assert "folded" in detail.split("K.rowForm = {")[1]
+    rule = _function_body(detail, "folded")
+    assert "hidden === true" in rule and 'dest === "as_json"' in rule and "hidden !== false" in rule
+    form = _function_body(shell, "renderForm")
+    assert "spec.label" in form and "spec.text" in form and "spec.label ?" not in form
+    assert "K.rowForm.folded(" in form and "arg.required" in form
+    assert "fold.open = true" in form  # a required argument in the fold stays reachable
+    assert '"{field} is required."' in form
+    assert "fields: action.fields || {}" in shell

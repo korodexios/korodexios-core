@@ -15,6 +15,10 @@ rows where every named column holds one of the listed values (values are compare
 matters; a row that lacks a named column does not get the button). The cell stays, so the
 actions column keeps its place. At most 8 columns of 16 values; a wrong shape is reported and
 the key dropped, the action stays.
+
+An action with ``form = true`` may carry ``fields = { note = { kind = "textarea", label = "Why" },
+actor = { hidden = true } }``: the same per-argument tables as a form panel's (see
+:mod:`.ui_fields`), so the form shows "Why" and folds ``--actor`` and ``--json`` away.
 """
 
 from __future__ import annotations
@@ -27,7 +31,18 @@ from ..config.layered import is_secret_key
 
 _SECRET = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
 _COLUMN = re.compile(r"^[A-Za-z0-9_.\-]{1,128}$")
-ROW_ACTION_KEYS = ("id", "label", "command", "args", "confirm", "danger", "form", "secret", "when")
+ROW_ACTION_KEYS = (
+    "id",
+    "label",
+    "command",
+    "args",
+    "confirm",
+    "danger",
+    "form",
+    "secret",
+    "when",
+    "fields",
+)
 MAX_WHEN_COLUMNS = 8
 MAX_WHEN_VALUES = 16
 
@@ -35,15 +50,6 @@ MAX_WHEN_VALUES = 16
 def secret_name_ok(name: str) -> bool:
     """True when *name* can carry a secret: an argument name the masking knows, not 'argv'."""
     return bool(_SECRET.match(name)) and name != "argv" and is_secret_key(name)
-
-
-def field_problem(name: str, kind: str, kinds: tuple[str, ...]) -> str:
-    """Return what is wrong with a form field of *kind* named *name*, or '' when it is fine."""
-    if kind and kind not in kinds:
-        return f"field {name!r}: kind {kind!r} is not one of {', '.join(kinds)}"
-    if kind == "password" and not secret_name_ok(name):
-        return f"field {name!r}: a password field needs a secret-looking name like 'password'"
-    return ""
 
 
 def _text(value: Any) -> str | None:
@@ -87,6 +93,18 @@ def _add_when(action: dict[str, Any], item: Mapping[str, Any], build: Any, ident
         action["when"] = when
 
 
+def _add_fields(action: dict[str, Any], item: Mapping[str, Any], build: Any, ident: str) -> None:
+    """Keep the valid ``fields`` of a row action's form (see :mod:`.ui_fields`)."""
+    from . import ui_fields  # late: ui_fields imports this module
+
+    if item.get("fields") is None:
+        return
+    if shown := ui_fields.fields(item["fields"], build, ident):
+        action["fields"] = shown
+    elif not isinstance(item["fields"], Mapping):
+        build.issue(f"row action {action['id']!r}: fields must be a table of arguments", ident)
+
+
 def row_action(
     item: Mapping[str, Any], command: str, args: dict[str, Any], build: Any, ident: str
 ) -> dict[str, Any] | None:
@@ -106,6 +124,7 @@ def row_action(
             build.issue(f"row action {action_id!r}: form must be true or false", ident)
         elif item["form"]:
             action["form"] = True
+    _add_fields(action, item, build, ident)
     secret = item.get("secret")
     if secret is None:
         return action

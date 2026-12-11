@@ -42,6 +42,8 @@ path = "tickets"
 detail = { source = "/api/v1/tickets/ticket?id={id}", path = "ticket" }
 actions = [
   { id = "reply", label = "Reply", command = "tickets reply", form = true, args = { ticket = "{id}", etag = "{etag}", token = "{token}" } },
+  # a form for people: one textarea "Why"; the actor (required) and --json are folded away
+  { id = "reject", label = "Reject", command = "tickets reject", form = true, args = { ticket = "{id}" }, fields = { note = { kind = "textarea", label = "Why", rows = 3 }, actor = { hidden = true } } },
   { id = "escalate", label = "Escalate", command = "tickets reply", form = true, danger = true, args = { ticket = "{id}" } },
 ]
 columns = [

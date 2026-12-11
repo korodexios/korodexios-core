@@ -116,6 +116,22 @@ class TicketsModule(Module):
                             CliArgument(("--note",), dest="note", help="What to tell them."),
                         ),
                     ),
+                    CliCommand(
+                        name="reject",
+                        help="Reject one ticket.",
+                        module_name=self.name,
+                        handler=_reply,
+                        args=(
+                            CliArgument(("--ticket",), dest="ticket", help="Which ticket."),
+                            CliArgument(("--note",), dest="note", help="Why it is rejected."),
+                            CliArgument(
+                                ("--actor",), dest="actor", help="Who rejects.", required=True
+                            ),
+                            CliArgument(
+                                ("--json",), dest="as_json", action="store_true", help="Emit JSON."
+                            ),
+                        ),
+                    ),
                     *(
                         CliCommand(
                             name=name,

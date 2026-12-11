@@ -526,6 +526,7 @@ details.technical[open] > summary { border-bottom: 1px dashed var(--kdx-line); }
 details.technical > .kv { padding: 10px; }
 details.technical > p.muted { margin: 8px 10px 0; font-size: 12px; }
 details.technical > .field { margin: 10px; }
+form p.error:empty { display: none; }
 .tech-value { display: block; font: 12.5px/1.5 var(--mono); overflow-wrap: anywhere; user-select: all; }
 .tech-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 button.plain.small { height: 24px; padding: 0 8px; font-size: 12px; }

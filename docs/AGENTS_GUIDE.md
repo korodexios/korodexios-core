@@ -684,11 +684,24 @@ that is not an error. The row's actions cell is always drawn, so the columns kee
 **The selected node.** A panel `source` (and a `detail` source, form `args` or button `args`) may hold `{node}`: the shell fills it with the id of the tree node chosen in the side list (URL-encoded in a route, empty until one is chosen) and draws the panel again when the choice changes, so `source = "/api/v1/kb/list?under={node}"` filters a table by the folder that was clicked. It is the only placeholder a panel `source` may hold.
 
 **Choices and widgets (form).** `[ui.panels.fields.<argument>]` says how one argument of the
-command is drawn: `choices_from = "/api/v1/models"` with `path`, `value`, `label` fills a select
-from a route; `kind = "textarea"` (with `rows`), `"number"`, `"slider"` or `"select"`. A number's
+command is drawn: `choices_from = "/api/v1/models"` with `path`, `value`, `text` fills a select
+from a route (`value` and `text` name the keys of each item that give the option's value and its
+visible text); `kind = "textarea"` (with `rows`), `"number"`, `"slider"` or `"select"`. A number's
 `min`, `max` and `step` come from the command's own `CliArgument(minimum=, maximum=, step=)`,
 which the parser enforces too, so the terminal and the form refuse the same values. File upload
 is not part of this release.
+
+**Forms for people (`hidden`, `label`).** Commands are made for terminals and agents; a form is
+for a person. In `[ui.panels.fields.<argument>]`, and in a row action's own `fields` (an action
+with `form = true`), `label = "Why"` replaces the flag as the field's name (translated with the
+module's `i18n` domain, like every visible string) and `hidden = true` folds the argument under
+"Technical details", where it stays reachable. `--json` (`as_json`) is folded in every form unless
+the panel says `hidden = false`. A required argument that is hidden and left empty is named when
+the person presses Run ("--actor is required."), its fold opens and nothing runs. "Same in a
+terminal" always shows every flag that has a value. Example:
+`actions = [{ id = "reject", label = "Reject", command = "tickets reject", form = true,
+args = { ticket = "{id}" }, fields = { note = { kind = "textarea", label = "Why" },
+actor = { hidden = true } } }]`. Unknown keys of a field table are reported with a hint.
 
 ### 8.2 Settings: `kdx config set|unset|schema` and the `settings` panel
 

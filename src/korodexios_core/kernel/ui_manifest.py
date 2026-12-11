@@ -18,10 +18,10 @@ Panel types (every field is plain data; nothing here runs in a browser)::
 A ``table`` column may carry a ``kind`` (``chip`` with optional ``states``, ``bytes``,
 ``duration``, ``time``, ``link``, ``code``, ``media``; see :mod:`.ui_cells`), the table may
 list per-row ``actions`` whose ``args`` use ``{column}`` placeholders, and a ``detail`` route
-opened from a row. A ``form`` may say, per argument, where its choices come from
-(``choices_from``) or how it is drawn (``textarea``, ``number``, ``slider``; limits come from
-the command's own argument). Any panel may name ``refresh_on`` bus event prefixes that make it
-load again. Nothing here is code: the renderer decides colours and widgets.
+opened from a row. A ``form`` (and a row action with ``form = true``) says per argument how it
+is drawn and named: ``choices_from``, ``textarea``, ``number``, ``slider``, ``label``, ``hidden``
+(:mod:`.ui_fields`). Any panel may name ``refresh_on`` bus event prefixes that make it load
+again. Nothing here is code: the renderer decides colours and widgets.
 
 A shell (the window with a ribbon, side list, bottom panel and inspector) reads more optional
 declarations: ``help``, ``position = "bottom"``, ``counts`` and Home ``[[ui.cards]]`` on the
@@ -43,11 +43,10 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-from . import ui_actions, ui_cells, ui_embed, ui_extras, ui_status
+from . import ui_actions, ui_cells, ui_embed, ui_extras, ui_fields, ui_status
 
 MANIFEST_VERSION = 1
 PANEL_TYPES = ("table", "keyvalue", "log", "text", "form", "actions", "settings", "embed")
-FIELD_KINDS = ("text", "textarea", "number", "slider", "select", "password")
 ROUTE_PREFIX = "/api/v1/"
 NODE_PLACEHOLDER = "node"
 """``{node}`` in a panel source, detail source or argument: the id of the tree node selected."""
@@ -425,49 +424,10 @@ def _form(raw: Mapping[str, Any], panel: dict[str, Any], build: _Build, ident: s
         return False
     panel["command"] = command
     panel["args"] = _args(raw.get("args"))
-    fields = _fields(raw.get("fields"), build, ident)
+    fields = ui_fields.fields(raw.get("fields"), build, ident)
     if fields:
         panel["fields"] = fields
     return True
-
-
-def _fields(raw: Any, build: _Build, ident: str) -> dict[str, dict[str, Any]]:
-    """Validate ``[ui.panels.fields.<argument>]`` tables: how one argument is drawn."""
-    if not isinstance(raw, Mapping):
-        return {}
-    fields: dict[str, dict[str, Any]] = {}
-    for dest, spec in list(raw.items())[:MAX_FIELDS]:
-        name = str(dest)
-        if not _IDENT.match(name) or not isinstance(spec, Mapping):
-            build.issue(f"field {name!r} must be a table named after a command argument", ident)
-            continue
-        kind = str(spec.get("kind") or "")
-        if problem := ui_actions.field_problem(name, kind, FIELD_KINDS):
-            build.issue(problem, ident)
-            continue
-        field: dict[str, Any] = {}
-        if kind:
-            field["kind"] = kind
-        source = str(spec.get("choices_from") or "")
-        if source:
-            value, label = str(spec.get("value") or ""), str(spec.get("label") or "")
-            path = str(spec.get("path") or "")
-            if (
-                not source.startswith(ROUTE_PREFIX)
-                or ".." in source
-                or "//" in source
-                or not _ROUTE.match(source)
-                or not all(_PATH.match(part) for part in (value, label, path))
-            ):
-                build.issue(f"field {name!r}: choices_from must be under {ROUTE_PREFIX}", ident)
-                continue
-            field.update({"choices_from": source, "path": path, "value": value, "label": label})
-            field.setdefault("kind", "select")
-        if spec.get("rows") is not None:
-            field["rows"] = min(20, max(1, _int(spec.get("rows"), 4)))
-        if field:
-            fields[name] = field
-    return fields
 
 
 def _settings(raw: Mapping[str, Any], panel: dict[str, Any], build: _Build, ident: str) -> bool:

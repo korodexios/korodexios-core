@@ -150,13 +150,21 @@
     return { values, hidden, title: label };
   }
 
-  // the form's own fold: the fields that were filled from the row
-  function formFold(nodes) {
+  // does this argument sit under the form's fold? Hidden by the panel, filled from the row, or the
+  // --json switch (as_json), which people rarely want unless the panel says hidden = false
+  function folded(dest, spec, filled) {
+    const own = spec || {};
+    return Boolean(filled) || own.hidden === true || (dest === "as_json" && own.hidden !== false);
+  }
+
+  // the form's own fold: the fields that were filled from the row or are not for most people
+  function formFold(nodes, filled) {
     if (!nodes.length) return null;
+    const note = filled ? "Filled in from the row." : "Arguments most people leave alone.";
     return el("details", { class: "technical" }, [el("summary", { plain: tf("Technical details ({count})", { count: nodes.length }) }),
-      el("p", { class: "muted", text: "Filled in from the row." }), ...nodes]);
+      el("p", { class: "muted", text: note }), ...nodes]);
   }
 
   K.technical = { split, view, looksHashed, always };
-  K.rowForm = { plan, formFold };
+  K.rowForm = { plan, formFold, folded };
 });

@@ -499,7 +499,7 @@ def test_form_fields_name_where_choices_come_from_and_how_to_draw() -> None:
                     "choices_from": "/api/v1/models",
                     "path": "items",
                     "value": "id",
-                    "label": "name",
+                    "text": "name",
                 },
                 "body": {"kind": "textarea", "rows": 99},
                 "level": {"kind": "slider"},
@@ -515,13 +515,108 @@ def test_form_fields_name_where_choices_come_from_and_how_to_draw() -> None:
         "choices_from": "/api/v1/models",
         "path": "items",
         "value": "id",
-        "label": "name",
+        "text": "name",
     }
     assert fields["body"] == {"kind": "textarea", "rows": 20}  # capped
     assert fields["level"] == {"kind": "slider"}
     assert set(fields) == {"model", "body", "level"}
     joined = " | ".join(problems)
     assert "carousel" in joined and "choices_from" in joined and "Bad Name" in joined
+
+
+def _form_panel(fields: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
+    return panel_of({"id": "go", "type": "form", "command": "queue submit", "fields": fields})
+
+
+def test_field_hidden_and_label_are_kept() -> None:
+    panel, problems = _form_panel(
+        {
+            "note": {"kind": "textarea", "label": "Why", "rows": 3},
+            "actor": {"hidden": True},
+            "as_json": {"hidden": False},
+            "odd": {"hidden": "yes"},
+            "typo": {"hiden": True, "kind": "text"},
+        }
+    )
+    fields = panel["fields"]
+    assert fields["note"] == {"kind": "textarea", "label": "Why", "rows": 3}
+    assert fields["actor"] == {"hidden": True}
+    assert fields["as_json"] == {"hidden": False}  # a panel may show --json after all
+    assert "hidden" not in fields.get("odd", {})
+    assert any("hidden must be true or false" in p for p in problems)
+    assert any("field key 'hiden' is not read; did you mean 'hidden'?" in p for p in problems)
+
+
+def test_field_label_is_translated_with_module_domain() -> None:
+    declaration = {
+        "i18n": "demo",
+        "panels": [
+            {
+                "id": "go",
+                "type": "form",
+                "command": "queue submit",
+                "fields": {
+                    "note": {"label": "Why"},
+                    "model": {
+                        "choices_from": "/api/v1/models",
+                        "path": "items",
+                        "value": "id",
+                        "text": "name",
+                        "label": "Which model",
+                    },
+                },
+            }
+        ],
+    }
+    manifest = build_manifest(
+        [("demo", declaration)],
+        known_commands=COMMANDS,
+        translate=lambda message, domain: f"{domain}:{message}".upper(),
+    )
+    fields = manifest["modules"][0]["panels"][0]["fields"]
+    assert fields["note"]["label"] == "DEMO:WHY"
+    # both meanings live side by side: the person's label, and the column that gives option text
+    assert fields["model"]["label"] == "DEMO:WHICH MODEL" and fields["model"]["text"] == "name"
+
+
+def test_row_action_fields_are_validated() -> None:
+    plain = {"id": "jobs", "type": "table", "source": "/api/v1/queue"}
+    action = {
+        "id": "reject",
+        "command": "queue purge",
+        "form": True,
+        "fields": {
+            "note": {"kind": "textarea", "label": "Why"},
+            "actor": {"hidden": True},
+            "bad": {"kind": "carousel"},
+            "Bad Name": {"kind": "text"},
+        },
+    }
+    panel, problems = panel_of({**plain, "actions": [action]})
+    assert panel["actions"][0]["fields"] == {
+        "note": {"kind": "textarea", "label": "Why"},
+        "actor": {"hidden": True},
+    }
+    assert any("carousel" in p for p in problems) and any("Bad Name" in p for p in problems)
+    panel, problems = panel_of({**plain, "actions": [{**action, "fields": "note"}]})
+    assert [a["id"] for a in panel["actions"]] == ["reject"] and "fields" not in panel["actions"][0]
+    panel, _ = panel_of({**plain, "actions": [{"id": "a", "command": "queue purge"}]})
+    assert "fields" not in panel["actions"][0]
+
+
+def test_ui_fields_module_owns_field_kinds() -> None:
+    from korodexios_core.kernel import ui_fields, ui_manifest
+
+    assert ui_fields.FIELD_KINDS == (
+        "text",
+        "textarea",
+        "number",
+        "slider",
+        "select",
+        "password",
+    )
+    assert not hasattr(ui_manifest, "FIELD_KINDS") and not hasattr(ui_manifest, "_fields")
+    assert "ui_fields.fields(" in Path(ui_manifest.__file__).read_text(encoding="utf-8")
 
 
 def test_settings_panel_points_at_the_schema_route() -> None:

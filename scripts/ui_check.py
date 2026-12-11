@@ -27,7 +27,10 @@ under a closed "Technical details" that opens from the keyboard and keeps every 
 admin's "Show to everyone" keeps a field in view for all (and is removed again); the personal
 "Always show technical details" switch keeps all in view. A form opened from a row ("Reply") is
 titled with the row's first column, asks only for what the row cannot fill (a secret is never
-filled), keeps the filled fields in a fold, and remembers nothing from one row to the next.
+filled), keeps the filled fields in a fold, and remembers nothing from one row to the next. A form
+for people ("Reject"): only the textarea "Why" in view, the row's ticket, the required --actor
+(hidden) and --json in the fold, "Same in a terminal" with every flag; Run with --actor empty
+names it, opens the fold and runs nothing.
 Status colours: Settings, Look, Status colours refuses a pale colour live (naming the ratio) and keeps
 the old one, saves a good one, switches bubbles to dots, drops one state's bubble, keeps every bubble's
 text readable (4.5:1) on its colour, keeps the icons, survives a reload, and "Reset to defaults" leaves
@@ -46,6 +49,7 @@ Exit codes: 0 clean, 1 problems found, 2 usage or setup error.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import shutil
@@ -557,6 +561,64 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             report.expect(
                 form.locator("#f-queue-reply-ticket").input_value() == "t-3",
                 f"{where}: the next row fills its own values, nothing is remembered",
+            )
+            report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
+            page.context.close()
+
+        def reject_form(mode: str, scheme: str) -> None:
+            # proposal 013: a form for people shows "Why" only; the required --actor and --json are folded
+            where = f"reject form {mode} {scheme}"
+            page = open_page(mode, scheme)
+            pick_queue(page)
+            page.locator("#surface tbody tr", has_text="Login loop").get_by_role(
+                "button", name="Reject"
+            ).click()
+            form = page.locator("#surface form.row-form")
+            form.wait_for()
+            report.expect(
+                [n.inner_text() for n in form.locator(":scope > .field label").all()] == ["Why"]
+                and form.locator("#f-queue-reject-note").evaluate("e => e.tagName") == "TEXTAREA",
+                f"{where}: only the labelled textarea 'Why' is in view",
+            )
+            fold = form.locator("details.technical")
+            inside = [(n.text_content() or "") for n in fold.locator(".field label").all()]
+            report.expect(
+                fold.get_attribute("open") is None
+                and fold.locator("summary").inner_text().strip() == "Technical details (3)"
+                and inside == ["--ticket", "--actor", "--json"],
+                f"{where}: row-filled, hidden and --json arguments are in the closed fold {inside}",
+            )
+            page.screenshot(path=str(out / f"{mode}-{scheme}-10-reject-form.png"))
+            sent: list[Any] = []
+            page.on("request", lambda r: sent.append(r))
+            form.get_by_role("button", name="Run").click()
+            report.expect(
+                form.locator("p.error").inner_text() == "--actor is required."
+                and fold.get_attribute("open") is not None
+                and page.evaluate("document.activeElement.id") == "f-queue-reject-actor",
+                f"{where}: the required hidden --actor is named, its fold opens and it has focus",
+            )
+            report.expect(
+                not [r for r in sent if "tickets reject" in (r.post_data or "")],
+                f"{where}: nothing ran while a required argument was empty",
+            )
+            page.screenshot(path=str(out / f"{mode}-{scheme}-11-reject-required.png"))
+            form.locator("#f-queue-reject-actor").fill("ann")
+            form.locator("#f-queue-reject-note").fill("Duplicate of t-1")
+            form.locator("#f-queue-reject-as_json").check()
+            report.expect(
+                "--json" in form.locator(".preview").inner_text(),
+                f"{where}: 'Same in a terminal' shows every flag, --json too",
+            )
+            form.locator("#f-queue-reject-as_json").uncheck()
+            with page.expect_request(
+                lambda r: r.url.endswith("/api/v1/rpc") and "tickets reject" in (r.post_data or "")
+            ) as sent_request:
+                form.get_by_role("button", name="Run").click()
+            argv = json.loads(sent_request.value.post_data or "{}")["args"]["argv"]
+            report.expect(
+                argv == ["--ticket", "t-2", "--note", "Duplicate of t-1", "--actor", "ann"],
+                f"{where}: the command gets the row, the reason and the actor {argv}",
             )
             report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
             page.context.close()
@@ -1180,7 +1242,7 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                     )
         for mode in modes:
             for scheme in ("light", "dark"):
-                for scenario in (technical, row_form, states):
+                for scenario in (technical, row_form, reject_form, states):
                     try:
                         scenario(mode, scheme)
                     except Exception as error:

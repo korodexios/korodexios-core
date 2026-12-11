@@ -1266,7 +1266,7 @@
       const command = commandEntry(action.command);
       const secret = (dest) => Boolean(command && command.args.some((arg) => arg.dest === dest && arg.secret === true));
       const shape = K.rowForm.plan(action, row, columns, secret);
-      renderForm(detail, { id: `${panel.id || "table"}-${action.id}`, command: action.command, args: {}, fields: {} }, area, { plan: shape, after: reload, close: () => detail.replaceChildren(), confirm: Boolean(action.confirm || action.danger) });
+      renderForm(detail, { id: `${panel.id || "table"}-${action.id}`, command: action.command, args: {}, fields: action.fields || {} }, area, { plan: shape, after: reload, close: () => detail.replaceChildren(), confirm: Boolean(action.confirm || action.danger) });
     };
     const actionCell = (row) => {
       const cell = el("td", { class: "row-actions" });
@@ -1475,7 +1475,8 @@
     const fields = command.args.map((arg) => {
       const spec = (panel.fields || {})[arg.dest] || {};
       const secret = spec.kind === "password" || arg.secret === true; // masked, never remembered, sent in the body only
-      const label = spec.kind === "password" ? t("Password") : arg.positional ? arg.dest : arg.flags[arg.flags.length - 1];
+      const flag = arg.positional ? arg.dest : arg.flags[arg.flags.length - 1];
+      const label = spec.label || (spec.kind === "password" ? t("Password") : flag); // a declared label is already in the person's language
       let input;
       let extra = null;
       const id = `f-${panel.id}-${arg.dest}`;
@@ -1493,20 +1494,22 @@
       inputs.set(arg.dest, { input, arg, spec, secret });
       const hint = el("small", { class: "muted", text: spec.kind === "password" ? "At least 8 characters. The console does not remember it." : (arg.help || "") });
       const field = arg.kind === "flag"
-        ? el("div", { class: "field check" }, [input, el("label", { for: id, text: label }), hint])
-        : el("div", { class: "field" }, [el("label", { for: id, text: label }), input, ...(extra ? [extra] : []), hint]);
+        ? el("div", { class: "field check" }, [input, el("label", { for: id, plain: label }), hint])
+        : el("div", { class: "field" }, [el("label", { for: id, plain: label }), input, ...(extra ? [extra] : []), hint]);
       field.dataset.dest = arg.dest;
+      inputs.get(arg.dest).label = label;
       return field;
     });
-    const folded = rowPlan ? fields.filter((node) => rowPlan.hidden.has(node.dataset.dest)) : [];
-    const visible = rowPlan ? fields.filter((node) => !rowPlan.hidden.has(node.dataset.dest)) : fields;
-    const fold = rowPlan ? K.rowForm.formFold(folded) : null;
+    const isFolded = (node) => K.rowForm.folded(node.dataset.dest, (panel.fields || {})[node.dataset.dest], rowPlan && rowPlan.hidden.has(node.dataset.dest));
+    const folded = fields.filter(isFolded);
+    const visible = fields.filter((node) => !isFolded(node));
+    const fold = K.rowForm.formFold(folded, Boolean(rowPlan && folded.some((node) => rowPlan.hidden.has(node.dataset.dest))));
     later.forEach(({ input, arg, spec }) => api(spec.choices_from).then((payload) => {
       const wanted = remembered()[arg.dest];
       const items = dig(payload, spec.path);
       (Array.isArray(items) ? items : []).forEach((item) => {
         const value = spec.value ? dig(item, spec.value) : item;
-        const text = spec.label ? dig(item, spec.label) : value;
+        const text = spec.text ? dig(item, spec.text) : value;
         if (value === null || value === undefined || typeof value === "object") return;
         input.append(el("option", { value: String(value), plain: text === null || text === undefined ? String(value) : String(text) }));
       });
@@ -1539,6 +1542,14 @@
       : !can(command.role) ? tf("This command needs the {role} role; you are {mine}. An admin can change that: kdx users role NAME {role}", { role: command.role, mine: (state.me && state.me.role) || "-" })
         : command.danger ? t("This command changes files or state, so Run asks for a second click.") : "";
     const preview = el("code", { class: "preview" });
+    const problem = el("p", { class: "error", role: "alert" });
+    // a required argument left empty is named, and its fold is opened so it can be reached
+    const firstMissing = () => {
+      for (const entry of inputs.values()) {
+        if (entry.arg.required && entry.arg.kind !== "flag" && entry.input.value.trim() === "") return { entry };
+      }
+      return null;
+    };
     const showPreview = () => { preview.textContent = ["kdx", ...command.path.split(" "), ...argvFrom(command, collect())].map(shellQuote).join(" "); };
     const run = el("button", { type: "submit", text: "Run", disabled: !allowed });
     const personal = [
@@ -1549,14 +1560,21 @@
     const close = rowPlan ? [el("button", { type: "button", class: "plain", text: "Close", onclick: options.close })] : [];
     const form = el("form", rowPlan ? { class: "row-form" } : {}, [...(rowPlan ? [el("h3", { class: "form-title", plain: rowPlan.title })] : []),
       ...(notice ? [el("p", { class: `notice${allowed ? " warning" : ""}`, plain: notice })] : []), ...visible, ...(fold ? [fold] : []),
-      el("div", { class: "preview-row" }, [el("span", { class: "muted", text: "Same in a terminal:" }), preview]),
+      problem, el("div", { class: "preview-row" }, [el("span", { class: "muted", text: "Same in a terminal:" }), preview]),
       el("div", { class: "row" }, [run, ...(rowPlan ? close : personal)])]);
-    form.addEventListener("input", showPreview);
+    form.addEventListener("input", () => { problem.textContent = ""; showPreview(); });
     form.addEventListener("change", showPreview);
     showPreview();
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       if (!allowed) return;
+      const missing = firstMissing();
+      if (missing) {
+        if (fold && fold.contains(missing.entry.input)) fold.open = true;
+        problem.textContent = tf("{field} is required.", { field: missing.entry.label });
+        missing.entry.input.focus();
+        return;
+      }
       if ((command.danger || (rowPlan && options.confirm)) && !armed(run, t("Click again to run"))) return; // a row action's confirm/danger survives the form
       const values = collect();
       if (!rowPlan) savePrefs({ values: { [formKey]: forget((prefs().values || {})[formKey], values) } }).catch(() => {});
