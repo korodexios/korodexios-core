@@ -568,7 +568,7 @@ label = "Books overdue"
 source = "/api/v1/library/stats"
 path = "overdue"             # dotted key into the answer
 kind = "number"              # text | number | bytes | duration | time
-states = { "0" = "ok" }      # value -> error|waiting|warning|running|ok|done (the card's colour)
+states = { "0" = "done", ">0" = "waiting" }  # value or range -> error|waiting|warning|running|ok|done
 opens = "loans"              # a panel of this module; a click on the card opens it
 
 [[ui.panels]]
@@ -663,7 +663,7 @@ pick another prefix (the `react` and `vue` tiers use `/app/`), so its client rou
 followed), `code` or `media` (a path under a static mount of this daemon, such as
 `/takes/a.mp3`: audio and video play, images show, anything else is a link; with the session
 cookie the element loads the path itself with Range requests, with a header token the file is
-fetched once and played from a blob; another host or an `/api/` path is shown as text). A `chip` takes `states = { pending = "waiting", failed = "error" }` with the six states, most severe
+fetched once and played from a blob; another host or an `/api/` path is shown as text). A card or a `chip` column may colour a number by range: a key `">0"`, `">=5"`, `"<0"` or `"<=-1.5"` (an operator and a number, nothing else) is a range; any other key is an exact value as always. The exact key is tried first (`"0"` wins over `">=0"`), then the first range in the order written that holds; a value that is no number (`"n/a"`, `""`, null, `"12 GB"`) matches no range and has no colour, and a card shows the state's word and icon beside its colour. A `chip` takes `states = { pending = "waiting", failed = "error" }` with the six states, most severe
 first: `error`, `waiting`, `warning`, `running`, `ok`, `done` (the same words every project uses, so the
 console can count and colour them; a state is never shown by colour alone); common words (`done`,
 `failed`, `queued`) get a state without any declaration, and the colours are the renderer's business. `actions = [{ id, label, command, args,

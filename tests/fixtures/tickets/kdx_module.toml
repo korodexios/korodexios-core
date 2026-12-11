@@ -13,6 +13,8 @@ icon = "task"
 order = 5
 counts = "/api/v1/tickets/counts"
 
+# cards coloured by threshold: exact "0" wins over the ranges; a value that is no number has no colour
+
 [[ui.panels]]
 id = "open"
 type = "text"
@@ -93,3 +95,68 @@ actions = [
 columns = ["title", { key = "state", kind = "chip", states = { pending = "waiting", resolved = "ok" } }]
 status = { column = "state", map = { pending = "waiting", resolved = "ok" } }
 refresh_on = ["tickets."]
+
+# Home cards: the value decides the colour by range keys (proposal 014)
+[[ui.cards]]
+id = "zero"
+label = "Zero stock"
+source = "/api/v1/tickets/stats"
+path = "zero"
+opens = "cases"
+states = { "0" = "done", ">0" = "waiting", ">=0" = "error" }
+
+[[ui.cards]]
+id = "three"
+label = "Three waiting"
+source = "/api/v1/tickets/stats"
+path = "three"
+opens = "cases"
+states = { "0" = "done", ">0" = "waiting", ">=0" = "error" }
+
+[[ui.cards]]
+id = "na"
+label = "Not available"
+source = "/api/v1/tickets/stats"
+path = "na"
+opens = "cases"
+states = { "0" = "done", ">0" = "waiting", ">=0" = "error" }
+
+[[ui.cards]]
+id = "blank"
+label = "Blank"
+source = "/api/v1/tickets/stats"
+path = "blank"
+opens = "cases"
+states = { "0" = "done", ">0" = "waiting", ">=0" = "error" }
+
+[[ui.cards]]
+id = "missing"
+label = "Missing"
+source = "/api/v1/tickets/stats"
+path = "missing"
+opens = "cases"
+states = { "0" = "done", ">0" = "waiting", ">=0" = "error" }
+
+[[ui.cards]]
+id = "size"
+label = "Size"
+source = "/api/v1/tickets/stats"
+path = "size"
+opens = "cases"
+states = { "0" = "done", ">0" = "waiting", ">=0" = "error" }
+
+[[ui.cards]]
+id = "digits"
+label = "Digits text"
+source = "/api/v1/tickets/stats"
+path = "digits"
+opens = "cases"
+states = { "0" = "done", ">0" = "waiting", ">=0" = "error" }
+
+[[ui.cards]]
+id = "big"
+label = "Big"
+source = "/api/v1/tickets/stats"
+path = "big"
+opens = "cases"
+states = { ">0" = "waiting", ">=10" = "error" }

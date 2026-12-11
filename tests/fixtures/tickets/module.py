@@ -6,6 +6,7 @@ from typing import Any
 
 from korodexios_core.kernel.cli_contract import CliArgument, CliCommand, CliRequest, CliSurface
 from korodexios_core.kernel.contract import Module
+from korodexios_core.kernel.diagnostics import diagnostic_check
 from korodexios_core.kernel.ipc import IpcRoute
 
 COUNTS = {"waiting": 3, "error": 1, "done": 9}
@@ -88,6 +89,18 @@ def _ticket(request: Any) -> dict[str, Any]:
     return {"ticket": next((row for row in QUEUE["tickets"] if row["id"] == wanted), {})}
 
 
+STATS = {
+    "zero": 0,
+    "three": 3,
+    "na": "n/a",
+    "blank": "",
+    "missing": None,
+    "size": "12 GB",
+    "digits": "3",
+    "big": 12,
+}
+
+
 def _reply(request: CliRequest) -> int:
     return 0
 
@@ -146,6 +159,17 @@ class TicketsModule(Module):
             )
         )
 
+    def diagnostics(self) -> tuple[Any, ...]:
+        return (
+            diagnostic_check(
+                "backlog",
+                "Three tickets wait over a week",
+                severity="warning",
+                hint="Answer the oldest ones.",
+                module=self.name,
+            ),
+        )
+
     def ipc_routes(self) -> tuple[Any, ...]:
         fixed = tuple(
             IpcRoute(path=path, handler=lambda request, body=body: dict(body), module=self.name)
@@ -154,6 +178,7 @@ class TicketsModule(Module):
                 ("/api/v1/tickets/archive/counts", ARCHIVE),
                 ("/api/v1/tickets/queue", QUEUE),
                 ("/api/v1/tickets/intake", INTAKE),
+                ("/api/v1/tickets/stats", STATS),
             )
         )
         return (

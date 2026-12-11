@@ -2005,6 +2005,10 @@ msgstr "En attente depuis le plus longtemps"
 msgid "State: {state}"
 msgstr "État : {state}"
 
+#: static/shell-builtin.js
+msgid "Open {area}"
+msgstr "Ouvrir {area}"
+
 #: static/shell-rows.js
 msgid "Error"
 msgstr "Erreur"

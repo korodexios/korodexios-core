@@ -32,14 +32,30 @@
     done: ["done", "finished", "cancelled"],
   };
 
-  // THE state of a value, for the chip, the row colour and the sorting alike: a declared map first,
-  // then the usual words; case never matters; a value nothing names has no state ("": no colour)
-  function stateOf(value, map) {
+  // a range key ["op", number, state] holds for a value that is a number: a number, or a text that
+  // is one ("3"); a blank text, null, a boolean or "12 GB" is no number, so no range holds
+  const COMPARE = { ">": (a, b) => a > b, ">=": (a, b) => a >= b, "<": (a, b) => a < b, "<=": (a, b) => a <= b };
+  function rangeState(value, ranges) {
+    const number = typeof value === "number" || (typeof value === "string" && value.trim() !== "") ? Number(value) : NaN;
+    if (!Number.isFinite(number)) return "";
+    const hit = (ranges || []).find((range) => COMPARE[range[0]] && COMPARE[range[0]](number, Number(range[1])));
+    return hit ? String(hit[2]).toLowerCase() : "";
+  }
+
+  // THE state of a value, for the chip, the row colour, the cards and the sorting alike: a declared
+  // map first (the exact value), then the first range that holds, then the usual words; case never
+  // matters; a value nothing names has no state ("": no colour)
+  function stateOf(value, map, ranges) {
     if (value === null || value === undefined) return "";
     const word = String(value).toLowerCase();
     const own = Object.entries(map || {}).find(([key]) => String(key).toLowerCase() === word);
-    const named = own ? String(own[1]).toLowerCase() : Object.keys(STATE_WORDS).find((state) => STATE_WORDS[state].includes(word));
+    const named = own ? String(own[1]).toLowerCase() : rangeState(value, ranges) || Object.keys(STATE_WORDS).find((state) => STATE_WORDS[state].includes(word));
     return STATES.includes(named) ? named : "";
+  }
+
+  // the word and icon that tell a state beside its colour (cards; rows have their own mark)
+  function stateWord(state) {
+    return el("small", { class: "state-word" }, [icon(state === "ok" || state === "done" ? `row-${state}` : `state-${state}`, 12), el("span", { plain: t(WORDS[state]) })]);
   }
 
   const rowState = (status, row) => stateOf(dig(row, status.column), status.map);
@@ -162,5 +178,5 @@
     });
   }
 
-  K.rows = { applies, rowKey, stateOf, rowState, withStatus, sortRows, viewOf, viewMenu, markRow };
+  K.rows = { applies, rowKey, stateOf, stateWord, rowState, withStatus, sortRows, viewOf, viewMenu, markRow };
 });

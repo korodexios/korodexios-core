@@ -17,7 +17,7 @@ import re
 from collections.abc import Mapping
 from typing import Any
 
-from .ui_states import states_map
+from .ui_states import state_fields
 
 CELL_KINDS = ("text", "chip", "bytes", "duration", "time", "link", "code", "media")
 MAX_TOPICS = 8
@@ -45,9 +45,7 @@ def column(item: Any, build: Any, ident: str) -> dict[str, Any] | None:
     if kind != "text":
         result["kind"] = kind
     if kind == "chip" and isinstance(item, Mapping):
-        chosen = states_map(item.get("states"), build, ident)
-        if chosen:
-            result["states"] = chosen
+        result.update(state_fields(item.get("states"), build, ident))
     return result
 
 

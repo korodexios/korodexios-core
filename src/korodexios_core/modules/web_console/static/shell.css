@@ -413,6 +413,10 @@ audio { max-width: 16rem; vertical-align: middle; }
 }
 .tile strong { font-size: 16px; }
 .tile span { color: var(--kdx-muted); font-size: 12px; }
+.tile small { display: block; font-size: 12px; margin-top: 2px; }
+.tile .state-word { display: inline-flex; align-items: center; gap: 4px; }
+.tile .tile-line { color: var(--kdx-muted); overflow-wrap: anywhere; }
+.check .open-area { margin-top: 4px; }
 button.tile:hover { background: var(--kdx-sel); }
 .tile.state-ok { border-left-color: var(--state-ok); }
 .tile.state-waiting { border-left-color: var(--state-waiting); }

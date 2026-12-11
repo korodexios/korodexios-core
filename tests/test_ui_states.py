@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from korodexios_core.kernel.ui_states import SEVERITY, STATES, states_map
+from korodexios_core.kernel.ui_states import SEVERITY, STATES, ranges_of, states_map
 from korodexios_core.kernel.ui_theme import ThemeError, parse_theme
 from korodexios_core.kernel.ui_tree import TreeError, node, nodes_payload
 
@@ -135,11 +135,79 @@ def test_the_chip_the_row_colour_and_the_sort_read_one_state_lookup() -> None:
     shell = (static / "shell.js").read_text(encoding="utf-8")
     rows = (static / "shell-rows.js").read_text(encoding="utf-8")
     assert "STATE_WORDS" not in shell and "function stateOf" not in shell, "one lookup only"
-    assert "K.rows.stateOf(value, column.states)" in shell
+    assert "K.rows.stateOf(value, column.states, column.ranges)" in shell
     assert "K.rows.withStatus(declared, panel.status)" in shell
     assert re.search(r"const rowState = \(status, row\) => stateOf\(", rows)
-    lookup = re.search(r"function stateOf\(value, map\) \{(.*?)\n  \}", rows, re.S)
+    lookup = re.search(r"function stateOf\(value, map, ranges\) \{(.*?)\n  \}", rows, re.S)
     assert lookup is not None
     body = lookup.group(1)
     assert "toLowerCase()" in body and '"done"' not in body
     assert "withStatus" in rows and "status.map" in rows
+
+
+def test_states_split_exact_and_ranges() -> None:
+    build = _Build()
+    raw = {"0": "done", ">0": "waiting", ">=10": "error", "12 GB": "ok", "<-1.5": "warning"}
+    assert states_map(raw, build, "jobs") == {"0": "done", "12 GB": "ok"}
+    assert ranges_of(raw, build, "jobs") == [
+        [">", 0, "waiting"],
+        [">=", 10, "error"],
+        ["<", -1.5, "warning"],
+    ]
+    assert build.issues == []
+    assert ranges_of(None, build, "x") == [] and ranges_of(["a"], build, "x") == []
+
+
+def test_a_key_that_is_not_a_number_after_the_operator_is_an_exact_value() -> None:
+    raw = {">abc": "error", "> 1": "error", "=>1": "error", ">1e3": "error", ">": "error"}
+    assert ranges_of(raw, _Build(), "x") == []
+    assert set(states_map(raw, _Build(), "x")) == set(raw)
+
+
+def test_bad_range_state_is_reported() -> None:
+    build = _Build()
+    assert ranges_of({">5": "warnin", ">9": "error"}, build, "jobs") == [[">", 9, "error"]]
+    assert len(build.issues) == 1
+    assert "state 'warnin' for '>5'" in build.issues[0]
+    assert "did you mean 'warning'?" in build.issues[0]
+    again = _Build()  # a range key is reported once, by ranges_of, not by states_map as well
+    states_map({">5": "warnin"}, again, "jobs")
+    assert again.issues == []
+
+
+def test_card_and_chip_carry_ranges() -> None:
+    table = {"id": "jobs", "type": "table", "source": "/api/v1/queue", "path": "tasks"}
+    panel, problems = panel_of(
+        {
+            **table,
+            "columns": [{"key": "n", "kind": "chip", "states": {"0": "done", ">0": "waiting"}}],
+        }
+    )
+    assert problems == []
+    assert panel["columns"][0]["states"] == {"0": "done"}
+    assert panel["columns"][0]["ranges"] == [[">", 0, "waiting"]]
+    only, _ = panel_of(
+        {**table, "columns": [{"key": "n", "kind": "chip", "states": {">0": "waiting"}}]}
+    )
+    assert "states" not in only["columns"][0]
+    assert only["columns"][0]["ranges"] == [[">", 0, "waiting"]]
+    card = {"id": "open", "source": "/api/v1/library/stats", "path": "open"}
+    manifest = one(cards=[{**card, "states": {"0": "done", ">0": "waiting", ">=5": "error"}}])
+    (found,) = manifest["modules"][0]["cards"]
+    assert found["states"] == {"0": "done"}
+    assert found["ranges"] == [[">", 0, "waiting"], [">=", 5, "error"]]
+    plain = one(cards=[{**card, "states": {"0": "done"}}])["modules"][0]["cards"][0]
+    assert "ranges" not in plain
+
+
+def test_the_shell_tries_the_exact_key_then_ranges_and_never_throws_on_other_values() -> None:
+    static = CORE / "modules/web_console/static"
+    rows = (static / "shell-rows.js").read_text(encoding="utf-8")
+    builtin = (static / "shell-builtin.js").read_text(encoding="utf-8")
+    lookup = re.search(r"function stateOf\(value, map, ranges\) \{(.*?)\n  \}", rows, re.S)
+    assert lookup is not None
+    body = lookup.group(1)
+    assert body.index("own") < body.index("ranges") < body.index("STATE_WORDS")
+    assert "Number.isFinite" in rows and "trim()" in rows
+    assert "K.rows.stateOf(value, card.states, card.ranges)" in builtin
+    assert "(card.states || {})[String(value)]" not in builtin

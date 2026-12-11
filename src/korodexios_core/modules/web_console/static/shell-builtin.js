@@ -73,6 +73,15 @@
     return el("div", { class: "scroll-x" }, [el("table", {}, [el("thead", {}, [head]), el("tbody", {}, body)])]);
   }
 
+  // the Problems tile: the counts, then up to three lines naming the worst checks
+  function problemsTile(diag) {
+    const node = tile("Problems", tf("Errors: {errors} · warnings: {warnings}", { errors: diag.errors || 0, warnings: diag.warnings || 0 }), diag.errors ? "error" : diag.warnings ? "warning" : "ok", () => K.go("system", "diagnostics"));
+    const rank = { error: 0, warning: 1 };
+    (diag.checks || []).filter((c) => c.severity in rank).sort((a, b) => rank[a.severity] - rank[b.severity]).slice(0, 3)
+      .forEach((c) => node.append(el("small", { class: "tile-line", plain: `${c.module} · ${c.name}` })));
+    return node;
+  }
+
   const modulesOf = (status) => ((status.modules || {}).modules || []);
 
   // ---- Home ------------------------------------------------------------------------------
@@ -88,7 +97,7 @@
     const failed = modulesOf(status).filter((m) => m.state === "failed").length;
     const tiles = el("div", { class: "tiles" }, [
       tile("Modules running", `${running}/${modules.total || modulesOf(status).length}`, failed ? "error" : "ok", () => K.go("system", "modules")),
-      tile("Problems", tf("Errors: {errors} · warnings: {warnings}", { errors: diag.errors || 0, warnings: diag.warnings || 0 }), diag.errors ? "error" : diag.warnings ? "warning" : "ok", () => K.go("system", "diagnostics")),
+      problemsTile(diag),
       tile("Scheduled tasks", tf("Tasks: {count} · failed: {failures}", { count: (sched.tasks || []).length, failures: sched.failures || 0 }), sched.failures ? "warning" : "", () => K.go("system", "tasks")),
       tile("Up for", K.fmtDuration(app.uptime_seconds || 0), "", () => K.go("system", "daemon")),
       tile("Memory", (status.memory || {}).rss || "-", ""),
@@ -117,8 +126,8 @@
         const shown = card.kind === "bytes" ? K.fmtBytes(value) : card.kind === "duration" ? K.fmtDuration(value)
           : card.kind === "time" ? K.fmtTime(value) : value == null ? "-" : K.fmt(value);
         node.querySelector("strong").textContent = shown;
-        const state = (card.states || {})[String(value)];
-        if (state) node.classList.add(`state-${state}`);
+        const state = K.rows.stateOf(value, card.states, card.ranges);
+        if (state) { node.classList.add(`state-${state}`); node.append(K.rows.stateWord(state)); }
       }).catch((error) => { node.querySelector("strong").textContent = "-"; node.title = error.message; });
     }));
     return [el("h2", { text: "Your modules" }), row];
@@ -227,6 +236,12 @@
     content.replaceChildren(table, runs);
   }
 
+  // a check whose module has an area of its own gets a button that opens it
+  function openArea(module) {
+    const area = K.areas().find((item) => item.entry && item.entry.module === module);
+    return area ? [el("button", { type: "button", class: "open-area", onclick: () => K.go(area.id) }, [el("span", { plain: tf("Open {area}", { area: area.title }) })])] : [];
+  }
+
   async function renderDiagnostics(content) {
     const diag = (await api("/api/v1/status")).diagnostics || {};
     const order = { error: 0, warning: 1, info: 2 };
@@ -240,6 +255,7 @@
         el("strong", { plain: `${c.module} · ${c.name}` }),
         el("div", { plain: c.message }),
         ...(c.hint ? [el("div", { class: "muted", plain: c.hint })] : []),
+        ...openArea(c.module),
       ])) : [el("li", { class: "muted", text: "No errors and no warnings." })]));
     };
     showInfo.addEventListener("change", draw);

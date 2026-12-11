@@ -5,6 +5,16 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+### Added
+
+- **Card and chip colour by range.** `states = { "0" = "done", ">0" = "waiting" }` on a Home card or
+  a chip column: a key with `>`, `>=`, `<` or `<=` and a number colours numbers by range (the exact
+  key first, then the first range that holds; "n/a", "", null and "12 GB" stay uncoloured). A card
+  now shows the state's word and icon, not only a colour.
+- **Problems tile says what, Diagnostics says where.** The Problems tile on Home names up to three
+  of the worst checks as "module · name"; each check in Diagnostics whose module has an area gets an
+  "Open {area}" button.
+
 ## [0.11.1] - 2026-12-10
 
 ### Fixed

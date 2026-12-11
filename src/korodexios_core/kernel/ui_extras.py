@@ -15,7 +15,7 @@ These are optional parts of a ``[ui]`` table (see :mod:`.ui_manifest` for the pa
     source = "/api/v1/library/stats"
     path = "overdue"
     kind = "number"                       # text, number, bytes, duration, time
-    states = { "0" = "ok" }               # value -> error|waiting|warning|running|ok|done
+    states = { "0" = "ok", ">0" = "waiting" }   # value or range -> a state word
     opens = "loans"                       # a panel id of this module
 
 and, per panel, ``terminal = "kdx library loans --json"`` (the same screen from a terminal,
@@ -34,7 +34,7 @@ from collections.abc import Iterable, Mapping
 from typing import Any
 
 from .browser_features import FEATURES, declared
-from .ui_states import RENAMED, states_map
+from .ui_states import RENAMED, state_fields
 from .users import ROLES
 
 ICONS = (
@@ -231,9 +231,7 @@ def _card(
         build.issue(f"card kind {kind!r} is not one of {', '.join(CARD_KINDS)}", ident)
     elif kind != "text":
         card["kind"] = kind
-    found = states_map(item.get("states"), build, ident)
-    if found:
-        card["states"] = found
+    card.update(state_fields(item.get("states"), build, ident))
     opens = str(item.get("opens") or "")
     if opens and opens not in panels:
         build.issue(f"card opens {opens!r}, which is not a panel of this module", ident)

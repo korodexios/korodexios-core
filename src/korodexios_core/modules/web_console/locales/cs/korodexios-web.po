@@ -2005,6 +2005,10 @@ msgstr "Čeká nejdéle"
 msgid "State: {state}"
 msgstr "Stav: {state}"
 
+#: static/shell-builtin.js
+msgid "Open {area}"
+msgstr "Otevřít {area}"
+
 #: static/shell-rows.js
 msgid "Error"
 msgstr "Chyba"

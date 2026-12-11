@@ -1147,6 +1147,67 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             for page in (first, second, third):
                 page.context.close()
 
+        def thresholds(mode: str, scheme: str) -> None:
+            # proposal 014: cards coloured by range keys, the Problems tile names what is wrong,
+            # Diagnostics leads to the area; a value that is no number has no colour and no error
+            where = f"thresholds {mode} {scheme}"
+            page = open_page(mode, scheme)
+            goto_tickets(page)
+            page.locator("#ribbon [data-area=home]").click()
+            page.wait_for_selector("[data-card='tickets.big'] strong:not(:has-text('…'))", timeout=10000)
+            card = lambda name: page.locator(f"[data-card='tickets.{name}']")  # noqa: E731
+
+            def look_of(name: str) -> tuple[str, str]:
+                found = (card(name).get_attribute("class") or "").split()
+                return (
+                    next((c for c in found if c.startswith("state-")), ""),
+                    card(name).locator(".state-word").inner_text() if card(name).locator(".state-word").count() else "",
+                )
+
+            expected = {
+                "zero": ("state-done", "Done"),  # "0" is an exact key: it wins over ">=0"
+                "three": ("state-waiting", "Waiting"),
+                "digits": ("state-waiting", "Waiting"),  # the text "3" counts as a number
+                "big": ("state-waiting", "Waiting"),  # the first range that holds wins
+                "na": ("", ""),
+                "blank": ("", ""),  # "" is not 0
+                "missing": ("", ""),
+                "size": ("", ""),  # "12 GB" is not a number
+            }
+            for name, want in expected.items():
+                report.expect(look_of(name) == want, f"{where}: card {name} looks {want} ({look_of(name)})")
+            report.expect(
+                card("missing").locator("strong").inner_text() == "-",
+                f"{where}: a missing value is drawn as a dash",
+            )
+            page.screenshot(path=str(out / f"{mode}-{scheme}-20-thresholds-cards.png"))
+            problems = page.locator("button.tile", has_text="Problems")
+            report.expect(
+                "tickets \u00b7 backlog" in problems.inner_text(),
+                f"{where}: the Problems tile names the worst check ({problems.inner_text()!r})",
+            )
+            report.expect(
+                1 <= problems.locator(".tile-line").count() <= 3,
+                f"{where}: the Problems tile names at most three checks",
+            )
+            problems.click()
+            page.wait_for_selector("li.check")
+            line = page.locator("li.check", has_text="tickets \u00b7 backlog")
+            button = line.locator("button", has_text="Open Tickets")
+            report.expect(button.count() == 1, f"{where}: the check offers 'Open Tickets'")
+            page.locator("#diag-info").check()
+            report.expect(
+                page.locator("li.check button", has_text="Open").count()
+                == page.locator("li.check", has_text="tickets \u00b7 ").count(),
+                f"{where}: only a check whose module has an area offers 'Open'",
+            )
+            page.screenshot(path=str(out / f"{mode}-{scheme}-21-thresholds-diagnostics.png"))
+            button.click()
+            page.wait_for_selector("#ribbon [data-area=tickets][aria-current=true]", timeout=10000)
+            report.expect(True, f"{where}: 'Open Tickets' goes to the area")
+            report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
+            page.context.close()
+
         def backoff() -> None:
             # a route that fails shows no bubble and is asked less and less often
             page = open_page("desktop", "light", clock=True)
@@ -1262,6 +1323,12 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                     when_actions(mode, scheme)
                 except Exception as error:
                     report.expect(False, f"when_actions {mode} {scheme} stopped: {str(error).splitlines()[0]}")
+        for mode in modes:
+            for scheme in ("light", "dark"):
+                try:
+                    thresholds(mode, scheme)
+                except Exception as error:
+                    report.expect(False, f"thresholds {mode} {scheme} stopped: {str(error).splitlines()[0]}")
         for extra in (other_panel_stays, live_event, personal, row_without_column, escalate, heuristic, secret_by_name, mapped):
             try:
                 extra()

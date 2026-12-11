@@ -1158,7 +1158,7 @@
     const text = fmt(value);
     switch (column.kind) {
       case "chip": { // a state word: translated when known; a value no state names stays uncoloured
-        const state = K.rows.stateOf(value, column.states);
+        const state = K.rows.stateOf(value, column.states, column.ranges);
         return el("td", {}, [el("span", { class: `chip${state ? ` state-${state}` : ""}`, plain: t(text) })]);
       }
       case "bytes": return el("td", { plain: fmtBytes(value) });

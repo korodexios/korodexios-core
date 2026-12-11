@@ -2004,6 +2004,10 @@ msgstr ""
 msgid "State: {state}"
 msgstr ""
 
+#: static/shell-builtin.js
+msgid "Open {area}"
+msgstr ""
+
 #: static/shell-rows.js
 msgid "Error"
 msgstr ""
