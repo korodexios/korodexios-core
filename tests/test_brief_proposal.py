@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import pytest
 
+from korodexios_core.cli import proposal_paths
 from korodexios_core.cli.brief import (
     PENDING,
     brief_template,
@@ -135,7 +137,7 @@ def test_proposal_default_dir_is_outside_project(
 ) -> None:
     project_root = tmp_path / "project"
     data = tmp_path / "data"
-    monkeypatch.setenv("XDG_DATA_HOME", str(data))
+    monkeypatch.setattr(proposal_paths, "user_data_dir", lambda: data)  # same rule on every OS
     write_root(project_root, NAMED_ROOT)
     code, out, _ = run(project_root, capsys, "proposal", "new", "Outside", "--json")
     written = Path(json.loads(out)["file"])
@@ -177,6 +179,7 @@ def test_proposal_dir_is_expanded_and_has_no_project_suffix(
 ) -> None:
     project_root = tmp_path / "project"
     monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))  # Path.home() on Windows
     write_root(project_root, NAMED_ROOT + "  proposals:\n    dir: ~/props\n")
     code, out, _ = run(project_root, capsys, "proposal", "new", "Home", "--json")
     assert code == 0 and Path(json.loads(out)["file"]) == tmp_path / "props" / "001-home.md"
@@ -224,7 +227,7 @@ def test_default_folder_inside_the_project_names_the_folder(
     capsys, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     project_root = tmp_path / "project"
-    monkeypatch.setenv("XDG_DATA_HOME", str(project_root / "share"))
+    monkeypatch.setattr(proposal_paths, "user_data_dir", lambda: project_root / "share")
     write_root(project_root, NAMED_ROOT)
     code, _, err = run(project_root, capsys, "proposal", "new", "Inside")
     assert code == 3 and "share" in err and "XDG_DATA_HOME" in err
@@ -236,3 +239,30 @@ def test_raised_in_uses_the_configured_project_name(capsys, tmp_path: Path) -> N
     code, out, _ = run(project_root, capsys, "proposal", "new", "Named", "--json")
     assert code == 0
     assert "Raised in: Demo Shop" in Path(json.loads(out)["file"]).read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("platform", "env", "expected"),
+    [
+        ("linux", {"XDG_DATA_HOME": "xdg"}, "xdg"),
+        ("linux", {}, ".local/share"),
+        ("darwin", {"XDG_DATA_HOME": "xdg"}, "Library/Application Support"),
+        ("win32", {"LOCALAPPDATA": "local"}, "local"),
+        ("win32", {}, "AppData/Local"),
+    ],
+)
+def test_user_data_dir_follows_each_platforms_rule(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    platform: str,
+    env: dict[str, str],
+    expected: str,
+) -> None:
+    for name in ("XDG_DATA_HOME", "LOCALAPPDATA"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    for name, value in env.items():
+        monkeypatch.setenv(name, str(tmp_path / value))
+    monkeypatch.setattr(sys, "platform", platform)
+    assert proposal_paths.user_data_dir().parts == (tmp_path / expected).parts

@@ -12,6 +12,7 @@ from typing import Any
 
 import pytest
 
+from korodexios_core.cli import proposal_paths
 from korodexios_core.cli.entry import main
 from korodexios_core.kernel.chassis import Chassis, _required_role
 from korodexios_core.kernel.cli_contract import CliArgument, CliCommand
@@ -577,7 +578,7 @@ def test_proposal_draft_tool_refuses_a_folder_inside_the_project(
     live: Chassis, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     root = Path(live.paths.root)
-    monkeypatch.setenv("XDG_DATA_HOME", str(root / "share"))
+    monkeypatch.setattr(proposal_paths, "user_data_dir", lambda: root / "share")
     base = live.ipc.discovery.base_url()  # type: ignore[union-attr]
     writer = live.users.add("drafter2", "contributor")  # type: ignore[union-attr]
     call = rpc(
