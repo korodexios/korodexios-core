@@ -51,6 +51,7 @@ if TYPE_CHECKING:
     from .locks import LockTimeoutError, NamedLock, NamedLockRegistry
     from .project import ProjectIdentity, project_identity
     from .registry import ModuleRegistry, RegisteredModule, call_with_timeout
+    from .request_locale import request_locale, translate
     from .scheduler import ScheduledTask, TaskScheduler
     from .signals import SignalCoordinator, signal_name
     from .supervision import WorkerRecord, WorkerSupervisor
@@ -101,6 +102,8 @@ _LAZY = {
     "aggregate_diagnostics": (".diagnostics", "aggregate_diagnostics"),
     "as_module": (".contract", "as_module"),
     "call_with_timeout": (".registry", "call_with_timeout"),
+    "request_locale": (".request_locale", "request_locale"),
+    "translate": (".request_locale", "translate"),
     "check_contract": (".contract", "check_contract"),
     "command_path": (".cli_contract", "command_path"),
     "contract_help": (".contract", "contract_help"),
@@ -180,6 +183,8 @@ __all__ = [
     "guess_content_type",
     "pid_alive",
     "project_identity",
+    "request_locale",
     "signal_name",
+    "translate",
     "verify_contracts",
 ]

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
+from korodexios_core.kernel import request_locale, translate
 from korodexios_core.kernel.cli_contract import CliArgument, CliCommand, CliRequest, CliSurface
 from korodexios_core.kernel.contract import Module
 from korodexios_core.kernel.diagnostics import diagnostic_check
@@ -145,6 +147,16 @@ class TicketsModule(Module):
     description = "Demo area: counts per state for the bubbles in the shell."
     version = "0.1.0"
 
+    def init(self, context: Any) -> None:
+        super().init(context)
+        context.i18n.register("tickets", Path(__file__).parent / "locales")  # the module words
+
+    def _greeting(self, request: Any) -> dict[str, Any]:
+        # proposal 012: a route answers in the page language, like the manifest does
+        context = self.require_context()
+        locale = request_locale(context, request, "tickets")
+        return {"greeting": translate("Good day", "tickets", locale, context), "locale": locale}
+
     def register_cli(self, surface: CliSurface) -> None:
         surface.add_command(
             CliCommand(
@@ -222,6 +234,7 @@ class TicketsModule(Module):
             IpcRoute(path="/api/v1/tickets/ticket", handler=_ticket, module=self.name),
             IpcRoute(path="/api/v1/tickets/counts", handler=_counts, module=self.name),
             IpcRoute(path="/api/v1/tickets/cases", handler=_cases, module=self.name),
+            IpcRoute(path="/api/v1/tickets/greeting", handler=self._greeting, module=self.name),
         )
 
 

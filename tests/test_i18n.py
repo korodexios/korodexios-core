@@ -572,3 +572,99 @@ def test_data_kept_english_is_shown_translated_in_the_terminal(capsys, project_r
     report = capsys.readouterr().out
     assert "konfiguračný súbor" in report and "(nebeží)" in report
     assert "config_file" not in report and "(not running)" not in report
+
+
+# --- proposal 012: module words in the page language ------------------------------------
+
+
+class _Config:
+    def __init__(self, configured: str | None = None) -> None:
+        self.configured = configured
+
+    def get_str(self, key: str, default: str = "") -> str:
+        return self.configured if self.configured is not None else default
+
+    def source_of(self, key: str) -> object:
+        from korodexios_core.config.layered import ConfigSource
+
+        return None if self.configured is None else ConfigSource.FILE
+
+
+def _page_context(root: Path, configured: str | None = None, locale: str = "en") -> object:
+    from types import SimpleNamespace
+
+    service = I18n(locale)
+    service.register("demo", root / "locales" if (root / "locales").is_dir() else make_domain(root))
+    return SimpleNamespace(config=_Config(configured), i18n=service)
+
+
+def _request(query: str = "", accept: str = "") -> object:
+    from korodexios_core.kernel import IpcRequest
+
+    return IpcRequest(
+        method="GET",
+        path="/x",
+        query={"locale": [query]} if query else {},
+        headers={"accept-language": accept} if accept else {},
+    )
+
+
+def test_request_locale_order(tmp_path: Path) -> None:
+    from korodexios_core.kernel import request_locale
+
+    plain = _page_context(tmp_path)
+    assert request_locale(plain, _request("sk"), "demo") == "sk"  # the query first
+    configured = _page_context(tmp_path, "de")
+    assert request_locale(configured, _request("sk", "sk"), "demo") == "sk"
+    assert request_locale(configured, _request("", "sk"), "demo") == "de"  # config beats the header
+    auto = _page_context(tmp_path, "auto", "en")
+    assert request_locale(auto, _request("", "de,sk;q=0.8"), "demo") == "sk"  # the domain's own
+    assert request_locale(auto, _request("", "de"), "demo") == "en"  # nobody speaks it: default
+    assert request_locale(plain, _request(), "demo") == "en"
+    assert request_locale(_page_context(tmp_path, None, "sk"), _request(), "demo") == "sk"
+
+
+def test_translate_uses_the_domain_in_the_given_locale(tmp_path: Path) -> None:
+    from korodexios_core.kernel import translate
+
+    context = _page_context(tmp_path)
+    assert translate("hello", "demo", "sk", context) == "ahoj"
+    assert translate("hello", "demo", "en", context) == "hello"
+    assert translate("unknown words", "demo", "sk", context) == "unknown words"
+    assert translate("hello", "nobody", "sk", context) == "hello"
+
+
+def test_manifest_carries_module_messages_for_locale(tmp_path: Path) -> None:
+    from korodexios_core.kernel.ui_manifest import build_manifest
+
+    service = I18n("sk")
+    service.register("demo", make_domain(tmp_path))
+    panel = {"id": "go", "type": "text", "title": "hello", "text": "bye"}
+    manifest = build_manifest(
+        [("demo", {"i18n": "demo", "panels": [panel]})],
+        translate=lambda message, domain: service.translate(message, domain=domain),
+        messages=service.messages,
+    )
+    entry = manifest["modules"][0]
+    assert entry["messages"] == {"hello": "ahoj", "bye {name}": "dovidenia {name}"}
+    assert entry["panels"][0]["title"] == "ahoj"
+
+
+def test_manifest_without_domain_has_no_messages(tmp_path: Path) -> None:
+    from korodexios_core.kernel.ui_manifest import build_manifest
+
+    service = I18n("sk")
+    service.register("demo", make_domain(tmp_path))
+    panel = {"id": "go", "type": "text", "title": "hello", "text": "bye"}
+    plain = build_manifest(
+        [("demo", {"panels": [panel]})],
+        translate=lambda message, domain: service.translate(message, domain=domain),
+        messages=service.messages,
+    )
+    assert "messages" not in plain["modules"][0]
+    english = I18n("en")
+    english.register("demo", tmp_path / "locales")
+    declared = build_manifest(
+        [("demo", {"i18n": "demo", "panels": [panel]})], messages=english.messages
+    )
+    assert "messages" not in declared["modules"][0]  # no catalogue for the page's locale

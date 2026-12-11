@@ -667,9 +667,8 @@ class WebConsoleModule(Module):
     def manifest(self, locale: str | None = None, accept: str = "") -> dict[str, Any]:
         """Return the GUI every active module declares, in the page's language."""
         context = self.require_context()
-        service = context.i18n
         view = I18n(page_locale(context, locale, accept))
-        for domain, directory in service.domains().items():
+        for domain, directory in context.i18n.domains().items():
             view.register(domain, directory)
         declarations: list[tuple[str, Any]] = []
         failures: list[dict[str, str]] = []
@@ -695,6 +694,7 @@ class WebConsoleModule(Module):
             known_commands=known,
             translate=lambda message, domain: view.translate(message, domain=domain),
             locale=view.locale,
+            messages=view.messages,
         )
         manifest["issues"].extend(failures)
         return technical_fields.annotate(manifest, self.config)

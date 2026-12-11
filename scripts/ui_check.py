@@ -150,8 +150,9 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
         browser = pw.chromium.launch(executable_path=chromium, args=["--no-sandbox"])
         saved: dict[str, Any] = {}
 
-        def open_page(mode: str, scheme: str, clock: bool = False) -> Any:
-            context = browser.new_context(**MODES[mode], color_scheme=scheme, **saved)
+        def open_page(mode: str, scheme: str, clock: bool = False, locale: str = "") -> Any:
+            wanted = {"locale": locale} if locale else {}
+            context = browser.new_context(**MODES[mode], color_scheme=scheme, **saved, **wanted)
             page = context.new_page()
             page.set_default_timeout(8000)
             page.problems = []  # type: ignore[attr-defined]
@@ -624,6 +625,85 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
             report.expect(
                 argv == ["--ticket", "t-2", "--note", "Duplicate of t-1", "--actor", "ann"],
                 f"{where}: the command gets the row, the reason and the actor {argv}",
+            )
+            report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
+            page.context.close()
+
+        def slovak(mode: str, scheme: str) -> None:
+            # proposal 012: a module's own words (chip values, keys, argument help, routes) in the page language
+            where = f"slovak {mode} {scheme}"
+            page = open_page(mode, scheme, locale="sk-SK")
+            asked: list[str] = []
+            page.on(
+                "request",
+                lambda r: asked.append(r.headers.get("accept-language", ""))
+                if r.url.endswith("/api/v1/tickets/cases")
+                else None,
+            )
+            goto_tickets(page)
+            desk_reset(page)
+            page.locator("#ribbon [data-area=tickets]").click()
+            if page.locator("#btn-list").is_visible():
+                page.click("#btn-list")
+            page.locator("#side-body .tree-node[data-panel=cases]").click()
+            page.wait_for_selector("#surface tbody tr", timeout=10000)
+            chips = [c.inner_text().strip() for c in page.locator("#surface tbody .chip").all()]
+            report.expect(
+                chips and set(chips) == {"čaká na vás"},
+                f"{where}: the chip value reads in Slovak from the module's catalogue {chips}",
+            )
+            page.screenshot(path=str(out / f"{mode}-{scheme}-20-slovak-chip.png"))
+            report.expect(
+                asked and set(asked) == {"sk"},
+                f"{where}: api() sends the page language as Accept-Language {asked}",
+            )
+            if page.locator("#btn-list").is_visible():
+                page.click("#btn-list")
+            page.locator("#side-body .tree-node[data-panel=queue]").click()
+            page.wait_for_selector("#surface tbody tr:has-text('Login loop')", timeout=10000)
+            page.locator("#surface tbody tr", has_text="Login loop").get_by_role(
+                "button", name=re.compile("Details|Podrobnosti")
+            ).click()
+            page.wait_for_selector("#surface .detail .kv-wrap")
+            names = keys(page)
+            report.expect(
+                "vlastník" in names and "owner" not in names,
+                f"{where}: a key of the details reads in Slovak {names}",
+            )
+            page.locator("#surface tbody tr", has_text="Login loop").get_by_role(
+                "button", name=re.compile("Reject|Zamietnuť")
+            ).click()
+            form = page.locator("#surface form.row-form")
+            form.wait_for()
+            helps = form.locator(":scope > .field small").all_inner_texts()
+            report.expect(
+                helps == ["Prečo ho zamietate (zamietnutie to vyžaduje)."],
+                f"{where}: the help of a module argument reads in Slovak {helps}",
+            )
+            labels = [n.inner_text() for n in form.locator(":scope > .field label").all()]
+            report.expect(labels == ["Prečo"], f"{where}: the field label still reads in Slovak {labels}")
+            page.screenshot(path=str(out / f"{mode}-{scheme}-21-slovak-help.png"))
+
+            def greeting(headers: str, query: str = "") -> str:
+                return str(
+                    page.evaluate(
+                        "([h, q]) => fetch('/api/v1/tickets/greeting' + q, { headers: h })"
+                        ".then((r) => r.json()).then((j) => j.greeting)",
+                        [json.loads(headers), query],
+                    )
+                )
+
+            report.expect(
+                greeting('{"Accept-Language": "sk"}') == "Dobrý deň",
+                f"{where}: a module route answers in the page language (Accept-Language)",
+            )
+            report.expect(
+                greeting('{"Accept-Language": "de,en;q=0.5"}') == "Good day",
+                f"{where}: a language the module has no words for gets the source text",
+            )
+            report.expect(
+                greeting('{"Accept-Language": "de"}', "?locale=sk") == "Dobrý deň",
+                f"{where}: ?locale= wins over the header",
             )
             report.expect(not page.problems, f"{where}: no console or script error {page.problems}")  # type: ignore[attr-defined]
             page.context.close()
@@ -1380,7 +1460,7 @@ def run(url: str, home: Path | None, out: Path, chromium: str, modes: list[str])
                     )
         for mode in modes:
             for scheme in ("light", "dark"):
-                for scenario in (technical, row_form, reject_form, states):
+                for scenario in (technical, row_form, reject_form, states, slovak):
                     try:
                         scenario(mode, scheme)
                     except Exception as error:

@@ -16,24 +16,22 @@ Panel types (every field is plain data; nothing here runs in a browser)::
     settings   typed form of declared config keys       module or group
 
 A ``table`` column may carry a ``kind`` (``chip`` with optional ``states``, ``bytes``,
-``duration``, ``time``, ``link``, ``code``, ``media``; see :mod:`.ui_cells`), the table may
-list per-row ``actions`` whose ``args`` use ``{column}`` placeholders, and a ``detail`` route
-opened from a row. A ``form`` (and a row action with ``form = true``) says per argument how it
-is drawn and named: ``choices_from``, ``textarea``, ``number``, ``slider``, ``label``, ``hidden``
-(:mod:`.ui_fields`). Any panel may name ``refresh_on`` bus event prefixes that make it load
-again. Nothing here is code: the renderer decides colours and widgets.
+``duration``, ``time``, ``link``, ``code``, ``media``; see :mod:`.ui_cells`), the table may list
+per-row ``actions`` whose ``args`` use ``{column}`` placeholders, and a ``detail`` route opened
+from a row. A ``form`` (and a row action with ``form = true``) says per argument how it is drawn
+and named: ``choices_from``, ``textarea``, ``number``, ``slider``, ``label``, ``hidden``
+(:mod:`.ui_fields`). Any panel may name ``refresh_on`` bus event prefixes that load it again.
 
 A shell (the window with a ribbon, side list, bottom panel and inspector) reads more optional
 declarations: ``help``, ``position = "bottom"``, ``counts`` and Home ``[[ui.cards]]`` on the
-``[ui]`` table, ``terminal`` and ``heading`` on a panel (all in :mod:`.ui_extras`, which also
-reports keys nobody reads); ``[[ui.sections]]`` give the
-side list one collapsible tree each (``id``, ``title``, ``tree`` route, ``empty`` text; the
-route answers with the nodes of ``kernel/ui_tree.py``); and a panel may say ``dock = "bottom"``
-(shown in the bottom panel while the person navigates) or ``locked = true`` (never hidden).
+``[ui]`` table, ``terminal`` and ``heading`` on a panel (:mod:`.ui_extras`, which also reports
+keys nobody reads); ``[[ui.sections]]`` give the side list one collapsible tree each (``id``,
+``title``, ``tree`` route, ``empty`` text; nodes of ``kernel/ui_tree.py``); a panel may say
+``dock = "bottom"`` or ``locked = true``.
 
-The manifest is a contract for humans, agents and tests alike: ``kdx ui manifest --json``
-prints exactly what the browser receives. A broken declaration never takes the GUI down:
-the offending panel (or module entry) is dropped and listed under ``issues``.
+The manifest is a contract for humans, agents and tests alike: ``kdx ui manifest --json`` prints
+exactly what the browser receives. A broken declaration never takes the GUI down: the offending
+panel (or module entry) is dropped and listed under ``issues``.
 """
 
 from __future__ import annotations
@@ -94,6 +92,7 @@ class _Build:
     translate: Translator
     domain: str
     issues: list[UiIssue] = field(default_factory=list)
+    messages: Callable[[str], Mapping[str, str]] = lambda _domain: {}
 
     def issue(self, message: str, panel: str = "") -> None:
         self.issues.append(UiIssue(self.module, message, panel))
@@ -109,6 +108,7 @@ def build_manifest(
     known_commands: Iterable[str] | None = None,
     translate: Translator | None = None,
     locale: str = "",
+    messages: Callable[[str], Mapping[str, str]] | None = None,
 ) -> dict[str, Any]:
     """Validate every module's ``[ui]`` declaration and return the manifest.
 
@@ -123,7 +123,7 @@ def build_manifest(
     for name, declaration in declarations:
         if not declaration:
             continue
-        build = _Build(name, commands, say, "")
+        build = _Build(name, commands, say, "", messages=messages or (lambda _domain: {}))
         entry = _module_entry(name, declaration, build)
         issues.extend(build.issues)
         if entry is not None:

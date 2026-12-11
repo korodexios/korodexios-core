@@ -71,7 +71,16 @@
   function t(text) {
     const key = String(text);
     return Object.prototype.hasOwnProperty.call(i18n.messages, key) ? i18n.messages[key] : key;
-  }  // words the device dot (device-indicator.js) shows, translated like every console string
+  }
+
+  // a module's own words first (its manifest entry carries them in the page language), then the console's
+  function tm(entry, text) {
+    const words = (entry && entry.messages) || {};
+    const key = String(text);
+    return Object.prototype.hasOwnProperty.call(words, key) ? words[key] : t(key);
+  }
+
+  // words the device dot (device-indicator.js) shows, translated like every console string
   const DEVICE_WORDS = { microphone: () => t("microphone"), camera: () => t("camera"),
     screen: () => t("screen"), location: () => t("location"), "in use": () => t("in use"),
     "Click to stop": () => t("Click to stop") };
@@ -188,7 +197,8 @@
   async function call(path, options) {
     const opts = options || {};
     const send = () => {
-      const headers = authHeaders();
+      // module routes answer in the page language; before it is known the browser's own header stands
+      const headers = Object.assign(Object.keys(i18n.messages).length ? { "Accept-Language": i18n.locale } : {}, authHeaders());
       let body;
       if (opts.body !== undefined) {
         headers["Content-Type"] = "application/json";
@@ -1196,7 +1206,7 @@
       case "open": return openNode(column, text, area);
       case "chip": { // a state word: translated when known; a value no state names stays uncoloured
         const state = K.rows.stateOf(value, column.states, column.ranges);
-        return el("td", {}, [el("span", { class: `chip${state ? ` state-${state}` : ""}`, plain: t(text) })]);
+        return el("td", {}, [el("span", { class: `chip${state ? ` state-${state}` : ""}`, plain: tm(area && area.entry, text) })]);
       }
       case "bytes": return el("td", { plain: fmtBytes(value) });
       case "duration": return el("td", { plain: fmtDuration(value) });
@@ -1529,7 +1539,7 @@
         if (slide) { const shown = el("output", { class: "muted", text: input.value }); input.addEventListener("input", () => { shown.textContent = input.value; }); extra = shown; }
       } else input = el("input", { id, type: numeric(arg) ? "number" : "text", step: arg.kind === "float" ? "any" : null, placeholder: arg.default != null ? tf("default: {value}", { value: arg.default }) : (arg.metavar || "") });
       inputs.set(arg.dest, { input, arg, spec, secret });
-      const hint = el("small", { class: "muted", text: spec.kind === "password" ? "At least 8 characters. The console does not remember it." : (arg.help || "") });
+      const hint = el("small", { class: "muted", text: spec.kind === "password" ? "At least 8 characters. The console does not remember it." : (arg.help ? tm(area && area.entry, arg.help) : "") });
       const field = arg.kind === "flag"
         ? el("div", { class: "field check" }, [input, el("label", { for: id, plain: label }), hint])
         : el("div", { class: "field" }, [el("label", { for: id, plain: label }), input, ...(extra ? [extra] : []), hint]);
@@ -1740,7 +1750,7 @@
   }
 
   Object.assign(K, {
-    state, el, t, tf, api, call, toast, fmt, icon, ICONS, can, armed, go, pairList, valueNode, dig, fillRow, nodeId, cellNode, renderTable, renderInspector,
+    state, el, t, tf, tm, api, call, toast, fmt, icon, ICONS, can, armed, go, pairList, valueNode, dig, fillRow, nodeId, cellNode, renderTable, renderInspector,
     renderForm, runCommand, runCard, followJob, commandEntry, watchEvents, fmtDuration, fmtBytes, fmtTime, AuthError,
     areas, panelsOf, savePrefs, problem, narrow, openShortcuts, shortcuts: () => SHORTCUTS, afterBoot: [],
     declaredAreas, declaredPanels, layout, saveLayout, applyLayout, setSize, sizeOf, LIMITS, loadTheme, chooseTheme,

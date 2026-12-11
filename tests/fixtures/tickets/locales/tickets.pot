@@ -1,0 +1,20 @@
+msgid ""
+msgstr ""
+
+msgid "Why"
+msgstr ""
+
+msgid "Why it is rejected."
+msgstr ""
+
+msgid "pending"
+msgstr ""
+
+msgid "resolved"
+msgstr ""
+
+msgid "owner"
+msgstr ""
+
+msgid "Good day"
+msgstr ""

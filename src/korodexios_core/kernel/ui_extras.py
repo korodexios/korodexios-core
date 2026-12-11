@@ -22,6 +22,9 @@ and, per panel, ``terminal = "kdx library loans --json"`` (the same screen from 
 shown under the panel) and ``heading = "Reports"`` (panels with one heading are listed together
 in the side list).
 
+With an ``i18n`` domain the module's entry also carries ``messages`` (``{msgid: msgstr}`` of the
+page language): the shell reads chip values, keys and argument help of that module from it.
+
 A key the core does not know is reported with the closest known one, so a typo such as
 ``titel`` does not vanish silently.
 """
@@ -165,6 +168,9 @@ def area(declaration: Mapping[str, Any], entry: dict[str, Any], build: Any, rout
     counts = route(declaration.get("counts"), "ui.counts", build, "")
     if counts:
         entry["counts"] = counts
+    words = build.messages(build.domain) if build.domain else {}
+    if words:
+        entry["messages"] = dict(words)  # the module's words for chips, keys and argument help
     ui_cells.check_opens(entry["panels"], build.module, build)
     cards = _cards(declaration.get("cards"), {p["id"] for p in entry["panels"]}, build, route)
     if cards:

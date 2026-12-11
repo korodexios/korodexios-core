@@ -703,6 +703,16 @@ terminal" always shows every flag that has a value. Example:
 args = { ticket = "{id}" }, fields = { note = { kind = "textarea", label = "Why" },
 actor = { hidden = true } } }]`. Unknown keys of a field table are reported with a hint.
 
+**Module words in the page language (`messages`, `request_locale`).** With an `i18n` domain the
+module's manifest entry carries `messages` (`{msgid: msgstr}` of the page language, only when the
+domain has a catalogue for it). The shell reads the module's chip values, the keys of a details
+view and the help of a command argument in that module's forms from it first, then from its own
+catalogue; a word nobody translated stays as written. A module route learns the page's language
+with `request_locale(context, request, domain)` from `korodexios_core.kernel`: `?locale=`, else a
+`core.locale` that someone set, else the request's `Accept-Language` matched against the locales of
+*domain* (the shell sends the page's language on every call), else the chassis language;
+`translate(message, domain, locale, context)` answers in it (the source text when missing).
+
 ### 8.2 Settings: `kdx config set|unset|schema` and the `settings` panel
 
 A project that wants a Settings tab declares nothing but `type = "settings"` and `module = "name"`

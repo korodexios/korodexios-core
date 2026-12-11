@@ -11,6 +11,7 @@ requires_core = ">=0.1"
 title = "Tickets"
 icon = "task"
 order = 5
+i18n = "tickets"
 counts = "/api/v1/tickets/counts"
 
 # cards coloured by threshold: exact "0" wins over the ranges; a value that is no number has no colour

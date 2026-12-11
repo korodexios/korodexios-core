@@ -18,6 +18,13 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
   new cell kind `prose` (wrapped human text, paragraphs kept, six lines with a keyboard-reachable
   "more"/"less") and column kind `open` with `opens = "panel"` or `"module:panel"` (a cell that jumps
   to a panel; an own-module panel that does not exist is reported, an unknown other module draws text).
+- **Module words in the page language.** With an `i18n` domain a module's manifest entry carries
+  `messages` (its catalogue for the page language); chip values, the keys of a details view and the
+  help of a command argument in that module's forms read from it first. Module routes get
+  `request_locale(context, request, domain)` (`?locale=`, a set `core.locale`, `Accept-Language`
+  matched against the domain's locales, the chassis language) and `translate(message, domain,
+  locale, context)` from `korodexios_core.kernel`; the shell sends the page language as
+  `Accept-Language` on every call.
 
 ## [0.11.1] - 2026-12-10
 

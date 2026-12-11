@@ -232,6 +232,21 @@ class I18n:
         except (KeyError, IndexError, ValueError):
             return message
 
+    def messages(self, domain: str) -> dict[str, str]:
+        """Return every translation of *domain* for the active locale, ``{msgid: msgstr}``.
+
+        The less specific locale is read first so a regional entry wins; an entry whose
+        fields differ from its source is left out, as ``translate`` does. Empty when the
+        locale is the default or has no catalogue.
+        """
+        found: dict[str, str] = {}
+        for locale in reversed(locale_chain(self._locale)):
+            catalog = self.catalog(domain, locale) if locale != DEFAULT_LOCALE else None
+            for msgid, entry in (catalog.entries if catalog else {}).items():
+                if msgid and entry.translated and _fields(entry.msgstr) == _fields(msgid):
+                    found[msgid] = entry.msgstr
+        return found
+
     def check(self, domain: str, locale: str | None = None) -> list[CatalogReport]:
         """Compare translations of *domain* with its template; one report per locale."""
         directory = self._domains.get(domain)

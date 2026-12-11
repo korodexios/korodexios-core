@@ -32,7 +32,8 @@
   }
 
   // what a person reads for a field: the column label when the table names the key, else the key itself
-  const labelOf = (ctx, name) => (ctx && ctx.labels && ctx.labels[name]) || name;
+  // a declared column label is already in the person's language; a raw key is looked up in the module's words
+  const labelOf = (ctx, name) => (ctx && ctx.labels && ctx.labels[name]) || K.tm(ctx && ctx.area && ctx.area.entry, name);
   const labelsOf = (columns) => Object.fromEntries((columns || []).filter((c) => c.key && c.label).map((c) => [c.key, c.label]));
 
   const matches = (list, name) => (list || []).some((pattern) => glob(String(pattern)).test(name));

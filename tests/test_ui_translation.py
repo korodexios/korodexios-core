@@ -82,3 +82,18 @@ def test_the_global_options_help_is_translated(
     assert "Koreňový adresár jadra." in sk and "--home PATH" in sk, "flags stay English"
     assert main([*base, "--help"]) == 0
     assert "Chassis root directory." in capsys.readouterr().out
+
+
+# --- proposal 012: the shell reads a module's words first ---------------------------------
+
+STATIC = Path(__file__).resolve().parent.parent / "src/korodexios_core/modules/web_console/static"
+
+
+def test_the_shell_looks_a_module_word_up_in_its_entry_first() -> None:
+    shell = (STATIC / "shell.js").read_text(encoding="utf-8")
+    assert "function tm(entry, text)" in shell and "entry.messages" in shell
+    assert "tm(area && area.entry, text)" in shell  # chip values
+    assert "tm(area && area.entry, arg.help)" in shell  # argument help
+    assert '"Accept-Language": i18n.locale' in shell  # api() says the page language
+    detail = (STATIC / "shell-detail.js").read_text(encoding="utf-8")
+    assert "K.tm(ctx && ctx.area && ctx.area.entry, name)" in detail  # keyvalue keys

@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: sk\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Why"
+msgstr "Prečo"
+
+msgid "Why it is rejected."
+msgstr "Prečo ho zamietate (zamietnutie to vyžaduje)."
+
+msgid "pending"
+msgstr "čaká na vás"
+
+msgid "resolved"
+msgstr "vyriešené"
+
+msgid "owner"
+msgstr "vlastník"
+
+msgid "Good day"
+msgstr "Dobrý deň"
