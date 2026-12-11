@@ -5,8 +5,28 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-11
+
+The web console is made for people who work a queue: they see only the buttons that apply,
+read labels and words in their own language, fill forms that ask only what a person must
+answer, and see at once that their action worked. Core proposals no longer live in a project.
+
 ### Added
 
+- **The console after a person acts.** When a command started from the console finishes, the
+  area bubbles are counted again at once (success or failure), and a live event of a panel in an
+  area with `counts` triggers one debounced count. When a table reloads, the inspector follows the
+  row with the same key (its first column) or closes when the row is gone; an inspector of another
+  panel is left alone.
+- **Row actions only where they apply.** A row action takes `when = { status = ["open", "stale"] }`:
+  the button is drawn only on rows whose column value (as text) is in the list; a row without the
+  column gets no button. The actions cell is always drawn, so columns keep their place. A `when` of
+  another shape is reported and dropped; a misspelt row-action key gets a "did you mean" hint.
+- **Forms for people.** `[ui.panels.fields.<argument>]` and a row action's own `fields` take
+  `hidden = true`, `label = "Why"` (translated with the module's i18n domain) and
+  `kind = "textarea"`. Hidden arguments, the arguments the row filled and `--json` (unless
+  `hidden = false`) fold under "Technical details"; a required argument left empty is named, the fold
+  opens and the field gets focus. "Same in a terminal" still shows every flag.
 - **Card and chip colour by range.** `states = { "0" = "done", ">0" = "waiting" }` on a Home card or
   a chip column: a key with `>`, `>=`, `<` or `<=` and a number colours numbers by range (the exact
   key first, then the first range that holds; "n/a", "", null and "12 GB" stay uncoloured). A card
@@ -25,6 +45,26 @@ history lives in [docs/ROADMAP.md](docs/ROADMAP.md).
   matched against the domain's locales, the chassis language) and `translate(message, domain,
   locale, context)` from `korodexios_core.kernel`; the shell sends the page language as
   `Accept-Language` on every call.
+
+### Changed
+
+- **Breaking:** core proposals never live in a project. `kdx proposal` and the MCP tool
+  `kdx_proposal_draft` write to the user's data folder,
+  `~/.local/share/korodexios/proposals/<project>/` (`$XDG_DATA_HOME` respected; Windows
+  `%LOCALAPPDATA%\korodexios\proposals\<project>`, macOS
+  `~/Library/Application Support/korodexios/proposals/<project>`), or to the new config key
+  `core.proposals.dir` (a relative value is read against the project root). A folder inside the
+  project, also through a symlink, is refused with exit code 3 and nothing is written.
+  `docs/core-proposals/` is gone from code, docs and templates; the template and guides say a
+  proposal is handed to the owner, never committed. `kdx_proposal_draft` now needs only the
+  contributor role. Migration: move `docs/core-proposals/*` to the default folder above (or set
+  `core.proposals.dir` to a folder outside the project and move them there), then delete
+  `docs/core-proposals/`.
+- **Breaking:** in a form field fed by `choices_from`, the key naming the column that gives each
+  option's text is now `text` (was `label`); `label` always means the text a person reads next to
+  the field. Migration: rename `label` to `text` in every field that has `choices_from`.
+- A panel's `status.map` reports a range key (`">0"`) instead of keeping it; ranges work on cards
+  and chip columns.
 
 ## [0.11.1] - 2026-12-10
 

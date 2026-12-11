@@ -213,6 +213,7 @@ directory ignores dot files, swap files, and names `lock_name()` refuses | **del
 | 76 | `v0.10.2`: diagnostics stay current in a running daemon (30 s age, new state, config reload) | done |
 | 77 | `v0.11.0`: password sign-in, the first account in the browser, one status vocabulary with bubbles, rows by state on request, technical fields folded | done |
 | 78 | `v0.11.1`: the daemon binds to `0.0.0.0` without a reverse name lookup (slow on macOS); macOS CI gives the attack tests their loopback aliases | done |
+| 79 | `v0.12.0`: the console for people - counts and inspector follow an action, row actions by `when`, hidden and labelled form fields, card colour by range and a Problems tile that says where, prose and open cells, module words in the page language; core proposals outside the project (`core.proposals.dir`) | done |
 
 ## Next
 
